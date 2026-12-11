@@ -78,72 +78,114 @@ class _AdminSellersScreenState extends State<AdminSellersScreen> {
           Navigator.of(context).pushNamed(AppRoutes.adminNotifications),
       onLogout: () {},
       child: ColoredBox(
-        color: AppColors.cream,
+        color: AppColors.surfaceAlt,
         child: Column(
           children: [
             _buildStats(),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
-              child: TextField(
-                controller: _searchController,
-                textInputAction: TextInputAction.search,
-                onSubmitted: (_) => _load(),
-                decoration: InputDecoration(
-                  hintText: 'Rechercher vendeur ou boutique',
-                  prefixIcon: const Icon(Icons.search),
-                  suffixIcon: IconButton(
-                    onPressed: _load,
-                    icon: const Icon(Icons.arrow_forward),
-                  ),
-                  filled: true,
-                  fillColor: Colors.white,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: Column(
                 children: [
-                  Expanded(
-                    child: _filterDropdown(
-                      label: 'Compte',
-                      value: _accountStatus,
-                      values: const {
-                        'active': 'Actif',
-                        'suspended': 'Suspendu',
-                        'banned': 'Banni',
-                        'deactivated': 'Désactivé',
-                      },
-                      onChanged: (value) {
-                        setState(() => _accountStatus = value);
-                        _load();
-                      },
+                  TextField(
+                    controller: _searchController,
+                    textInputAction: TextInputAction.search,
+                    onChanged: (_) => setState(() {}),
+                    onSubmitted: (_) => _load(),
+                    style: const TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 13,
+                      color: AppColors.textPrimary,
+                    ),
+                    decoration: InputDecoration(
+                      hintText: 'Rechercher un vendeur ou une boutique',
+                      hintStyle: const TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                      prefixIcon: const Icon(Icons.search_rounded),
+                      suffixIcon: IconButton(
+                        tooltip: _searchController.text.isEmpty
+                            ? 'Rechercher'
+                            : 'Effacer la recherche',
+                        onPressed: _searchController.text.isEmpty
+                            ? _load
+                            : () {
+                                _searchController.clear();
+                                setState(() {});
+                                _load();
+                              },
+                        icon: Icon(
+                          _searchController.text.isEmpty
+                              ? Icons.arrow_forward_rounded
+                              : Icons.close_rounded,
+                        ),
+                      ),
+                      filled: true,
+                      fillColor: Colors.white,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: BorderSide.none,
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: const BorderSide(
+                          color: AppColors.borderColor,
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: const BorderSide(
+                          color: AppColors.primary,
+                          width: 1.4,
+                        ),
+                      ),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _filterDropdown(
-                      label: 'KYC',
-                      value: _kycStatus,
-                      values: const {
-                        'pending': 'En attente',
-                        'verified': 'Vérifié',
-                        'rejected': 'Refusé',
-                      },
-                      onChanged: (value) {
-                        setState(() => _kycStatus = value);
-                        _load();
-                      },
-                    ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _filterDropdown(
+                          label: 'Compte',
+                          value: _accountStatus,
+                          values: const {
+                            'active': 'Actif',
+                            'suspended': 'Suspendu',
+                            'banned': 'Banni',
+                            'deactivated': 'Désactivé',
+                          },
+                          onChanged: (value) {
+                            setState(() => _accountStatus = value);
+                            _load();
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _filterDropdown(
+                          label: 'Vérification KYC',
+                          value: _kycStatus,
+                          values: const {
+                            'pending': 'En attente',
+                            'verified': 'Vérifié',
+                            'rejected': 'Refusé',
+                          },
+                          onChanged: (value) {
+                            setState(() => _kycStatus = value);
+                            _load();
+                          },
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 8),
             Expanded(child: _buildList()),
           ],
         ),
@@ -152,41 +194,203 @@ class _AdminSellersScreenState extends State<AdminSellersScreen> {
   }
 
   Widget _buildStats() {
-    final stats = [
-      ('Vendeurs', _stats['total']),
-      ('Boutiques actives', _stats['active_stores']),
-      ('KYC en attente', _stats['kyc_pending']),
-    ];
+    final total = _parseCount(_stats['total']);
+    final activeStores = _parseCount(_stats['active_stores']);
+    final pendingKyc = _parseCount(_stats['kyc_pending']);
+    final activeRatio = total != null && total > 0 && activeStores != null
+        ? (activeStores / total).clamp(0.0, 1.0).toDouble()
+        : 0.0;
+
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-      color: Colors.white,
-      child: Row(
-        children: stats.map((item) {
-          return Expanded(
-            child: Column(
-              children: [
-                Text(
-                  '${item.$2 ?? '—'}',
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
-                  ),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      color: AppColors.background,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Vue d’ensemble',
+            style: TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: _buildMetricCard(
+                  label: 'Vendeurs',
+                  value: total,
+                  icon: Icons.people_alt_outlined,
+                  color: AppColors.primary,
+                  tint: AppColors.primarySoft,
                 ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _buildMetricCard(
+                  label: 'Boutiques actives',
+                  value: activeStores,
+                  icon: Icons.storefront_outlined,
+                  color: AppColors.successDark,
+                  tint: AppColors.successLight,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _buildMetricCard(
+                  label: 'KYC en attente',
+                  value: pendingKyc,
+                  icon: Icons.verified_user_outlined,
+                  color: AppColors.warningDark,
+                  tint: AppColors.warningLight,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: AppColors.surfaceAlt,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.borderColor),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'Activation des boutiques',
+                        style: TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      total == null || activeStores == null
+                          ? '—'
+                          : '$activeStores / $total',
+                      style: const TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 9),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    return Container(
+                      height: 8,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: AppColors.primarySoft,
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                      alignment: Alignment.centerLeft,
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 450),
+                        curve: Curves.easeOutCubic,
+                        width: constraints.maxWidth * activeRatio,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: AppColors.success,
+                          borderRadius: BorderRadius.circular(99),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 7),
                 Text(
-                  item.$1,
-                  textAlign: TextAlign.center,
+                  total == null || total == 0 || activeStores == null
+                      ? 'Taux d’activation indisponible'
+                      : '${(activeRatio * 100).round()}% des vendeurs avec une boutique active',
                   style: const TextStyle(
+                    fontFamily: 'Poppins',
                     fontSize: 10,
                     color: AppColors.textSecondary,
                   ),
                 ),
               ],
             ),
-          );
-        }).toList(),
+          ),
+        ],
       ),
     );
+  }
+
+  Widget _buildMetricCard({
+    required String label,
+    required int? value,
+    required IconData icon,
+    required Color color,
+    required Color tint,
+  }) {
+    return Container(
+      constraints: const BoxConstraints(minHeight: 92),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 10),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: AppColors.borderColor),
+        boxShadow: AppColors.softShadow,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 28,
+            height: 28,
+            decoration: BoxDecoration(
+              color: tint,
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: Icon(icon, size: 16, color: color),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            value?.toString() ?? '—',
+            style: const TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 18,
+              height: 1.1,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            label,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 9,
+              height: 1.25,
+              fontWeight: FontWeight.w500,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  int? _parseCount(dynamic value) {
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    return int.tryParse(value?.toString() ?? '');
   }
 
   Widget _filterDropdown({
@@ -200,12 +404,28 @@ class _AdminSellersScreenState extends State<AdminSellersScreen> {
       isExpanded: true,
       decoration: InputDecoration(
         labelText: label,
+        labelStyle: const TextStyle(
+          fontFamily: 'Poppins',
+          fontSize: 11,
+          color: AppColors.textSecondary,
+        ),
         filled: true,
         fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 12,
+        ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide.none,
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.borderColor),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.borderColor),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.4),
         ),
       ),
       items: [
@@ -222,7 +442,29 @@ class _AdminSellersScreenState extends State<AdminSellersScreen> {
   }
 
   Widget _buildList() {
-    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_loading) {
+      return const Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              width: 26,
+              height: 26,
+              child: CircularProgressIndicator(strokeWidth: 2.5),
+            ),
+            SizedBox(height: 12),
+            Text(
+              'Chargement des vendeurs…',
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 12,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     if (_error != null) {
       return _MessageState(
         message: _error!,
@@ -232,59 +474,355 @@ class _AdminSellersScreenState extends State<AdminSellersScreen> {
     }
     if (_sellers.isEmpty) {
       return const _MessageState(
-        message: 'Aucun vendeur ne correspond aux filtres.',
+        message: 'Aucun vendeur ne correspond à votre recherche.',
       );
     }
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView.separated(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        itemCount: _sellers.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 8),
+        itemCount: _sellers.length + 1,
+        separatorBuilder: (_, __) => const SizedBox(height: 10),
         itemBuilder: (context, index) {
-          final seller = _sellers[index];
-          final store = _asMap(seller['store']);
-          final kyc = _asMap(seller['kyc']);
-          return Card(
-            margin: EdgeInsets.zero,
-            color: Colors.white,
-            child: ListTile(
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 14,
-                vertical: 6,
-              ),
-              leading: CircleAvatar(
-                backgroundColor: AppColors.primarySoft,
-                child: Text(_initials(seller['name'] as String?)),
-              ),
-              title: Text(
-                store['name'] as String? ?? 'Boutique non configurée',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
-              subtitle: Padding(
-                padding: const EdgeInsets.only(top: 5),
-                child: Text(
-                  '${seller['name'] ?? 'Vendeur'} · ${seller['email'] ?? ''}\n'
-                  'Compte : ${_label(seller['account_status'])} · KYC : ${_label(kyc['status'])}',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+          if (index == 0) {
+            return Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Vendeurs et boutiques',
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
                 ),
-              ),
-              isThreeLine: true,
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.of(context)
-                  .pushNamed(
-                    AppRoutes.adminSellerDetail,
-                    arguments: {'seller_id': seller['id']},
-                  )
-                  .then((_) => _load()),
-            ),
-          );
+                Text(
+                  '${_sellers.length} affichés',
+                  style: const TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            );
+          }
+          return _buildSellerCard(_sellers[index - 1]);
         },
       ),
     );
+  }
+
+  Widget _buildSellerCard(Map<String, dynamic> seller) {
+    final store = _asMap(seller['store']);
+    final kyc = _asMap(seller['kyc']);
+    final storeName = store['name']?.toString().trim() ?? '';
+    final sellerName = seller['name']?.toString().trim() ?? '';
+    final email = seller['email']?.toString().trim() ?? '';
+    final accountStatus = seller['account_status']?.toString();
+    final kycStatus = kyc['status']?.toString();
+    final String? storeStatus = storeName.isEmpty
+        ? null
+        : store['is_suspended'] == true
+        ? 'suspended'
+        : store['is_active'] == true
+        ? 'active'
+        : 'deactivated';
+    final sellerIdentity = [
+      if (sellerName.isNotEmpty) sellerName,
+      if (email.isNotEmpty) email,
+    ].join(' · ');
+    final location = [
+      store['city']?.toString(),
+      store['country']?.toString(),
+    ].whereType<String>().where((part) => part.trim().isNotEmpty).join(', ');
+
+    return Material(
+      color: AppColors.background,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: () => Navigator.of(context)
+            .pushNamed(
+              AppRoutes.adminSellerDetail,
+              arguments: {'seller_id': seller['id']},
+            )
+            .then((_) => _load()),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: AppColors.borderColor),
+            boxShadow: AppColors.softShadow,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildStoreAvatar(store, storeName, sellerName),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                storeName.isEmpty
+                                    ? 'Boutique à configurer'
+                                    : storeName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontFamily: 'Poppins',
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                            ),
+                            if (store['is_verified'] == true) ...[
+                              const SizedBox(width: 4),
+                              const Tooltip(
+                                message: 'Boutique vérifiée',
+                                child: Icon(
+                                  Icons.verified_rounded,
+                                  size: 17,
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                            ],
+                            const SizedBox(width: 2),
+                            const Icon(
+                              Icons.chevron_right_rounded,
+                              size: 19,
+                              color: AppColors.textTertiary,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          sellerIdentity.isEmpty
+                              ? 'Coordonnées non renseignées'
+                              : sellerIdentity,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 10,
+                            height: 1.4,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(height: 9),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            _buildStatusBadge(
+                              label:
+                                  'Compte · ${_sellerStatusLabel(accountStatus)}',
+                              status: accountStatus,
+                            ),
+                            _buildStatusBadge(
+                              label: storeName.isEmpty
+                                  ? 'Boutique · À configurer'
+                                  : 'Boutique · ${_sellerStatusLabel(storeStatus)}',
+                              status: storeStatus,
+                            ),
+                            _buildStatusBadge(
+                              label: 'KYC · ${_sellerStatusLabel(kycStatus)}',
+                              status: kycStatus,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              if (location.isNotEmpty ||
+                  seller['products_count'] != null ||
+                  seller['average_rating'] != null) ...[
+                const SizedBox(height: 12),
+                Divider(height: 1, color: AppColors.borderColor),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 14,
+                  runSpacing: 7,
+                  children: [
+                    if (location.isNotEmpty)
+                      _buildSellerMeta(
+                        icon: Icons.location_on_outlined,
+                        value: location,
+                      ),
+                    if (seller['products_count'] != null)
+                      _buildSellerMeta(
+                        icon: Icons.inventory_2_outlined,
+                        value: '${seller['products_count']} produits',
+                      ),
+                    if (seller['average_rating'] != null)
+                      _buildSellerMeta(
+                        icon: Icons.star_rounded,
+                        value: _formatRating(seller['average_rating']),
+                        iconColor: AppColors.warning,
+                      ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStoreAvatar(
+    Map<String, dynamic> store,
+    String storeName,
+    String sellerName,
+  ) {
+    final logoUrl = store['logo_url']?.toString();
+    final canLoadLogo =
+        logoUrl != null &&
+        (logoUrl.startsWith('https://') || logoUrl.startsWith('http://'));
+    return Container(
+      width: 50,
+      height: 50,
+      decoration: BoxDecoration(
+        gradient: AppColors.primaryGradient,
+        borderRadius: BorderRadius.circular(15),
+      ),
+      alignment: Alignment.center,
+      child: canLoadLogo
+          ? ClipRRect(
+              borderRadius: BorderRadius.circular(15),
+              child: Image.network(
+                logoUrl,
+                width: 50,
+                height: 50,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) =>
+                    _buildAvatarInitial(storeName, sellerName),
+              ),
+            )
+          : _buildAvatarInitial(storeName, sellerName),
+    );
+  }
+
+  Widget _buildAvatarInitial(String storeName, String sellerName) {
+    return Text(
+      _initials(storeName.isNotEmpty ? storeName : sellerName),
+      style: const TextStyle(
+        fontFamily: 'Poppins',
+        fontSize: 15,
+        fontWeight: FontWeight.w700,
+        color: Colors.white,
+      ),
+    );
+  }
+
+  Widget _buildStatusBadge({required String label, String? status}) {
+    final Color foreground;
+    final Color background;
+    switch (status) {
+      case 'active':
+      case 'verified':
+        foreground = AppColors.successDark;
+        background = AppColors.successLight;
+      case 'pending':
+      case 'submitted':
+      case 'suspended':
+      case 'under_review':
+      case 'correction_requested':
+        foreground = AppColors.warningDark;
+        background = AppColors.warningLight;
+      case 'rejected':
+      case 'banned':
+        foreground = AppColors.errorDark;
+        background = AppColors.errorLight;
+      default:
+        foreground = AppColors.statusInactiveText;
+        background = AppColors.statusInactiveBg;
+    }
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontFamily: 'Poppins',
+          fontSize: 9,
+          fontWeight: FontWeight.w600,
+          color: foreground,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSellerMeta({
+    required IconData icon,
+    required String value,
+    Color iconColor = AppColors.textTertiary,
+  }) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 14, color: iconColor),
+        const SizedBox(width: 4),
+        Text(
+          value,
+          style: const TextStyle(
+            fontFamily: 'Poppins',
+            fontSize: 10,
+            color: AppColors.textSecondary,
+          ),
+        ),
+      ],
+    );
+  }
+
+  String _formatRating(dynamic value) {
+    if (value is num) return value.toStringAsFixed(1);
+    final parsed = double.tryParse(value?.toString() ?? '');
+    return parsed == null ? '$value' : parsed.toStringAsFixed(1);
+  }
+
+  String _sellerStatusLabel(String? status) {
+    switch (status) {
+      case 'active':
+        return 'Actif';
+      case 'verified':
+        return 'Vérifié';
+      case 'deactivated':
+      case 'inactive':
+        return 'Désactivé';
+      case 'suspended':
+        return 'Suspendu';
+      case 'under_review':
+        return 'En revue';
+      case 'pending':
+      case 'submitted':
+        return 'En attente';
+      case 'rejected':
+        return 'Refusé';
+      case 'banned':
+        return 'Banni';
+      case 'correction_requested':
+        return 'Correction demandée';
+      default:
+        return 'Non défini';
+    }
   }
 }
 

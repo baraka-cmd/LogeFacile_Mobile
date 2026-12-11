@@ -452,6 +452,10 @@ class SalesReport {
   String get cancelledOrdersRateFormatted =>
       '${cancelledOrdersRate.toStringAsFixed(1)}%';
 
+  /// Formatage du taux de commandes livrées
+  String get deliveredOrdersRateFormatted =>
+      '${deliveredOrdersRate.toStringAsFixed(1)}%';
+
   /// Formatage du taux de retour
   String get returnedOrdersRateFormatted =>
       '${returnedOrdersRate.toStringAsFixed(1)}%';

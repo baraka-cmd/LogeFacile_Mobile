@@ -16,9 +16,6 @@
 // IMPORTS
 // ============================================
 
-// Flutter
-import 'package:flutter/material.dart';
-
 // Entities (même feature admin)
 import '../../domain/entities/dashboard_stats.dart';
 
@@ -106,19 +103,19 @@ class DashboardStatsModel extends DashboardStats {
   ///
   /// Gère toutes les conversions de types sécurisées :
   /// - num → double/int
-  /// - List → List<Map<String, dynamic>>
-  /// - Map → Map<String, int>
+  /// - `List` → `List<Map<String, dynamic>>`
+  /// - `Map` → `Map<String, int>`
   factory DashboardStatsModel.fromJson(Map<String, dynamic> json) {
     return DashboardStatsModel(
       // Statistiques générales
-      totalRevenue: (json['total_revenue'] as num?)?.toDouble() ?? 0,
-      totalOrders: (json['total_orders'] as num?)?.toInt() ?? 0,
-      totalUsers: (json['total_users'] as num?)?.toInt() ?? 0,
-      totalProducts: (json['total_products'] as num?)?.toInt() ?? 0,
-      totalCategories: (json['total_categories'] as num?)?.toInt() ?? 0,
-      totalBrands: (json['total_brands'] as num?)?.toInt() ?? 0,
-      averageOrderValue: (json['average_order_value'] as num?)?.toDouble() ?? 0,
-      conversionRate: (json['conversion_rate'] as num?)?.toDouble() ?? 0,
+      totalRevenue: _parseDouble(json['total_revenue']),
+      totalOrders: _parseInt(json['total_orders']),
+      totalUsers: _parseInt(json['total_users']),
+      totalProducts: _parseInt(json['total_products']),
+      totalCategories: _parseInt(json['total_categories']),
+      totalBrands: _parseInt(json['total_brands']),
+      averageOrderValue: _parseDouble(json['average_order_value']),
+      conversionRate: _parseDouble(json['conversion_rate']),
 
       // Données de graphiques
       salesByDay: _parseListOfMaps(json['sales_by_day']),
@@ -134,18 +131,18 @@ class DashboardStatsModel extends DashboardStats {
       recentUsers: _parseListOfMaps(json['recent_users']),
 
       // Alertes
-      lowStockCount: (json['low_stock_count'] as num?)?.toInt() ?? 0,
+      lowStockCount: _parseInt(json['low_stock_count']),
       lowStockProducts: _parseListOfMaps(json['low_stock_products']),
-      pendingReviewsCount: (json['pending_reviews_count'] as num?)?.toInt() ?? 0,
-      pendingOrdersCount: (json['pending_orders_count'] as num?)?.toInt() ?? 0,
-      pendingPaymentsCount: (json['pending_payments_count'] as num?)?.toInt() ?? 0,
-      pendingReturnsCount: (json['pending_returns_count'] as num?)?.toInt() ?? 0,
+      pendingReviewsCount: _parseInt(json['pending_reviews_count']),
+      pendingOrdersCount: _parseInt(json['pending_orders_count']),
+      pendingPaymentsCount: _parseInt(json['pending_payments_count']),
+      pendingReturnsCount: _parseInt(json['pending_returns_count']),
 
       // Performance
-      totalVisits: (json['total_visits'] as num?)?.toInt() ?? 0,
-      totalFavorites: (json['total_favorites'] as num?)?.toInt() ?? 0,
-      totalReviews: (json['total_reviews'] as num?)?.toInt() ?? 0,
-      averageRating: (json['average_rating'] as num?)?.toDouble() ?? 0,
+      totalVisits: _parseInt(json['total_visits']),
+      totalFavorites: _parseInt(json['total_favorites']),
+      totalReviews: _parseInt(json['total_reviews']),
+      averageRating: _parseDouble(json['average_rating']),
     );
   }
 
@@ -252,11 +249,29 @@ class DashboardStatsModel extends DashboardStats {
 
     final result = <String, int>{};
     data.forEach((key, value) {
-      if (key is String && value is num) {
-        result[key] = value.toInt();
+      if (key is String) {
+        final count = _tryParseInt(value);
+        if (count != null) result[key] = count;
       }
     });
     return result;
+  }
+
+  static double _parseDouble(dynamic value) {
+    if (value is num) return value.toDouble();
+    if (value is String) return double.tryParse(value.trim()) ?? 0;
+    return 0;
+  }
+
+  static int _parseInt(dynamic value) => _tryParseInt(value) ?? 0;
+
+  static int? _tryParseInt(dynamic value) {
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    if (value is String) {
+      return num.tryParse(value.trim())?.toInt();
+    }
+    return null;
   }
 
   // ============================================
@@ -336,7 +351,8 @@ class DashboardStatsModel extends DashboardStats {
   }
 
   @override
-  int get hashCode => Object.hash(totalRevenue, totalOrders, totalUsers, totalProducts);
+  int get hashCode =>
+      Object.hash(totalRevenue, totalOrders, totalUsers, totalProducts);
 
   // ============================================
   // TOSTRING

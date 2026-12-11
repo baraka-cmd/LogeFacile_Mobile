@@ -122,22 +122,28 @@ class AdminBottomNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final navItems = _visibleNavItems(context);
     return Container(
-      height: 60,
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(25),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 10,
-            offset: const Offset(0, -2),
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
+          ),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 4,
+            offset: const Offset(0, 1),
           ),
         ],
       ),
       child: Row(
         children: navItems.asMap().entries.map((entry) {
-          final index = entry.key;
           final item = entry.value;
-          return Expanded(child: _buildNavItem(item, index));
+          return Expanded(child: _buildNavItem(item));
         }).toList(),
       ),
     );
@@ -152,6 +158,7 @@ class AdminBottomNavBar extends StatelessWidget {
       AppRoutes.adminReviews: 'admin.reviews.view',
     };
     return _navItems.where((item) {
+      if (item.route == AppRoutes.adminDashboard) return true;
       if (item.route.isEmpty) return true;
       final permission = permissions[item.route];
       return permission != null && user.permissions.contains(permission);
@@ -162,12 +169,19 @@ class AdminBottomNavBar extends StatelessWidget {
   // ÉLÉMENT D'ONGLET
   // ============================================
 
-  Widget _buildNavItem(AdminNavItem item, int index) {
-    final isActive = currentRoute == item.route;
+  Widget _buildNavItem(AdminNavItem item) {
+    final isActive = item.route.isEmpty
+        ? !_navItems.any(
+            (navItem) =>
+                navItem.route.isNotEmpty &&
+                _matchesRoute(currentRoute, navItem.route),
+          )
+        : _matchesRoute(currentRoute, item.route);
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
+        borderRadius: BorderRadius.circular(20),
         onTap: () {
           if (item.route.isNotEmpty) {
             onNavigate?.call(item.route);
@@ -176,81 +190,98 @@ class AdminBottomNavBar extends StatelessWidget {
             onNavigate?.call('');
           }
         },
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // ============================================
-            // ICÔNE AVEC BADGE POSSIBLE
-            // ============================================
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Icon(
-                  isActive ? item.activeIcon : item.icon,
-                  size: 22,
-                  color: isActive ? AppColors.primary : AppColors.textLight,
-                ),
-                // Badge notifications sur l'onglet Plus
-                if (item.route.isEmpty && notificationCount > 0)
-                  Positioned(
-                    top: -6,
-                    right: -10,
-                    child: Container(
-                      padding: const EdgeInsets.all(3),
-                      decoration: BoxDecoration(
-                        color: AppColors.error,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: AppColors.surface, width: 2),
-                      ),
-                      constraints: const BoxConstraints(
-                        minWidth: 16,
-                        minHeight: 16,
-                      ),
-                      child: Text(
-                        notificationCount > 99 ? '99+' : '$notificationCount',
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 9,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white,
+        child: Semantics(
+          button: true,
+          selected: isActive,
+          label: item.label,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              // ============================================
+              // ICÔNE AVEC BADGE POSSIBLE
+              // ============================================
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOut,
+                    width: isActive ? 48 : 40,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: isActive
+                          ? AppColors.primary.withValues(alpha: 0.1)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: Icon(
+                      isActive ? item.activeIcon : item.icon,
+                      size: 21,
+                      color: isActive
+                          ? AppColors.primary
+                          : AppColors.textSecondary,
+                    ),
+                  ),
+                  // Badge notifications sur l'onglet Plus
+                  if (item.route.isEmpty && notificationCount > 0)
+                    Positioned(
+                      top: -6,
+                      right: -10,
+                      child: Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                          color: AppColors.error,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: AppColors.background,
+                            width: 2,
+                          ),
+                        ),
+                        constraints: const BoxConstraints(
+                          minWidth: 16,
+                          minHeight: 16,
+                        ),
+                        child: Text(
+                          notificationCount > 99 ? '99+' : '$notificationCount',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 9,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-              ],
-            ),
-
-            const SizedBox(height: 4),
-
-            // ============================================
-            // LABEL
-            // ============================================
-            Text(
-              item.label,
-              style: TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: 10,
-                fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
-                color: isActive ? AppColors.primary : AppColors.textLight,
+                ],
               ),
-            ),
 
-            // ============================================
-            // INDICATEUR ACTIF (point)
-            // ============================================
-            const SizedBox(height: 3),
-            Container(
-              width: isActive ? 16 : 4,
-              height: 3,
-              decoration: BoxDecoration(
-                color: isActive ? AppColors.primary : Colors.transparent,
-                borderRadius: BorderRadius.circular(2),
+              const SizedBox(height: 2),
+
+              // ============================================
+              // LABEL
+              // ============================================
+              Text(
+                item.label,
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 9,
+                  fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
+                  color: isActive ? AppColors.primary : AppColors.textSecondary,
+                ),
               ),
-            ),
-          ],
+
+              // ============================================
+              // INDICATEUR ACTIF (point)
+              // ============================================
+            ],
+          ),
         ),
       ),
     );
   }
+
+  bool _matchesRoute(String currentRoute, String itemRoute) =>
+      currentRoute == itemRoute || currentRoute.startsWith('$itemRoute/');
 }

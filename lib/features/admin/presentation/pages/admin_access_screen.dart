@@ -96,22 +96,53 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
       child: DefaultTabController(
         length: 3,
         child: ColoredBox(
-          color: AppColors.cream,
+          color: AppColors.surfaceAlt,
           child: _loading
               ? const Center(child: CircularProgressIndicator())
               : _error != null
               ? _message(_error!, action: 'Réessayer', onPressed: _load)
               : Column(
                 children: [
-                  const TabBar(
-                    tabs: [
-                      Tab(text: 'Personnel'),
-                      Tab(text: 'Rôles personnalisés'),
-                      Tab(text: 'Affectations'),
-                    ],
-                    labelColor: AppColors.primary,
-                    unselectedLabelColor: AppColors.textSecondary,
-                    isScrollable: true,
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+                    child: _accessSummary(),
+                  ),
+                  Container(
+                    margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: AppColors.borderColor),
+                    ),
+                    child: TabBar(
+                      isScrollable: true,
+                      tabAlignment: TabAlignment.start,
+                      dividerColor: Colors.transparent,
+                      indicatorSize: TabBarIndicatorSize.tab,
+                      indicatorPadding: const EdgeInsets.all(3),
+                      indicator: BoxDecoration(
+                        color: AppColors.primarySoft,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      labelColor: AppColors.primary,
+                      unselectedLabelColor: AppColors.textSecondary,
+                      labelStyle: const TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      unselectedLabelStyle: const TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      tabs: const [
+                        Tab(text: 'Personnel'),
+                        Tab(text: 'Rôles personnalisés'),
+                        Tab(text: 'Affectations'),
+                      ],
+                    ),
                   ),
                   Expanded(
                     child: TabBarView(
@@ -129,69 +160,293 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
     );
   }
 
+  Widget _accessSummary() {
+    final progress = _permissions.isEmpty
+        ? 0.0
+        : (_selected.length / _permissions.length).clamp(0.0, 1.0).toDouble();
+
+    return Container(
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.borderColor),
+        boxShadow: AppColors.softShadow,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: AppColors.primarySoft,
+                  borderRadius: BorderRadius.circular(13),
+                ),
+                child: const Icon(
+                  Icons.admin_panel_settings_outlined,
+                  color: AppColors.primary,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 11),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Accès du personnel',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '$_assignedUsers comptes concernés',
+                      style: const TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 11,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 9,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceAlt,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  '${_selected.length}/${_permissions.length}',
+                  style: const TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: progress),
+              duration: const Duration(milliseconds: 400),
+              curve: Curves.easeOutCubic,
+              builder: (context, value, child) => LinearProgressIndicator(
+                value: value,
+                minHeight: 7,
+                backgroundColor: AppColors.surface,
+                color: AppColors.primary,
+              ),
+            ),
+          ),
+          const SizedBox(height: 7),
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Droits sélectionnés',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 10,
+                    color: AppColors.textTertiary,
+                  ),
+                ),
+              ),
+              Text(
+                '${_permissions.length} disponibles',
+                style: const TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 10,
+                  color: AppColors.textTertiary,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _staffRolePermissions(
     Map<String, List<Map<String, dynamic>>> grouped,
   ) {
     return Column(
       children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+          child: Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Permissions accessibles',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
+              Text(
+                '${_selected.length} droit${_selected.length > 1 ? 's' : ''} actif${_selected.length > 1 ? 's' : ''}',
+                style: const TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.primary,
+                ),
+              ),
+            ],
+          ),
+        ),
         Container(
-          width: double.infinity,
-          color: AppColors.warningLight,
-          padding: const EdgeInsets.all(14),
-          child: Text(
-            'Ces droits s’appliquent à l’ensemble des $_assignedUsers comptes du rôle « Personnel administratif ». Les administrateurs principaux conservent toujours tous les accès.',
-            style: const TextStyle(
-              color: AppColors.warningDark,
-              fontSize: 12,
-            ),
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+          decoration: BoxDecoration(
+            color: AppColors.primarySoft.withValues(alpha: 0.55),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.primary.withValues(alpha: 0.12)),
+          ),
+          child: const Row(
+            children: [
+              Icon(
+                Icons.info_outline_rounded,
+                size: 19,
+                color: AppColors.primary,
+              ),
+              SizedBox(width: 9),
+              Expanded(
+                child: Text(
+                  'Les administrateurs principaux conservent tous les accès.',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 10,
+                    height: 1.4,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
         Expanded(
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: grouped.entries.map((entry) {
-              return Card(
-                color: Colors.white,
-                margin: const EdgeInsets.only(bottom: 10),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 14, 14, 6),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _groupLabel(entry.key),
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                        ),
+          child: grouped.isEmpty
+              ? _message('Aucun droit configurable pour le moment.')
+              : ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                  children: grouped.entries.map((entry) {
+                    final selectedCount = entry.value
+                        .where(
+                          (permission) => _selected.contains(
+                            permission['name'] as String? ?? '',
+                          ),
+                        )
+                        .length;
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 12),
+                      padding: const EdgeInsets.fromLTRB(13, 13, 13, 8),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(17),
+                        border: Border.all(color: AppColors.borderColor),
+                        boxShadow: AppColors.softShadow,
                       ),
-                      ...entry.value.map(_permissionTile),
-                    ],
-                  ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                width: 34,
+                                height: 34,
+                                decoration: BoxDecoration(
+                                  color: AppColors.surfaceAlt,
+                                  borderRadius: BorderRadius.circular(11),
+                                ),
+                                child: Icon(
+                                  _groupIcon(entry.key),
+                                  size: 18,
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  _groupLabel(entry.key),
+                                  style: const TextStyle(
+                                    fontFamily: 'Poppins',
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                '$selectedCount/${entry.value.length}',
+                                style: const TextStyle(
+                                  fontFamily: 'Poppins',
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.textTertiary,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          ...entry.value.map(_permissionTile),
+                        ],
+                      ),
+                    );
+                  }).toList(),
                 ),
-              );
-            }).toList(),
-          ),
         ),
         SafeArea(
           top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-            child: SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                onPressed: _saving ? null : _save,
-                icon: _saving
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
-                    : const Icon(Icons.save_outlined),
-                label: const Text('Enregistrer les droits'),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              border: Border(
+                top: BorderSide(color: AppColors.borderColor.withValues(alpha: 0.8)),
+              ),
+            ),
+            child: FilledButton.icon(
+              onPressed: _saving ? null : _save,
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+              icon: _saving
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : const Icon(Icons.save_outlined),
+              label: Text(
+                _saving
+                    ? 'Enregistrement...'
+                    : 'Enregistrer les droits',
               ),
             ),
           ),
@@ -207,19 +462,49 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
           child: Row(
             children: [
-              const Expanded(
-                child: Text(
-                  'Les rôles personnalisés regroupent les permissions attribuées à des membres précis du personnel.',
-                  style: TextStyle(fontSize: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Rôles sur mesure',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      '${customRoles.length} rôle${customRoles.length > 1 ? 's' : ''} créé${customRoles.length > 1 ? 's' : ''}',
+                      style: const TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 11,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              IconButton(
-                tooltip: 'Créer un rôle',
+              FilledButton.tonalIcon(
                 onPressed: () => _editRole(),
-                icon: const Icon(Icons.add_circle_outline),
+                icon: const Icon(Icons.add_rounded, size: 18),
+                label: const Text('Créer'),
+                style: FilledButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  textStyle: const TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
             ],
           ),
@@ -228,35 +513,10 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
           child: customRoles.isEmpty
               ? _message('Aucun rôle personnalisé pour le moment.')
               : ListView.builder(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.fromLTRB(16, 2, 16, 20),
                   itemCount: customRoles.length,
                   itemBuilder: (context, index) {
-                    final role = customRoles[index];
-                    final permissions = (role['permissions'] as List? ?? const [])
-                        .whereType<Map>()
-                        .length;
-                    return Card(
-                      color: Colors.white,
-                      child: ListTile(
-                        title: Text(role['display_name'] as String? ?? ''),
-                        subtitle: Text(
-                          '$permissions permission(s) · '
-                          '${role['assigned_users_count'] ?? 0} membre(s)'
-                          '${role['is_active'] == true ? '' : ' · inactif'}',
-                        ),
-                        leading: const Icon(Icons.admin_panel_settings_outlined),
-                        trailing: PopupMenuButton<String>(
-                          onSelected: (action) {
-                            if (action == 'edit') _editRole(role);
-                            if (action == 'delete') _deleteRole(role);
-                          },
-                          itemBuilder: (context) => const [
-                            PopupMenuItem(value: 'edit', child: Text('Modifier')),
-                            PopupMenuItem(value: 'delete', child: Text('Supprimer')),
-                          ],
-                        ),
-                      ),
-                    );
+                    return _customRoleCard(customRoles[index]);
                   },
                 ),
         ),
@@ -264,24 +524,235 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
     );
   }
 
+  Widget _customRoleCard(Map<String, dynamic> role) {
+    final permissions = (role['permissions'] as List? ?? const [])
+        .whereType<Map>()
+        .length;
+    final assignedUsers = role['assigned_users_count']?.toString() ?? '0';
+    final isActive = role['is_active'] == true;
+    final description = role['description'] as String? ?? '';
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(color: AppColors.borderColor),
+        boxShadow: AppColors.softShadow,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: AppColors.primarySoft,
+                  borderRadius: BorderRadius.circular(13),
+                ),
+                child: const Icon(
+                  Icons.shield_outlined,
+                  color: AppColors.primary,
+                  size: 21,
+                ),
+              ),
+              const SizedBox(width: 11),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        role['display_name'] as String? ?? 'Rôle sans nom',
+                        style: const TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      if (description.trim().isNotEmpty) ...[
+                        const SizedBox(height: 3),
+                        Text(
+                          description,
+                          style: const TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 10,
+                            color: AppColors.textSecondary,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              PopupMenuButton<String>(
+                tooltip: 'Actions sur le rôle',
+                onSelected: (action) {
+                  if (action == 'edit') _editRole(role);
+                  if (action == 'delete') _deleteRole(role);
+                },
+                icon: const Icon(
+                  Icons.more_horiz_rounded,
+                  color: AppColors.textSecondary,
+                ),
+                itemBuilder: (context) => const [
+                  PopupMenuItem(value: 'edit', child: Text('Modifier')),
+                  PopupMenuItem(value: 'delete', child: Text('Supprimer')),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 7,
+            runSpacing: 7,
+            children: [
+              _accessTag(
+                icon: Icons.key_outlined,
+                label:
+                    '$permissions droit${permissions > 1 ? 's' : ''}',
+                color: AppColors.primary,
+                background: AppColors.primarySoft,
+              ),
+              _accessTag(
+                icon: Icons.people_outline_rounded,
+                label:
+                    '$assignedUsers membre${assignedUsers == '1' ? '' : 's'}',
+                color: AppColors.infoDark,
+                background: AppColors.infoLight,
+              ),
+              _accessTag(
+                icon: isActive
+                    ? Icons.check_circle_outline_rounded
+                    : Icons.pause_circle_outline_rounded,
+                label: isActive ? 'Actif' : 'Inactif',
+                color: isActive
+                    ? AppColors.successDark
+                    : AppColors.textSecondary,
+                background: isActive
+                    ? AppColors.successLight
+                    : AppColors.surface,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _accessTag({
+    required IconData icon,
+    required String label,
+    required Color color,
+    required Color background,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: color),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _staffAssignmentsTab() {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.all(16),
-          child: TextField(
-            controller: _staffSearchController,
-            textInputAction: TextInputAction.search,
-            onSubmitted: (_) => _searchStaff(),
-            decoration: InputDecoration(
-              hintText: 'Rechercher le personnel',
-              prefixIcon: const Icon(Icons.search),
-              suffixIcon: IconButton(
-                onPressed: _searchStaff,
-                icon: const Icon(Icons.arrow_forward),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Membres du personnel',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    '${_staff.length} chargé${_staff.length == 1 ? '' : 's'}',
+                    style: const TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 10,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.textTertiary,
+                    ),
+                  ),
+                ],
               ),
-              border: const OutlineInputBorder(),
-            ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: _staffSearchController,
+                textInputAction: TextInputAction.search,
+                onSubmitted: (_) => _searchStaff(),
+                style: const TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 12,
+                  color: AppColors.textPrimary,
+                ),
+                decoration: InputDecoration(
+                  hintText: 'Rechercher par nom ou e-mail',
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  suffixIcon: IconButton(
+                    tooltip: 'Rechercher',
+                    onPressed: _searchStaff,
+                    icon: const Icon(Icons.arrow_forward_rounded),
+                  ),
+                  filled: true,
+                  fillColor: Colors.white,
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 13),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(color: AppColors.borderColor),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(color: AppColors.borderColor),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(
+                      color: AppColors.primary,
+                      width: 1.4,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
         Expanded(
@@ -290,14 +761,26 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
               : _staff.isEmpty
               ? _message('Aucun membre du personnel administratif.')
               : ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(16, 2, 16, 20),
                   itemCount: _staff.length + (_staffHasMore ? 1 : 0),
                   itemBuilder: (context, index) {
                     if (index == _staff.length) {
-                      return TextButton(
-                        onPressed: _staffLoading
-                            ? null
-                            : () => _searchStaff(loadMore: true),
-                        child: const Text('Charger plus de personnel'),
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 4, bottom: 12),
+                        child: OutlinedButton.icon(
+                          onPressed: _staffLoading
+                              ? null
+                              : () => _searchStaff(loadMore: true),
+                          icon: const Icon(Icons.expand_more_rounded),
+                          label: const Text('Charger plus de personnel'),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size.fromHeight(46),
+                            side: const BorderSide(
+                              color: AppColors.borderColor,
+                            ),
+                            foregroundColor: AppColors.textSecondary,
+                          ),
+                        ),
                       );
                     }
                     final staff = _staff[index];
@@ -305,18 +788,102 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
                         .whereType<Map>()
                         .map((role) => role['display_name'] as String? ?? '')
                         .where((name) => name.isNotEmpty)
-                        .join(', ');
-                    return ListTile(
-                      title: Text(staff['name'] as String? ?? ''),
-                      subtitle: Text(
-                        '${staff['email'] ?? ''}'
-                        '${roles.isEmpty ? '' : '\n$roles'}',
+                        .toList();
+                    final name = staff['name'] as String? ?? 'Personnel';
+                    final email =
+                        staff['email'] as String? ?? 'Adresse e-mail non renseignée';
+
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.all(13),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: AppColors.borderColor),
+                        boxShadow: AppColors.softShadow,
                       ),
-                      isThreeLine: roles.isNotEmpty,
-                      trailing: IconButton(
-                        tooltip: 'Gérer les rôles',
-                        onPressed: () => _assignRoles(staff),
-                        icon: const Icon(Icons.manage_accounts_outlined),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              CircleAvatar(
+                                radius: 21,
+                                backgroundColor: AppColors.primarySoft,
+                                child: Text(
+                                  _initials(name),
+                                  style: const TextStyle(
+                                    fontFamily: 'Poppins',
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.primary,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      name,
+                                      style: const TextStyle(
+                                        fontFamily: 'Poppins',
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.textPrimary,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      email,
+                                      style: const TextStyle(
+                                        fontFamily: 'Poppins',
+                                        fontSize: 10,
+                                        color: AppColors.textSecondary,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              IconButton.filledTonal(
+                                tooltip: 'Gérer les rôles',
+                                onPressed: () => _assignRoles(staff),
+                                icon: const Icon(
+                                  Icons.manage_accounts_outlined,
+                                  size: 19,
+                                ),
+                                style: IconButton.styleFrom(
+                                  foregroundColor: AppColors.primary,
+                                  backgroundColor: AppColors.primarySoft,
+                                  fixedSize: const Size(40, 40),
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (roles.isNotEmpty) ...[
+                            const SizedBox(height: 10),
+                            Wrap(
+                              spacing: 7,
+                              runSpacing: 7,
+                              children: roles
+                                  .map(
+                                    (role) => _accessTag(
+                                      icon: Icons.badge_outlined,
+                                      label: role,
+                                      color: AppColors.infoDark,
+                                      background: AppColors.infoLight,
+                                    ),
+                                  )
+                                  .toList(),
+                            ),
+                          ],
+                        ],
                       ),
                     );
                   },
@@ -328,24 +895,57 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
 
   Widget _permissionTile(Map<String, dynamic> permission) {
     final name = permission['name'] as String? ?? '';
-    return CheckboxListTile(
-      value: _selected.contains(name),
-      contentPadding: EdgeInsets.zero,
-      controlAffinity: ListTileControlAffinity.leading,
-      title: Text(
-        permission['display_name'] as String? ?? name,
-        style: const TextStyle(fontSize: 13),
+    final isSelected = _selected.contains(name);
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOut,
+      margin: const EdgeInsets.only(bottom: 6),
+      decoration: BoxDecoration(
+        color: isSelected
+            ? AppColors.primarySoft.withValues(alpha: 0.4)
+            : AppColors.surfaceAlt,
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(
+          color: isSelected
+              ? AppColors.primary.withValues(alpha: 0.25)
+              : AppColors.borderColor.withValues(alpha: 0.7),
+        ),
       ),
-      subtitle: Text(name, style: const TextStyle(fontSize: 10)),
-      onChanged: (selected) {
-        setState(() {
-          if (selected == true) {
-            _selected.add(name);
-          } else {
-            _selected.remove(name);
-          }
-        });
-      },
+      child: CheckboxListTile(
+        value: isSelected,
+        dense: true,
+        visualDensity: const VisualDensity(vertical: -1),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        controlAffinity: ListTileControlAffinity.leading,
+        activeColor: AppColors.primary,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+        title: Text(
+          permission['display_name'] as String? ?? name,
+          style: const TextStyle(
+            fontFamily: 'Poppins',
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        subtitle: Text(
+          name,
+          style: const TextStyle(
+            fontFamily: 'Poppins',
+            fontSize: 9,
+            color: AppColors.textTertiary,
+          ),
+        ),
+        onChanged: (selected) {
+          setState(() {
+            if (selected == true) {
+              _selected.add(name);
+            } else {
+              _selected.remove(name);
+            }
+          });
+        },
+      ),
     );
   }
 
@@ -360,8 +960,74 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
       case 'audit':
         return 'Journal administratif';
       default:
+        if (group == 'other') return 'Autres permissions';
         return group;
     }
+  }
+
+  IconData _groupIcon(String group) {
+    switch (group) {
+      case 'sellers':
+        return Icons.storefront_outlined;
+      case 'kyc':
+        return Icons.verified_user_outlined;
+      case 'users':
+        return Icons.people_outline_rounded;
+      case 'audit':
+        return Icons.fact_check_outlined;
+      default:
+        return Icons.tune_rounded;
+    }
+  }
+
+  String _initials(String name) {
+    final parts = name.trim().split(RegExp(r'\s+')).where((part) => part.isNotEmpty);
+    final values = parts.take(2).map((part) => part[0].toUpperCase()).join();
+    return values.isEmpty ? '?' : values;
+  }
+
+  Widget _message(String message, {String? action, VoidCallback? onPressed}) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 68,
+              height: 68,
+              decoration: BoxDecoration(
+                color: AppColors.primarySoft,
+                borderRadius: BorderRadius.circular(22),
+              ),
+              child: const Icon(
+                Icons.admin_panel_settings_outlined,
+                size: 31,
+                color: AppColors.primary,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 13,
+                height: 1.5,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            if (action != null) ...[
+              const SizedBox(height: 12),
+              FilledButton.tonal(
+                onPressed: onPressed,
+                child: Text(action),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> _searchStaff({bool loadMore = false}) async {
@@ -660,21 +1326,4 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
     }
   }
 
-  Widget _message(String message, {String? action, VoidCallback? onPressed}) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(message, textAlign: TextAlign.center),
-            if (action != null) ...[
-              const SizedBox(height: 12),
-              TextButton(onPressed: onPressed, child: Text(action)),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
 }

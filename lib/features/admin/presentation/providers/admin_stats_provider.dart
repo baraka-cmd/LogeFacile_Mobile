@@ -32,13 +32,7 @@ import '../../data/repositories/admin_stats_repository_impl.dart';
 // ============================================
 
 /// États possibles du provider statistiques
-enum AdminStatsStatus {
-  initial,
-  loading,
-  loaded,
-  generating,
-  error,
-}
+enum AdminStatsStatus { initial, loading, loaded, generating, error }
 
 // ============================================
 // CLASSE PRINCIPALE
@@ -66,6 +60,8 @@ class AdminStatsProvider extends ChangeNotifier {
   SalesReport? _currentReport;
   String? _errorMessage;
   SalesReportPeriod _selectedPeriod = SalesReportPeriod.last30Days;
+  DateTime? _customStartDate;
+  DateTime? _customEndDate;
 
   // Données de graphiques
   List<Map<String, dynamic>> _revenueByDay = [];
@@ -87,7 +83,7 @@ class AdminStatsProvider extends ChangeNotifier {
   // ============================================
 
   AdminStatsProvider({AdminStatsRepository? repository})
-      : _repository = repository ?? AdminStatsRepositoryImpl();
+    : _repository = repository ?? AdminStatsRepositoryImpl();
 
   // ============================================
   // GETTERS
@@ -103,18 +99,24 @@ class AdminStatsProvider extends ChangeNotifier {
   bool get hasError => _status == AdminStatsStatus.error;
 
   // Données de graphiques
-  List<Map<String, dynamic>> get revenueByDay => List.unmodifiable(_revenueByDay);
-  List<Map<String, dynamic>> get revenueByWeek => List.unmodifiable(_revenueByWeek);
-  List<Map<String, dynamic>> get revenueByMonth => List.unmodifiable(_revenueByMonth);
-  List<Map<String, dynamic>> get ordersByHour => List.unmodifiable(_ordersByHour);
-  List<Map<String, dynamic>> get ordersByDayOfWeek => List.unmodifiable(_ordersByDayOfWeek);
+  List<Map<String, dynamic>> get revenueByDay =>
+      List.unmodifiable(_revenueByDay);
+  List<Map<String, dynamic>> get revenueByWeek =>
+      List.unmodifiable(_revenueByWeek);
+  List<Map<String, dynamic>> get revenueByMonth =>
+      List.unmodifiable(_revenueByMonth);
+  List<Map<String, dynamic>> get ordersByHour =>
+      List.unmodifiable(_ordersByHour);
+  List<Map<String, dynamic>> get ordersByDayOfWeek =>
+      List.unmodifiable(_ordersByDayOfWeek);
 
   // Analyses
   Map<String, int> get ordersByStatus => Map.unmodifiable(_ordersByStatus);
   Map<String, int> get paymentsByMethod => Map.unmodifiable(_paymentsByMethod);
   Map<String, int> get paymentsByStatus => Map.unmodifiable(_paymentsByStatus);
   List<Map<String, dynamic>> get topProducts => List.unmodifiable(_topProducts);
-  List<Map<String, dynamic>> get topCategories => List.unmodifiable(_topCategories);
+  List<Map<String, dynamic>> get topCategories =>
+      List.unmodifiable(_topCategories);
   List<Map<String, dynamic>> get topBrands => List.unmodifiable(_topBrands);
 
   // ============================================
@@ -187,6 +189,9 @@ class AdminStatsProvider extends ChangeNotifier {
     required DateTime startDate,
     required DateTime endDate,
   }) async {
+    _selectedPeriod = SalesReportPeriod.custom;
+    _customStartDate = startDate;
+    _customEndDate = endDate;
     _status = AdminStatsStatus.generating;
     _errorMessage = null;
     notifyListeners();
@@ -198,6 +203,8 @@ class AdminStatsProvider extends ChangeNotifier {
       );
       _currentReport = report;
       _status = AdminStatsStatus.loaded;
+      await _loadGraphData();
+      await _loadAnalysisData();
     } catch (e) {
       _errorMessage = e.toString();
       _status = AdminStatsStatus.error;
@@ -296,10 +303,14 @@ class AdminStatsProvider extends ChangeNotifier {
       case SalesReportPeriod.lastYear:
         return _repository.getLastYearReport();
       case SalesReportPeriod.custom:
-        final now = DateTime.now();
+        final startDate = _customStartDate;
+        final endDate = _customEndDate;
+        if (startDate == null || endDate == null) {
+          throw StateError('La période personnalisée n’a pas été définie.');
+        }
         return _repository.generateReport(
-          startDate: now.subtract(const Duration(days: 30)),
-          endDate: now,
+          startDate: startDate,
+          endDate: endDate,
         );
     }
   }
@@ -340,6 +351,8 @@ class AdminStatsProvider extends ChangeNotifier {
     _currentReport = null;
     _errorMessage = null;
     _selectedPeriod = SalesReportPeriod.last30Days;
+    _customStartDate = null;
+    _customEndDate = null;
     _revenueByDay = [];
     _revenueByWeek = [];
     _revenueByMonth = [];

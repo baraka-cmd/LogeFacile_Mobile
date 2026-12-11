@@ -125,6 +125,19 @@ class _AdminSalesChartState extends State<AdminSalesChart>
     super.dispose();
   }
 
+  @override
+  void didUpdateWidget(covariant AdminSalesChart oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.data != widget.data) {
+      _selectedIndex = null;
+      if (widget.animate) {
+        _controller.forward(from: 0);
+      } else {
+        _controller.value = 1;
+      }
+    }
+  }
+
   // ============================================
   // GETTERS
   // ============================================
@@ -139,7 +152,10 @@ class _AdminSalesChartState extends State<AdminSalesChart>
 
   /// Valeur totale
   double get _totalValue {
-    return widget.data.fold(0.0, (sum, d) => sum + ((d['value'] as num?)?.toDouble() ?? 0));
+    return widget.data.fold(
+      0.0,
+      (sum, d) => sum + ((d['value'] as num?)?.toDouble() ?? 0),
+    );
   }
 
   // ============================================
@@ -149,10 +165,12 @@ class _AdminSalesChartState extends State<AdminSalesChart>
   @override
   Widget build(BuildContext context) {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.borderColor),
         boxShadow: AppColors.cardShadow,
       ),
       child: Column(
@@ -163,7 +181,7 @@ class _AdminSalesChartState extends State<AdminSalesChart>
           // ============================================
           _buildHeader(),
 
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
 
           // ============================================
           // GRAPHIQUE
@@ -172,7 +190,17 @@ class _AdminSalesChartState extends State<AdminSalesChart>
             height: widget.height,
             child: widget.data.isEmpty
                 ? _buildEmptyState()
-                : _buildChart(),
+                : Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      CustomPaint(
+                        painter: _ChartGridPainter(
+                          color: AppColors.borderColor.withValues(alpha: 0.65),
+                        ),
+                      ),
+                      _buildChart(),
+                    ],
+                  ),
           ),
 
           const SizedBox(height: 12),
@@ -194,32 +222,44 @@ class _AdminSalesChartState extends State<AdminSalesChart>
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          widget.title,
-          style: const TextStyle(
-            fontFamily: 'Poppins',
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
+        Expanded(
+          child: Text(
+            widget.title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
+            ),
           ),
         ),
-        if (widget.periodLabel != null)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceAlt,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Text(
-              widget.periodLabel!,
-              style: const TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-                color: AppColors.textTertiary,
+        if (widget.periodLabel != null) ...[
+          const SizedBox(width: 8),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 112),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceAlt,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                widget.periodLabel!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 11,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.textSecondary,
+                ),
               ),
             ),
           ),
+        ],
       ],
     );
   }
@@ -265,7 +305,9 @@ class _AdminSalesChartState extends State<AdminSalesChart>
     required int index,
     required bool isSelected,
   }) {
-    final barHeight = _maxValue > 0 ? (value / _maxValue) * (widget.height - 40) : 0.0;
+    final barHeight = _maxValue > 0
+        ? (value / _maxValue) * (widget.height - 64)
+        : 0.0;
     final animatedHeight = barHeight * _animation.value;
 
     return GestureDetector(
@@ -292,14 +334,21 @@ class _AdminSalesChartState extends State<AdminSalesChart>
             height: math.max(animatedHeight, 4),
             decoration: BoxDecoration(
               color: isSelected ? AppColors.warning : widget.barColor,
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(6),
               gradient: isSelected
                   ? AppColors.primaryGradient
-                  : null,
+                  : LinearGradient(
+                      colors: [
+                        widget.barColor.withValues(alpha: 0.62),
+                        widget.barColor,
+                      ],
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                    ),
               boxShadow: isSelected
                   ? [
                       BoxShadow(
-                        color: AppColors.warning.withOpacity(0.3),
+                        color: AppColors.warning.withValues(alpha: 0.3),
                         blurRadius: 8,
                         offset: const Offset(0, 2),
                       ),
@@ -319,7 +368,9 @@ class _AdminSalesChartState extends State<AdminSalesChart>
               fontFamily: 'Poppins',
               fontSize: 10,
               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-              color: isSelected ? AppColors.textPrimary : AppColors.textLight,
+              color: isSelected
+                  ? AppColors.textPrimary
+                  : AppColors.textSecondary,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -358,11 +409,7 @@ class _AdminSalesChartState extends State<AdminSalesChart>
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: const [
-          Icon(
-            Icons.bar_chart,
-            size: 48,
-            color: AppColors.textLight,
-          ),
+          Icon(Icons.bar_chart, size: 48, color: AppColors.textLight),
           SizedBox(height: 12),
           Text(
             'Aucune donnée disponible',
@@ -384,10 +431,10 @@ class _AdminSalesChartState extends State<AdminSalesChart>
 
   Widget _buildLegend() {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         // Indicateur de couleur
         Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
             Container(
               width: 10,
@@ -409,14 +456,19 @@ class _AdminSalesChartState extends State<AdminSalesChart>
             ),
           ],
         ),
-        // Total
-        Text(
-          'Total: ${_formatValue(_totalValue)}',
-          style: const TextStyle(
-            fontFamily: 'Poppins',
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: AppColors.primary,
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            'Total : ${_formatValue(_totalValue)}',
+            textAlign: TextAlign.end,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: AppColors.primary,
+            ),
           ),
         ),
       ],
@@ -437,4 +489,25 @@ class _AdminSalesChartState extends State<AdminSalesChart>
     }
     return '${value.toStringAsFixed(0)} FCFA';
   }
+}
+
+class _ChartGridPainter extends CustomPainter {
+  const _ChartGridPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1;
+    for (var index = 1; index <= 3; index++) {
+      final y = size.height * index / 4;
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ChartGridPainter oldDelegate) =>
+      oldDelegate.color != color;
 }

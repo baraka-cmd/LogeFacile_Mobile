@@ -120,13 +120,15 @@ class AdminScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surfaceAlt,
 
       // ============================================
       // APP BAR (dans SafeArea pour respecter la barre de statut)
       // ============================================
       appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(60),
+        preferredSize: Size.fromHeight(
+          MediaQuery.paddingOf(context).top + AdminAppBar.toolbarHeight,
+        ),
         child: SafeArea(
           bottom: false,
           child: AdminAppBar(
@@ -165,11 +167,7 @@ class AdminScaffold extends StatelessWidget {
       // ============================================
       // CONTENU
       // ============================================
-      body: SafeArea(
-        top: false,
-        bottom: false,
-        child: child,
-      ),
+      body: SafeArea(top: false, bottom: false, child: child),
 
       // ============================================
       // FAB (optionnel)

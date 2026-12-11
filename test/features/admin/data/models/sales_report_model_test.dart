@@ -17,4 +17,13 @@ void main() {
     expect(report.toCsv(), contains('Taux de conversion,Non mesuré'));
     expect(report.copyWith(currency: 'EUR').currency, 'EUR');
   });
+
+  test('formats delivered order rate used by the sales report screen', () {
+    final report = SalesReportModel.fromJson({
+      'total_orders': 4,
+      'delivered_orders': 3,
+    });
+
+    expect(report.deliveredOrdersRateFormatted, '75.0%');
+  });
 }

@@ -8,9 +8,12 @@ import '../../data/models/admin_notification_campaign_model.dart';
 import '../../data/sources/admin_notification_campaign_api.dart';
 import '../../domain/entities/admin_notification_campaign.dart';
 import '../widgets/admin_scaffold.dart';
+import '../widgets/admin_stat_card.dart';
 
 class AdminNotificationCampaignsScreen extends StatefulWidget {
-  const AdminNotificationCampaignsScreen({super.key});
+  const AdminNotificationCampaignsScreen({super.key, this.api});
+
+  final AdminNotificationCampaignApi? api;
 
   @override
   State<AdminNotificationCampaignsScreen> createState() =>
@@ -19,15 +22,25 @@ class AdminNotificationCampaignsScreen extends StatefulWidget {
 
 class _AdminNotificationCampaignsScreenState
     extends State<AdminNotificationCampaignsScreen> {
-  final _api = AdminNotificationCampaignApi();
+  late final AdminNotificationCampaignApi _api =
+      widget.api ?? AdminNotificationCampaignApi();
+  final _searchController = TextEditingController();
   List<AdminNotificationCampaignModel> _campaigns = [];
   bool _loading = true;
   String? _error;
+  String _query = '';
+  String _selectedStatus = 'all';
 
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -70,19 +83,54 @@ class _AdminNotificationCampaignsScreenState
 
   Widget _buildBody() {
     if (_loading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(
+        child: CircularProgressIndicator(color: AppColors.primary),
+      );
     }
     if (_error != null) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(_error!, textAlign: TextAlign.center),
-              const SizedBox(height: 12),
-              OutlinedButton(onPressed: _load, child: const Text('Réessayer')),
-            ],
+          padding: const EdgeInsets.all(20),
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 480),
+            padding: const EdgeInsets.all(24),
+            decoration: _cardDecoration(),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.cloud_off_outlined,
+                  size: 36,
+                  color: AppColors.error,
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'Chargement impossible',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 16,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  _error!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontFamily: 'Poppins',
+                    color: AppColors.textSecondary,
+                    fontSize: 12,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                FilledButton.icon(
+                  onPressed: _load,
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Réessayer'),
+                ),
+              ],
+            ),
           ),
         ),
       );
@@ -90,49 +138,563 @@ class _AdminNotificationCampaignsScreenState
 
     return RefreshIndicator(
       onRefresh: _load,
-      child: ListView(
-        padding: const EdgeInsets.all(16),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final columns = constraints.maxWidth >= 900 ? 4 : 2;
+          final statWidth =
+              (constraints.maxWidth - 12 * (columns - 1)) / columns;
+          final campaignWidth = constraints.maxWidth >= 1000
+              ? (constraints.maxWidth - 16) / 2
+              : constraints.maxWidth;
+          final campaigns = _filteredCampaigns;
+
+          return SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildIntro(),
+                const SizedBox(height: 16),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  children: [
+                    SizedBox(
+                      width: statWidth,
+                      child: AdminStatCard(
+                        label: 'Campagnes chargées',
+                        value: '${_campaigns.length}',
+                        icon: Icons.campaign_outlined,
+                        iconBackgroundColor: AppColors.primarySoft,
+                        iconColor: AppColors.primary,
+                        variationLabel: 'dans cette liste',
+                      ),
+                    ),
+                    SizedBox(
+                      width: statWidth,
+                      child: AdminStatCard(
+                        label: 'Brouillons',
+                        value: '${_countByStatus('draft')}',
+                        icon: Icons.edit_note_rounded,
+                        iconBackgroundColor: AppColors.warningLight,
+                        iconColor: AppColors.warningDark,
+                        variationLabel: 'à préparer',
+                        onTap: () => _selectStatus('draft'),
+                      ),
+                    ),
+                    SizedBox(
+                      width: statWidth,
+                      child: AdminStatCard(
+                        label: 'Destinataires cumulés',
+                        value:
+                            '${_campaigns.fold<int>(0, (sum, item) => sum + item.totalRecipients)}',
+                        icon: Icons.groups_outlined,
+                        iconBackgroundColor: const Color(0xFFEDE9FE),
+                        iconColor: const Color(0xFF6D28D9),
+                        variationLabel: 'sur les campagnes chargées',
+                      ),
+                    ),
+                    SizedBox(
+                      width: statWidth,
+                      child: AdminStatCard(
+                        label: 'Notifications envoyées',
+                        value:
+                            '${_campaigns.fold<int>(0, (sum, item) => sum + item.sentCount)}',
+                        icon: Icons.mark_email_read_outlined,
+                        iconBackgroundColor: AppColors.successLight,
+                        iconColor: AppColors.successDark,
+                        variationLabel: 'envois confirmés',
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                _buildStatusChart(),
+                const SizedBox(height: 22),
+                _buildCampaignList(campaigns, campaignWidth),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildIntro() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [AppColors.primaryDark, Color(0xFF2563EB)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: AppColors.elevatedShadow,
+      ),
+      child: Stack(
         children: [
-          Card(
-            color: AppColors.surface,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
+          Positioned(
+            right: -14,
+            top: -19,
+            child: Icon(
+              Icons.notifications_active_outlined,
+              size: 112,
+              color: Colors.white.withValues(alpha: 0.08),
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: const Text(
+                  'COMMUNICATION',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    color: Colors.white,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 1,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Vos campagnes, en un coup d’œil',
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  color: Colors.white,
+                  fontSize: 19,
+                  fontWeight: FontWeight.w700,
+                  height: 1.3,
+                ),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                'Préparez vos messages et suivez leur diffusion dans l’application.',
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  color: Colors.white.withValues(alpha: 0.84),
+                  fontSize: 12,
+                  height: 1.5,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.info_outline,
+                      color: Colors.white,
+                      size: 15,
+                    ),
+                    const SizedBox(width: 7),
+                    Expanded(
+                      child: Text(
+                        'L’envoi est limité aux notifications dans l’application. Push, e-mail et SMS ne sont pas activés.',
+                        style: TextStyle(
+                          fontFamily: 'Poppins',
+                          color: Colors.white.withValues(alpha: 0.88),
+                          fontSize: 10,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+              FilledButton.icon(
+                onPressed: _createDraft,
+                style: FilledButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: AppColors.primaryDark,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 11,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                icon: const Icon(Icons.add, size: 18),
+                label: const Text(
+                  'Nouveau brouillon',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatusChart() {
+    const statuses = [
+      'draft',
+      'scheduled',
+      'processing',
+      'sent',
+      'partial',
+      'failed',
+      'cancelled',
+    ];
+    final counts = statuses
+        .map((status) => (status, _countByStatus(status)))
+        .where((entry) => entry.$2 > 0)
+        .toList();
+    final maxCount = counts.isEmpty
+        ? 0
+        : counts.map((entry) => entry.$2).reduce((a, b) => a > b ? a : b);
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: _cardDecoration(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: AppColors.primarySoft,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.bar_chart_rounded,
+                  color: AppColors.primary,
+                  size: 21,
+                ),
+              ),
+              const SizedBox(width: 11),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Répartition des campagnes',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        color: AppColors.textPrimary,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      'Nombre de campagnes par statut',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        color: AppColors.textTertiary,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Text(
+                '${_campaigns.length}',
+                style: const TextStyle(
+                  fontFamily: 'Poppins',
+                  color: AppColors.primary,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          if (counts.isEmpty)
+            const Text(
+              'Aucune donnée à représenter pour le moment.',
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                color: AppColors.textSecondary,
+                fontSize: 12,
+              ),
+            )
+          else
+            ...counts.map((entry) {
+              final status = entry.$1;
+              final count = entry.$2;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 88,
+                      child: Text(
+                        _statusLabel(status),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: 'Poppins',
+                          color: AppColors.textSecondary,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TweenAnimationBuilder<double>(
+                        tween: Tween(begin: 0, end: count / maxCount),
+                        duration: const Duration(milliseconds: 550),
+                        curve: Curves.easeOutCubic,
+                        builder: (context, value, child) => ClipRRect(
+                          borderRadius: BorderRadius.circular(20),
+                          child: LinearProgressIndicator(
+                            value: value,
+                            minHeight: 8,
+                            backgroundColor: AppColors.surface,
+                            valueColor: AlwaysStoppedAnimation(
+                              _statusColor(status),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    SizedBox(
+                      width: 24,
+                      child: Text(
+                        '$count',
+                        textAlign: TextAlign.end,
+                        style: const TextStyle(
+                          fontFamily: 'Poppins',
+                          color: AppColors.textPrimary,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCampaignList(
+    List<AdminNotificationCampaignModel> campaigns,
+    double campaignWidth,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Créer une campagne',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-                  ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Le public est résolu côté serveur. Les notifications push, e-mail et SMS ne sont pas activées sur cette installation.',
+                  Text(
+                    'Historique des campagnes',
                     style: TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textSecondary,
+                      fontFamily: 'Poppins',
+                      color: AppColors.textPrimary,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      onPressed: _createDraft,
-                      icon: const Icon(Icons.add),
-                      label: const Text('Nouveau brouillon'),
+                  SizedBox(height: 3),
+                  Text(
+                    'Retrouvez vos brouillons et vos envois',
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      color: AppColors.textSecondary,
+                      fontSize: 11,
                     ),
                   ),
                 ],
               ),
             ),
+            Text(
+              '${campaigns.length} résultat${campaigns.length == 1 ? '' : 's'}',
+              style: const TextStyle(
+                fontFamily: 'Poppins',
+                color: AppColors.textTertiary,
+                fontSize: 11,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        TextField(
+          controller: _searchController,
+          onChanged: (value) => setState(() => _query = value),
+          style: const TextStyle(
+            fontFamily: 'Poppins',
+            color: AppColors.textPrimary,
+            fontSize: 13,
           ),
-          const SizedBox(height: 16),
-          if (_campaigns.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 40),
-              child: Center(child: Text('Aucune campagne enregistrée.')),
-            )
-          else
-            ..._campaigns.map(_campaignCard),
+          decoration: InputDecoration(
+            hintText: 'Rechercher une campagne',
+            hintStyle: const TextStyle(
+              fontFamily: 'Poppins',
+              color: AppColors.textTertiary,
+              fontSize: 12,
+            ),
+            prefixIcon: const Icon(Icons.search, color: AppColors.textTertiary),
+            suffixIcon: _query.isEmpty
+                ? null
+                : IconButton(
+                    tooltip: 'Effacer la recherche',
+                    onPressed: () {
+                      _searchController.clear();
+                      setState(() => _query = '');
+                    },
+                    icon: const Icon(Icons.close, size: 18),
+                  ),
+            filled: true,
+            fillColor: AppColors.background,
+            contentPadding: const EdgeInsets.symmetric(vertical: 14),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(color: AppColors.borderColor),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(color: AppColors.borderColor),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(
+                color: AppColors.primary,
+                width: 1.4,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 11),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            _buildFilterChip('Toutes', 'all'),
+            _buildFilterChip('Brouillons', 'draft'),
+            _buildFilterChip('Programmées', 'scheduled'),
+            _buildFilterChip('Envoyées', 'sent'),
+            _buildFilterChip('Échecs', 'failed'),
+          ],
+        ),
+        const SizedBox(height: 16),
+        if (campaigns.isEmpty)
+          _buildEmptyState()
+        else
+          Wrap(
+            spacing: 16,
+            runSpacing: 16,
+            children: campaigns
+                .map(
+                  (campaign) => SizedBox(
+                    width: campaignWidth,
+                    child: _campaignCard(campaign),
+                  ),
+                )
+                .toList(),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildFilterChip(String label, String status) {
+    final selected = _selectedStatus == status;
+    return FilterChip(
+      label: Text(label),
+      selected: selected,
+      onSelected: (_) => _selectStatus(status),
+      showCheckmark: false,
+      labelStyle: TextStyle(
+        fontFamily: 'Poppins',
+        fontSize: 11,
+        fontWeight: FontWeight.w600,
+        color: selected ? Colors.white : AppColors.textSecondary,
+      ),
+      backgroundColor: AppColors.background,
+      selectedColor: AppColors.primary,
+      side: BorderSide(
+        color: selected ? AppColors.primary : AppColors.borderColor,
+      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    final hasFilters = _query.trim().isNotEmpty || _selectedStatus != 'all';
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
+      decoration: _cardDecoration(),
+      child: Column(
+        children: [
+          Icon(
+            hasFilters ? Icons.search_off_rounded : Icons.campaign_outlined,
+            size: 38,
+            color: AppColors.textTertiary,
+          ),
+          const SizedBox(height: 9),
+          Text(
+            hasFilters ? 'Aucune campagne trouvée' : 'Aucune campagne',
+            style: const TextStyle(
+              fontFamily: 'Poppins',
+              color: AppColors.textPrimary,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            hasFilters
+                ? 'Essayez un autre mot-clé ou un autre statut.'
+                : 'Créez un brouillon pour préparer votre premier message.',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontFamily: 'Poppins',
+              color: AppColors.textSecondary,
+              fontSize: 11,
+            ),
+          ),
+          if (hasFilters)
+            TextButton(
+              onPressed: () {
+                _searchController.clear();
+                setState(() {
+                  _query = '';
+                  _selectedStatus = 'all';
+                });
+              },
+              child: const Text('Effacer les filtres'),
+            ),
         ],
       ),
     );
@@ -146,106 +708,301 @@ class _AdminNotificationCampaignsScreenState
     final canSend = canBroadcast && campaign.status == 'draft';
     final canCancel =
         campaign.status == 'draft' || campaign.status == 'scheduled';
-    return Card(
-      color: AppColors.surface,
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
+    final progress = campaign.totalRecipients == 0
+        ? 0.0
+        : (campaign.sentCount / campaign.totalRecipients)
+              .clamp(0.0, 1.0)
+              .toDouble();
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: _cardDecoration(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: AppColors.primarySoft,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.notifications_none_rounded,
+                  color: AppColors.primary,
+                  size: 21,
+                ),
+              ),
+              const SizedBox(width: 11),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 2),
                   child: Text(
                     campaign.title,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontFamily: 'Poppins',
+                      color: AppColors.textPrimary,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      height: 1.35,
+                    ),
                   ),
                 ),
-                const SizedBox(width: 8),
-                _statusBadge(campaign.status),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Text(
-              campaign.body,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 13,
-                color: AppColors.textSecondary,
               ),
+              const SizedBox(width: 8),
+              _statusBadge(campaign.status),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            campaign.body,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 12,
+              height: 1.5,
+              color: AppColors.textSecondary,
             ),
-            const SizedBox(height: 8),
-            Text(
-              '${_audienceLabel(campaign.audience)} · ${campaign.sentCount}/${campaign.totalRecipients} envoyées · ${campaign.failedCount} échecs'
-              '${campaign.scheduledAt == null ? '' : ' · ${_formatDate(campaign.scheduledAt!)}'}',
-              style: const TextStyle(
-                fontSize: 11,
-                color: AppColors.textTertiary,
+          ),
+          const SizedBox(height: 13),
+          Wrap(
+            spacing: 7,
+            runSpacing: 7,
+            children: [
+              _infoChip(
+                icon: Icons.groups_outlined,
+                label: _audienceLabel(campaign.audience),
               ),
-            ),
-            if (canSend || canCancel)
-              Padding(
-                padding: const EdgeInsets.only(top: 10),
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  children: [
-                    if (canSend)
-                      TextButton.icon(
-                        onPressed: () => _send(campaign.id),
-                        icon: const Icon(Icons.send_outlined, size: 18),
-                        label: const Text('Envoyer'),
-                      ),
-                    if (canSend)
-                      TextButton.icon(
-                        onPressed: () => _schedule(campaign.id),
-                        icon: const Icon(Icons.schedule, size: 18),
-                        label: const Text('Programmer'),
-                      ),
-                    if (canCancel)
-                      TextButton.icon(
-                        onPressed: () => _cancel(campaign.id),
-                        icon: const Icon(Icons.cancel_outlined, size: 18),
-                        label: const Text('Annuler'),
-                      ),
-                  ],
+              ...campaign.channels.map(
+                (channel) => _infoChip(
+                  icon: Icons.notifications_active_outlined,
+                  label: _channelLabel(channel),
                 ),
               ),
+            ],
+          ),
+          if (campaign.totalRecipients > 0 || campaign.failedCount > 0) ...[
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Progression de diffusion',
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      color: AppColors.textSecondary,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                Text(
+                  '${campaign.sentCount}/${campaign.totalRecipients} envoyées',
+                  style: const TextStyle(
+                    fontFamily: 'Poppins',
+                    color: AppColors.textPrimary,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 7),
+            TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: progress),
+              duration: const Duration(milliseconds: 500),
+              curve: Curves.easeOutCubic,
+              builder: (context, value, child) => ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: LinearProgressIndicator(
+                  value: value,
+                  minHeight: 7,
+                  backgroundColor: AppColors.surface,
+                  valueColor: AlwaysStoppedAnimation(
+                    campaign.failedCount > 0
+                        ? AppColors.warning
+                        : AppColors.success,
+                  ),
+                ),
+              ),
+            ),
+            if (campaign.failedCount > 0) ...[
+              const SizedBox(height: 5),
+              Text(
+                '${campaign.failedCount} échec${campaign.failedCount == 1 ? '' : 's'}',
+                style: const TextStyle(
+                  fontFamily: 'Poppins',
+                  color: AppColors.error,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
           ],
-        ),
+          if (campaign.scheduledAt != null) ...[
+            const SizedBox(height: 11),
+            Row(
+              children: [
+                const Icon(
+                  Icons.schedule_outlined,
+                  size: 15,
+                  color: AppColors.info,
+                ),
+                const SizedBox(width: 5),
+                Text(
+                  'Programmée le ${_formatDate(campaign.scheduledAt!)}',
+                  style: const TextStyle(
+                    fontFamily: 'Poppins',
+                    color: AppColors.infoDark,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ],
+          if (canSend || canCancel)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Column(
+                children: [
+                  const Divider(height: 1, color: AppColors.borderColor),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      if (canSend)
+                        FilledButton.tonalIcon(
+                          onPressed: () => _send(campaign.id),
+                          icon: const Icon(Icons.send_outlined, size: 17),
+                          label: const Text('Envoyer'),
+                        ),
+                      if (canSend)
+                        OutlinedButton.icon(
+                          onPressed: () => _schedule(campaign.id),
+                          icon: const Icon(Icons.schedule, size: 17),
+                          label: const Text('Programmer'),
+                        ),
+                      if (canCancel)
+                        TextButton.icon(
+                          onPressed: () => _cancel(campaign.id),
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppColors.error,
+                          ),
+                          icon: const Icon(Icons.cancel_outlined, size: 17),
+                          label: const Text('Annuler'),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _infoChip({required IconData icon, required String label}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceAlt,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: AppColors.borderColor),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: AppColors.textSecondary),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: const TextStyle(
+              fontFamily: 'Poppins',
+              color: AppColors.textSecondary,
+              fontSize: 10,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
       ),
     );
   }
 
   Widget _statusBadge(String status) {
-    final isDone = status == 'sent';
-    final isFailed = status == 'failed' || status == 'cancelled';
-    final color = isDone
-        ? AppColors.success
-        : isFailed
-        ? AppColors.error
-        : AppColors.warning;
-    return DecoratedBox(
+    final color = _statusColor(status);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(20),
+        color: color.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(999),
       ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-        child: Text(
-          _statusLabel(status),
-          style: TextStyle(
-            color: color,
-            fontSize: 10,
-            fontWeight: FontWeight.w600,
-          ),
+      child: Text(
+        _statusLabel(status),
+        style: TextStyle(
+          fontFamily: 'Poppins',
+          color: color,
+          fontSize: 10,
+          fontWeight: FontWeight.w600,
         ),
       ),
     );
   }
+
+  BoxDecoration _cardDecoration() {
+    return BoxDecoration(
+      color: AppColors.background,
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: AppColors.borderColor),
+      boxShadow: AppColors.cardShadow,
+    );
+  }
+
+  List<AdminNotificationCampaignModel> get _filteredCampaigns {
+    final query = _query.trim().toLowerCase();
+    return _campaigns
+        .where((campaign) {
+          final matchesStatus =
+              _selectedStatus == 'all' || campaign.status == _selectedStatus;
+          final matchesQuery =
+              query.isEmpty ||
+              campaign.title.toLowerCase().contains(query) ||
+              campaign.body.toLowerCase().contains(query);
+          return matchesStatus && matchesQuery;
+        })
+        .toList(growable: false);
+  }
+
+  int _countByStatus(String status) =>
+      _campaigns.where((campaign) => campaign.status == status).length;
+
+  void _selectStatus(String status) {
+    setState(() => _selectedStatus = status);
+  }
+
+  Color _statusColor(String status) => switch (status) {
+    'sent' => AppColors.successDark,
+    'failed' => AppColors.errorDark,
+    'partial' => AppColors.warningDark,
+    'cancelled' => AppColors.statusInactiveText,
+    'scheduled' || 'processing' => AppColors.infoDark,
+    _ => AppColors.textSecondary,
+  };
+
+  String _channelLabel(String channel) => switch (channel) {
+    'in_app' => 'Dans l’application',
+    'push' => 'Push',
+    'email' => 'E-mail',
+    'sms' => 'SMS',
+    _ => channel.replaceAll('_', ' '),
+  };
 
   Future<void> _createDraft() async {
     final formKey = GlobalKey<FormState>();

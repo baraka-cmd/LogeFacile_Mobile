@@ -11,12 +11,14 @@
 
 // Flutter
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 // Core
 import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../domain/entities/sales_report.dart';
 
 // Providers (même feature admin)
 import '../providers/admin_stats_provider.dart';
@@ -26,6 +28,7 @@ import '../widgets/admin_scaffold.dart';
 import '../widgets/admin_loading_state.dart';
 import '../widgets/admin_error_state.dart';
 import '../widgets/admin_stat_card.dart';
+import '../widgets/admin_revenue_chart.dart';
 
 // ============================================
 // PAGE PRINCIPALE
@@ -100,10 +103,7 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
         if (provider.isLoading || provider.isGenerating) {
           return const SingleChildScrollView(
             padding: EdgeInsets.all(16),
-            child: AdminLoadingState(
-              type: AdminLoadingType.list,
-              itemCount: 5,
-            ),
+            child: AdminLoadingState(type: AdminLoadingType.list, itemCount: 5),
           );
         }
 
@@ -126,7 +126,7 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
           color: AppColors.primary,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -135,42 +135,42 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
                 // ============================================
                 _buildPeriodSelector(provider, canExport),
 
-                const SizedBox(height: 16),
+                const SizedBox(height: 20),
 
                 // ============================================
                 // CARTES DE RÉSUMÉ (GRILLE 2x2 MOBILE)
                 // ============================================
                 _buildSummaryCards(provider),
 
-                const SizedBox(height: 16),
+                const SizedBox(height: 20),
 
                 // ============================================
                 // GRAPHIQUE DES REVENUS (PLEINE LARGEUR)
                 // ============================================
                 _buildRevenueChart(provider),
 
-                const SizedBox(height: 16),
+                const SizedBox(height: 20),
 
                 // ============================================
                 // COMMANDES PAR STATUT (PLEINE LARGEUR)
                 // ============================================
                 _buildOrdersByStatus(provider),
 
-                const SizedBox(height: 16),
+                const SizedBox(height: 20),
 
                 // ============================================
                 // TOP PRODUITS (PLEINE LARGEUR)
                 // ============================================
                 _buildTopProducts(provider),
 
-                const SizedBox(height: 16),
+                const SizedBox(height: 20),
 
                 // ============================================
                 // TOP CATÉGORIES (PLEINE LARGEUR)
                 // ============================================
                 _buildTopCategories(provider),
 
-                const SizedBox(height: 16),
+                const SizedBox(height: 20),
 
                 // ============================================
                 // PAIEMENTS (PLEINE LARGEUR)
@@ -188,10 +188,7 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
   // SÉLECTEUR DE PÉRIODE (SCROLLABLE)
   // ============================================
 
-  Widget _buildPeriodSelector(
-    AdminStatsProvider provider,
-    bool canExport,
-  ) {
+  Widget _buildPeriodSelector(AdminStatsProvider provider, bool canExport) {
     final periods = [
       {'label': "Aujourd'hui", 'period': 'today'},
       {'label': '7 jours', 'period': 'last_7_days'},
@@ -201,11 +198,11 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
     ];
 
     return SizedBox(
-      height: 40,
+      height: 42,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: periods.length + (canExport ? 1 : 0),
-        separatorBuilder: (_, __) => const SizedBox(width: 6),
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
           if (canExport && index == periods.length) {
             // Bouton Export à la fin
@@ -216,8 +213,8 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
           final isSelected = provider.selectedPeriod.code == p['period'];
 
           return Material(
-            color: isSelected ? AppColors.primary : AppColors.surface,
-            borderRadius: BorderRadius.circular(20),
+            color: Colors.transparent,
+            borderRadius: BorderRadius.circular(14),
             child: InkWell(
               onTap: () {
                 // Changer la période selon le chip cliqué
@@ -240,18 +237,32 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
                     break;
                 }
               },
-  
-              borderRadius: BorderRadius.circular(20),
-              child: Container(
+
+              borderRadius: BorderRadius.circular(14),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? AppColors.primary.withValues(alpha: 0.1)
+                      : AppColors.background,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: isSelected
+                        ? AppColors.primary.withValues(alpha: 0.28)
+                        : AppColors.borderColor,
+                  ),
+                ),
                 child: Text(
                   p['label'] as String,
                   style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: isSelected ? Colors.white : AppColors.textTertiary,
+                    color: isSelected
+                        ? AppColors.primary
+                        : AppColors.textSecondary,
                   ),
                 ),
               ),
@@ -279,9 +290,16 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
           value: 'csv',
           child: Row(
             children: [
-              Icon(Icons.table_chart_outlined, size: 16, color: AppColors.textTertiary),
+              Icon(
+                Icons.table_chart_outlined,
+                size: 16,
+                color: AppColors.textTertiary,
+              ),
               SizedBox(width: 6),
-              Text('CSV', style: TextStyle(fontFamily: 'Poppins', fontSize: 12)),
+              Text(
+                'CSV',
+                style: TextStyle(fontFamily: 'Poppins', fontSize: 12),
+              ),
             ],
           ),
         ),
@@ -291,7 +309,10 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
             children: [
               Icon(Icons.code, size: 16, color: AppColors.textTertiary),
               SizedBox(width: 6),
-              Text('JSON', style: TextStyle(fontFamily: 'Poppins', fontSize: 12)),
+              Text(
+                'JSON',
+                style: TextStyle(fontFamily: 'Poppins', fontSize: 12),
+              ),
             ],
           ),
         ),
@@ -335,7 +356,7 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
       crossAxisCount: 2,
       mainAxisSpacing: 10,
       crossAxisSpacing: 10,
-      childAspectRatio: 1.1,
+      childAspectRatio: 0.98,
       children: [
         AdminStatCard(
           label: 'Revenu Total',
@@ -343,6 +364,9 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
           icon: Icons.payments_outlined,
           iconBackgroundColor: AppColors.successLight,
           iconColor: AppColors.success,
+          variation: report.revenueChange,
+          isPositiveVariation: report.revenueChange >= 0,
+          variationLabel: report.comparisonType.displayName,
         ),
         AdminStatCard(
           label: 'Commandes',
@@ -350,6 +374,9 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
           icon: Icons.receipt_long_outlined,
           iconBackgroundColor: AppColors.infoLight,
           iconColor: AppColors.info,
+          variation: report.ordersChange,
+          isPositiveVariation: report.ordersChange >= 0,
+          variationLabel: report.comparisonType.displayName,
         ),
         AdminStatCard(
           label: 'Clients',
@@ -357,6 +384,9 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
           icon: Icons.people_outline,
           iconBackgroundColor: AppColors.warningLight,
           iconColor: AppColors.warning,
+          variation: report.customersChange,
+          isPositiveVariation: report.customersChange >= 0,
+          variationLabel: report.comparisonType.displayName,
         ),
         AdminStatCard(
           label: 'Panier Moyen',
@@ -364,6 +394,9 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
           icon: Icons.shopping_cart_outlined,
           iconBackgroundColor: const Color(0xFFF3E8FF),
           iconColor: const Color(0xFF8B5CF6),
+          variation: report.averageOrderChange,
+          isPositiveVariation: report.averageOrderChange >= 0,
+          variationLabel: report.comparisonType.displayName,
         ),
       ],
     );
@@ -374,13 +407,15 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
   // ============================================
 
   Widget _buildRevenueChart(AdminStatsProvider provider) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: AppColors.cardShadow,
-      ),
+    final report = provider.currentReport!;
+    final isYearly =
+        provider.selectedPeriod == SalesReportPeriod.thisYear ||
+        provider.selectedPeriod == SalesReportPeriod.lastYear;
+    final revenueData = isYearly
+        ? provider.revenueByMonth
+        : provider.revenueByDay;
+
+    return _buildSectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -391,19 +426,27 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
                 'Revenus',
                 style: TextStyle(
                   fontFamily: 'Poppins',
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
                   color: AppColors.textPrimary,
                 ),
               ),
-              Flexible(
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.primarySoft,
+                  borderRadius: BorderRadius.circular(10),
+                ),
                 child: Text(
                   provider.currentReport?.periodName ?? '',
                   style: const TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 10,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.textTertiary,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primary,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -411,39 +454,79 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          Container(
-            height: 160,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: AppColors.surfaceAlt,
-              borderRadius: BorderRadius.circular(8),
+          const SizedBox(height: 16),
+          Text(
+            report.totalRevenueFormatted,
+            style: const TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+              height: 1.2,
             ),
-            child: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(
-                    Icons.bar_chart,
-                    size: 40,
-                    color: AppColors.textLight,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    '${provider.revenueByDay.length} jours de données',
-                    style: const TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.textTertiary,
-                    ),
-                  ),
-                ],
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Chiffre d’affaires sur la période',
+            style: TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 11,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 18),
+          AdminRevenueChart(
+            data: revenueData,
+            labelKey: isYearly ? 'month' : 'date',
+            currency: report.currency,
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Container(
+                width: 8,
+                height: 8,
+                decoration: const BoxDecoration(
+                  color: AppColors.primary,
+                  shape: BoxShape.circle,
+                ),
               ),
-            ),
+              const SizedBox(width: 7),
+              const Text(
+                'Revenus',
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 10,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                '${revenueData.length} ${isYearly ? 'mois' : 'jours'}',
+                style: const TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 10,
+                  color: AppColors.textTertiary,
+                ),
+              ),
+            ],
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildSectionCard({required Widget child}) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.borderColor),
+        boxShadow: AppColors.cardShadow,
+      ),
+      child: child,
     );
   }
 
@@ -452,13 +535,7 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
   // ============================================
 
   Widget _buildOrdersByStatus(AdminStatsProvider provider) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: AppColors.cardShadow,
-      ),
+    return _buildSectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -466,8 +543,8 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
             'Commandes par statut',
             style: TextStyle(
               fontFamily: 'Poppins',
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
             ),
           ),
@@ -508,7 +585,7 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
     final percentage = total > 0 ? (count / total) * 100 : 0.0;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(vertical: 7),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -520,9 +597,9 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
                   label,
                   style: const TextStyle(
                     fontFamily: 'Poppins',
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.textSecondary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -542,18 +619,18 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
           ),
           const SizedBox(height: 4),
           Container(
-            height: 5,
+            height: 6,
             decoration: BoxDecoration(
               color: AppColors.surfaceAlt,
-              borderRadius: BorderRadius.circular(2.5),
+              borderRadius: BorderRadius.circular(3),
             ),
             child: FractionallySizedBox(
               alignment: Alignment.centerLeft,
-              widthFactor: percentage / 100,
+              widthFactor: (percentage / 100).clamp(0, 1).toDouble(),
               child: Container(
                 decoration: BoxDecoration(
-                  color: AppColors.info,
-                  borderRadius: BorderRadius.circular(2.5),
+                  gradient: AppColors.primaryGradient,
+                  borderRadius: BorderRadius.circular(3),
                 ),
               ),
             ),
@@ -568,13 +645,7 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
   // ============================================
 
   Widget _buildTopProducts(AdminStatsProvider provider) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: AppColors.cardShadow,
-      ),
+    return _buildSectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -582,8 +653,8 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
             'Top Produits',
             style: TextStyle(
               fontFamily: 'Poppins',
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
             ),
           ),
@@ -604,41 +675,46 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
             )
           else
             ...provider.topProducts.take(5).map((product) {
+              final rawRevenue = product['revenue'];
+              final currency = provider.currentReport?.currency ?? 'FCFA';
+              final revenue = rawRevenue is num
+                  ? '${NumberFormat.decimalPattern('fr_FR').format(rawRevenue)} $currency'
+                  : '${rawRevenue ?? 0} $currency';
               return Padding(
-                padding: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.symmetric(vertical: 9),
                 child: Row(
                   children: [
                     Container(
-                      width: 28,
-                      height: 28,
+                      width: 36,
+                      height: 36,
                       decoration: BoxDecoration(
-                        color: AppColors.surfaceAlt,
-                        borderRadius: BorderRadius.circular(6),
+                        color: AppColors.primarySoft,
+                        borderRadius: BorderRadius.circular(12),
                       ),
                       child: const Icon(
                         Icons.inventory_2_outlined,
-                        size: 14,
-                        color: AppColors.textTertiary,
+                        size: 17,
+                        color: AppColors.primary,
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         product['name'] ?? 'Produit',
                         style: const TextStyle(
                           fontFamily: 'Poppins',
                           fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.textSecondary,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 8),
                     Flexible(
                       child: Text(
-                        '${product['revenue'] ?? 0} FCFA',
+                        revenue,
                         style: const TextStyle(
                           fontFamily: 'Poppins',
                           fontSize: 10,
@@ -663,13 +739,7 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
   // ============================================
 
   Widget _buildTopCategories(AdminStatsProvider provider) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: AppColors.cardShadow,
-      ),
+    return _buildSectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -677,8 +747,8 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
             'Top Catégories',
             style: TextStyle(
               fontFamily: 'Poppins',
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
             ),
           ),
@@ -700,37 +770,37 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
           else
             ...provider.topCategories.take(5).map((category) {
               return Padding(
-                padding: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.symmetric(vertical: 9),
                 child: Row(
                   children: [
                     Container(
-                      width: 28,
-                      height: 28,
+                      width: 36,
+                      height: 36,
                       decoration: BoxDecoration(
                         color: AppColors.infoLight,
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(12),
                       ),
                       child: const Icon(
                         Icons.category_outlined,
-                        size: 14,
+                        size: 17,
                         color: AppColors.info,
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         category['name'] ?? 'Catégorie',
                         style: const TextStyle(
                           fontFamily: 'Poppins',
                           fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.textSecondary,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 8),
                     Text(
                       '${category['orders'] ?? 0} cmd',
                       style: const TextStyle(
@@ -754,13 +824,7 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
   // ============================================
 
   Widget _buildPaymentsSection(AdminStatsProvider provider) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: AppColors.cardShadow,
-      ),
+    return _buildSectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -768,8 +832,8 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
             'Méthodes de paiement',
             style: TextStyle(
               fontFamily: 'Poppins',
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
             ),
           ),
@@ -789,42 +853,61 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
               ),
             )
           else
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: provider.paymentsByMethod.entries.map((entry) {
-                return Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceAlt,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        '${entry.value}',
-                        style: const TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
-                        ),
+            ...provider.paymentsByMethod.entries.take(5).map((entry) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: AppColors.successLight,
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      Text(
+                      child: const Icon(
+                        Icons.account_balance_wallet_outlined,
+                        size: 17,
+                        color: AppColors.success,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
                         entry.key,
                         style: const TextStyle(
                           fontFamily: 'Poppins',
-                          fontSize: 10,
-                          fontWeight: FontWeight.w400,
-                          color: AppColors.textTertiary,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.successLight,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        '${entry.value}',
+                        style: const TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.successDark,
                         ),
                       ),
-                    ],
-                  ),
-                );
-              }).toList(),
-            ),
+                    ),
+                  ],
+                ),
+              );
+            }),
         ],
       ),
     );

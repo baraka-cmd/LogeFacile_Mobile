@@ -132,14 +132,14 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       builder: (context, provider, child) {
         if (provider.isLoading) {
           return const SingleChildScrollView(
-            padding: EdgeInsets.all(16),
+            padding: EdgeInsets.all(20),
             child: AdminLoadingState(type: AdminLoadingType.list, itemCount: 6),
           );
         }
 
         if (provider.hasError) {
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(20),
             child: AdminErrorState(
               message: provider.errorMessage ?? 'Erreur inconnue',
               onRetry: _loadUsers,
@@ -150,41 +150,98 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
         return Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
               child: TextField(
                 controller: _searchController,
                 textInputAction: TextInputAction.search,
                 onSubmitted: provider.search,
+                style: const TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 13,
+                  color: AppColors.textPrimary,
+                ),
+                cursorColor: AppColors.primary,
                 decoration: InputDecoration(
                   hintText: 'Rechercher nom, email ou téléphone',
-                  prefixIcon: const Icon(Icons.search),
+                  hintStyle: const TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 12,
+                    color: AppColors.textTertiary,
+                  ),
+                  prefixIcon: const Icon(
+                    Icons.search_rounded,
+                    color: AppColors.primary,
+                  ),
                   suffixIcon: IconButton(
                     onPressed: () => provider.search(_searchController.text),
-                    icon: const Icon(Icons.arrow_forward),
+                    tooltip: 'Rechercher',
+                    icon: const Icon(
+                      Icons.arrow_forward_rounded,
+                      color: AppColors.primary,
+                    ),
                   ),
                   filled: true,
                   fillColor: Colors.white,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 16),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none,
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: const BorderSide(color: AppColors.borderColor),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: const BorderSide(color: AppColors.borderColor),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: const BorderSide(
+                      color: AppColors.primary,
+                      width: 1.4,
+                    ),
                   ),
                 ),
               ),
             ),
 
-            // Stats rapides
+            // Vue d'ensemble et répartition des rôles.
             _buildCompactStats(provider),
 
-            const SizedBox(height: 6),
-
-            // Filtres par rôle
-            _buildRoleFilters(provider),
-
-            const SizedBox(height: 4),
-
-            _buildStatusFilters(provider),
-
-            const SizedBox(height: 6),
+            Padding(
+              padding: const EdgeInsets.only(top: 2, bottom: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 20),
+                    child: Text(
+                      'Rôle',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  _buildRoleFilters(provider),
+                  const SizedBox(height: 8),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 20),
+                    child: Text(
+                      'Statut du compte',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  _buildStatusFilters(provider),
+                ],
+              ),
+            ),
 
             // Liste des utilisateurs
             Expanded(
@@ -198,7 +255,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                       onRefresh: _loadUsers,
                       color: AppColors.primary,
                       child: ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
+                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 104),
                         physics: const AlwaysScrollableScrollPhysics(),
                         itemCount:
                             provider.users.length + (provider.hasMore ? 1 : 0),
@@ -224,32 +281,114 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
   // ============================================
 
   Widget _buildCompactStats(AdminUserProvider provider) {
+    final metrics = <({String label, int value, Color color})>[
+      (
+        label: 'Admins',
+        value:
+            (provider.roleCounts['admin'] ?? 0) +
+            (provider.roleCounts['admin_staff'] ?? 0),
+        color: const Color(0xFF8B5CF6),
+      ),
+      (
+        label: 'Vendeurs',
+        value: provider.roleCounts['seller'] ?? 0,
+        color: AppColors.warning,
+      ),
+      (
+        label: 'Livreurs',
+        value: provider.roleCounts['delivery_driver'] ?? 0,
+        color: AppColors.info,
+      ),
+      (
+        label: 'Clients',
+        value: provider.roleCounts['client'] ?? 0,
+        color: AppColors.success,
+      ),
+    ];
+    final roleTotal = metrics.fold<int>(
+      0,
+      (total, metric) => total + metric.value,
+    );
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      color: AppColors.surface,
-      child: Row(
+      margin: const EdgeInsets.fromLTRB(20, 0, 20, 14),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.borderColor),
+        boxShadow: AppColors.cardShadow,
+      ),
+      child: Column(
         children: [
-          _buildCompactStat(
-            label: 'Total',
-            value: provider.totalUsers,
-            color: AppColors.info,
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Effectifs par rôle',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.primarySoft,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  '${provider.totalUsers} utilisateurs',
+                  style: const TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ),
+            ],
           ),
-          _buildCompactStat(
-            label: 'Admins',
-            value:
-                (provider.roleCounts['admin'] ?? 0) +
-                (provider.roleCounts['admin_staff'] ?? 0),
-            color: const Color(0xFF8B5CF6),
+          const SizedBox(height: 16),
+          Row(
+            children: metrics
+                .map(
+                  (metric) => _buildCompactStat(
+                    label: metric.label,
+                    value: metric.value,
+                    color: metric.color,
+                  ),
+                )
+                .toList(),
           ),
-          _buildCompactStat(
-            label: 'Vendeurs',
-            value: provider.roleCounts['seller'] ?? 0,
-            color: AppColors.warning,
-          ),
-          _buildCompactStat(
-            label: 'Clients',
-            value: provider.roleCounts['client'] ?? 0,
-            color: AppColors.success,
+          const SizedBox(height: 14),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(5),
+            child: SizedBox(
+              height: 8,
+              child: roleTotal == 0
+                  ? const ColoredBox(color: AppColors.surfaceAlt)
+                  : Row(
+                      children: metrics
+                          .where((metric) => metric.value > 0)
+                          .map(
+                            (metric) => Expanded(
+                              flex: metric.value,
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 320),
+                                color: metric.color,
+                              ),
+                            ),
+                          )
+                          .toList(),
+                    ),
+            ),
           ),
         ],
       ),
@@ -273,16 +412,30 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
               color: color,
             ),
           ),
-          Text(
-            label,
-            style: const TextStyle(
-              fontFamily: 'Poppins',
-              fontSize: 9,
-              fontWeight: FontWeight.w400,
-              color: AppColors.textTertiary,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          const SizedBox(height: 3),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 6,
+                height: 6,
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+              ),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  label,
+                  style: const TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 9,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.textSecondary,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -299,43 +452,45 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       {'label': 'Admins', 'role': AdminUserRole.admin},
       {'label': 'Personnel', 'role': AdminUserRole.adminStaff},
       {'label': 'Vendeurs', 'role': AdminUserRole.seller},
+      {'label': 'Livreurs', 'role': AdminUserRole.deliveryDriver},
       {'label': 'Clients', 'role': AdminUserRole.client},
     ];
 
     return SizedBox(
-      height: 38,
+      height: 40,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 20),
         itemCount: roles.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 6),
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
           final role = roles[index];
           final roleValue = role['role'] as AdminUserRole?;
           final isSelected = provider.filterRole == roleValue;
 
-          return Material(
-            color: isSelected ? AppColors.primary : AppColors.surfaceAlt,
-            borderRadius: BorderRadius.circular(20),
-            child: InkWell(
-              onTap: () {
-                provider.filterByRole(roleValue);
-              },
-              borderRadius: BorderRadius.circular(20),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                alignment: Alignment.center,
-                child: Text(
-                  role['label'] as String,
-                  style: TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: isSelected ? Colors.white : AppColors.textTertiary,
-                  ),
-                ),
-              ),
+          return ChoiceChip(
+            label: Text(role['label'] as String),
+            selected: isSelected,
+            showCheckmark: false,
+            onSelected: (_) => provider.filterByRole(roleValue),
+            selectedColor: AppColors.primary.withValues(alpha: 0.1),
+            backgroundColor: AppColors.background,
+            side: BorderSide(
+              color: isSelected
+                  ? AppColors.primary.withValues(alpha: 0.3)
+                  : AppColors.borderColor,
             ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(13),
+            ),
+            labelStyle: TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: isSelected ? AppColors.primary : AppColors.textSecondary,
+            ),
+            visualDensity: VisualDensity.compact,
+            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
           );
         },
       ),
@@ -354,17 +509,35 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       height: 36,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 20),
         itemCount: statuses.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 6),
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
           final status = statuses[index].$2;
           final selected = provider.filterStatus == status;
           return ChoiceChip(
             label: Text(statuses[index].$1),
             selected: selected,
+            showCheckmark: false,
             onSelected: (_) => provider.filterByStatus(status),
+            selectedColor: AppColors.primary.withValues(alpha: 0.1),
+            backgroundColor: AppColors.background,
+            side: BorderSide(
+              color: selected
+                  ? AppColors.primary.withValues(alpha: 0.3)
+                  : AppColors.borderColor,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(13),
+            ),
+            labelStyle: TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: selected ? AppColors.primary : AppColors.textSecondary,
+            ),
             visualDensity: VisualDensity.compact,
+            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
           );
         },
       ),
@@ -380,131 +553,185 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
     final canBan =
         authUser != null &&
         (authUser.isAdmin || authUser.permissions.contains('admin.users.ban'));
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: AppColors.cardShadow,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // LIGNE 1 : Avatar + Nom + Email
-          Row(
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => _navigateToDetail(user),
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.background,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppColors.borderColor),
+            boxShadow: AppColors.cardShadow,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildAvatar(user),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      user.fullName,
-                      style: const TextStyle(
-                        fontFamily: 'Poppins',
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+              Row(
+                children: [
+                  _buildAvatar(user),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                user.fullName,
+                                style: const TextStyle(
+                                  fontFamily: 'Poppins',
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textPrimary,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            if (user.isVerified)
+                              const Tooltip(
+                                message: 'Adresse e-mail vérifiée',
+                                child: Padding(
+                                  padding: EdgeInsets.only(left: 5),
+                                  child: Icon(
+                                    Icons.verified_rounded,
+                                    size: 16,
+                                    color: AppColors.success,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.mail_outline_rounded,
+                              size: 13,
+                              color: AppColors.textTertiary,
+                            ),
+                            const SizedBox(width: 5),
+                            Expanded(
+                              child: Text(
+                                user.email,
+                                style: const TextStyle(
+                                  fontFamily: 'Poppins',
+                                  fontSize: 11,
+                                  color: AppColors.textSecondary,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (user.phone?.isNotEmpty == true) ...[
+                          const SizedBox(height: 4),
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.phone_outlined,
+                                size: 13,
+                                color: AppColors.textTertiary,
+                              ),
+                              const SizedBox(width: 5),
+                              Expanded(
+                                child: Text(
+                                  user.phone!,
+                                  style: const TextStyle(
+                                    fontFamily: 'Poppins',
+                                    fontSize: 11,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ],
                     ),
-                    Text(
-                      user.email,
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 14),
+
+              Wrap(
+                spacing: 7,
+                runSpacing: 7,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  _buildRoleBadge(user.roles),
+                  _buildStatusBadge(user),
+                  _buildUserMetricBadge(
+                    icon: Icons.shopping_bag_outlined,
+                    label: '${user.totalOrders} commandes',
+                    color: AppColors.info,
+                    backgroundColor: AppColors.infoLight,
+                  ),
+                  if (user.totalSpent > 0)
+                    _buildUserMetricBadge(
+                      icon: Icons.payments_outlined,
+                      label: user.totalSpentFormatted,
+                      color: AppColors.successDark,
+                      backgroundColor: AppColors.successLight,
+                    ),
+                ],
+              ),
+
+              const SizedBox(height: 14),
+              Divider(
+                height: 1,
+                color: AppColors.borderColor.withValues(alpha: 0.8),
+              ),
+              const SizedBox(height: 12),
+
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Inscrit le ${user.createdAtFormatted}',
                       style: const TextStyle(
                         fontFamily: 'Poppins',
-                        fontSize: 11,
-                        fontWeight: FontWeight.w400,
+                        fontSize: 10,
                         color: AppColors.textTertiary,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 10),
-
-          // LIGNE 2 : Badges
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              _buildRoleBadge(user.roles),
-              _buildStatusBadge(user),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceAlt,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  '${user.totalOrders} cmd',
-                  style: const TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textTertiary,
                   ),
-                ),
-              ),
-              if (user.totalSpent > 0)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 3,
+                  const SizedBox(width: 8),
+                  _buildActionButton(
+                    label: 'Voir',
+                    icon: Icons.arrow_forward_rounded,
+                    color: AppColors.primary,
+                    onTap: () => _navigateToDetail(user),
                   ),
-                  decoration: BoxDecoration(
-                    color: AppColors.infoLight,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    user.totalSpentFormatted,
-                    style: const TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.infoDark,
+                  if (canBan) ...[
+                    const SizedBox(width: 8),
+                    _buildActionButton(
+                      label: user.isBanned ? 'Lever le ban' : 'Bannir',
+                      icon: user.isBanned
+                          ? Icons.lock_open_rounded
+                          : Icons.block_rounded,
+                      color: user.isBanned ? AppColors.info : AppColors.error,
+                      onTap: user.isBanned
+                          ? () => _confirmUnbanUser(provider, user)
+                          : () => _confirmBanUser(provider, user),
                     ),
-                  ),
-                ),
-            ],
-          ),
-
-          const SizedBox(height: 10),
-          Container(height: 1, color: AppColors.borderColor),
-          const SizedBox(height: 8),
-
-          // LIGNE 3 : Actions
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              _buildActionButton(
-                label: 'Voir',
-                icon: Icons.visibility_outlined,
-                color: AppColors.info,
-                onTap: () => _navigateToDetail(user),
+                  ],
+                ],
               ),
-              if (canBan) ...[
-                const SizedBox(width: 6),
-                _buildActionButton(
-                  label: user.isBanned ? 'Lever le ban' : 'Bannir',
-                  icon: user.isBanned ? Icons.lock_open : Icons.block,
-                  color: user.isBanned ? AppColors.info : AppColors.error,
-                  onTap: user.isBanned
-                      ? () => _confirmUnbanUser(provider, user)
-                      : () => _confirmBanUser(provider, user),
-                ),
-              ],
             ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -517,19 +744,21 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
     final hasAvatar = user.avatar != null && user.avatar!.isNotEmpty;
 
     return Container(
-      width: 44,
-      height: 44,
+      width: 54,
+      height: 54,
       decoration: BoxDecoration(
-        color: AppColors.primary,
+        gradient: AppColors.primaryGradient,
         shape: BoxShape.circle,
+        border: Border.all(color: Colors.white, width: 2),
+        boxShadow: AppColors.softShadow,
       ),
       clipBehavior: Clip.antiAlias,
       child: hasAvatar
           ? CachedNetworkImage(
               imageUrl: user.avatar!,
               fit: BoxFit.cover,
-              placeholder: (_, __) => _buildInitials(user),
-              errorWidget: (_, __, ___) => _buildInitials(user),
+              placeholder: (_, _) => _buildInitials(user),
+              errorWidget: (_, _, _) => _buildInitials(user),
             )
           : _buildInitials(user),
     );
@@ -541,7 +770,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
         user.initials,
         style: const TextStyle(
           fontFamily: 'Poppins',
-          fontSize: 16,
+          fontSize: 18,
           fontWeight: FontWeight.w600,
           color: Colors.white,
         ),
@@ -561,23 +790,24 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
   }) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: BorderRadius.circular(12),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(6),
+          color: color.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: color.withValues(alpha: 0.18)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 12, color: color),
-            const SizedBox(width: 4),
+            Icon(icon, size: 14, color: color),
+            const SizedBox(width: 5),
             Text(
               label,
               style: TextStyle(
                 fontFamily: 'Poppins',
-                fontSize: 10,
+                fontSize: 11,
                 fontWeight: FontWeight.w600,
                 color: color,
               ),
@@ -623,10 +853,11 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       decoration: BoxDecoration(
         color: bgColor,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: color.withValues(alpha: 0.12)),
       ),
       child: Text(
         label,
@@ -666,21 +897,64 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       decoration: BoxDecoration(
         color: bgColor,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: textColor.withValues(alpha: 0.12)),
       ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontFamily: 'Poppins',
-          fontSize: 10,
-          fontWeight: FontWeight.w600,
-          color: textColor,
-        ),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(color: textColor, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+              color: textColor,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildUserMetricBadge({
+    required IconData icon,
+    required String label,
+    required Color color,
+    required Color backgroundColor,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 12, color: color),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+              color: color,
+            ),
+          ),
+        ],
       ),
     );
   }

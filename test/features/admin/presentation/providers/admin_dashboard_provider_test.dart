@@ -48,6 +48,15 @@ void main() {
       expect(provider.hasError, isTrue);
       expect(provider.stats, isNotNull);
     });
+
+    test('uses the full current calendar year for the annual period', () {
+      final now = DateTime(2026, 12, 10, 14, 30);
+
+      final range = AdminDashboardPeriod.thisYear.toDateRange(now);
+
+      expect(range.start, DateTime(2026, 1, 1));
+      expect(range.end, now);
+    });
   });
 }
 

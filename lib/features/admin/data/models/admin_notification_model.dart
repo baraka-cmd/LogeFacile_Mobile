@@ -19,9 +19,6 @@
 // Dart
 import 'dart:convert';
 
-// Flutter
-import 'package:flutter/material.dart';
-
 // Entities (même feature admin)
 import '../../domain/entities/admin_notification.dart';
 
@@ -96,12 +93,14 @@ class AdminNotificationModel extends AdminNotification {
 
     return AdminNotificationModel(
       // Informations de base
-      id: (json['id'] as num?)?.toInt() ?? 0,
+      id: _parseInt(json['id']) ?? 0,
       title: json['title'] as String? ?? '',
       body: json['body'] as String? ?? '',
       type: AdminNotificationType.fromCode(json['type'] as String?),
       priority: AdminNotificationPriority.fromCode(json['priority'] as String?),
-      createdAt: DateTime.tryParse(json['created_at'] as String? ?? '') ?? DateTime.now(),
+      createdAt:
+          DateTime.tryParse(json['created_at'] as String? ?? '') ??
+          DateTime.now(),
 
       // Statut de lecture
       isRead: json['is_read'] as bool? ?? false,
@@ -115,7 +114,7 @@ class AdminNotificationModel extends AdminNotification {
 
       // Données associées
       targetType: json['target_type'] as String?,
-      targetId: (json['target_id'] as num?)?.toInt(),
+      targetId: _parseInt(json['target_id']),
       targetUrl: json['target_url'] as String?,
       image: json['image'] as String?,
       icon: json['icon'] as String?,
@@ -184,8 +183,8 @@ class AdminNotificationModel extends AdminNotification {
   ///
   /// Gère les cas :
   /// - null → null
-  /// - Map → Map<String, dynamic>
-  /// - String JSON → Map<String, dynamic>
+  /// - `Map` → `Map<String, dynamic>`
+  /// - String JSON → `Map<String, dynamic>`
   /// - Autre → null
   static Map<String, dynamic>? _parseMetadata(dynamic data) {
     if (data == null) return null;
@@ -208,6 +207,13 @@ class AdminNotificationModel extends AdminNotification {
     return null;
   }
 
+  static int? _parseInt(dynamic value) {
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    if (value is String) return num.tryParse(value.trim())?.toInt();
+    return null;
+  }
+
   // ============================================
   // HELPERS DE CRÉATION
   // ============================================
@@ -227,10 +233,7 @@ class AdminNotificationModel extends AdminNotification {
       createdAt: DateTime.now(),
       targetType: 'order',
       targetId: targetId,
-      metadata: {
-        'order_number': orderNumber,
-        'total': total,
-      },
+      metadata: {'order_number': orderNumber, 'total': total},
     );
   }
 
@@ -272,9 +275,7 @@ class AdminNotificationModel extends AdminNotification {
       createdAt: DateTime.now(),
       targetType: 'product',
       targetId: targetId,
-      metadata: {
-        'product_name': productName,
-      },
+      metadata: {'product_name': productName},
     );
   }
 
@@ -316,9 +317,7 @@ class AdminNotificationModel extends AdminNotification {
       createdAt: DateTime.now(),
       targetType: 'user',
       targetId: targetId,
-      metadata: {
-        'user_name': userName,
-      },
+      metadata: {'user_name': userName},
     );
   }
 
@@ -337,10 +336,7 @@ class AdminNotificationModel extends AdminNotification {
       createdAt: DateTime.now(),
       targetType: 'payment',
       targetId: targetId,
-      metadata: {
-        'order_number': orderNumber,
-        'amount': amount,
-      },
+      metadata: {'order_number': orderNumber, 'amount': amount},
     );
   }
 

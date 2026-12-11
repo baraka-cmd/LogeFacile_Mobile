@@ -53,7 +53,7 @@ class AdminDrawerItem {
 /// - Le profil de l'administrateur
 /// - Les sections de navigation
 /// - Le bouton de déconnexion
-class AdminDrawer extends StatelessWidget {
+class AdminDrawer extends StatefulWidget {
   // ============================================
   // PROPRIÉTÉS
   // ============================================
@@ -89,6 +89,9 @@ class AdminDrawer extends StatelessWidget {
     this.onNavigate,
     this.onLogout,
   });
+
+  @override
+  State<AdminDrawer> createState() => _AdminDrawerState();
 
   // ============================================
   // SECTIONS DU MENU
@@ -231,6 +234,21 @@ class AdminDrawer extends StatelessWidget {
       ],
     },
   ];
+}
+
+class _AdminDrawerState extends State<AdminDrawer> {
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  // ============================================
+  // SECTIONS DU MENU
+  // ============================================
 
   // ============================================
   // BUILD
@@ -238,32 +256,76 @@ class AdminDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sections = _filterSections(_visibleSections(context));
+    final itemCount = sections.fold<int>(
+      0,
+      (total, section) => total + (section['items'] as List).length,
+    );
+
     return Drawer(
-      backgroundColor: AppColors.surface,
-      width: 280,
+      backgroundColor: AppColors.background,
+      width: MediaQuery.sizeOf(context).width < 360
+          ? MediaQuery.sizeOf(context).width * 0.88
+          : 300,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.only(
-          topRight: Radius.circular(0),
-          bottomRight: Radius.circular(0),
-        ),
+        borderRadius: BorderRadius.horizontal(right: Radius.circular(24)),
       ),
       child: Column(
         children: [
           // ============================================
           // EN-TÊTE PROFIL
           // ============================================
-          _buildHeader(),
+          _buildHeader(context),
+
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+            child: Column(
+              children: [
+                _buildSearchField(),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'VOTRE ESPACE',
+                        style: TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 9,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.1,
+                          color: AppColors.textTertiary,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      _searchQuery.isEmpty
+                          ? '$itemCount liens'
+                          : '$itemCount résultat${itemCount == 1 ? '' : 's'}',
+                      style: const TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
 
           // ============================================
           // SECTIONS DE NAVIGATION
           // ============================================
           Expanded(
-            child: ListView(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              children: _visibleSections(context).map((section) {
-                return _buildSection(section);
-              }).toList(),
-            ),
+            child: sections.isEmpty
+                ? _buildNoResults()
+                : ListView(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: const EdgeInsets.only(bottom: 12),
+                    children: sections.map(_buildSection).toList(),
+                  ),
           ),
 
           // ============================================
@@ -282,7 +344,7 @@ class AdminDrawer extends StatelessWidget {
 
   List<Map<String, dynamic>> _visibleSections(BuildContext context) {
     final user = context.watch<AuthProvider>().user;
-    if (user == null || user.isAdmin) return _sections;
+    if (user == null || user.isAdmin) return AdminDrawer._sections;
 
     final routePermissions = {
       AppRoutes.adminSellers: 'admin.sellers.view',
@@ -298,7 +360,7 @@ class AdminDrawer extends StatelessWidget {
       AppRoutes.adminNotifications: 'admin.notifications.manage',
       AppRoutes.adminNotificationCampaigns: 'admin.notifications.manage',
     };
-    return _sections
+    return AdminDrawer._sections
         .map((section) {
           final items = (section['items'] as List<AdminDrawerItem>).where((
             item,
@@ -321,75 +383,286 @@ class AdminDrawer extends StatelessWidget {
         .toList();
   }
 
+  List<Map<String, dynamic>> _filterSections(
+    List<Map<String, dynamic>> sections,
+  ) {
+    final query = _searchQuery.trim().toLowerCase();
+    if (query.isEmpty) return sections;
+
+    return sections
+        .map((section) {
+          final items = (section['items'] as List<AdminDrawerItem>)
+              .where(
+                (item) =>
+                    item.label.toLowerCase().contains(query) ||
+                    item.route.toLowerCase().contains(query),
+              )
+              .toList();
+          return {'title': section['title'], 'items': items};
+        })
+        .where((section) => (section['items'] as List).isNotEmpty)
+        .toList();
+  }
+
+  Widget _buildSearchField() {
+    return TextField(
+      controller: _searchController,
+      onChanged: (value) => setState(() => _searchQuery = value),
+      style: const TextStyle(
+        fontFamily: 'Poppins',
+        fontSize: 12,
+        color: AppColors.textPrimary,
+      ),
+      decoration: InputDecoration(
+        hintText: 'Rechercher une page',
+        hintStyle: const TextStyle(
+          fontFamily: 'Poppins',
+          fontSize: 11,
+          color: AppColors.textTertiary,
+        ),
+        prefixIcon: const Icon(Icons.search_rounded, size: 19),
+        suffixIcon: _searchQuery.isEmpty
+            ? null
+            : IconButton(
+                tooltip: 'Effacer la recherche',
+                onPressed: () {
+                  _searchController.clear();
+                  setState(() => _searchQuery = '');
+                },
+                icon: const Icon(Icons.close_rounded, size: 17),
+              ),
+        isDense: true,
+        filled: true,
+        fillColor: AppColors.surfaceAlt,
+        contentPadding: const EdgeInsets.symmetric(vertical: 12),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(13),
+          borderSide: BorderSide.none,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(13),
+          borderSide: BorderSide.none,
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(13),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.2),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNoResults() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 54,
+              height: 54,
+              decoration: BoxDecoration(
+                color: AppColors.surfaceAlt,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: const Icon(
+                Icons.search_off_rounded,
+                color: AppColors.textTertiary,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              _searchQuery.isEmpty
+                  ? 'Aucun lien disponible'
+                  : 'Aucun résultat pour « $_searchQuery »',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   // ============================================
   // EN-TÊTE PROFIL
   // ============================================
 
-  Widget _buildHeader() {
+  Widget _buildHeader(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 30, 20, 20),
-      decoration: BoxDecoration(gradient: AppColors.primaryGradient),
-      child: Row(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(19, 20, 19, 18),
+      decoration: const BoxDecoration(gradient: AppColors.sidebarGradient),
+      child: Stack(
         children: [
-          // Avatar
-          Container(
-            width: 50,
-            height: 50,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.2),
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.5),
-                width: 2,
+          Positioned(
+            top: -50,
+            right: -24,
+            child: Container(
+              width: 140,
+              height: 140,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withValues(alpha: 0.045),
               ),
             ),
-            child: Center(
-              child: adminAvatar != null && adminAvatar!.isNotEmpty
-                  ? ClipOval(
-                      child: Image.network(
-                        adminAvatar!,
-                        width: 48,
-                        height: 48,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          return _buildInitials();
-                        },
-                      ),
-                    )
-                  : _buildInitials(),
+          ),
+          Positioned(
+            bottom: -76,
+            left: 80,
+            child: Container(
+              width: 140,
+              height: 140,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withValues(alpha: 0.035),
+              ),
             ),
           ),
-          const SizedBox(width: 12),
-          // Nom et email
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  adminName,
-                  style: const TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: AppColors.adminAccent,
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: const Icon(
+                      Icons.shopping_bag_outlined,
+                      color: Colors.white,
+                      size: 19,
+                    ),
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  adminEmail,
-                  style: const TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 11,
-                    fontWeight: FontWeight.w400,
-                    color: Color(0xFFB0C4DE),
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'ShopPro',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                            height: 1.1,
+                          ),
+                        ),
+                        SizedBox(height: 2),
+                        Text(
+                          'ESPACE ADMIN',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 8,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 1.1,
+                            color: Color(0xFFB8C6D9),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
+                  IconButton(
+                    tooltip: 'Fermer le menu',
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    style: IconButton.styleFrom(
+                      foregroundColor: Colors.white.withValues(alpha: 0.85),
+                      backgroundColor: Colors.white.withValues(alpha: 0.1),
+                      fixedSize: const Size(36, 36),
+                    ),
+                    icon: const Icon(Icons.close_rounded, size: 19),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Container(
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.13),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.45),
+                        width: 1.5,
+                      ),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child:
+                        widget.adminAvatar != null &&
+                            widget.adminAvatar!.isNotEmpty
+                        ? Image.network(
+                            widget.adminAvatar!,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) =>
+                                _buildInitials(),
+                          )
+                        : _buildInitials(),
+                  ),
+                  const SizedBox(width: 11),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          widget.adminName,
+                          style: const TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          widget.adminEmail,
+                          style: const TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 10,
+                            color: Color(0xFFB8C6D9),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                    child: const Text(
+                      'ADMIN',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 8,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.5,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ],
       ),
@@ -399,7 +672,7 @@ class AdminDrawer extends StatelessWidget {
   /// Construit les initiales pour l'avatar.
   Widget _buildInitials() {
     return Text(
-      _getInitials(adminName),
+      _getInitials(widget.adminName),
       style: const TextStyle(
         fontFamily: 'Poppins',
         fontSize: 18,
@@ -411,11 +684,15 @@ class AdminDrawer extends StatelessWidget {
 
   /// Extrait les initiales du nom.
   String _getInitials(String name) {
-    final parts = name.trim().split(' ');
+    final parts = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((part) => part.isNotEmpty)
+        .toList();
     if (parts.length >= 2) {
       return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
     }
-    return name.isNotEmpty ? name[0].toUpperCase() : 'A';
+    return parts.isNotEmpty ? parts.first[0].toUpperCase() : 'A';
   }
 
   // ============================================
@@ -431,16 +708,37 @@ class AdminDrawer extends StatelessWidget {
       children: [
         // Titre de section
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-          child: Text(
-            title.toUpperCase(),
-            style: const TextStyle(
-              fontFamily: 'Poppins',
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 1,
-              color: AppColors.textLight,
-            ),
+          padding: const EdgeInsets.fromLTRB(18, 12, 18, 6),
+          child: Row(
+            children: [
+              Icon(
+                _sectionIcon(title),
+                size: 14,
+                color: AppColors.textTertiary,
+              ),
+              const SizedBox(width: 7),
+              Expanded(
+                child: Text(
+                  title.toUpperCase(),
+                  style: const TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 9,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.9,
+                    color: AppColors.textTertiary,
+                  ),
+                ),
+              ),
+              Text(
+                '${items.length}',
+                style: const TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 9,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textTertiary,
+                ),
+              ),
+            ],
           ),
         ),
         // Items
@@ -449,58 +747,106 @@ class AdminDrawer extends StatelessWidget {
     );
   }
 
+  IconData _sectionIcon(String title) {
+    switch (title) {
+      case 'Navigation':
+        return Icons.space_dashboard_outlined;
+      case 'Catalogue':
+        return Icons.inventory_2_outlined;
+      case 'Gestion':
+        return Icons.tune_rounded;
+      case 'Contenu':
+        return Icons.article_outlined;
+      case 'Système':
+        return Icons.settings_outlined;
+      default:
+        return Icons.folder_open_outlined;
+    }
+  }
+
   // ============================================
   // ÉLÉMENT DE MENU
   // ============================================
 
   Widget _buildMenuItem(AdminDrawerItem item) {
-    final isActive = currentRoute == item.route;
+    final isActive =
+        widget.currentRoute == item.route ||
+        widget.currentRoute.startsWith('${item.route}/');
+    final itemColor = item.color ?? AppColors.primary;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
-      child: Material(
-        color: isActive ? AppColors.infoLight : Colors.transparent,
-        borderRadius: BorderRadius.circular(8),
-        child: InkWell(
-          onTap: () => onNavigate?.call(item.route),
-          borderRadius: BorderRadius.circular(8),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
-            child: Row(
-              children: [
-                // Icône
-                Icon(
-                  item.icon,
-                  size: 20,
-                  color: isActive ? AppColors.primary : AppColors.textTertiary,
-                ),
-                const SizedBox(width: 12),
-                // Label
-                Expanded(
-                  child: Text(
-                    item.label,
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 13,
-                      fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
-                      color: isActive
-                          ? AppColors.primary
-                          : AppColors.textSecondary,
-                    ),
-                  ),
-                ),
-                // Indicateur actif
-                if (isActive)
-                  Container(
-                    width: 3,
-                    height: 18,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOut,
+        decoration: BoxDecoration(
+          color: isActive
+              ? AppColors.primarySoft.withValues(alpha: 0.55)
+              : null,
+          borderRadius: BorderRadius.circular(13),
+        ),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(13),
+          child: InkWell(
+            onTap: () => widget.onNavigate?.call(item.route),
+            borderRadius: BorderRadius.circular(13),
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 48),
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+              child: Row(
+                children: [
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    width: 36,
+                    height: 36,
                     decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(2),
+                      color: isActive
+                          ? itemColor.withValues(alpha: 0.12)
+                          : AppColors.surfaceAlt,
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: Icon(
+                      item.icon,
+                      size: 18,
+                      color: isActive ? itemColor : AppColors.textSecondary,
                     ),
                   ),
-              ],
+                  const SizedBox(width: 11),
+                  Expanded(
+                    child: Text(
+                      item.label,
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 12,
+                        fontWeight: isActive
+                            ? FontWeight.w600
+                            : FontWeight.w500,
+                        color: isActive
+                            ? AppColors.textPrimary
+                            : AppColors.textSecondary,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 160),
+                    child: isActive
+                        ? Icon(
+                            Icons.arrow_forward_ios_rounded,
+                            key: const ValueKey('active'),
+                            size: 13,
+                            color: itemColor,
+                          )
+                        : const SizedBox(
+                            key: ValueKey('inactive'),
+                            width: 13,
+                            height: 13,
+                          ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -514,27 +860,38 @@ class AdminDrawer extends StatelessWidget {
 
   Widget _buildLogoutButton() {
     return Padding(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
       child: Material(
-        color: AppColors.errorLight,
-        borderRadius: BorderRadius.circular(8),
+        color: AppColors.errorLight.withValues(alpha: 0.65),
+        borderRadius: BorderRadius.circular(13),
         child: InkWell(
-          onTap: onLogout,
-          borderRadius: BorderRadius.circular(8),
+          onTap: widget.onLogout,
+          borderRadius: BorderRadius.circular(13),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            constraints: const BoxConstraints(minHeight: 48),
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
             child: Row(
-              children: const [
-                Icon(Icons.logout, size: 20, color: AppColors.error),
-                SizedBox(width: 12),
-                Text(
+              children: [
+                const Icon(
+                  Icons.logout_rounded,
+                  size: 18,
+                  color: AppColors.error,
+                ),
+                const SizedBox(width: 10),
+                const Text(
                   'Déconnexion',
                   style: TextStyle(
                     fontFamily: 'Poppins',
-                    fontSize: 13,
+                    fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: AppColors.error,
                   ),
+                ),
+                const Spacer(),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  size: 18,
+                  color: AppColors.error,
                 ),
               ],
             ),

@@ -33,6 +33,8 @@ import '../../../../core/constants/app_colors.dart';
 /// - Les notifications avec badge
 /// - L'avatar de l'administrateur
 class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
+  static const double toolbarHeight = 64;
+
   // ============================================
   // PROPRIÉTÉS
   // ============================================
@@ -86,7 +88,7 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
   // ============================================
 
   @override
-  Size get preferredSize => const Size.fromHeight(60);
+  Size get preferredSize => const Size.fromHeight(toolbarHeight);
 
   // ============================================
   // BUILD
@@ -95,17 +97,13 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 60,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      height: toolbarHeight,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: AppColors.primary,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        color: AppColors.background,
+        border: const Border(
+          bottom: BorderSide(color: AppColors.borderColor, width: 0.7),
+        ),
       ),
       child: Row(
         children: [
@@ -114,15 +112,19 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
           // ============================================
           IconButton(
             onPressed: onMenuTap ?? () => Scaffold.of(context).openDrawer(),
-            icon: const Icon(
-              Icons.menu,
-              size: 24,
-              color: Colors.white,
+            style: IconButton.styleFrom(
+              backgroundColor: AppColors.surface,
+              foregroundColor: AppColors.textPrimary,
+              fixedSize: const Size(42, 42),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
             ),
+            icon: const Icon(Icons.menu_rounded, size: 22),
             tooltip: 'Menu',
           ),
 
-          const SizedBox(width: 4),
+          const SizedBox(width: 12),
 
           // ============================================
           // TITRE
@@ -136,9 +138,9 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
                   title,
                   style: const TextStyle(
                     fontFamily: 'Poppins',
-                    fontSize: 17,
+                    fontSize: 16,
                     fontWeight: FontWeight.w600,
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -151,7 +153,7 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
                       fontFamily: 'Poppins',
                       fontSize: 11,
                       fontWeight: FontWeight.w400,
-                      color: Color(0xFFB0C4DE),
+                      color: AppColors.textSecondary,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -164,14 +166,14 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
           // ============================================
           // ACTIONS SUPPLÉMENTAIRES
           // ============================================
-          if (actions != null) ...actions!,
+          ...?actions,
 
           // ============================================
           // NOTIFICATIONS
           // ============================================
           _buildNotificationButton(),
 
-          const SizedBox(width: 4),
+          const SizedBox(width: 8),
 
           // ============================================
           // AVATAR ADMIN
@@ -194,7 +196,7 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
           icon: const Icon(
             Icons.notifications_outlined,
             size: 22,
-            color: Colors.white,
+            color: AppColors.textPrimary,
           ),
           tooltip: 'Notifications',
         ),
@@ -207,15 +209,9 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
               decoration: BoxDecoration(
                 color: AppColors.error,
                 shape: BoxShape.circle,
-                border: Border.all(
-                  color: AppColors.primary,
-                  width: 2,
-                ),
+                border: Border.all(color: AppColors.background, width: 2),
               ),
-              constraints: const BoxConstraints(
-                minWidth: 16,
-                minHeight: 16,
-              ),
+              constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
               child: Text(
                 notificationCount > 99 ? '99+' : '$notificationCount',
                 textAlign: TextAlign.center,
@@ -244,12 +240,8 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
         width: 36,
         height: 36,
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.2),
+          color: AppColors.primarySoft,
           shape: BoxShape.circle,
-          border: Border.all(
-            color: Colors.white.withValues(alpha: 0.4),
-            width: 1.5,
-          ),
         ),
         child: Center(
           child: adminAvatar != null && adminAvatar!.isNotEmpty
@@ -278,7 +270,7 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
         fontFamily: 'Poppins',
         fontSize: 14,
         fontWeight: FontWeight.w600,
-        color: Colors.white,
+        color: AppColors.primary,
       ),
     );
   }
@@ -289,6 +281,6 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
     if (parts.length >= 2) {
       return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
     }
-    return name.isNotEmpty ? name[0].toUpperCase() : 'A';
+    return parts.first.isNotEmpty ? parts.first[0].toUpperCase() : 'A';
   }
 }

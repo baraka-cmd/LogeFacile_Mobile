@@ -8,6 +8,7 @@ import '../../data/sources/admin_marketplace_report_api.dart';
 import '../widgets/admin_error_state.dart';
 import '../widgets/admin_loading_state.dart';
 import '../widgets/admin_scaffold.dart';
+import '../widgets/admin_stat_card.dart';
 
 enum _MarketplaceReport {
   sellers('Vendeurs', 'sellers'),
@@ -22,9 +23,9 @@ enum _MarketplaceReport {
 }
 
 class AdminMarketplaceReportsScreen extends StatefulWidget {
-  const AdminMarketplaceReportsScreen({super.key, this._api});
+  const AdminMarketplaceReportsScreen({super.key, this.api});
 
-  final AdminMarketplaceReportApi? _api;
+  final AdminMarketplaceReportApi? api;
 
   @override
   State<AdminMarketplaceReportsScreen> createState() =>
@@ -34,7 +35,7 @@ class AdminMarketplaceReportsScreen extends StatefulWidget {
 class _AdminMarketplaceReportsScreenState
     extends State<AdminMarketplaceReportsScreen> {
   late final AdminMarketplaceReportApi _api =
-      widget._api ?? AdminMarketplaceReportApi();
+      widget.api ?? AdminMarketplaceReportApi();
   _MarketplaceReport _selected = _MarketplaceReport.sellers;
   DateTimeRange _period = DateTimeRange(
     start: DateTime.now().subtract(const Duration(days: 29)),
@@ -144,26 +145,47 @@ class _AdminMarketplaceReportsScreenState
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          _buildReportIntro(),
+          const SizedBox(height: 16),
           _buildPeriodControl(),
-          const SizedBox(height: 12),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: SegmentedButton<_MarketplaceReport>(
-              segments: _availableReports
-                  .map(
-                    (report) =>
-                        ButtonSegment(value: report, label: Text(report.label)),
-                  )
-                  .toList(),
-              selected: {_selected},
-              showSelectedIcon: false,
-              onSelectionChanged: (selection) {
-                setState(() {
-                  _selected = selection.first;
-                  _data = null;
-                  _page = 1;
-                });
-                _load();
+          const SizedBox(height: 10),
+          _buildQuickPeriods(),
+          const SizedBox(height: 14),
+          SizedBox(
+            height: 44,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: _availableReports.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
+              itemBuilder: (context, index) {
+                final report = _availableReports[index];
+                return ChoiceChip(
+                  label: Text(report.label),
+                  selected: _selected == report,
+                  showCheckmark: false,
+                  selectedColor: AppColors.infoLight,
+                  labelStyle: TextStyle(
+                    color: _selected == report
+                        ? AppColors.primary
+                        : AppColors.textSecondary,
+                    fontWeight: _selected == report
+                        ? FontWeight.w600
+                        : FontWeight.w400,
+                  ),
+                  side: BorderSide(
+                    color: _selected == report
+                        ? AppColors.primary.withValues(alpha: 0.35)
+                        : AppColors.borderColor,
+                  ),
+                  onSelected: (_) {
+                    setState(() {
+                      _selected = report;
+                      _data = null;
+                      _page = 1;
+                    });
+                    _load();
+                  },
+                );
               },
             ),
           ),
@@ -180,13 +202,164 @@ class _AdminMarketplaceReportsScreenState
   }
 
   Widget _buildPeriodControl() {
-    return OutlinedButton.icon(
-      onPressed: _choosePeriod,
-      icon: const Icon(Icons.date_range_outlined),
-      label: Text(
-        '${_formatDate(_period.start)} – ${_formatDate(_period.end)}',
+    return SizedBox(
+      width: double.infinity,
+      child: OutlinedButton.icon(
+        onPressed: _choosePeriod,
+        icon: const Icon(Icons.date_range_outlined),
+        label: Text(
+          '${_formatDate(_period.start)} – ${_formatDate(_period.end)}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.primary,
+          side: const BorderSide(color: AppColors.primary),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ),
       ),
     );
+  }
+
+  Widget _buildReportIntro() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [AppColors.primaryDark, Color(0xFF2563EB)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: AppColors.elevatedShadow,
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            right: -12,
+            top: -18,
+            child: Icon(
+              Icons.insights_rounded,
+              size: 108,
+              color: Colors.white.withValues(alpha: 0.08),
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: const Text(
+                  'ANALYSE MARKETPLACE',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    color: Colors.white,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 1,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Les chiffres clés de votre activité',
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  color: Colors.white,
+                  fontSize: 19,
+                  fontWeight: FontWeight.w700,
+                  height: 1.3,
+                ),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                'Explorez les performances et les opérations sur la période choisie.',
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  color: Colors.white.withValues(alpha: 0.84),
+                  fontSize: 12,
+                  height: 1.5,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildQuickPeriods() {
+    final now = DateTime.now();
+    final periods = [('7 jours', 7), ('30 jours', 30), ('90 jours', 90)];
+
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: periods.map((period) {
+        final rangeStart = DateTime(
+          now.year,
+          now.month,
+          now.day,
+        ).subtract(Duration(days: period.$2 - 1));
+        final isSelected =
+            _period.start.year == rangeStart.year &&
+            _period.start.month == rangeStart.month &&
+            _period.start.day == rangeStart.day &&
+            _period.end.year == now.year &&
+            _period.end.month == now.month &&
+            _period.end.day == now.day;
+
+        return ChoiceChip(
+          label: Text(period.$1),
+          selected: isSelected,
+          showCheckmark: false,
+          onSelected: (_) => _setQuickPeriod(period.$2),
+          labelStyle: TextStyle(
+            fontFamily: 'Poppins',
+            color: isSelected ? Colors.white : AppColors.textSecondary,
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+          ),
+          backgroundColor: AppColors.background,
+          selectedColor: AppColors.primary,
+          side: BorderSide(
+            color: isSelected ? AppColors.primary : AppColors.borderColor,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(999),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        );
+      }).toList(),
+    );
+  }
+
+  void _setQuickPeriod(int days) {
+    final now = DateTime.now();
+    setState(() {
+      _period = DateTimeRange(
+        start: DateTime(
+          now.year,
+          now.month,
+          now.day,
+        ).subtract(Duration(days: days - 1)),
+        end: now,
+      );
+      _page = 1;
+      _data = null;
+    });
+    _load();
   }
 
   Future<void> _choosePeriod() async {
@@ -228,19 +401,24 @@ class _AdminMarketplaceReportsScreenState
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              report == _MarketplaceReport.sellers
-                  ? 'Performance vendeurs'
-                  : 'Performance produits',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 8),
             if (rows.isEmpty)
               const _EmptyReport(
                 message: 'Aucune vente payée sur cette période.',
               )
-            else
+            else ...[
+              _buildPerformanceOverview(report, rows),
+              const SizedBox(height: 18),
+              _buildRankingChart(report, rows),
+              const SizedBox(height: 18),
+              _buildSectionHeading(
+                report == _MarketplaceReport.sellers
+                    ? 'Détail des vendeurs'
+                    : 'Détail des produits',
+                'Résultats détaillés de la période',
+              ),
+              const SizedBox(height: 10),
               ...rows.map((row) => _buildRowCard(report, row)),
+            ],
             if (rows.isNotEmpty) _buildPagination(),
             _metaNote(data),
           ],
@@ -253,7 +431,10 @@ class _AdminMarketplaceReportsScreenState
               ('Nouveaux', _value(data['new_customers'])),
               ('Actifs', _value(data['active_customers'])),
               ('Récurrents', _value(data['repeat_customers'])),
-              ('Taux de fidélité', '${_value(data['repeat_customer_rate'])} %'),
+              (
+                'Taux de clients récurrents',
+                '${_value(data['repeat_customer_rate'])} %',
+              ),
               (
                 'Valeur brute des commandes payées',
                 _money(data['paid_order_value'], data['currency']),
@@ -288,6 +469,207 @@ class _AdminMarketplaceReportsScreenState
     }
   }
 
+  Widget _buildPerformanceOverview(
+    _MarketplaceReport report,
+    List<Map<String, dynamic>> rows,
+  ) {
+    final sales = rows.fold<double>(
+      0,
+      (total, row) => total + _number(row['gross_sales']),
+    );
+    final units = rows.fold<int>(
+      0,
+      (total, row) => total + _number(row['items_sold']).round(),
+    );
+    final isSellerReport = report == _MarketplaceReport.sellers;
+    final orders = rows.fold<int>(
+      0,
+      (total, row) => total + _number(row['paid_orders']).round(),
+    );
+
+    return _responsiveMetricGrid([
+      AdminStatCard(
+        label: 'Ventes brutes · page',
+        value: _money(sales, dataCurrency),
+        icon: Icons.payments_outlined,
+        iconBackgroundColor: AppColors.successLight,
+        iconColor: AppColors.successDark,
+        variationLabel: 'sur les résultats affichés',
+      ),
+      AdminStatCard(
+        label: isSellerReport ? 'Vendeurs affichés' : 'Produits affichés',
+        value: '${rows.length}',
+        icon: isSellerReport
+            ? Icons.storefront_outlined
+            : Icons.inventory_2_outlined,
+        iconBackgroundColor: AppColors.primarySoft,
+        iconColor: AppColors.primary,
+        variationLabel: 'dans cette page',
+      ),
+      AdminStatCard(
+        label: isSellerReport ? 'Commandes payées' : 'Articles vendus',
+        value: '${isSellerReport ? orders : units}',
+        icon: isSellerReport
+            ? Icons.receipt_long_outlined
+            : Icons.shopping_bag_outlined,
+        iconBackgroundColor: AppColors.warningLight,
+        iconColor: AppColors.warningDark,
+        variationLabel: 'sur les résultats affichés',
+      ),
+    ]);
+  }
+
+  Widget _buildRankingChart(
+    _MarketplaceReport report,
+    List<Map<String, dynamic>> rows,
+  ) {
+    final rankedRows = [...rows]
+      ..sort(
+        (first, second) => _number(
+          second['gross_sales'],
+        ).compareTo(_number(first['gross_sales'])),
+      );
+    final topRows = rankedRows.take(5).toList();
+    final maxSales = topRows.fold<double>(
+      0,
+      (maximum, row) => maximum > _number(row['gross_sales'])
+          ? maximum
+          : _number(row['gross_sales']),
+    );
+    final title = report == _MarketplaceReport.sellers
+        ? 'Meilleurs vendeurs'
+        : 'Meilleurs produits';
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: _cardDecoration(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildSectionHeading(
+            title,
+            'Ventes brutes · top ${topRows.length} de cette page',
+            icon: Icons.bar_chart_rounded,
+          ),
+          const SizedBox(height: 18),
+          ...topRows.asMap().entries.map((entry) {
+            final index = entry.key;
+            final row = entry.value;
+            final name = report == _MarketplaceReport.sellers
+                ? (row['shop_name'] ?? row['seller_name'] ?? 'Vendeur')
+                      .toString()
+                : (row['product_name'] ?? 'Produit').toString();
+            final sales = _number(row['gross_sales']);
+            final progress = maxSales > 0 ? sales / maxSales : 0.0;
+            final colors = [
+              AppColors.primary,
+              const Color(0xFF14B8A6),
+              AppColors.warning,
+              const Color(0xFF8B5CF6),
+              const Color(0xFFF97316),
+            ];
+            return Padding(
+              padding: EdgeInsets.only(
+                bottom: index == topRows.length - 1 ? 0 : 14,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '${index + 1}. $name',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontFamily: 'Poppins',
+                            color: AppColors.textSecondary,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        _money(sales, dataCurrency),
+                        style: const TextStyle(
+                          fontFamily: 'Poppins',
+                          color: AppColors.textPrimary,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0, end: progress),
+                    duration: const Duration(milliseconds: 550),
+                    curve: Curves.easeOutCubic,
+                    builder: (context, value, child) => ClipRRect(
+                      borderRadius: BorderRadius.circular(20),
+                      child: LinearProgressIndicator(
+                        value: value,
+                        minHeight: 8,
+                        backgroundColor: AppColors.surface,
+                        valueColor: AlwaysStoppedAnimation(
+                          colors[index % colors.length],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSectionHeading(String title, String subtitle, {IconData? icon}) {
+    return Row(
+      children: [
+        if (icon != null) ...[
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: AppColors.primarySoft,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, color: AppColors.primary, size: 21),
+          ),
+          const SizedBox(width: 10),
+        ],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: AppColors.textTertiary,
+                  fontSize: 10,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildRowCard(_MarketplaceReport report, Map<String, dynamic> row) {
     final title = report == _MarketplaceReport.sellers
         ? (row['shop_name'] ?? row['seller_name'] ?? 'Vendeur').toString()
@@ -297,15 +679,75 @@ class _AdminMarketplaceReportsScreenState
         : '${row['seller_name'] ?? 'ShopPro'} · ${_value(row['items_sold'])} vendus';
     return Card(
       color: AppColors.surface,
-      margin: const EdgeInsets.only(bottom: 8),
-      child: ListTile(
-        title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Text('$subtitle\nRetours : ${_value(row['returned_items'])}'),
-        isThreeLine: true,
-        trailing: Text(
-          _money(row['gross_sales'], dataCurrency),
-          textAlign: TextAlign.end,
-          style: const TextStyle(fontWeight: FontWeight.w600),
+      elevation: 0,
+      margin: const EdgeInsets.only(bottom: 10),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: AppColors.borderColor.withValues(alpha: 0.65)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: AppColors.infoLight,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                report == _MarketplaceReport.sellers
+                    ? Icons.storefront_outlined
+                    : Icons.inventory_2_outlined,
+                color: AppColors.primary,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    'Retours : ${_value(row['returned_items'])}',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: AppColors.textTertiary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                _money(row['gross_sales'], dataCurrency),
+                textAlign: TextAlign.end,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -314,37 +756,58 @@ class _AdminMarketplaceReportsScreenState
   String get dataCurrency => (_data?['currency'] as String?) ?? 'FCFA';
 
   Widget _metricGrid(List<(String, String)> metrics) {
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: metrics.length,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        mainAxisSpacing: 8,
-        crossAxisSpacing: 8,
-        childAspectRatio: 1.65,
-      ),
-      itemBuilder: (context, index) {
-        final (label, value) = metrics[index];
-        return Card(
-          color: AppColors.surface,
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(label, style: Theme.of(context).textTheme.bodySmall),
-                const SizedBox(height: 6),
-                Text(
-                  value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ],
-            ),
-          ),
+    const backgrounds = [
+      AppColors.primarySoft,
+      AppColors.successLight,
+      AppColors.infoLight,
+      AppColors.warningLight,
+      Color(0xFFEDE9FE),
+      Color(0xFFCCFBF1),
+    ];
+
+    return _responsiveMetricGrid([
+      for (var index = 0; index < metrics.length; index++)
+        AdminStatCard(
+          label: metrics[index].$1,
+          value: metrics[index].$2,
+          icon: _metricIcon(metrics[index].$1),
+          iconBackgroundColor: backgrounds[index % backgrounds.length],
+          iconColor: index.isEven ? AppColors.primary : AppColors.infoDark,
+        ),
+    ]);
+  }
+
+  IconData _metricIcon(String label) {
+    if (label.contains('Taux')) return Icons.favorite_border_rounded;
+    if (label.contains('Client')) return Icons.people_outline;
+    if (label.contains('Nouveaux')) return Icons.person_add_alt_1_outlined;
+    if (label.contains('Actifs')) return Icons.person_search_outlined;
+    if (label.contains('récurrents')) return Icons.repeat_rounded;
+    if (label.contains('Valeur')) return Icons.payments_outlined;
+    if (label.contains('Commandes')) return Icons.receipt_long_outlined;
+    if (label.contains('Livraisons')) return Icons.local_shipping_outlined;
+    if (label.contains('Tickets')) return Icons.support_agent_outlined;
+    if (label.contains('KYC')) return Icons.verified_user_outlined;
+    return Icons.insights_outlined;
+  }
+
+  Widget _responsiveMetricGrid(List<Widget> cards) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = constraints.maxWidth >= 1100
+            ? 4
+            : constraints.maxWidth >= 700
+            ? 3
+            : 2;
+        final spacing = 12.0;
+        final width =
+            (constraints.maxWidth - spacing * (columns - 1)) / columns;
+        return Wrap(
+          spacing: spacing,
+          runSpacing: spacing,
+          children: [
+            for (final card in cards) SizedBox(width: width, child: card),
+          ],
         );
       },
     );
@@ -354,12 +817,40 @@ class _AdminMarketplaceReportsScreenState
     final meta = data['meta'];
     final note = meta is Map ? meta['amount_basis'] : data['basis'];
     if (note == null) return const SizedBox.shrink();
+    final text = note.toString();
+    final displayText =
+        text.toLowerCase().contains(
+          'paid and partially refunded order item totals',
+        )
+        ? 'Articles de commandes payées ou partiellement remboursées, '
+              'classés par date de création. Montants bruts avant remboursements.'
+        : text;
     return Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: Text(
-        note.toString(),
-        style: Theme.of(context).textTheme.bodySmall,
+      padding: const EdgeInsets.only(top: 8, bottom: 8),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceAlt,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Text(
+          displayText,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: AppColors.textSecondary,
+            height: 1.4,
+          ),
+        ),
       ),
+    );
+  }
+
+  BoxDecoration _cardDecoration() {
+    return BoxDecoration(
+      color: AppColors.background,
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: AppColors.borderColor),
+      boxShadow: AppColors.cardShadow,
     );
   }
 
@@ -367,9 +858,14 @@ class _AdminMarketplaceReportsScreenState
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text('$_totalRows résultats · page $_page / $_lastPage'),
+          Expanded(
+            child: Text(
+              '$_totalRows résultats · page $_page / $_lastPage',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
           Row(
             children: [
               IconButton(
@@ -401,10 +897,21 @@ class _AdminMarketplaceReportsScreenState
 
   String _value(Object? value) => value?.toString() ?? '0';
 
+  double _number(Object? value) {
+    if (value is num) return value.toDouble();
+    if (value is String) return num.tryParse(value.trim())?.toDouble() ?? 0;
+    return 0;
+  }
+
   String _money(Object? value, Object? currency) {
-    final amount = value is num
-        ? value.toStringAsFixed(value % 1 == 0 ? 0 : 2)
-        : '0';
+    final parsed = value is num
+        ? value
+        : value is String
+        ? num.tryParse(value.trim())
+        : null;
+    final amount = parsed == null
+        ? '0'
+        : parsed.toStringAsFixed(parsed % 1 == 0 ? 0 : 2);
     return '$amount ${currency ?? 'FCFA'}';
   }
 

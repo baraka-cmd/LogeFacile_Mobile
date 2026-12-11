@@ -20,7 +20,6 @@ import 'package:dio/dio.dart';
 
 // Core
 import '../../../../core/network/api_client.dart';
-import '../../../../core/constants/api_constants.dart';
 
 // ============================================
 // CLASSE PRINCIPALE
@@ -43,6 +42,10 @@ class AdminDashboardApi {
   // ============================================
 
   AdminDashboardApi({Dio? dio}) : _dio = dio ?? ApiClient().dio;
+
+  String _formatDate(DateTime date) {
+    return date.toIso8601String().split('T').first;
+  }
 
   // ============================================
   // STATISTIQUES GÉNÉRALES
@@ -79,8 +82,8 @@ class AdminDashboardApi {
       final response = await _dio.get(
         '/admin/dashboard/stats/period',
         queryParameters: {
-          'start_date': startDate.toIso8601String(),
-          'end_date': endDate.toIso8601String(),
+          'start_date': _formatDate(startDate),
+          'end_date': _formatDate(endDate),
         },
       );
       return _parseResponse(response);
@@ -278,7 +281,9 @@ class AdminDashboardApi {
   /// Endpoint : GET /admin/dashboard/pending-payments-count
   Future<Map<String, dynamic>> getPendingPaymentsCount() async {
     try {
-      final response = await _dio.get('/admin/dashboard/pending-payments-count');
+      final response = await _dio.get(
+        '/admin/dashboard/pending-payments-count',
+      );
       return _parseResponse(response);
     } on DioException catch (e) {
       throw _handleError(e);
@@ -376,7 +381,9 @@ class AdminDashboardApi {
       case 401:
         return Exception('Non autorisé. Veuillez vous reconnecter.');
       case 403:
-        return Exception('Accès refusé. Vous n\'avez pas les permissions nécessaires.');
+        return Exception(
+          'Accès refusé. Vous n\'avez pas les permissions nécessaires.',
+        );
       case 404:
         return Exception('Ressource introuvable.');
       case 422:
@@ -388,7 +395,9 @@ class AdminDashboardApi {
         if (e.type == DioExceptionType.connectionTimeout ||
             e.type == DioExceptionType.receiveTimeout ||
             e.type == DioExceptionType.sendTimeout) {
-          return Exception('Délai de connexion dépassé. Vérifiez votre connexion.');
+          return Exception(
+            'Délai de connexion dépassé. Vérifiez votre connexion.',
+          );
         }
         if (e.type == DioExceptionType.connectionError) {
           return Exception('Impossible de se connecter au serveur.');

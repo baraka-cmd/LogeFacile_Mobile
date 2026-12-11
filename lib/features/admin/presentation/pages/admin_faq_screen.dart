@@ -5,7 +5,11 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../data/sources/admin_governance_api.dart';
+import '../widgets/admin_empty_state.dart';
+import '../widgets/admin_error_state.dart';
 import '../widgets/admin_scaffold.dart';
+
+enum _FaqStatusFilter { all, published, drafts }
 
 class AdminFaqScreen extends StatefulWidget {
   const AdminFaqScreen({super.key});
@@ -16,9 +20,12 @@ class AdminFaqScreen extends StatefulWidget {
 
 class _AdminFaqScreenState extends State<AdminFaqScreen> {
   final _api = AdminGovernanceApi();
+  final _searchController = TextEditingController();
   var _tab = 0;
   var _loading = true;
   var _reordering = false;
+  var _faqStatusFilter = _FaqStatusFilter.all;
+  int? _selectedFaqCategoryId;
   String? _error;
   List<Map<String, dynamic>> _faqs = [];
   List<Map<String, dynamic>> _categories = [];
@@ -27,10 +34,48 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
   List<Map<String, dynamic>> get _activeCategories =>
       _categories.where((item) => item['is_active'] == true).toList();
 
+  List<Map<String, dynamic>> get _filteredFaqs {
+    final query = _searchController.text.trim().toLowerCase();
+    return _faqs.where((faq) {
+      final category = faq['category'];
+      final categoryName = category is Map ? '${category['name'] ?? ''}' : '';
+      final matchesQuery =
+          query.isEmpty ||
+          '${faq['question'] ?? ''}'.toLowerCase().contains(query) ||
+          '${faq['answer'] ?? ''}'.toLowerCase().contains(query) ||
+          categoryName.toLowerCase().contains(query);
+      if (!matchesQuery) return false;
+
+      final categoryId =
+          (faq['faq_category_id'] as num?)?.toInt() ??
+          (category is Map ? (category['id'] as num?)?.toInt() : null);
+      if (_selectedFaqCategoryId != null &&
+          categoryId != _selectedFaqCategoryId) {
+        return false;
+      }
+
+      final published = faq['is_active'] == true;
+      switch (_faqStatusFilter) {
+        case _FaqStatusFilter.all:
+          return true;
+        case _FaqStatusFilter.published:
+          return published;
+        case _FaqStatusFilter.drafts:
+          return !published;
+      }
+    }).toList();
+  }
+
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -63,7 +108,7 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
   @override
   Widget build(BuildContext context) => AdminScaffold(
     title: 'FAQ & assistance',
-    subtitle: 'Contenu publié par audience',
+    subtitle: 'Réponses, rubriques et retours',
     currentRoute: AppRoutes.adminFaq,
     onNavigate: (route) {
       if (route.isNotEmpty) Navigator.of(context).pushNamed(route);
@@ -76,90 +121,505 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
   );
 
   Widget _body() {
-    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_loading) {
+      return const Center(
+        child: CircularProgressIndicator(color: AppColors.primary),
+      );
+    }
     if (_error != null) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(_error!, textAlign: TextAlign.center),
-            OutlinedButton(onPressed: _load, child: const Text('Réessayer')),
-          ],
-        ),
+      return Padding(
+        padding: const EdgeInsets.all(24),
+        child: AdminErrorState(message: _error!, onRetry: _load),
       );
     }
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
           child: Column(
             children: [
-              Row(
-                children: [
-                  _stat('${_stats['published_count'] ?? 0}', 'Publiées'),
-                  _stat('${_stats['draft_count'] ?? 0}', 'Brouillons'),
-                  _stat('${_stats['views_count'] ?? 0}', 'Vues'),
-                  _stat('${_stats['helpful_count'] ?? 0}', 'Utiles'),
-                ],
-              ),
-              const SizedBox(height: 10),
-              SegmentedButton<int>(
-                segments: const [
-                  ButtonSegment(value: 0, label: Text('Questions')),
-                  ButtonSegment(value: 1, label: Text('Catégories')),
-                  ButtonSegment(value: 2, label: Text('Statistiques')),
-                ],
-                selected: {_tab},
-                onSelectionChanged: (value) =>
-                    setState(() => _tab = value.first),
-              ),
+              _buildIntroCard(),
+              const SizedBox(height: 14),
+              _buildSummaryCards(),
+              const SizedBox(height: 14),
+              _buildTabSelector(),
             ],
           ),
         ),
         Expanded(
-          child: switch (_tab) {
-            0 => _faqList(),
-            1 => _categoryList(),
-            _ => _statsView(),
-          },
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 220),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            child: KeyedSubtree(
+              key: ValueKey(_tab),
+              child: switch (_tab) {
+                0 => _faqList(),
+                1 => _categoryList(),
+                _ => _statsView(),
+              },
+            ),
+          ),
         ),
       ],
     );
   }
 
-  Widget _stat(String value, String label) => Expanded(
-    child: Column(
-      children: [
-        Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
-        Text(label, style: const TextStyle(fontSize: 10)),
-      ],
-    ),
-  );
-
-  Widget _faqList() => RefreshIndicator(
-    onRefresh: _load,
-    child: ListView(
-      padding: const EdgeInsets.all(12),
-      children: [
-        Align(
-          alignment: Alignment.centerRight,
-          child: FilledButton.icon(
-            onPressed: _activeCategories.isEmpty ? null : _createFaq,
-            icon: const Icon(Icons.add),
-            label: const Text('Nouvelle FAQ'),
+  Widget _buildIntroCard() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: AppColors.primaryGradient,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: AppColors.elevatedShadow,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Un centre d’aide toujours à jour',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  'Gérez les réponses et suivez leur utilité.',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 10,
+                    color: Colors.white.withValues(alpha: 0.88),
+                  ),
+                ),
+              ],
+            ),
           ),
+          const SizedBox(width: 12),
+          Container(
+            width: 46,
+            height: 46,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: const Icon(
+              Icons.support_agent_rounded,
+              color: Colors.white,
+              size: 25,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSummaryCards() {
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: _summaryCard(
+                'Publiées',
+                _stats['published_count'],
+                Icons.check_circle_outline_rounded,
+                AppColors.successDark,
+                AppColors.successLight,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _summaryCard(
+                'Brouillons',
+                _stats['draft_count'],
+                Icons.edit_note_rounded,
+                AppColors.warningDark,
+                AppColors.warningLight,
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 8),
-        if (_faqs.isEmpty)
-          const Padding(
-            padding: EdgeInsets.all(28),
-            child: Center(child: Text('Aucune question enregistrée.')),
-          )
-        else
-          ..._faqs.map(_faqCard),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: _summaryCard(
+                'Consultations',
+                _stats['views_count'],
+                Icons.visibility_outlined,
+                AppColors.primary,
+                AppColors.primarySoft,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _summaryCard(
+                'Votes utiles',
+                _stats['helpful_count'],
+                Icons.thumb_up_alt_outlined,
+                const Color(0xFF7C3AED),
+                const Color(0xFFF3E8FF),
+              ),
+            ),
+          ],
+        ),
       ],
-    ),
-  );
+    );
+  }
+
+  Widget _summaryCard(
+    String label,
+    dynamic value,
+    IconData icon,
+    Color color,
+    Color background,
+  ) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: AppColors.borderColor),
+        boxShadow: AppColors.softShadow,
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: background,
+              borderRadius: BorderRadius.circular(11),
+            ),
+            child: Icon(icon, size: 18, color: color),
+          ),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _number(value).toString(),
+                  style: const TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    height: 1.1,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 9,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTabSelector() {
+    const tabs = [
+      (0, 'Questions', Icons.quiz_outlined),
+      (1, 'Catégories', Icons.grid_view_rounded),
+      (2, 'Statistiques', Icons.insights_rounded),
+    ];
+
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: AppColors.borderColor),
+      ),
+      child: Row(
+        children: [
+          for (final (index, label, icon) in tabs)
+            Expanded(
+              child: InkWell(
+                onTap: () => setState(() => _tab = index),
+                borderRadius: BorderRadius.circular(11),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeOutCubic,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 5,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: _tab == index
+                        ? AppColors.primary
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        icon,
+                        size: 15,
+                        color: _tab == index
+                            ? Colors.white
+                            : AppColors.textSecondary,
+                      ),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 9,
+                            fontWeight: FontWeight.w600,
+                            color: _tab == index
+                                ? Colors.white
+                                : AppColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _faqList() {
+    final faqs = _filteredFaqs;
+    return RefreshIndicator(
+      onRefresh: _load,
+      color: AppColors.primary,
+      child: ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        itemCount: faqs.length + (faqs.isEmpty ? 2 : 1),
+        itemBuilder: (context, index) {
+          if (index == 0) return _buildFaqToolbar(faqs.length);
+          if (faqs.isEmpty) return _buildFaqEmptyState();
+          return _faqCard(faqs[index - 1]);
+        },
+      ),
+    );
+  }
+
+  Widget _buildFaqToolbar(int resultCount) {
+    final statusFilters = [
+      (_FaqStatusFilter.all, 'Toutes'),
+      (_FaqStatusFilter.published, 'Publiées'),
+      (_FaqStatusFilter.drafts, 'Brouillons'),
+    ];
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextField(
+            controller: _searchController,
+            onChanged: (_) => setState(() {}),
+            textInputAction: TextInputAction.search,
+            style: const TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 12,
+              color: AppColors.textPrimary,
+            ),
+            decoration: InputDecoration(
+              hintText: 'Rechercher une question ou une réponse',
+              hintStyle: const TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 11,
+                color: AppColors.textTertiary,
+              ),
+              prefixIcon: const Icon(
+                Icons.search_rounded,
+                size: 20,
+                color: AppColors.textTertiary,
+              ),
+              suffixIcon: _searchController.text.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: 'Effacer',
+                      onPressed: () {
+                        _searchController.clear();
+                        setState(() {});
+                      },
+                      icon: const Icon(Icons.close, size: 18),
+                    ),
+              filled: true,
+              fillColor: Colors.white,
+              contentPadding: const EdgeInsets.symmetric(vertical: 12),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(color: AppColors.borderColor),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(color: AppColors.borderColor),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(
+                  color: AppColors.primary,
+                  width: 1.4,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 7,
+            runSpacing: 7,
+            children: [
+              for (final (filter, label) in statusFilters)
+                _buildFilterChip(
+                  label,
+                  _faqStatusFilter == filter,
+                  () => setState(() => _faqStatusFilter = filter),
+                ),
+            ],
+          ),
+          if (_activeCategories.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 34,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: _activeCategories.length + 1,
+                separatorBuilder: (context, index) => const SizedBox(width: 7),
+                itemBuilder: (context, index) {
+                  if (index == 0) {
+                    return _buildFilterChip(
+                      'Toutes les catégories',
+                      _selectedFaqCategoryId == null,
+                      () => setState(() => _selectedFaqCategoryId = null),
+                    );
+                  }
+                  final category = _activeCategories[index - 1];
+                  final id = (category['id'] as num?)?.toInt();
+                  return _buildFilterChip(
+                    '${category['name'] ?? 'Catégorie'}',
+                    id != null && id == _selectedFaqCategoryId,
+                    () => setState(() => _selectedFaqCategoryId = id),
+                  );
+                },
+              ),
+            ),
+          ],
+          const SizedBox(height: 9),
+          Text(
+            '$resultCount résultat${resultCount == 1 ? '' : 's'}',
+            style: const TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 10,
+              fontWeight: FontWeight.w500,
+              color: AppColors.textTertiary,
+            ),
+          ),
+          const SizedBox(height: 10),
+          if (_activeCategories.isEmpty) ...[
+            const Text(
+              'Créez ou activez une catégorie pour ajouter une FAQ.',
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 10,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: _activeCategories.isEmpty ? null : _createFaq,
+              icon: const Icon(Icons.add_rounded, size: 18),
+              label: const Text('Nouvelle FAQ'),
+              style: FilledButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 11),
+                textStyle: const TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFilterChip(String label, bool selected, VoidCallback onTap) {
+    return ChoiceChip(
+      label: Text(label),
+      selected: selected,
+      onSelected: (_) => onTap(),
+      showCheckmark: false,
+      visualDensity: VisualDensity.compact,
+      padding: const EdgeInsets.symmetric(horizontal: 5),
+      labelStyle: TextStyle(
+        fontFamily: 'Poppins',
+        fontSize: 9,
+        fontWeight: FontWeight.w600,
+        color: selected ? Colors.white : AppColors.textSecondary,
+      ),
+      backgroundColor: Colors.white,
+      selectedColor: AppColors.primary,
+      side: BorderSide(
+        color: selected ? AppColors.primary : AppColors.borderColor,
+      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+    );
+  }
+
+  Widget _buildFaqEmptyState() {
+    final hasFilter =
+        _searchController.text.trim().isNotEmpty ||
+        _selectedFaqCategoryId != null ||
+        _faqStatusFilter != _FaqStatusFilter.all;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 26),
+      child: AdminEmptyState(
+        icon: hasFilter ? Icons.search_off_rounded : Icons.quiz_outlined,
+        title: hasFilter ? 'Aucune FAQ trouvée' : 'Aucune question enregistrée',
+        message: hasFilter
+            ? 'Essayez un autre mot-clé ou modifiez vos filtres.'
+            : 'Ajoutez une première réponse pour aider vos utilisateurs.',
+        actionLabel: hasFilter
+            ? 'Effacer les filtres'
+            : (_activeCategories.isNotEmpty ? 'Nouvelle FAQ' : null),
+        onAction: hasFilter
+            ? () => setState(() {
+                _searchController.clear();
+                _selectedFaqCategoryId = null;
+                _faqStatusFilter = _FaqStatusFilter.all;
+              })
+            : (_activeCategories.isNotEmpty ? _createFaq : null),
+      ),
+    );
+  }
 
   Widget _faqCard(Map<String, dynamic> faq) {
     final id = (faq['id'] as num?)?.toInt();
@@ -169,177 +629,581 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
         user?.isAdmin == true ||
         user?.permissions.contains('admin.faq.publish') == true;
     final category = faq['category'];
-    return Card(
-      color: AppColors.surface,
-      margin: const EdgeInsets.only(bottom: 8),
-      child: ListTile(
-        title: Text(
-          '${faq['question'] ?? ''}',
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
+    final categoryName = category is Map
+        ? '${category['name'] ?? 'Sans catégorie'}'
+        : 'Sans catégorie';
+    final menuItems = <PopupMenuEntry<String>>[];
+    if (!published && _activeCategories.isNotEmpty) {
+      menuItems.add(
+        const PopupMenuItem(
+          value: 'edit',
+          child: ListTile(
+            dense: true,
+            leading: Icon(Icons.edit_outlined, size: 18),
+            title: Text('Modifier'),
+          ),
         ),
-        subtitle: Text(
-          '${category is Map ? category['name'] ?? '' : ''} · ${faq['audience'] ?? 'all'} · ${published ? 'Publiée' : 'Brouillon'}',
-          style: const TextStyle(fontSize: 11),
+      );
+    }
+    if (canPublish) {
+      menuItems.add(
+        PopupMenuItem(
+          value: 'publish',
+          child: ListTile(
+            dense: true,
+            leading: Icon(
+              published
+                  ? Icons.visibility_off_outlined
+                  : Icons.publish_outlined,
+              size: 18,
+            ),
+            title: Text(published ? 'Dépublier' : 'Publier'),
+          ),
         ),
-        trailing: id == null
-            ? null
-            : Wrap(
-                spacing: 0,
-                children: [
-                  if (!published)
-                    IconButton(
-                      tooltip: 'Modifier',
-                      onPressed: _activeCategories.isEmpty
-                          ? null
-                          : () => _editFaq(faq),
-                      icon: const Icon(Icons.edit_outlined),
+      );
+    }
+    if (!published) {
+      menuItems.add(
+        const PopupMenuItem(
+          value: 'archive',
+          child: ListTile(
+            dense: true,
+            leading: Icon(Icons.archive_outlined, size: 18),
+            title: Text('Archiver'),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 11),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.borderColor),
+        boxShadow: AppColors.softShadow,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    _buildMetaTag(
+                      categoryName,
+                      AppColors.primaryDark,
+                      AppColors.primarySoft,
                     ),
-                  if (canPublish)
-                    IconButton(
-                      tooltip: published ? 'Dépublier' : 'Publier',
-                      onPressed: () => _setFaqPublished(id, !published),
-                      icon: Icon(
-                        published
-                            ? Icons.visibility_off_outlined
-                            : Icons.publish_outlined,
-                        color: AppColors.primary,
-                      ),
+                    _buildMetaTag(
+                      published ? 'Publiée' : 'Brouillon',
+                      published ? AppColors.successDark : AppColors.warningDark,
+                      published
+                          ? AppColors.successLight
+                          : AppColors.warningLight,
                     ),
-                  if (!published)
-                    IconButton(
-                      tooltip: 'Archiver',
-                      onPressed: () => _archiveFaq(id),
-                      icon: const Icon(Icons.archive_outlined),
-                    ),
-                ],
+                  ],
+                ),
               ),
+              if (id != null && menuItems.isNotEmpty)
+                PopupMenuButton<String>(
+                  tooltip: 'Actions sur la FAQ',
+                  onSelected: (action) {
+                    switch (action) {
+                      case 'edit':
+                        if (_activeCategories.isNotEmpty) _editFaq(faq);
+                      case 'publish':
+                        _setFaqPublished(id, !published);
+                      case 'archive':
+                        _archiveFaq(id);
+                    }
+                  },
+                  itemBuilder: (context) => menuItems,
+                  icon: const Icon(
+                    Icons.more_horiz,
+                    color: AppColors.textTertiary,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            '${faq['question'] ?? ''}',
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              height: 1.35,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          if ('${faq['answer'] ?? ''}'.isNotEmpty) ...[
+            const SizedBox(height: 5),
+            Text(
+              '${faq['answer']}',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 10,
+                height: 1.45,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
+          const SizedBox(height: 11),
+          Row(
+            children: [
+              _buildMetaTag(
+                _audienceLabel('${faq['audience'] ?? 'all'}'),
+                AppColors.textSecondary,
+                AppColors.surface,
+              ),
+              const Spacer(),
+              const Icon(
+                Icons.visibility_outlined,
+                size: 14,
+                color: AppColors.textTertiary,
+              ),
+              const SizedBox(width: 4),
+              Text(
+                _number(faq['views_count']).toString(),
+                style: const TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 10,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              const SizedBox(width: 11),
+              const Icon(
+                Icons.thumb_up_alt_outlined,
+                size: 13,
+                color: AppColors.textTertiary,
+              ),
+              const SizedBox(width: 4),
+              Text(
+                _number(faq['helpful_count']).toString(),
+                style: const TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 10,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
 
-  Widget _categoryList() => RefreshIndicator(
-    onRefresh: _load,
-    child: ListView(
-      padding: const EdgeInsets.all(12),
-      children: [
-        Align(
-          alignment: Alignment.centerRight,
-          child: FilledButton.icon(
-            onPressed: _createCategory,
-            icon: const Icon(Icons.add),
-            label: const Text('Nouvelle catégorie'),
-          ),
-        ),
-        const SizedBox(height: 8),
-        if (_categories.isEmpty)
-          const Padding(
-            padding: EdgeInsets.all(28),
-            child: Center(child: Text('Aucune catégorie enregistrée.')),
-          )
-        else
-          ..._categories.asMap().entries.map((entry) {
-            final index = entry.key;
-            final category = entry.value;
-            final id = (category['id'] as num?)?.toInt();
-            final active = category['is_active'] == true;
-            final user = context.watch<AuthProvider>().user;
-            final canPublish =
-                user?.isAdmin == true ||
-                user?.permissions.contains('admin.faq.publish') == true;
-            return Card(
-              color: AppColors.surface,
-              child: ListTile(
-                title: Text('${category['name'] ?? ''}'),
-                subtitle: Text(
-                  '${category['faqs_count'] ?? 0} questions · ${active ? 'Active' : 'Inactive'}',
-                ),
-                trailing: id == null
-                    ? null
-                    : Wrap(
-                        spacing: 0,
-                        children: [
-                          IconButton(
-                            tooltip: 'Modifier',
-                            onPressed: _reordering
-                                ? null
-                                : () => _editCategory(category),
-                            icon: const Icon(Icons.edit_outlined),
-                          ),
-                          IconButton(
-                            tooltip: 'Monter',
-                            onPressed: index == 0 || _reordering
-                                ? null
-                                : () => _moveCategory(index, -1),
-                            icon: const Icon(Icons.arrow_upward),
-                          ),
-                          IconButton(
-                            tooltip: 'Descendre',
-                            onPressed:
-                                index == _categories.length - 1 || _reordering
-                                ? null
-                                : () => _moveCategory(index, 1),
-                            icon: const Icon(Icons.arrow_downward),
-                          ),
-                          if (canPublish)
-                            IconButton(
-                              tooltip: active ? 'Désactiver' : 'Activer',
-                              onPressed: () =>
-                                  _setCategoryPublished(id, !active),
-                              icon: Icon(
-                                active
-                                    ? Icons.toggle_on_outlined
-                                    : Icons.toggle_off_outlined,
-                                color: AppColors.primary,
-                              ),
-                            ),
-                          if (!active)
-                            IconButton(
-                              tooltip: 'Archiver',
-                              onPressed: () => _archiveCategory(id),
-                              icon: const Icon(Icons.archive_outlined),
-                            ),
-                        ],
-                      ),
+  Widget _categoryList() {
+    final canPublish = _canPublish;
+    return RefreshIndicator(
+      onRefresh: _load,
+      color: AppColors.primary,
+      child: ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        itemCount: _categories.length + (_categories.isEmpty ? 2 : 1),
+        itemBuilder: (context, index) {
+          if (index == 0) return _buildCategoryListHeader();
+          if (_categories.isEmpty) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 22),
+              child: AdminEmptyState(
+                icon: Icons.grid_view_rounded,
+                title: 'Aucune catégorie',
+                message: 'Créez des rubriques pour classer les réponses.',
+                actionLabel: 'Nouvelle catégorie',
+                onAction: _createCategory,
               ),
             );
-          }),
-      ],
-    ),
-  );
+          }
 
-  Widget _statsView() {
-    final mostViewed = _stats['most_viewed'];
-    final leastHelpful = _stats['least_helpful'];
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Text(
-          'Les plus consultées',
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        if (mostViewed is List)
-          ...mostViewed.whereType<Map>().map(
-            (faq) => ListTile(
-              title: Text('${faq['question'] ?? ''}'),
-              subtitle: Text('${faq['views_count'] ?? 0} consultations'),
-            ),
-          ),
-        const SizedBox(height: 12),
-        Text(
-          'À améliorer (peu de votes utiles)',
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        if (leastHelpful is List)
-          ...leastHelpful.whereType<Map>().map(
-            (faq) => ListTile(
-              title: Text('${faq['question'] ?? ''}'),
-              subtitle: Text(
-                '${faq['helpful_count'] ?? 0} votes utiles sur ${faq['views_count'] ?? 0} vues',
+          final categoryIndex = index - 1;
+          final category = _categories[categoryIndex];
+          final id = (category['id'] as num?)?.toInt();
+          final active = category['is_active'] == true;
+          final name = '${category['name'] ?? 'Catégorie'}';
+          final menuItems = <PopupMenuEntry<String>>[
+            const PopupMenuItem(
+              value: 'edit',
+              child: ListTile(
+                dense: true,
+                leading: Icon(Icons.edit_outlined, size: 18),
+                title: Text('Modifier'),
               ),
             ),
+            if (categoryIndex > 0)
+              const PopupMenuItem(
+                value: 'up',
+                child: ListTile(
+                  dense: true,
+                  leading: Icon(Icons.arrow_upward_rounded, size: 18),
+                  title: Text('Monter'),
+                ),
+              ),
+            if (categoryIndex < _categories.length - 1)
+              const PopupMenuItem(
+                value: 'down',
+                child: ListTile(
+                  dense: true,
+                  leading: Icon(Icons.arrow_downward_rounded, size: 18),
+                  title: Text('Descendre'),
+                ),
+              ),
+            if (canPublish)
+              PopupMenuItem(
+                value: 'toggle',
+                child: ListTile(
+                  dense: true,
+                  leading: Icon(
+                    active
+                        ? Icons.visibility_off_outlined
+                        : Icons.publish_outlined,
+                    size: 18,
+                  ),
+                  title: Text(active ? 'Désactiver' : 'Activer'),
+                ),
+              ),
+            if (!active)
+              const PopupMenuItem(
+                value: 'archive',
+                child: ListTile(
+                  dense: true,
+                  leading: Icon(Icons.archive_outlined, size: 18),
+                  title: Text('Archiver'),
+                ),
+              ),
+          ];
+
+          return Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.borderColor),
+              boxShadow: AppColors.softShadow,
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    color: AppColors.primarySoft,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Center(
+                    child: Text(
+                      name.isEmpty ? '?' : name.characters.first.toUpperCase(),
+                      style: const TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        '${_number(category['faqs_count'])} questions · ${active ? 'Active' : 'Inactive'}',
+                        style: const TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 10,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (id != null)
+                  PopupMenuButton<String>(
+                    tooltip: 'Actions sur la catégorie',
+                    enabled: !_reordering,
+                    onSelected: (action) {
+                      switch (action) {
+                        case 'edit':
+                          _editCategory(category);
+                        case 'up':
+                          _moveCategory(categoryIndex, -1);
+                        case 'down':
+                          _moveCategory(categoryIndex, 1);
+                        case 'toggle':
+                          _setCategoryPublished(id, !active);
+                        case 'archive':
+                          _archiveCategory(id);
+                      }
+                    },
+                    itemBuilder: (context) => menuItems,
+                    icon: const Icon(
+                      Icons.more_horiz,
+                      color: AppColors.textTertiary,
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildCategoryListHeader() {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Rubriques d’aide',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                Text(
+                  '${_categories.length} catégories · Réorganisez leur ordre d’affichage',
+                  style: const TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 9,
+                    color: AppColors.textTertiary,
+                  ),
+                ),
+              ],
+            ),
           ),
+          IconButton.filledTonal(
+            tooltip: 'Nouvelle catégorie',
+            onPressed: _createCategory,
+            icon: const Icon(Icons.add_rounded),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _statsView() {
+    final mostViewed = _mapList(_stats['most_viewed']);
+    final leastHelpful = _mapList(_stats['least_helpful']);
+    final maxViews = mostViewed.fold<int>(
+      0,
+      (maximum, faq) => _number(faq['views_count']) > maximum
+          ? _number(faq['views_count'])
+          : maximum,
+    );
+
+    return RefreshIndicator(
+      onRefresh: _load,
+      color: AppColors.primary,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        children: [
+          _buildInsightSection(
+            icon: Icons.trending_up_rounded,
+            title: 'Les plus consultées',
+            subtitle: 'Les réponses les plus recherchées',
+          ),
+          const SizedBox(height: 9),
+          if (mostViewed.isEmpty)
+            _buildNoInsightData()
+          else
+            ...mostViewed.map((faq) => _buildViewsChartCard(faq, maxViews)),
+          const SizedBox(height: 10),
+          _buildInsightSection(
+            icon: Icons.lightbulb_outline_rounded,
+            title: 'À améliorer',
+            subtitle: 'Réponses recevant le moins de retours utiles',
+          ),
+          const SizedBox(height: 9),
+          if (leastHelpful.isEmpty)
+            _buildNoInsightData()
+          else
+            ...leastHelpful.map(_buildHelpfulChartCard),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInsightSection({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+  }) {
+    return Row(
+      children: [
+        Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            color: AppColors.primarySoft,
+            borderRadius: BorderRadius.circular(11),
+          ),
+          child: Icon(icon, size: 18, color: AppColors.primary),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              Text(
+                subtitle,
+                style: const TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 9,
+                  color: AppColors.textTertiary,
+                ),
+              ),
+            ],
+          ),
+        ),
       ],
+    );
+  }
+
+  Widget _buildViewsChartCard(Map<String, dynamic> faq, int maxViews) {
+    final views = _number(faq['views_count']);
+    final progress = maxViews == 0 ? 0.0 : views / maxViews;
+    return _buildChartCard(
+      question: '${faq['question'] ?? ''}',
+      valueLabel: '$views vues',
+      progress: progress,
+      color: AppColors.primary,
+    );
+  }
+
+  Widget _buildHelpfulChartCard(Map<String, dynamic> faq) {
+    final views = _number(faq['views_count']);
+    final helpful = _number(faq['helpful_count']);
+    final rate = views == 0 ? 0.0 : (helpful / views).clamp(0.0, 1.0);
+    return _buildChartCard(
+      question: '${faq['question'] ?? ''}',
+      valueLabel: '$helpful votes utiles · $views vues',
+      progress: rate,
+      color: const Color(0xFF7C3AED),
+    );
+  }
+
+  Widget _buildChartCard({
+    required String question,
+    required String valueLabel,
+    required double progress,
+    required Color color,
+  }) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.borderColor),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            question,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 10,
+              fontWeight: FontWeight.w500,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: LinearProgressIndicator(
+                    value: progress,
+                    minHeight: 7,
+                    backgroundColor: AppColors.surface,
+                    valueColor: AlwaysStoppedAnimation<Color>(color),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Flexible(
+                child: Text(
+                  valueLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
+                  style: const TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 9,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNoInsightData() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.borderColor),
+      ),
+      child: const Text(
+        'Les données apparaîtront ici lorsqu’elles seront disponibles.',
+        style: TextStyle(
+          fontFamily: 'Poppins',
+          fontSize: 10,
+          color: AppColors.textSecondary,
+        ),
+      ),
     );
   }
 
@@ -352,10 +1216,7 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
     try {
       await _api.reorderFaqCategories([
         for (var order = 0; order < reordered.length; order++)
-          {
-            'id': reordered[order]['id'],
-            'sort_order': order + 1,
-          },
+          {'id': reordered[order]['id'], 'sort_order': order + 1},
       ]);
       if (!mounted) return;
       setState(() => _categories = reordered);
@@ -611,6 +1472,55 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
         ),
       ) ??
       false;
+
+  bool get _canPublish {
+    final user = context.watch<AuthProvider>().user;
+    return user?.isAdmin == true ||
+        user?.permissions.contains('admin.faq.publish') == true;
+  }
+
+  List<Map<String, dynamic>> _mapList(dynamic value) {
+    if (value is! List) return const [];
+    return value
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList();
+  }
+
+  int _number(dynamic value) {
+    if (value is num) return value.toInt();
+    return int.tryParse('$value') ?? 0;
+  }
+
+  String _audienceLabel(String audience) {
+    return switch (audience) {
+      'client' => 'Clients',
+      'seller' => 'Vendeurs',
+      'delivery_driver' => 'Livreurs',
+      _ => 'Tous',
+    };
+  }
+
+  Widget _buildMetaTag(String label, Color textColor, Color background) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          fontFamily: 'Poppins',
+          fontSize: 9,
+          fontWeight: FontWeight.w600,
+          color: textColor,
+        ),
+      ),
+    );
+  }
 
   String? _required(String? value) =>
       value?.trim().isNotEmpty == true ? null : 'Ce champ est obligatoire.';

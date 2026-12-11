@@ -12,6 +12,7 @@ import '../widgets/admin_loading_state.dart';
 import '../widgets/admin_sales_chart.dart';
 import '../widgets/admin_scaffold.dart';
 import '../widgets/admin_stat_card.dart';
+import '../utils/admin_dashboard_chart_data.dart';
 
 enum _DashboardView {
   overview('Vue générale'),
@@ -128,26 +129,35 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           color: AppColors.primary,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildHeading(provider),
-                const SizedBox(height: 18),
-                _buildPeriodSelector(provider),
-                const SizedBox(height: 16),
-                _buildViewSelector(),
-                const SizedBox(height: 18),
-                if (provider.hasError)
-                  _InlineError(
-                    message:
-                        provider.errorMessage ?? 'Actualisation impossible',
+            padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1120),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildHeading(provider),
+                      const SizedBox(height: 22),
+                      _buildPeriodSelector(provider),
+                      const SizedBox(height: 18),
+                      _buildViewSelector(),
+                      const SizedBox(height: 20),
+                      if (provider.hasError)
+                        _InlineError(
+                          message:
+                              provider.errorMessage ??
+                              'Actualisation impossible',
+                        ),
+                      if (provider.isRefreshing)
+                        const LinearProgressIndicator(minHeight: 2),
+                      const SizedBox(height: 12),
+                      _buildSelectedView(provider),
+                    ],
                   ),
-                if (provider.isRefreshing)
-                  const LinearProgressIndicator(minHeight: 2),
-                const SizedBox(height: 12),
-                _buildSelectedView(provider),
-              ],
+                ),
+              ),
             ),
           ),
         );
@@ -158,8 +168,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   Widget _buildHeading(AdminDashboardProvider provider) {
     final lastUpdated = provider.lastUpdated;
     final updatedLabel = lastUpdated == null
-        ? 'Données chargées depuis le serveur'
-        : 'Actualisé sur cet appareil à '
+        ? 'En attente de la première synchronisation'
+        : 'Mis à jour à '
               '${lastUpdated.hour.toString().padLeft(2, '0')}:'
               '${lastUpdated.minute.toString().padLeft(2, '0')}';
 
@@ -167,30 +177,55 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'Bonjour, Administrateur',
+          'Bonjour, Administrateur 👋',
           style: TextStyle(
             fontFamily: 'Poppins',
-            fontSize: 20,
+            fontSize: 22,
             fontWeight: FontWeight.w700,
             color: AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 4),
-        const Text(
-          'Voici la situation actuelle de votre marketplace.',
-          style: TextStyle(
-            fontFamily: 'Poppins',
-            fontSize: 12,
-            color: AppColors.textSecondary,
+            height: 1.2,
           ),
         ),
         const SizedBox(height: 6),
-        Text(
-          updatedLabel,
-          style: const TextStyle(
+        const Text(
+          'Voici les indicateurs clés de votre marketplace.',
+          style: TextStyle(
             fontFamily: 'Poppins',
-            fontSize: 10,
-            color: AppColors.textTertiary,
+            fontSize: 13,
+            color: AppColors.textSecondary,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            color: AppColors.background,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppColors.borderColor),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                lastUpdated == null
+                    ? Icons.sync_rounded
+                    : Icons.check_circle_outline_rounded,
+                size: 14,
+                color: lastUpdated == null
+                    ? AppColors.textTertiary
+                    : AppColors.success,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                updatedLabel,
+                style: const TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 10,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ],
           ),
         ),
       ],
@@ -202,10 +237,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          "Période d'analyse",
+          'Période',
           style: TextStyle(
             fontFamily: 'Poppins',
-            fontSize: 12,
+            fontSize: 13,
             fontWeight: FontWeight.w600,
             color: AppColors.textPrimary,
           ),
@@ -221,20 +256,24 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   label: Text(period.label),
                   selected: provider.selectedPeriod == period,
                   onSelected: (_) => provider.changePeriod(period),
-                  selectedColor: AppColors.primary.withValues(alpha: 0.14),
+                  selectedColor: AppColors.primary,
+                  showCheckmark: false,
                   labelStyle: TextStyle(
                     fontFamily: 'Poppins',
-                    fontSize: 11,
+                    fontSize: 12,
                     color: provider.selectedPeriod == period
-                        ? AppColors.primary
+                        ? Colors.white
                         : AppColors.textSecondary,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: provider.selectedPeriod == period
+                        ? FontWeight.w600
+                        : FontWeight.w500,
                   ),
                   side: BorderSide(
                     color: provider.selectedPeriod == period
-                        ? AppColors.primary.withValues(alpha: 0.3)
+                        ? AppColors.primary
                         : AppColors.borderColor,
                   ),
+                  shape: const StadiumBorder(),
                 ),
               );
             }).toList(),
@@ -245,32 +284,51 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   }
 
   Widget _buildViewSelector() {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: _DashboardView.values.map((view) {
-          return Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: ChoiceChip(
-              label: Text(view.label),
-              selected: _view == view,
-              onSelected: (_) => setState(() => _view = view),
-              selectedColor: AppColors.primary,
-              labelStyle: TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: 11,
-                color: _view == view ? Colors.white : AppColors.textSecondary,
-                fontWeight: FontWeight.w600,
-              ),
-              side: BorderSide(
-                color: _view == view
-                    ? AppColors.primary
-                    : AppColors.borderColor,
-              ),
-            ),
-          );
-        }).toList(),
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Vue du tableau de bord',
+          style: TextStyle(
+            fontFamily: 'Poppins',
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 8),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: _DashboardView.values.map((view) {
+              return Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ChoiceChip(
+                  label: Text(view.label),
+                  selected: _view == view,
+                  onSelected: (_) => setState(() => _view = view),
+                  selectedColor: AppColors.primary.withValues(alpha: 0.1),
+                  showCheckmark: false,
+                  labelStyle: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 12,
+                    color: _view == view
+                        ? AppColors.primary
+                        : AppColors.textSecondary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  side: BorderSide(
+                    color: _view == view
+                        ? AppColors.primary.withValues(alpha: 0.35)
+                        : AppColors.borderColor,
+                  ),
+                  shape: const StadiumBorder(),
+                ),
+              );
+            }).toList(),
+          ),
+        ),
+      ],
     );
   }
 
@@ -571,14 +629,25 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   Widget _buildKpiGrid(List<_KpiData> items) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final columns = constraints.maxWidth >= 620 ? 3 : 2;
+        final columns = constraints.maxWidth >= 1000
+            ? 4
+            : constraints.maxWidth >= 620
+            ? 3
+            : 2;
+        final cardAspectRatio = columns >= 4
+            ? 1.5
+            : columns == 3
+            ? 1.2
+            : constraints.maxWidth < 360
+            ? 0.84
+            : 0.94;
         return GridView.count(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           crossAxisCount: columns,
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: columns == 3 ? 1.15 : 0.94,
+          mainAxisSpacing: 14,
+          crossAxisSpacing: 14,
+          childAspectRatio: cardAspectRatio,
           children: items.map((item) {
             return AdminStatCard(
               label: item.label,
@@ -595,18 +664,11 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   }
 
   Widget _buildSalesChart(AdminDashboardProvider provider) {
-    final data = provider.salesByDay.map((item) {
-      final date = item['date']?.toString() ?? item['day']?.toString() ?? '';
-      final value =
-          item['revenue'] as num? ??
-          item['amount'] as num? ??
-          item['total_revenue'] as num? ??
-          0;
-      return <String, dynamic>{
-        'label': date.length >= 10 ? date.substring(5, 10) : date,
-        'value': value,
-      };
-    }).toList();
+    final data = createAdminDashboardChartData(
+      sales: provider.salesByDay,
+      revenueByMonth: provider.stats!.revenueByMonth,
+      isYearly: provider.selectedPeriod == AdminDashboardPeriod.thisYear,
+    );
 
     return AdminSalesChart(
       data: data,
@@ -620,33 +682,38 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     final actions = <_AlertData>[
       if (stats.pendingOrdersCount > 0)
         _AlertData(
-          '${stats.pendingOrdersCount} commande(s) à traiter',
+          '${stats.pendingOrdersCount} commande${stats.pendingOrdersCount == 1 ? '' : 's'} à traiter',
           Icons.receipt_long_outlined,
           AppRoutes.adminOrders,
+          color: AppColors.error,
         ),
       if (stats.pendingPaymentsCount > 0)
         _AlertData(
-          '${stats.pendingPaymentsCount} paiement(s) en attente',
+          '${stats.pendingPaymentsCount} paiement${stats.pendingPaymentsCount == 1 ? '' : 's'} en attente',
           Icons.payments_outlined,
           AppRoutes.adminOrders,
+          color: AppColors.warningDark,
         ),
       if (stats.pendingReturnsCount > 0)
         _AlertData(
-          '${stats.pendingReturnsCount} retour(s) à examiner',
+          '${stats.pendingReturnsCount} retour${stats.pendingReturnsCount == 1 ? '' : 's'} à examiner',
           Icons.assignment_return_outlined,
           AppRoutes.adminOrders,
+          color: AppColors.warningDark,
         ),
       if (stats.pendingReviewsCount > 0)
         _AlertData(
           '${stats.pendingReviewsCount} avis à modérer',
           Icons.rate_review_outlined,
           AppRoutes.adminReviews,
+          color: AppColors.primary,
         ),
       if (stats.lowStockCount > 0)
         _AlertData(
-          '${stats.lowStockCount} produit(s) en stock faible',
+          '${stats.lowStockCount} produit${stats.lowStockCount == 1 ? '' : 's'} en stock faible',
           Icons.warehouse_outlined,
           AppRoutes.adminStocks,
+          color: AppColors.error,
         ),
     ];
 
@@ -658,6 +725,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             (item) => _ActionRow(
               icon: item.icon,
               title: item.label,
+              iconColor: item.color,
               onTap: () => _navigate(item.route),
             ),
           )
@@ -681,6 +749,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 icon: Icons.circle,
                 title: _humanize(entry.key),
                 trailing: '${entry.value}',
+                iconColor: _statusColor(entry.key),
                 onTap: () => _navigate(AppRoutes.adminOrders),
               );
             }).toList(),
@@ -765,9 +834,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.borderColor.withValues(alpha: 0.7)),
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.borderColor),
         boxShadow: AppColors.cardShadow,
       ),
       child: Column(
@@ -780,7 +849,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   title,
                   style: const TextStyle(
                     fontFamily: 'Poppins',
-                    fontSize: 14,
+                    fontSize: 15,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
                   ),
@@ -791,12 +860,14 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   onPressed: onAction,
                   child: Text(
                     action,
-                    style: const TextStyle(fontFamily: 'Poppins', fontSize: 11),
+                    style: const TextStyle(fontFamily: 'Poppins', fontSize: 12),
                   ),
                 ),
             ],
           ),
           const SizedBox(height: 6),
+          Container(height: 1, color: AppColors.borderColor),
+          const SizedBox(height: 4),
           ...children,
         ],
       ),
@@ -806,6 +877,20 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   String _countValue(dynamic value) {
     if (value is num) return value.toInt().toString();
     return value?.toString() ?? '—';
+  }
+
+  Color _statusColor(String status) {
+    final normalized = status.toLowerCase();
+    if (normalized.contains('deliver') || normalized.contains('complete')) {
+      return AppColors.success;
+    }
+    if (normalized.contains('cancel') || normalized.contains('reject')) {
+      return AppColors.error;
+    }
+    if (normalized.contains('pending') || normalized.contains('wait')) {
+      return AppColors.warningDark;
+    }
+    return AppColors.primary;
   }
 
   String _humanize(String value) {
@@ -838,17 +923,24 @@ class _KpiData {
 }
 
 class _AlertData {
-  const _AlertData(this.label, this.icon, this.route);
+  const _AlertData(
+    this.label,
+    this.icon,
+    this.route, {
+    this.color = AppColors.warning,
+  });
 
   final String label;
   final IconData icon;
   final String route;
+  final Color color;
 }
 
 class _ActionRow extends StatelessWidget {
   const _ActionRow({
     required this.icon,
     required this.title,
+    this.iconColor = AppColors.primary,
     this.subtitle,
     this.trailing,
     this.onTap,
@@ -856,6 +948,7 @@ class _ActionRow extends StatelessWidget {
 
   final IconData icon;
   final String title;
+  final Color iconColor;
   final String? subtitle;
   final String? trailing;
   final VoidCallback? onTap;
@@ -865,12 +958,22 @@ class _ActionRow extends StatelessWidget {
     return ListTile(
       contentPadding: EdgeInsets.zero,
       dense: true,
-      leading: Icon(icon, size: 20, color: AppColors.primary),
+      minVerticalPadding: 6,
+      visualDensity: const VisualDensity(vertical: -1),
+      leading: Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          color: iconColor.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(11),
+        ),
+        child: Icon(icon, size: 18, color: iconColor),
+      ),
       title: Text(
         title,
         style: const TextStyle(
           fontFamily: 'Poppins',
-          fontSize: 12,
+          fontSize: 13,
           fontWeight: FontWeight.w500,
           color: AppColors.textPrimary,
         ),
@@ -881,7 +984,7 @@ class _ActionRow extends StatelessWidget {
               subtitle!,
               style: const TextStyle(
                 fontFamily: 'Poppins',
-                fontSize: 10,
+                fontSize: 11,
                 color: AppColors.textTertiary,
               ),
             ),
@@ -891,13 +994,22 @@ class _ActionRow extends StatelessWidget {
               size: 18,
               color: AppColors.textTertiary,
             )
-          : Text(
-              trailing!,
-              style: const TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textSecondary,
+          : Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                trailing!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textSecondary,
+                ),
               ),
             ),
       onTap: onTap,

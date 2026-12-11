@@ -1,14 +1,13 @@
 // ============================================
 // PAGE : AdminStocksScreen
 // ============================================
-// Écran de gestion des stocks administrés mobile.
-// Design avec cartes verticales et alertes compactes.
+// Écran mobile de gestion des stocks avec indicateurs et répartition visuelle.
 //
 // Structure :
 // - AdminScaffold (AppBar + Drawer + BottomNavBar)
-// - Bannière d'alertes
-// - Filtres en chips
-// - Liste de cartes stocks verticales
+// - Résumé des stocks et alertes
+// - Recherche et filtres
+// - Fiches produit avec quantités et actions
 // ============================================
 
 // ============================================
@@ -22,6 +21,7 @@ import 'package:provider/provider.dart';
 // Core
 import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
+import '../../../stock/domain/entities/stock.dart';
 
 // Providers (même feature admin)
 import '../providers/admin_stock_provider.dart';
@@ -84,7 +84,7 @@ class _AdminStocksScreenState extends State<AdminStocksScreen> {
   Widget build(BuildContext context) {
     return AdminScaffold(
       title: 'Stocks',
-      subtitle: 'Gérez vos stocks',
+      subtitle: 'Vue d’ensemble',
       currentRoute: AppRoutes.adminStocks,
       onNavigate: (route) {
         if (route.isNotEmpty) {
@@ -128,52 +128,372 @@ class _AdminStocksScreenState extends State<AdminStocksScreen> {
           );
         }
 
-        return Column(
-          children: [
-            // ============================================
-            // ALERTES DE STOCK (si présentes)
-            // ============================================
-            if (provider.hasAlerts)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                child: _buildAlertsBanner(provider),
-              ),
+        final stocks = provider.filteredStocks;
 
-            // ============================================
-            // FILTRES
-            // ============================================
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-              child: _buildFilters(provider),
-            ),
-
-            // ============================================
-            // LISTE DES STOCKS EN CARTES
-            // ============================================
-            Expanded(
-              child: provider.isEmpty
-                  ? AdminEmptyState(
-                      icon: Icons.warehouse_outlined,
-                      title: 'Aucun stock',
-                      message: 'Les stocks apparaîtront ici.',
-                    )
-                  : ListView.builder(
-                      padding: const EdgeInsets.all(16),
-                      itemCount: provider.filteredStocks.length,
-                      itemBuilder: (context, index) {
-                        final stock = provider.filteredStocks[index];
-                        return _buildStockCard(stock, provider);
-                      },
+        return CustomScrollView(
+          physics: const BouncingScrollPhysics(),
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              sliver: SliverList(
+                delegate: SliverChildListDelegate([
+                  _buildInventorySummary(provider),
+                  if (provider.hasAlerts) ...[
+                    const SizedBox(height: 16),
+                    _buildAlertsBanner(provider),
+                  ],
+                  const SizedBox(height: 20),
+                  _buildFilters(provider),
+                  const SizedBox(height: 22),
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          'Produits en stock',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.primarySoft,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          '${stocks.length} affiché${stocks.length > 1 ? 's' : ''}',
+                          style: const TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  if (stocks.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 24),
+                      child: AdminEmptyState(
+                        icon: Icons.warehouse_outlined,
+                        title: provider.isEmpty
+                            ? 'Aucun stock'
+                            : 'Aucun résultat',
+                        message: provider.isEmpty
+                            ? 'Les stocks apparaîtront ici.'
+                            : 'Essayez de modifier vos filtres.',
+                      ),
                     ),
-            ),
-            if (provider.hasMore)
-              TextButton(
-                onPressed: provider.loadMoreStocks,
-                child: const Text('Charger plus'),
+                ]),
               ),
+            ),
+            if (stocks.isNotEmpty)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                sliver: SliverList(
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) =>
+                        _buildStockCard(stocks[index], provider),
+                    childCount: stocks.length,
+                  ),
+                ),
+              ),
+            if (provider.hasMore)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+                  child: OutlinedButton.icon(
+                    onPressed: provider.loadMoreStocks,
+                    icon: const Icon(Icons.expand_more_rounded),
+                    label: const Text('Charger plus de produits'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                      side: const BorderSide(color: AppColors.borderColor),
+                      foregroundColor: AppColors.textSecondary,
+                    ),
+                  ),
+                ),
+              ),
+            const SliverToBoxAdapter(child: SizedBox(height: 20)),
           ],
         );
       },
+    );
+  }
+
+  Widget _buildInventorySummary(AdminStockProvider provider) {
+    final inStock =
+        (provider.totalStocks - provider.lowStocks - provider.outOfStocks)
+            .clamp(0, provider.totalStocks)
+            .toInt();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: _buildSummaryCard(
+                label: 'Références',
+                value: provider.totalStocks,
+                icon: Icons.inventory_2_outlined,
+                color: AppColors.primary,
+                background: AppColors.primarySoft,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _buildSummaryCard(
+                label: 'Unités totales',
+                value: provider.totalQuantity,
+                icon: Icons.all_inbox_outlined,
+                color: const Color(0xFF7C3AED),
+                background: const Color(0xFFF3E8FF),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: _buildSummaryCard(
+                label: 'Disponibles',
+                value: provider.totalAvailable,
+                icon: Icons.check_circle_outline_rounded,
+                color: AppColors.successDark,
+                background: AppColors.successLight,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _buildSummaryCard(
+                label: 'Réservées',
+                value: provider.totalReserved,
+                icon: Icons.lock_outline_rounded,
+                color: AppColors.warningDark,
+                background: AppColors.warningLight,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.background,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: AppColors.borderColor),
+            boxShadow: AppColors.softShadow,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'État du stock',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                  Icon(
+                    Icons.bar_chart_rounded,
+                    size: 20,
+                    color: AppColors.textTertiary,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'Répartition des références par disponibilité',
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 11,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 16),
+              _buildStockDistribution(
+                inStock: inStock,
+                lowStock: provider.lowStocks,
+                outOfStock: provider.outOfStocks,
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildDistributionLegend(
+                      label: 'En stock',
+                      count: inStock,
+                      color: AppColors.success,
+                    ),
+                  ),
+                  Expanded(
+                    child: _buildDistributionLegend(
+                      label: 'Faible',
+                      count: provider.lowStocks,
+                      color: AppColors.warning,
+                    ),
+                  ),
+                  Expanded(
+                    child: _buildDistributionLegend(
+                      label: 'Rupture',
+                      count: provider.outOfStocks,
+                      color: AppColors.error,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSummaryCard({
+    required String label,
+    required int value,
+    required IconData icon,
+    required Color color,
+    required Color background,
+  }) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0.96, end: 1),
+      duration: const Duration(milliseconds: 280),
+      curve: Curves.easeOutCubic,
+      builder: (context, scale, child) =>
+          Transform.scale(scale: scale, child: child),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 108),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.background,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: AppColors.borderColor),
+          boxShadow: AppColors.softShadow,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: background,
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: Icon(icon, size: 18, color: color),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(
+              '$value',
+              style: const TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 21,
+                height: 1.1,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              label,
+              style: const TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 11,
+                fontWeight: FontWeight.w500,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStockDistribution({
+    required int inStock,
+    required int lowStock,
+    required int outOfStock,
+  }) {
+    final hasValues = inStock + lowStock + outOfStock > 0;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(8),
+      child: SizedBox(
+        height: 10,
+        child: Row(
+          children: [
+            if (inStock > 0)
+              Expanded(
+                flex: inStock,
+                child: Container(color: AppColors.success),
+              ),
+            if (lowStock > 0)
+              Expanded(
+                flex: lowStock,
+                child: Container(color: AppColors.warning),
+              ),
+            if (outOfStock > 0)
+              Expanded(
+                flex: outOfStock,
+                child: Container(color: AppColors.error),
+              ),
+            if (!hasValues)
+              Expanded(child: Container(color: AppColors.surface)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDistributionLegend({
+    required String label,
+    required int count,
+    required Color color,
+  }) {
+    return Row(
+      children: [
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            '$label · $count',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 10,
+              fontWeight: FontWeight.w500,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -183,43 +503,43 @@ class _AdminStocksScreenState extends State<AdminStocksScreen> {
 
   Widget _buildAlertsBanner(AdminStockProvider provider) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.warningLight,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.warning.withValues(alpha: 0.3)),
+        color: const Color(0xFFFFFBEB),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.warning.withValues(alpha: 0.35)),
       ),
       child: Row(
         children: [
           Container(
-            width: 36,
-            height: 36,
+            width: 44,
+            height: 44,
             decoration: BoxDecoration(
-              color: AppColors.warning,
-              shape: BoxShape.circle,
+              color: AppColors.warningLight,
+              borderRadius: BorderRadius.circular(14),
             ),
             child: const Icon(
               Icons.warning_amber_rounded,
-              size: 20,
-              color: Colors.white,
+              size: 23,
+              color: AppColors.warningDark,
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${provider.alertCount} alerte(s)',
+                  '${provider.alertCount} référence${provider.alertCount > 1 ? 's' : ''} à surveiller',
                   style: const TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
                     color: AppColors.warningDark,
                   ),
                 ),
                 Text(
-                  '${provider.lowStocks} faible(s), ${provider.outOfStocks} rupture(s)',
+                  '${provider.lowStocks} stock${provider.lowStocks > 1 ? 's faibles' : ' faible'} · ${provider.outOfStocks} rupture${provider.outOfStocks > 1 ? 's' : ''}',
                   style: const TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 11,
@@ -240,116 +560,172 @@ class _AdminStocksScreenState extends State<AdminStocksScreen> {
   // ============================================
 
   Widget _buildFilters(AdminStockProvider provider) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        TextField(
-          controller: _searchController,
-          textInputAction: TextInputAction.search,
-          onSubmitted: provider.search,
-          decoration: InputDecoration(
-            hintText: 'Rechercher un produit ou un SKU',
-            prefixIcon: const Icon(Icons.search),
-            suffixIcon: _searchController.text.isEmpty
-                ? null
-                : IconButton(
-                    icon: const Icon(Icons.close),
-                    onPressed: () {
-                      _searchController.clear();
-                      provider.search('');
-                    },
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.borderColor),
+        boxShadow: AppColors.softShadow,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            controller: _searchController,
+            textInputAction: TextInputAction.search,
+            onSubmitted: provider.search,
+            decoration: InputDecoration(
+              hintText: 'Rechercher un produit ou un SKU',
+              prefixIcon: const Icon(Icons.search_rounded),
+              suffixIcon: _searchController.text.isEmpty
+                  ? null
+                  : IconButton(
+                      icon: const Icon(Icons.close_rounded),
+                      onPressed: () {
+                        _searchController.clear();
+                        provider.search('');
+                      },
+                    ),
+              isDense: true,
+              filled: true,
+              fillColor: AppColors.surfaceAlt,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(13),
+                borderSide: BorderSide.none,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(13),
+                borderSide: BorderSide.none,
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: DropdownButtonFormField<String?>(
+                  initialValue: provider.filterOwnerType,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: 'Propriétaire',
+                    isDense: true,
+                    filled: true,
+                    fillColor: AppColors.surfaceAlt,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 13,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(13),
+                      borderSide: BorderSide.none,
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(13),
+                      borderSide: BorderSide.none,
+                    ),
                   ),
-            isDense: true,
-            border: const OutlineInputBorder(),
+                  items: const [
+                    DropdownMenuItem<String?>(value: null, child: Text('Tous')),
+                    DropdownMenuItem<String?>(
+                      value: 'platform',
+                      child: Text('Plateforme'),
+                    ),
+                    DropdownMenuItem<String?>(
+                      value: 'seller',
+                      child: Text('Vendeurs'),
+                    ),
+                  ],
+                  onChanged: provider.filterByOwnerType,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: DropdownButtonFormField<int?>(
+                  initialValue: provider.filterSellerId,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: provider.isLoadingSellers
+                        ? 'Chargement…'
+                        : 'Vendeur',
+                    isDense: true,
+                    filled: true,
+                    fillColor: AppColors.surfaceAlt,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 13,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(13),
+                      borderSide: BorderSide.none,
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(13),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                  items: [
+                    const DropdownMenuItem<int?>(
+                      value: null,
+                      child: Text('Tous'),
+                    ),
+                    ...provider.sellers.map(
+                      (seller) => DropdownMenuItem<int?>(
+                        value: seller.id,
+                        child: Text(
+                          seller.label,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  ],
+                  onChanged:
+                      provider.isLoadingSellers ||
+                          provider.filterOwnerType == 'platform'
+                      ? null
+                      : provider.filterBySeller,
+                ),
+              ),
+            ],
           ),
-        ),
-        const SizedBox(height: 8),
-        DropdownButtonFormField<String?>(
-          initialValue: provider.filterOwnerType,
-          decoration: const InputDecoration(
-            labelText: 'Propriétaire du stock',
-            isDense: true,
-            border: OutlineInputBorder(),
-          ),
-          items: const [
-            DropdownMenuItem<String?>(
-              value: null,
-              child: Text('Tous les propriétaires'),
-            ),
-            DropdownMenuItem<String?>(
-              value: 'platform',
-              child: Text('Plateforme'),
-            ),
-            DropdownMenuItem<String?>(value: 'seller', child: Text('Vendeurs')),
-          ],
-          onChanged: provider.filterByOwnerType,
-        ),
-        const SizedBox(height: 8),
-        DropdownButtonFormField<int?>(
-          initialValue: provider.filterSellerId,
-          isExpanded: true,
-          decoration: InputDecoration(
-            labelText: provider.isLoadingSellers
-                ? 'Chargement des vendeurs…'
-                : 'Vendeur',
-            isDense: true,
-            border: const OutlineInputBorder(),
-          ),
-          items: [
-            const DropdownMenuItem<int?>(
-              value: null,
-              child: Text('Tous les vendeurs'),
-            ),
-            ...provider.sellers.map(
-              (seller) => DropdownMenuItem<int?>(
-                value: seller.id,
-                child: Text(seller.label, overflow: TextOverflow.ellipsis),
+          if (provider.sellersError != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                'Les vendeurs n’ont pas pu être chargés : ${provider.sellersError}',
+                style: const TextStyle(fontSize: 11, color: AppColors.error),
               ),
             ),
-          ],
-          onChanged:
-              provider.isLoadingSellers ||
-                  provider.filterOwnerType == 'platform'
-              ? null
-              : provider.filterBySeller,
-        ),
-        if (provider.sellersError != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Text(
-              'Les vendeurs n’ont pas pu être chargés : ${provider.sellersError}',
-              style: const TextStyle(fontSize: 11, color: AppColors.error),
-            ),
-          ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            _buildFilterChip(
-              label: 'Faible',
-              icon: Icons.warning_amber_rounded,
-              isActive: provider.showLowStockOnly,
-              onTap: provider.toggleLowStockFilter,
-            ),
-            const SizedBox(width: 6),
-            _buildFilterChip(
-              label: 'Rupture',
-              icon: Icons.cancel_outlined,
-              isActive: provider.showOutOfStockOnly,
-              onTap: provider.toggleOutOfStockFilter,
-            ),
-            const Spacer(),
-            Text(
-              '${provider.stocksCount} stocks',
-              style: const TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: 11,
-                fontWeight: FontWeight.w500,
-                color: AppColors.textTertiary,
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              _buildFilterChip(
+                label: 'Stock faible',
+                icon: Icons.warning_amber_rounded,
+                isActive: provider.showLowStockOnly,
+                onTap: provider.toggleLowStockFilter,
               ),
-            ),
-          ],
-        ),
-      ],
+              const SizedBox(width: 8),
+              _buildFilterChip(
+                label: 'Rupture',
+                icon: Icons.remove_circle_outline_rounded,
+                isActive: provider.showOutOfStockOnly,
+                onTap: provider.toggleOutOfStockFilter,
+              ),
+              const Spacer(),
+              Text(
+                '${provider.stocksCount} stocks',
+                style: const TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 10,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.textTertiary,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
@@ -361,29 +737,29 @@ class _AdminStocksScreenState extends State<AdminStocksScreen> {
     required VoidCallback onTap,
   }) {
     return Material(
-      color: isActive ? AppColors.primary : AppColors.surface,
-      borderRadius: BorderRadius.circular(20),
+      color: isActive ? AppColors.primary : AppColors.surfaceAlt,
+      borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(12),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
                 icon,
-                size: 13,
-                color: isActive ? Colors.white : AppColors.textTertiary,
+                size: 14,
+                color: isActive ? Colors.white : AppColors.textSecondary,
               ),
-              const SizedBox(width: 4),
+              const SizedBox(width: 5),
               Text(
                 label,
                 style: TextStyle(
                   fontFamily: 'Poppins',
-                  fontSize: 11,
-                  fontWeight: FontWeight.w500,
-                  color: isActive ? Colors.white : AppColors.textTertiary,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  color: isActive ? Colors.white : AppColors.textSecondary,
                 ),
               ),
             ],
@@ -397,118 +773,202 @@ class _AdminStocksScreenState extends State<AdminStocksScreen> {
   // CARTE STOCK
   // ============================================
 
-  Widget _buildStockCard(dynamic stock, AdminStockProvider provider) {
+  Widget _buildStockCard(Stock stock, AdminStockProvider provider) {
     final ownerLabel = stock.sellerId == null
         ? 'Catalogue plateforme'
         : stock.ownerName ?? 'Vendeur #${stock.sellerId}';
+    final maxQuantity = stock.maxQuantity ?? stock.quantity;
+    final stockLevel = maxQuantity <= 0
+        ? 0.0
+        : (stock.availableQuantity / maxQuantity).clamp(0.0, 1.0).toDouble();
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: AppColors.cardShadow,
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.borderColor),
+        boxShadow: AppColors.softShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ============================================
-          // LIGNE 1 : Icône + Nom + Statut
-          // ============================================
           Row(
             children: [
               Container(
-                width: 40,
-                height: 40,
+                width: 48,
+                height: 48,
                 decoration: BoxDecoration(
                   color: AppColors.surfaceAlt,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(14),
                 ),
-                child: const Icon(
-                  Icons.inventory_2_outlined,
-                  size: 20,
-                  color: AppColors.textTertiary,
+                clipBehavior: Clip.antiAlias,
+                child:
+                    stock.productImage != null && stock.productImage!.isNotEmpty
+                    ? Image.network(
+                        stock.productImage!,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) =>
+                            _buildProductPlaceholder(),
+                      )
+                    : _buildProductPlaceholder(),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      stock.productName.isEmpty ? 'Produit' : stock.productName,
+                      style: const TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      stock.productSku.isEmpty
+                          ? 'SKU non renseigné'
+                          : 'SKU · ${stock.productSku}',
+                      style: const TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 10,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.textTertiary,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 6),
+              _buildStockStatusBadge(stock),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              const Icon(
+                Icons.location_on_outlined,
+                size: 14,
+                color: AppColors.textTertiary,
+              ),
+              const SizedBox(width: 4),
               Expanded(
                 child: Text(
-                  stock.productName ?? 'Produit',
+                  '${stock.warehouseName} · $ownerLabel',
                   style: const TextStyle(
                     fontFamily: 'Poppins',
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    fontSize: 10,
+                    color: AppColors.textSecondary,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              _buildStockStatusBadge(stock),
             ],
           ),
-
-          const SizedBox(height: 10),
-          Text(
-            '$ownerLabel · ${stock.warehouseName}',
-            style: const TextStyle(
-              fontFamily: 'Poppins',
-              fontSize: 11,
-              color: AppColors.textTertiary,
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppColors.surfaceAlt,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    _buildQuantityInfo(
+                      label: 'Total',
+                      value: stock.quantity,
+                      color: AppColors.textPrimary,
+                    ),
+                    const SizedBox(width: 8),
+                    _buildQuantityInfo(
+                      label: 'Réservé',
+                      value: stock.reservedQuantity,
+                      color: AppColors.warningDark,
+                    ),
+                    const SizedBox(width: 8),
+                    _buildQuantityInfo(
+                      label: 'Disponible',
+                      value: stock.availableQuantity,
+                      color: AppColors.successDark,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'Niveau disponible',
+                        style: TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 10,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      'Seuil · ${stock.minQuantity}',
+                      style: const TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 10,
+                        color: AppColors.textTertiary,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0, end: stockLevel),
+                  duration: const Duration(milliseconds: 450),
+                  curve: Curves.easeOutCubic,
+                  builder: (context, value, child) => ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: LinearProgressIndicator(
+                      value: value,
+                      minHeight: 6,
+                      backgroundColor: AppColors.borderColor,
+                      color: stock.isOutOfStock
+                          ? AppColors.error
+                          : stock.isLowStock
+                          ? AppColors.warning
+                          : AppColors.success,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 10),
-
-          // ============================================
-          // LIGNE 2 : Quantités
-          // ============================================
+          const SizedBox(height: 12),
           Row(
             children: [
-              _buildQuantityInfo(
-                label: 'Quantité',
-                value: stock.quantity,
-                color: AppColors.textPrimary,
+              Expanded(
+                child: _buildActionButton(
+                  label: 'Ajuster',
+                  icon: Icons.tune_rounded,
+                  color: AppColors.primary,
+                  onTap: () => _showAdjustDialog(stock, provider),
+                ),
               ),
-              const SizedBox(width: 12),
-              _buildQuantityInfo(
-                label: 'Réservé',
-                value: stock.reservedQuantity,
-                color: AppColors.warning,
-              ),
-              const SizedBox(width: 12),
-              _buildQuantityInfo(
-                label: 'Disponible',
-                value: stock.availableQuantity,
-                color: AppColors.success,
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 8),
-
-          // Séparateur
-          Container(height: 1, color: AppColors.borderColor),
-
-          const SizedBox(height: 8),
-
-          // ============================================
-          // LIGNE 3 : Actions
-          // ============================================
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              _buildActionButton(
-                label: 'Ajuster',
-                icon: Icons.edit_outlined,
-                color: AppColors.info,
-                onTap: () => _showAdjustDialog(stock, provider),
-              ),
-              const SizedBox(width: 6),
-              _buildActionButton(
-                label: 'Historique',
-                icon: Icons.history,
-                color: AppColors.textTertiary,
-                onTap: () => _showHistory(stock, provider),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _buildActionButton(
+                  label: 'Historique',
+                  icon: Icons.history_rounded,
+                  color: AppColors.textSecondary,
+                  onTap: () => _showHistory(stock, provider),
+                ),
               ),
             ],
           ),
@@ -517,77 +977,81 @@ class _AdminStocksScreenState extends State<AdminStocksScreen> {
     );
   }
 
-  /// Info de quantité compacte.
-  Widget _buildQuantityInfo({
-    required String label,
-    required dynamic value,
-    required Color color,
-  }) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-        decoration: BoxDecoration(
-          color: AppColors.surfaceAlt,
-          borderRadius: BorderRadius.circular(6),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              '$value',
-              style: TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: color,
-              ),
-            ),
-            Text(
-              label,
-              style: const TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: 10,
-                fontWeight: FontWeight.w400,
-                color: AppColors.textTertiary,
-              ),
-            ),
-          ],
-        ),
+  Widget _buildProductPlaceholder() {
+    return const Center(
+      child: Icon(
+        Icons.inventory_2_outlined,
+        size: 22,
+        color: AppColors.textTertiary,
       ),
     );
   }
 
-  /// Petit bouton d'action.
+  Widget _buildQuantityInfo({
+    required String label,
+    required int value,
+    required Color color,
+  }) {
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '$value',
+            style: TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: color,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: const TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 9,
+              fontWeight: FontWeight.w500,
+              color: AppColors.textTertiary,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildActionButton({
     required String label,
     required IconData icon,
     required Color color,
     required VoidCallback onTap,
   }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(6),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(6),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 12, color: color),
-            const SizedBox(width: 4),
-            Text(
-              label,
-              style: TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
-                color: color,
+    return Material(
+      color: color.withValues(alpha: 0.08),
+      borderRadius: BorderRadius.circular(11),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(11),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 15, color: color),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  color: color,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -597,17 +1061,16 @@ class _AdminStocksScreenState extends State<AdminStocksScreen> {
   // BADGE DE STATUT
   // ============================================
 
-  Widget _buildStockStatusBadge(dynamic stock) {
+  Widget _buildStockStatusBadge(Stock stock) {
     Color bgColor;
     Color textColor;
     String label;
 
-    if (stock.isOutOfStock == true || (stock.quantity ?? 0) <= 0) {
+    if (stock.isOutOfStock) {
       bgColor = AppColors.errorLight;
       textColor = AppColors.errorDark;
       label = 'Rupture';
-    } else if (stock.isLowStock == true ||
-        (stock.quantity ?? 0) <= (stock.minQuantity ?? 5)) {
+    } else if (stock.isLowStock) {
       bgColor = AppColors.warningLight;
       textColor = AppColors.warningDark;
       label = 'Faible';

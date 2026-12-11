@@ -132,81 +132,87 @@ class AdminCategoryProvider extends ChangeNotifier {
 
   /// Charge toutes les catégories.
   Future<void> loadCategories() async {
-  _status = AdminCategoryStatus.loading;
-  _errorMessage = null;
-  notifyListeners();
+    _status = AdminCategoryStatus.loading;
+    _errorMessage = null;
+    notifyListeners();
 
-  try {
-    final response = await _api.getCategories();
-    final data = response['data'];
+    try {
+      final response = await _api.getCategories();
+      final data = response['data'];
 
-    if (data is List) {
-      _categories = data
-          .whereType<Map>()
-          .map((e) {
-            final model = CategoryModel.fromJson(Map<String, dynamic>.from(e));
-            // ✅ CONVERSION Model → Entity
-            return Category(
-              id: model.id,
-              name: model.name,
-              slug: model.slug,
-              description: model.description,
-              icon: model.icon,
-              position: model.position,
-              parentId: model.parentId,
-              isActive: model.isActive,
-              isFeatured: model.isFeatured,
-            );
-          })
-          .toList();
+      if (data is List) {
+        _categories = data
+            .whereType<Map>()
+            .map((e) {
+              final model = CategoryModel.fromJson(Map<String, dynamic>.from(e));
+              // ✅ CONVERSION Model → Entity
+              return Category(
+                id: model.id,
+                name: model.name,
+                slug: model.slug,
+                description: model.description,
+                image: model.image,
+                icon: model.icon,
+                position: model.position,
+                parentId: model.parentId,
+                productsCount: model.productsCount,
+                totalProductsCount: model.totalProductsCount,
+                isActive: model.isActive,
+                isFeatured: model.isFeatured,
+              );
+            })
+            .toList();
+      }
+
+      _computeStatistics();
+      _status = AdminCategoryStatus.loaded;
+    } catch (e) {
+      _errorMessage = e.toString();
+      _status = AdminCategoryStatus.error;
+      debugPrint('Erreur loadCategories: $e');
     }
 
-    _computeStatistics();
-    _status = AdminCategoryStatus.loaded;
-  } catch (e) {
-    _errorMessage = e.toString();
-    _status = AdminCategoryStatus.error;
-    debugPrint('Erreur loadCategories: $e');
+    notifyListeners();
   }
-
-  notifyListeners();
-}
 
   /// Rafraîchit sans loader.
   Future<void> refreshCategories() async {
-  try {
-    final response = await _api.getCategories();
-    final data = response['data'];
+    try {
+      final response = await _api.getCategories();
+      final data = response['data'];
 
-    if (data is List) {
-      _categories = data
-          .whereType<Map>()
-          .map((e) {
-            final model = CategoryModel.fromJson(Map<String, dynamic>.from(e));
-            return Category(
-              id: model.id,
-              name: model.name,
-              slug: model.slug,
-              description: model.description,
-              icon: model.icon,
-              position: model.position,
-              parentId: model.parentId,
-              isActive: model.isActive,
-              isFeatured: model.isFeatured,
-            );
-          })
-          .toList();
+      if (data is List) {
+        _categories = data
+            .whereType<Map>()
+            .map((e) {
+              final model = CategoryModel.fromJson(Map<String, dynamic>.from(e));
+              return Category(
+                id: model.id,
+                name: model.name,
+                slug: model.slug,
+                description: model.description,
+                image: model.image,
+                icon: model.icon,
+                position: model.position,
+                parentId: model.parentId,
+                productsCount: model.productsCount,
+                totalProductsCount: model.totalProductsCount,
+                isActive: model.isActive,
+                isFeatured: model.isFeatured,
+              );
+            })
+            .toList();
+      }
+
+      _computeStatistics();
+      _status = AdminCategoryStatus.loaded;
+    } catch (e) {
+      _errorMessage = e.toString();
+      debugPrint('Erreur refreshCategories: $e');
     }
 
-    _computeStatistics();
-    _status = AdminCategoryStatus.loaded;
-  } catch (e) {
-    _errorMessage = e.toString();
-    debugPrint('Erreur refreshCategories: $e');
+    notifyListeners();
   }
-
-  notifyListeners();
-}
 
   /// Sélectionne une catégorie.
   void selectCategory(int? categoryId) {
@@ -305,7 +311,7 @@ Category? getCategoryByName(String name) {
     return null;
   }
 }
-  
+
   /// Supprime une catégorie.
   Future<bool> deleteCategory(int id) async {
     _status = AdminCategoryStatus.deleting;
