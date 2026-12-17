@@ -21,6 +21,7 @@ class VisitRepositoryImpl implements VisitRepository {
     String? status,
     String? search,
     String? period,
+    String? sort,
   }) => _api.getVisits(
     ownerMode: ownerMode,
     page: page,
@@ -29,6 +30,7 @@ class VisitRepositoryImpl implements VisitRepository {
     status: status,
     search: search,
     period: period,
+    sort: sort,
   );
 
   @override
