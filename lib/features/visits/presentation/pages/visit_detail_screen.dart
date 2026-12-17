@@ -129,6 +129,86 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
     );
   }
 
+  Future<void> _markNoShow(Visit visit) async {
+    var noShowBy = 'unknown';
+    final reasonController = TextEditingController();
+    final result = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: const Text('Signaler une absence'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Qui ne s’est pas présenté au rendez-vous ?',
+                style: TextStyle(fontSize: 13),
+              ),
+              const SizedBox(height: 10),
+              DropdownButtonFormField<String>(
+                value: noShowBy,
+                decoration: const InputDecoration(
+                  labelText: 'Personne concernée',
+                  border: OutlineInputBorder(),
+                ),
+                items: const [
+                  DropdownMenuItem(value: 'tenant', child: Text('Le locataire')),
+                  DropdownMenuItem(value: 'owner', child: Text('Le propriétaire')),
+                  DropdownMenuItem(value: 'both', child: Text('Les deux parties')),
+                  DropdownMenuItem(value: 'unknown', child: Text('Non déterminé')),
+                ],
+                onChanged: (value) {
+                  if (value != null) setDialogState(() => noShowBy = value);
+                },
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: reasonController,
+                maxLines: 3,
+                maxLength: 1000,
+                decoration: const InputDecoration(
+                  labelText: 'Précision (facultative)',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'Cette déclaration sera conservée dans l’historique de la visite.',
+                style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Retour'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, {
+                'no_show_by': noShowBy,
+                'reason': reasonController.text.trim(),
+              }),
+              child: const Text('Confirmer le signalement'),
+            ),
+          ],
+        ),
+      ),
+    );
+    reasonController.dispose();
+    if (result == null || !mounted) return;
+
+    await _act(
+      (provider) => provider.completeVisit(
+        visit.id,
+        noShow: true,
+        noShowBy: result['no_show_by'],
+        reason: result['reason'],
+      ),
+      'L’absence a été enregistrée dans l’historique.',
+    );
+  }
+
   Future<String?> _reasonDialog({
     required String title,
     required String hint,
@@ -290,6 +370,21 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
               reason: visit.cancellationReason!,
             ),
           ],
+          if (visit.status == 'no_show') ...[
+            const SizedBox(height: 12),
+            _ReasonCard(
+              title: 'Absence déclarée',
+              reason: [
+                'Personne concernée : ${switch (visit.noShowBy) {
+                  'tenant' => 'le locataire',
+                  'owner' => 'le propriétaire',
+                  'both' => 'les deux parties',
+                  _ => 'non déterminée',
+                }}',
+                if (visit.noShowReason?.isNotEmpty == true) visit.noShowReason!,
+              ].join('\\n'),
+            ),
+          ],
         ],
       ),
     );
@@ -390,10 +485,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
           icon: Icons.person_off_outlined,
           onPressed: isBusy
               ? null
-              : () => _act(
-                  (provider) => provider.completeVisit(visit.id, noShow: true),
-                  'La visite a été marquée comme non honorée.',
-                ),
+              : () => _markNoShow(visit),
         ),
       );
     }
