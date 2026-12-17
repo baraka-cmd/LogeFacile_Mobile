@@ -111,7 +111,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                 onPressed: () => _showClearDialog(provider),
                 icon: const Icon(
                   Icons.delete_outline,
-                  color: AppColors.accent,
+                  color: AppColors.danger,
                   size: 22,
                 ),
                 tooltip: 'Vider les favoris',
@@ -285,7 +285,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
             label: '🔥 Prix en baisse',
             count: provider.priceDroppedCount,
             isSelected: _selectedFilter == 'price_dropped',
-            color: AppColors.error,
+            color: AppColors.accent,
             onTap: () {
               setState(() {
                 _selectedFilter = 'price_dropped';
@@ -514,7 +514,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
         ),
         action: SnackBarAction(
           label: 'ANNULER',
-          textColor: AppColors.error,
+          textColor: AppColors.accent,
           onPressed: () {
             provider.undoLastAction();
           },
