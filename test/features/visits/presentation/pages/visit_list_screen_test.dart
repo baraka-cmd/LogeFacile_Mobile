@@ -5,6 +5,7 @@ import 'package:logefacile/features/auth/domain/repositories/auth_repository.dar
 import 'package:logefacile/features/auth/presentation/providers/auth_provider.dart';
 import 'package:logefacile/features/visits/domain/entities/visit.dart';
 import 'package:logefacile/features/visits/domain/entities/visit_page.dart';
+import 'package:logefacile/features/visits/domain/entities/visit_listing_option.dart';
 import 'package:logefacile/features/visits/domain/repositories/visit_repository.dart';
 import 'package:logefacile/features/visits/presentation/pages/visit_list_screen.dart';
 import 'package:logefacile/features/visits/presentation/providers/visit_provider.dart';
@@ -87,6 +88,11 @@ class _FakeAuthRepository implements AuthRepository {
 class _FakeVisitRepository implements VisitRepository {
   int? requestedListingId;
   bool? requestedOwnerMode;
+
+  @override
+  Future<List<VisitListingOption>> getOwnerListings() async => const [
+    VisitListingOption(id: 7, title: 'Maison Himbi'),
+  ];
 
   @override
   Future<VisitPage> getVisits({
