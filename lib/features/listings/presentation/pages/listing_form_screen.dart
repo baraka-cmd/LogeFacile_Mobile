@@ -1142,7 +1142,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
         hintText: hint,
         errorText: errorText,
         filled: true,
-        fillColor: Colors.white,
+        fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
         contentPadding: const EdgeInsets.fromLTRB(14, 17, 14, 17),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
