@@ -1,9 +1,28 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:logefacile/features/owner_dashboard/domain/entities/owner_dashboard.dart';
 import 'package:logefacile/features/owner_dashboard/domain/repositories/owner_dashboard_repository.dart';
 import 'package:logefacile/features/owner_dashboard/presentation/providers/owner_dashboard_provider.dart';
 
 void main() {
+
+  test('a newer account load cannot be overwritten by an older response', () async {
+    final repository = _ConcurrentRepository();
+    final provider = OwnerDashboardProvider(repository: repository);
+
+    final oldRequest = provider.load();
+    final newRequest = provider.load();
+
+    repository.second.complete(_dashboard('Owner B'));
+    await newRequest;
+    repository.first.complete(_dashboard('Owner A'));
+    await oldRequest;
+
+    expect(provider.dashboard?.ownerName, 'Owner B');
+    expect(provider.status, OwnerDashboardStatus.loaded);
+  });
+
   test('classifies unauthorized and forbidden API responses', () async {
     final unauthorized = OwnerDashboardProvider(
       repository: _FailingRepository(401),
@@ -79,3 +98,38 @@ class _SwitchingRepository implements OwnerDashboardRepository {
   @override
   Future<void> reopenOnboarding() async {}
 }
+
+class _ConcurrentRepository implements OwnerDashboardRepository {
+  final first = Completer<OwnerDashboard>();
+  final second = Completer<OwnerDashboard>();
+  int calls = 0;
+
+  @override
+  Future<OwnerDashboard> getDashboard() {
+    calls++;
+    return calls == 1 ? first.future : second.future;
+  }
+
+  @override
+  Future<void> dismissOnboarding() async {}
+
+  @override
+  Future<void> reopenOnboarding() async {}
+}
+
+OwnerDashboard _dashboard(String ownerName) => OwnerDashboard(
+  statistics: const OwnerDashboardStatistics(
+    totalListings: 0,
+    availableListings: 0,
+    rentedListings: 0,
+  ),
+  recentListings: const [],
+  ownerName: ownerName,
+  onboarding: const OwnerOnboarding(
+    steps: [],
+    completedCount: 0,
+    totalCount: 0,
+    progress: 0,
+    dismissed: false,
+  ),
+);
