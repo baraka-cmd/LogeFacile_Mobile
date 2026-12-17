@@ -16,6 +16,7 @@ class BannerModel {
   final String? targetKey;
   final String? externalUrl;
   final String position;
+  final String audience;
   final int sortOrder;
   final bool isActive;
   final bool isAnimated;
@@ -35,6 +36,7 @@ class BannerModel {
     this.targetKey,
     this.externalUrl,
     this.position = 'home_top',
+    this.audience = 'all',
     this.sortOrder = 0,
     this.isActive = true,
     this.isAnimated = false,
@@ -68,6 +70,7 @@ class BannerModel {
       externalUrl: (target?['external_url'] ?? json['external_url'])
           ?.toString(),
       position: json['position'] as String? ?? 'home_top',
+      audience: json['audience'] as String? ?? 'all',
       sortOrder: json['sort_order'] as int? ?? 0,
       isActive: json['is_active'] as bool? ?? true,
       isAnimated: json['is_animated'] as bool? ?? false,
@@ -91,6 +94,7 @@ class BannerModel {
       'target_key': targetKey,
       'external_url': externalUrl,
       'position': position,
+      'audience': audience,
       'sort_order': sortOrder,
       'is_active': isActive,
       'is_animated': isAnimated,

@@ -271,7 +271,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                     const SizedBox(width: 4),
                     Expanded(
                       child: Text(
-                        '${listing.neighborhood} · ${listing.propertyTypeLabel}',
+                        '${listing.locationLabel} · ${listing.propertyTypeLabel}',
                         style: const TextStyle(
                           fontFamily: 'Poppins',
                           fontSize: 13,
@@ -516,8 +516,8 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
           Expanded(
             child: _factColumn(
               Icons.place_outlined,
-              listing.neighborhood,
-              'Quartier',
+              listing.locationLabel,
+              'Localisation',
             ),
           ),
         ],

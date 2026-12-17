@@ -58,7 +58,7 @@ class ListingCard extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Text(
-                  '${listing.propertyTypeLabel} · ${listing.neighborhood}',
+                  '${listing.propertyTypeLabel} · ${listing.locationLabel}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.caption,
@@ -160,7 +160,7 @@ class ListingCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  '${listing.propertyTypeLabel} · ${listing.neighborhood}',
+                  '${listing.propertyTypeLabel} · ${listing.locationLabel}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(

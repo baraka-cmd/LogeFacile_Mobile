@@ -21,6 +21,10 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
   final _formKey = GlobalKey<FormState>();
   final _title = TextEditingController();
   final _neighborhood = TextEditingController();
+  final _province = TextEditingController();
+  final _city = TextEditingController();
+  final _territory = TextEditingController();
+  final _commune = TextEditingController();
   final _rent = TextEditingController();
   final _bedrooms = TextEditingController();
   final _description = TextEditingController();
@@ -62,6 +66,10 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
     _title.text = listing.title;
     _propertyType = listing.propertyType;
     _neighborhood.text = listing.neighborhood;
+    _province.text = listing.province ?? '';
+    _city.text = listing.city ?? '';
+    _territory.text = listing.territory ?? '';
+    _commune.text = listing.commune ?? '';
     _rent.text = listing.monthlyRent > 0
         ? listing.monthlyRent.toStringAsFixed(0)
         : '';
@@ -91,6 +99,10 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
   void dispose() {
     _title.dispose();
     _neighborhood.dispose();
+    _province.dispose();
+    _city.dispose();
+    _territory.dispose();
+    _commune.dispose();
     _rent.dispose();
     _bedrooms.dispose();
     _description.dispose();
@@ -103,6 +115,10 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
     'title': _title.text.trim(),
     'property_type': _propertyType,
     'neighborhood': _neighborhood.text.trim(),
+    'province': _province.text.trim().isEmpty ? null : _province.text.trim(),
+    'city': _city.text.trim().isEmpty ? null : _city.text.trim(),
+    'territory': _territory.text.trim().isEmpty ? null : _territory.text.trim(),
+    'commune': _commune.text.trim().isEmpty ? null : _commune.text.trim(),
     'monthly_rent': double.parse(_rent.text.trim().replaceAll(',', '.')),
     'currency': _currency,
     'bedrooms': int.parse(_bedrooms.text.trim()),
@@ -491,7 +507,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
     0 =>
       'Un titre précis et une description honnête aident les locataires à se projeter.',
     1 =>
-      'Indiquez le quartier. L’adresse exacte ne sera pas exposée par cette annonce.',
+      'Précisez la province, la ville ou le territoire, la commune et le quartier. Les champs administratifs peuvent rester vides si vous ne les connaissez pas.',
     2 => 'Renseignez le loyer mensuel, la devise et le nombre de chambres.',
     3 =>
       'Ajoutez jusqu’à 8 photos récentes. La première photo est la couverture.',
@@ -676,6 +692,34 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       _textField(
+        _province,
+        'Province',
+        hint: 'Ex. : Nord-Kivu',
+        errorText: provider.fieldErrors['province'],
+      ),
+      const SizedBox(height: 12),
+      _textField(
+        _city,
+        'Ville (facultatif)',
+        hint: 'Ex. : Goma',
+        errorText: provider.fieldErrors['city'],
+      ),
+      const SizedBox(height: 12),
+      _textField(
+        _territory,
+        'Territoire (facultatif)',
+        hint: 'Ex. : Nyiragongo',
+        errorText: provider.fieldErrors['territory'],
+      ),
+      const SizedBox(height: 12),
+      _textField(
+        _commune,
+        'Commune (facultatif)',
+        hint: 'Ex. : Goma',
+        errorText: provider.fieldErrors['commune'],
+      ),
+      const SizedBox(height: 12),
+      _textField(
         _neighborhood,
         'Quartier',
         hint: 'Ex. : Himbi',
@@ -697,7 +741,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
             SizedBox(width: 10),
             Expanded(
               child: Text(
-                'Seul le quartier est utilisé dans la fiche publique. N’ajoutez pas ici de numéro de porte ou d’information privée.',
+                'La localisation administrative peut apparaître sur la fiche publique. N’ajoutez jamais de numéro de porte ni d’adresse exacte.',
               ),
             ),
           ],
@@ -941,7 +985,17 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
         _summaryCard(
           title: 'Localisation',
           onEdit: () => setState(() => _step = 1),
-          children: [_summaryLine('Quartier', _neighborhood.text.trim())],
+          children: [
+            if (_province.text.trim().isNotEmpty)
+              _summaryLine('Province', _province.text.trim()),
+            if (_city.text.trim().isNotEmpty)
+              _summaryLine('Ville', _city.text.trim()),
+            if (_territory.text.trim().isNotEmpty)
+              _summaryLine('Territoire', _territory.text.trim()),
+            if (_commune.text.trim().isNotEmpty)
+              _summaryLine('Commune', _commune.text.trim()),
+            _summaryLine('Quartier', _neighborhood.text.trim()),
+          ],
         ),
         const SizedBox(height: 12),
         _summaryCard(
