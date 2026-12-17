@@ -223,7 +223,7 @@ class _ListingThumbnail extends StatelessWidget {
         child: photoUrl == null || photoUrl!.isEmpty
             ? const ColoredBox(
                 color: AppColors.surface,
-                child: Icon(Icons.home_work_outlined, color: AppColors.primary),
+                child: Icon(Icons.home_work_outlined, color: AppColors.black),
               )
             : CachedNetworkImage(
                 imageUrl: photoUrl!,
