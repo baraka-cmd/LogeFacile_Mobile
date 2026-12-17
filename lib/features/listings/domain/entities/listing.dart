@@ -4,11 +4,11 @@ class Listing {
   final int id;
   final int? ownerId;
   final String title;
-  final String propertyType;
+  final String? propertyType;
   final String neighborhood;
   final double monthlyRent;
   final String currency;
-  final int bedrooms;
+  final int? bedrooms;
   final String description;
   final String status;
   final String availabilityStatus;
@@ -32,7 +32,7 @@ class Listing {
     required this.id,
     this.ownerId,
     required this.title,
-    this.propertyType = 'apartment',
+    this.propertyType,
     required this.neighborhood,
     required this.monthlyRent,
     required this.currency,
@@ -72,11 +72,12 @@ class Listing {
 
   String get propertyTypeLabel => propertyTypeName(propertyType);
 
-  static String propertyTypeName(String propertyType) => switch (propertyType) {
+  static String propertyTypeName(String? propertyType) => switch (propertyType) {
     'house' => 'Maison',
     'studio' => 'Studio',
     'villa' => 'Villa',
-    _ => 'Appartement',
+    'apartment' => 'Appartement',
+    _ => 'Type à compléter',
   };
 
   factory Listing.fromJson(Map<String, dynamic> json) {
@@ -98,11 +99,11 @@ class Listing {
       id: (json['id'] as num).toInt(),
       ownerId: (json['owner_id'] as num?)?.toInt(),
       title: json['title']?.toString() ?? '',
-      propertyType: json['property_type'] as String? ?? 'apartment',
+      propertyType: json['property_type'] as String?,
       neighborhood: json['neighborhood']?.toString() ?? '',
       monthlyRent: (json['monthly_rent'] as num?)?.toDouble() ?? 0,
       currency: json['currency'] as String? ?? 'USD',
-      bedrooms: (json['bedrooms'] as num).toInt(),
+      bedrooms: (json['bedrooms'] as num?)?.toInt(),
       description: json['description']?.toString() ?? '',
       status: json['status'] as String? ?? 'draft',
       availabilityStatus: json['availability_status'] as String? ?? 'available',
