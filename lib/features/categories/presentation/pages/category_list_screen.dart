@@ -414,7 +414,7 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Explorer',
             style: TextStyle(
               fontFamily: 'Poppins',
@@ -424,7 +424,7 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
             ),
           ),
           const SizedBox(height: 3),
-          const Text(
+          Text(
             'Découvrez ce qui vous correspond',
             style: TextStyle(
               fontFamily: 'Poppins',
@@ -704,7 +704,7 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
               ),
             ),
           ),
-          TextButton(onPressed: onRetry, child: const Text('Réessayer')),
+          TextButton(onPressed: onRetry, child: Text('Réessayer')),
         ],
       ),
     );
@@ -758,7 +758,7 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
-              child: const Text(
+              child: Text(
                 'RÉESSAYER',
                 style: TextStyle(
                   fontFamily: 'Poppins',
@@ -791,7 +791,7 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
             ),
           ),
           const SizedBox(height: 15),
-          const Text(
+          Text(
             'Aucune catégorie',
             style: TextStyle(
               fontFamily: 'Poppins',
@@ -801,7 +801,7 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
             ),
           ),
           const SizedBox(height: 5),
-          const Text(
+          Text(
             'Les catégories apparaîtront ici',
             style: TextStyle(
               fontFamily: 'Poppins',
