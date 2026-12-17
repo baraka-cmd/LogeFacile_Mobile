@@ -477,7 +477,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
                           position['icon'] as IconData,
                           size: 18,
                           color: isSelected
-                              ? Colors.white
+                              ? AppColors.black
                               : AppColors.textTertiary,
                         ),
                         const SizedBox(height: 4),
@@ -488,7 +488,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
                             fontSize: 10,
                             fontWeight: FontWeight.w600,
                             color: isSelected
-                                ? Colors.white
+                                ? AppColors.black
                                 : AppColors.textTertiary,
                           ),
                         ),
@@ -570,7 +570,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                         color: isSelected
-                            ? Colors.white
+                            ? AppColors.black
                             : AppColors.textTertiary,
                       ),
                     ),
@@ -631,7 +631,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
             child: const Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.upload, size: 16, color: Colors.white),
+                Icon(Icons.upload, size: 16, color: AppColors.black),
                 SizedBox(width: 6),
                 Text(
                   'Choisir une image',
@@ -1016,7 +1016,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
                   height: 16,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Colors.white,
+                    color: AppColors.black,
                   ),
                 )
               else
@@ -1028,7 +1028,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
                   fontFamily: 'Poppins',
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white,
+                  color: AppColors.black,
                 ),
               ),
             ],
