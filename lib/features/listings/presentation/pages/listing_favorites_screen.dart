@@ -553,11 +553,11 @@ class _FavoriteListingImage extends StatelessWidget {
         width: 80,
         height: 80,
         child: photoUrl == null || photoUrl!.isEmpty
-            ? _placeholder()
+            ? _placeholder(context)
             : Image.network(
                 photoUrl!,
                 fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => _placeholder(),
+                errorBuilder: (_, _, _) => _placeholder(context),
                 loadingBuilder: (context, child, progress) {
                   if (progress == null) return child;
                   return const Center(
@@ -573,8 +573,8 @@ class _FavoriteListingImage extends StatelessWidget {
     );
   }
 
-  Widget _placeholder() {
-    return const ColoredBox(
+  Widget _placeholder(BuildContext context) {
+    return ColoredBox(
       color: Theme.of(context).colorScheme.surfaceContainerHigh,
       child: Icon(Icons.home_work_outlined, color: AppColors.primaryDark, size: 34),
     );
