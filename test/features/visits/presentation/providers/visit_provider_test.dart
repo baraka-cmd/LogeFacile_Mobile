@@ -124,7 +124,12 @@ class _FakeVisitRepository implements VisitRepository {
   }) async => _action(visit(status: 'cancelled'));
 
   @override
-  Future<Visit> completeVisit(int id, {required bool noShow}) async =>
+  Future<Visit> completeVisit(
+    int id, {
+    required bool noShow,
+    String? noShowBy,
+    String? reason,
+  }) async =>
       _action(visit(status: noShow ? 'no_show' : 'completed'));
 
   @override
