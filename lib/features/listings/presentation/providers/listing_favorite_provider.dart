@@ -13,6 +13,8 @@ class ListingFavoriteProvider extends ChangeNotifier {
   bool _updating = false;
   String? _error;
   int _requestRevision = 0;
+  int? _activeUserId;
+  bool _authenticated = false;
 
   List<Listing> get favorites => List.unmodifiable(_favorites);
   bool get loading => _loading;
@@ -20,14 +22,22 @@ class ListingFavoriteProvider extends ChangeNotifier {
   String? get error => _error;
   bool isFavorite(int listingId) => _listingIds.contains(listingId);
 
-  void clear() {
+  void onAuthenticationChanged({required bool authenticated, int? userId}) {
+    final nextUserId = authenticated ? userId : null;
+    if (_authenticated == authenticated && _activeUserId == nextUserId) return;
+    _authenticated = authenticated;
+    _activeUserId = nextUserId;
+    clear(notify: false);
+  }
+
+  void clear({bool notify = true}) {
     _requestRevision++;
     _listingIds.clear();
     _favorites = [];
     _loading = false;
     _updating = false;
     _error = null;
-    notifyListeners();
+    if (notify) notifyListeners();
   }
 
   Future<bool> loadFavorites() async {
