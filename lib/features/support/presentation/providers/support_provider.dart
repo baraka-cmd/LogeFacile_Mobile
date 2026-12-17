@@ -307,6 +307,7 @@ class SupportProvider extends ChangeNotifier {
     required String category,
     String priority = 'medium',
     int? orderId,
+    String? attachmentPath,
   }) async {
     _setStatus(SupportStatus.creating);
     _clearError();
@@ -318,6 +319,7 @@ class SupportProvider extends ChangeNotifier {
         category: category,
         priority: priority,
         orderId: orderId,
+        attachmentPath: attachmentPath,
       );
 
       _tickets.insert(0, ticket);
