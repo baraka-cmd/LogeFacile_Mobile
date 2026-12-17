@@ -9,6 +9,7 @@ import '../../../../routes/app_routes.dart';
 import '../../../listings/domain/entities/listing.dart';
 import '../../../../shared/widgets/navigation/logefacile_drawer.dart';
 import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
+import '../../../../shared/widgets/navigation/logefacile_app_bar.dart';
 import '../providers/owner_dashboard_provider.dart';
 import '../../domain/entities/owner_dashboard.dart';
 
@@ -25,6 +26,11 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<OwnerDashboardProvider>().load();
+      try {
+        context.read<NotificationProvider>().loadNotifications();
+      } on ProviderNotFoundException {
+        // Le dashboard reste utilisable dans les tests et shells isolés.
+      }
     });
   }
 
@@ -33,30 +39,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       drawer: const LogeFacileDrawer(),
-      appBar: AppBar(
-        leading: Builder(
-          builder: (drawerContext) => IconButton(
-            tooltip: 'Ouvrir le menu',
-            onPressed: () => Scaffold.of(drawerContext).openDrawer(),
-            icon: const Icon(Icons.menu_rounded),
-          ),
-        ),
-        title: const Text('Tableau de bord'),
-        actions: [
-          IconButton(
-            tooltip: 'Notifications',
-            onPressed: () =>
-                Navigator.pushNamed(context, AppRoutes.notifications),
-            icon: const Icon(Icons.notifications_none_rounded),
-          ),
-          IconButton(
-            tooltip: 'Mon profil',
-            onPressed: () => Navigator.pushNamed(context, AppRoutes.profile),
-            icon: const Icon(Icons.person_outline_rounded),
-          ),
-        ],
-      ),
-      bottomNavigationBar: const LogeFacileBottomNavigation(),
+      appBar: const LogeFacileAppBar(title: 'Tableau de bord'),
       body: Consumer<OwnerDashboardProvider>(
         builder: (context, provider, _) {
           if (provider.loading && provider.dashboard == null) {
