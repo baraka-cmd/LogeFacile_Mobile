@@ -446,7 +446,7 @@ class _ListingReviewTile extends StatelessWidget {
             : null,
         child: summary.listing.photoUrl?.isNotEmpty == true
             ? null
-            : const Icon(Icons.home_work_outlined, color: AppColors.primary),
+            : const Icon(Icons.home_work_outlined, color: AppColors.black),
       ),
       title: Text(
         summary.listing.title,
@@ -526,7 +526,7 @@ class _OwnerReviewCard extends StatelessWidget {
             '${review.listingTitle} · ${review.listingNeighborhood ?? ''}',
             style: const TextStyle(
               fontWeight: FontWeight.w600,
-              color: AppColors.primary,
+              color: AppColors.black,
             ),
           ),
         ),
