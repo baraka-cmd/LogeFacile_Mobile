@@ -32,6 +32,7 @@ class HomeAppBar extends StatelessWidget {
 
   final String userName;
   final bool isTenant;
+  final bool isAuthenticated;
   final VoidCallback? onSearchTap;
   final VoidCallback? onNotificationsTap;
 
@@ -43,6 +44,7 @@ class HomeAppBar extends StatelessWidget {
     super.key,
     this.userName = 'Client',
     this.isTenant = false,
+    this.isAuthenticated = false,
     this.onSearchTap,
     this.onNotificationsTap,
   });
@@ -227,19 +229,22 @@ class HomeAppBar extends StatelessWidget {
 
   Widget _buildTenantFavoritesButton(BuildContext context) {
     final favorites = context.watch<ListingFavoriteProvider>();
-    final count = favorites.favorites.length;
+    final count = isAuthenticated ? favorites.allCount : 0;
 
     return Stack(
       children: [
         IconButton(
-          onPressed: () =>
-              Navigator.of(context).pushNamed(AppRoutes.listingFavorites),
+          onPressed: () => Navigator.of(context).pushNamed(
+            isAuthenticated ? AppRoutes.listingFavorites : AppRoutes.login,
+          ),
           icon: const Icon(
             Icons.favorite_border,
             size: 22,
             color: AppColors.textPrimary,
           ),
-          tooltip: 'Mes favoris',
+          tooltip: isAuthenticated
+              ? 'Mes favoris'
+              : 'Connectez-vous pour voir vos favoris',
           visualDensity: VisualDensity.compact,
         ),
         if (count > 0)

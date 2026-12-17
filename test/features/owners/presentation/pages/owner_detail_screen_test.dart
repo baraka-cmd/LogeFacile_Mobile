@@ -74,5 +74,16 @@ class _FakePublicOwnerApi extends PublicOwnerApi {
 
 class _FakeListingApi extends ListingApi {
   @override
-  Future<List<Listing>> favorites() async => [];
+  Future<ListingFavoritesPage> favorites({
+    int page = 1,
+    int perPage = 20,
+    String sort = 'recent',
+    String? availabilityStatus,
+  }) async => ListingFavoritesPage(
+    items: const [],
+    currentPage: page,
+    lastPage: page,
+    total: 0,
+    hasMore: false,
+  );
 }

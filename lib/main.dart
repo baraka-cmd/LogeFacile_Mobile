@@ -127,6 +127,7 @@ Future<void> main() async {
   // INITIALISATION DU PROVIDER D'AUTHENTIFICATION
   // ============================================
   final authProvider = AuthProvider();
+  ApiClient().setOnUnauthorized(authProvider.handleSessionExpired);
   final preferencesProvider = PreferencesProvider();
   await preferencesProvider.initializeLocal();
 
@@ -145,7 +146,7 @@ Future<void> main() async {
           update: (_, auth, preferences) {
             final provider = preferences ?? preferencesProvider;
             provider.onAuthenticationChanged(
-              authenticated: auth.isAuthenticated,
+              authenticated: auth.isAuthenticated && (auth.isTenant || auth.isClient),
               userId: auth.user?.id,
             );
             return provider;
@@ -309,8 +310,17 @@ Future<void> main() async {
         ChangeNotifierProxyProvider<AuthProvider, ListingFavoriteProvider>(
           create: (_) => ListingFavoriteProvider(),
           update: (_, auth, favorites) {
-            if (!auth.isAuthenticated) favorites?.clear();
-            return favorites ?? ListingFavoriteProvider();
+            final provider = favorites ?? ListingFavoriteProvider();
+            final canManageFavorites = auth.isAuthenticated &&
+                (auth.isTenant || auth.isClient);
+            final userId = canManageFavorites ? auth.user?.id : null;
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              provider.onAuthenticationChanged(
+                authenticated: canManageFavorites,
+                userId: userId,
+              );
+            });
+            return provider;
           },
         ),
       ],

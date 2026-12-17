@@ -1,0 +1,51 @@
+name: Flutter quality checks
+
+on:
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  analyze-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze changed favorites code
+        run: >
+          flutter analyze --no-fatal-infos
+          lib/core/network/api_client.dart
+          lib/features/home/presentation/pages/home_screen.dart
+          lib/features/home/presentation/widgets/home_appbar.dart
+          lib/features/profile/presentation/pages/profile_screen.dart
+          lib/features/listings/data/listing_api.dart
+          lib/features/listings/domain/entities/listing.dart
+          lib/features/listings/presentation/pages/listing_detail_screen.dart
+          lib/features/listings/presentation/pages/listing_favorites_screen.dart
+          lib/features/listings/presentation/providers/listing_favorite_provider.dart
+          lib/features/listings/presentation/widgets/listing_favorite_button.dart
+          lib/main.dart
+          test/features/home/presentation/widgets/home_appbar_test.dart
+          test/features/listings/data/listing_api_favorites_test.dart
+          test/features/listings/presentation/pages/listing_detail_screen_test.dart
+          test/features/listings/presentation/pages/listing_favorites_screen_test.dart
+          test/features/listings/presentation/providers/listing_favorite_provider_test.dart
+          test/features/owners/presentation/pages/owner_detail_screen_test.dart
+
+      - name: Run Flutter tests
+        run: flutter test

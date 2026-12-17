@@ -142,6 +142,22 @@ class ApiClient {
     return headers;
   }
 
+  /// Rafraîchir la session pour les requêtes HTTP qui ne passent pas par Dio.
+  /// Le client HTTP métier reste package:http ; ce mécanisme réutilise le
+  /// service d'authentification central existant.
+  Future<bool> refreshAuthentication() async {
+    final refreshed = await _refreshToken();
+    if (!refreshed) {
+      await _handleUnauthorized();
+    }
+    return refreshed;
+  }
+
+  /// Termine la session si une requête reste non autorisée après le refresh.
+  Future<void> handleUnauthorizedResponse() async {
+    await _handleUnauthorized();
+  }
+
   /// Rafraîchir le token expiré
   Future<bool> _refreshToken() {
     final inFlight = _refreshFuture;

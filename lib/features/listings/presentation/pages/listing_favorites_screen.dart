@@ -23,25 +23,22 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) context.read<ListingFavoriteProvider>().loadFavorites();
+      if (mounted) {
+        final provider = context.read<ListingFavoriteProvider>();
+        if ((!provider.hasLoaded && !provider.loading && !provider.refreshing) ||
+            provider.sort != _currentSort ||
+            provider.availabilityStatus != null) {
+          provider.loadFavorites(
+            sort: _currentSort,
+            clearAvailabilityStatus: true,
+          );
+        }
+      }
     });
   }
 
-  List<Listing> _filteredFavorites(List<Listing> favorites) {
-    final filtered = switch (_selectedFilter) {
-      'available' => favorites.where((listing) => listing.isAvailable).toList(),
-      'rented' => favorites.where((listing) => listing.isRented).toList(),
-      _ => List<Listing>.of(favorites),
-    };
-
-    switch (_currentSort) {
-      case 'rent_asc':
-        filtered.sort((a, b) => a.monthlyRent.compareTo(b.monthlyRent));
-      case 'rent_desc':
-        filtered.sort((a, b) => b.monthlyRent.compareTo(a.monthlyRent));
-    }
-    return filtered;
-  }
+  List<Listing> _filteredFavorites(List<Listing> favorites) =>
+      List<Listing>.of(favorites);
 
   Future<void> _confirmClearFavorites(ListingFavoriteProvider provider) async {
     final shouldClear = await showDialog<bool>(
@@ -115,8 +112,8 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
               ),
               _sortOption(context, 'recent', 'Plus récents'),
-              _sortOption(context, 'rent_asc', 'Loyer croissant'),
-              _sortOption(context, 'rent_desc', 'Loyer décroissant'),
+              _sortOption(context, 'rent_asc', 'Loyer croissant (par devise)'),
+              _sortOption(context, 'rent_desc', 'Loyer décroissant (par devise)'),
             ],
           ),
         ),
@@ -125,6 +122,9 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
 
     if (selectedSort != null && mounted) {
       setState(() => _currentSort = selectedSort);
+      context.read<ListingFavoriteProvider>().loadFavorites(
+        sort: selectedSort,
+      );
     }
   }
 
@@ -153,19 +153,19 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
         ),
         title: Consumer<ListingFavoriteProvider>(
           builder: (context, provider, _) => Text(
-            provider.favorites.isEmpty
+            provider.allCount == 0
                 ? 'Favoris'
-                : 'Favoris (${provider.favorites.length})',
+                : 'Favoris (${provider.allCount})',
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
           ),
         ),
         actions: [
           Consumer<ListingFavoriteProvider>(
-            builder: (context, provider, _) => provider.favorites.isEmpty
+            builder: (context, provider, _) => provider.allCount == 0
                 ? const SizedBox(width: 12)
                 : IconButton(
                     tooltip: 'Vider les favoris',
-                    onPressed: provider.updating || provider.loading
+                    onPressed: provider.updating || provider.loading || provider.refreshing
                         ? null
                         : () => _confirmClearFavorites(provider),
                     icon: const Icon(
@@ -189,7 +189,7 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
               onRetry: provider.loadFavorites,
             );
           }
-          if (provider.favorites.isEmpty) {
+          if (provider.allCount == 0) {
             return AppEmptyState(
               title: 'Aucun favori',
               message:
@@ -201,10 +201,8 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
           }
 
           final favorites = _filteredFavorites(provider.favorites);
-          final availableCount = provider.favorites
-              .where((listing) => listing.isAvailable)
-              .length;
-          final rentedCount = provider.favorites.length - availableCount;
+          final availableCount = provider.availableCount;
+          final rentedCount = provider.rentedCount;
 
           return Column(
             children: [
@@ -220,7 +218,7 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
                     _filterChip(
                       key: const ValueKey('filter-all'),
                       label: 'Tous',
-                      count: provider.favorites.length,
+                      count: provider.allCount,
                       value: 'all',
                     ),
                     const SizedBox(width: AppSpacing.sm),
@@ -250,7 +248,7 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
                 child: Row(
                   children: [
                     Text(
-                      '${favorites.length} logement${favorites.length == 1 ? '' : 's'}',
+                      '${favorites.length} affiché${favorites.length == 1 ? '' : 's'} sur ${provider.totalCount} logement${provider.totalCount == 1 ? '' : 's'}',
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
@@ -311,37 +309,67 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
                             ),
                             Center(
                               child: TextButton(
-                                onPressed: () =>
-                                    setState(() => _selectedFilter = 'all'),
+                                onPressed: () {
+                                  setState(() => _selectedFilter = 'all');
+                                  provider.loadFavorites(
+                                    clearAvailabilityStatus: true,
+                                  );
+                                },
                                 child: const Text('Effacer le filtre'),
                               ),
                             ),
                           ],
                         )
-                      : ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(
-                            AppSpacing.lg,
-                            AppSpacing.sm,
-                            AppSpacing.lg,
-                            AppSpacing.xl,
-                          ),
-                          itemCount: favorites.length,
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(height: AppSpacing.md),
-                          itemBuilder: (context, index) {
-                            final listing = favorites[index];
-                            return _FavoriteListingCard(
-                              key: ValueKey('favorite-${listing.id}'),
-                              listing: listing,
-                              onTap: () => Navigator.of(context).pushNamed(
-                                AppRoutes.listingDetail,
-                                arguments: {'listingId': listing.id},
-                              ),
-                              onRemove: provider.updating
-                                  ? null
-                                  : () => _removeFavorite(provider, listing),
-                            );
+                      : NotificationListener<ScrollNotification>(
+                          onNotification: (notification) {
+                            if (notification.metrics.pixels >=
+                                    notification.metrics.maxScrollExtent - 180 &&
+                                provider.hasMore &&
+                                !provider.loadingMore) {
+                              provider.loadMore();
+                            }
+                            return false;
                           },
+                          child: ListView.separated(
+                            padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.lg,
+                              AppSpacing.sm,
+                              AppSpacing.lg,
+                              AppSpacing.xl,
+                            ),
+                            itemCount:
+                                favorites.length + (provider.hasMore ? 1 : 0),
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(height: AppSpacing.md),
+                            itemBuilder: (context, index) {
+                              if (index >= favorites.length) {
+                                return const Padding(
+                                  padding: EdgeInsets.all(AppSpacing.lg),
+                                  child: Center(
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  ),
+                                );
+                              }
+                              final listing = favorites[index];
+                              return _FavoriteListingCard(
+                                key: ValueKey('favorite-${listing.id}'),
+                                listing: listing,
+                                onTap: listing.isUnavailable || !listing.isAvailable
+                                    ? null
+                                    : () => Navigator.of(context).pushNamed(
+                                        AppRoutes.listingDetail,
+                                        arguments: {'listingId': listing.id},
+                                      ),
+                                onRemove:
+                                    provider.isUpdating(listing.id) ||
+                                        provider.clearing
+                                    ? null
+                                    : () => _removeFavorite(provider, listing),
+                              );
+                            },
+                          ),
                         ),
                 ),
               ),
@@ -353,8 +381,8 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
   }
 
   String get _sortLabel => switch (_currentSort) {
-    'rent_asc' => 'Loyer ↑',
-    'rent_desc' => 'Loyer ↓',
+    'rent_asc' => 'Loyer ↑ / devise',
+    'rent_desc' => 'Loyer ↓ / devise',
     _ => 'Récents',
   };
 
@@ -370,7 +398,13 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
       key: key,
       selected: isSelected,
       showCheckmark: false,
-      onSelected: (_) => setState(() => _selectedFilter = value),
+      onSelected: (_) {
+        setState(() => _selectedFilter = value);
+        context.read<ListingFavoriteProvider>().loadFavorites(
+          availabilityStatus: value == 'all' ? null : value,
+          clearAvailabilityStatus: value == 'all',
+        );
+      },
       selectedColor: color,
       backgroundColor: Colors.white,
       side: BorderSide(color: isSelected ? color : AppColors.borderColor),
@@ -409,11 +443,13 @@ class _FavoriteListingCard extends StatelessWidget {
   });
 
   final Listing listing;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final VoidCallback? onRemove;
 
   @override
   Widget build(BuildContext context) {
+    if (listing.isUnavailable) return _unavailableCard();
+
     return Material(
       color: Colors.white,
       borderRadius: BorderRadius.circular(18),
@@ -516,6 +552,16 @@ class _FavoriteListingCard extends StatelessWidget {
                         ),
                       ],
                     ),
+                    if (listing.favoritedAt != null) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        'Ajouté le ${listing.favoritedAt!.toLocal().day.toString().padLeft(2, '0')}/${listing.favoritedAt!.toLocal().month.toString().padLeft(2, '0')}/${listing.favoritedAt!.toLocal().year}',
+                        style: const TextStyle(
+                          fontSize: 9,
+                          color: AppColors.textTertiary,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -532,6 +578,75 @@ class _FavoriteListingCard extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _unavailableCard() {
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
+      child: Container(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: AppColors.borderColor.withValues(alpha: 0.45),
+          ),
+        ),
+        child: Row(
+          children: [
+            const _FavoriteListingImage(photoUrl: null),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    listing.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  const Text(
+                    'Les informations de cette annonce ne sont plus accessibles.',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  if (listing.favoritedAt != null) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      'Ajouté le ${listing.favoritedAt!.toLocal().day.toString().padLeft(2, '0')}/${listing.favoritedAt!.toLocal().month.toString().padLeft(2, '0')}/${listing.favoritedAt!.toLocal().year}',
+                      style: const TextStyle(
+                        fontSize: 9,
+                        color: AppColors.textTertiary,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            IconButton(
+              tooltip: 'Retirer des favoris',
+              onPressed: onRemove,
+              visualDensity: VisualDensity.compact,
+              style: IconButton.styleFrom(
+                backgroundColor: AppColors.errorLight.withValues(alpha: 0.65),
+                foregroundColor: AppColors.error,
+              ),
+              icon: const Icon(Icons.delete_outline, size: 19),
+            ),
+          ],
         ),
       ),
     );

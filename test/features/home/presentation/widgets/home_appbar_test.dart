@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:logefacile/features/home/presentation/widgets/home_appbar.dart';
 import 'package:logefacile/features/listings/data/listing_api.dart';
-import 'package:logefacile/features/listings/domain/entities/listing.dart';
 import 'package:logefacile/features/listings/presentation/providers/listing_favorite_provider.dart';
 import 'package:provider/provider.dart';
 
@@ -15,7 +14,7 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider<ListingFavoriteProvider>.value(
         value: favorites,
-        child: const MaterialApp(home: HomeAppBar(isTenant: true)),
+        child: const MaterialApp(home: HomeAppBar(isTenant: true, isAuthenticated: true)),
       ),
     );
 
@@ -28,5 +27,16 @@ void main() {
 
 class _FakeListingApi extends ListingApi {
   @override
-  Future<List<Listing>> favorites() async => [];
+  Future<ListingFavoritesPage> favorites({
+    int page = 1,
+    int perPage = 20,
+    String sort = 'recent',
+    String? availabilityStatus,
+  }) async => ListingFavoritesPage(
+    items: const [],
+    currentPage: page,
+    lastPage: page,
+    total: 0,
+    hasMore: false,
+  );
 }

@@ -35,7 +35,6 @@ import '../../../favorites/presentation/providers/favorite_provider.dart';
 import '../../../favorites/domain/entities/favorite.dart';
 import '../../../notifications/presentation/providers/notification_provider.dart';
 import '../../../listings/domain/entities/listing.dart';
-import '../../../listings/presentation/providers/listing_favorite_provider.dart';
 import '../../../listings/presentation/providers/public_listing_provider.dart';
 import '../../../listings/presentation/widgets/listing_card.dart';
 import '../../../listings/presentation/widgets/listing_favorite_button.dart';
@@ -89,11 +88,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _loadAllData() async {
     final authProvider = context.read<AuthProvider>();
-    if (authProvider.isTenant || !authProvider.isAuthenticated) {
+    if (authProvider.isTenant || authProvider.isClient || !authProvider.isAuthenticated) {
       await Future.wait<void>([
         context.read<BannerProvider>().loadBanners(),
         context.read<PublicListingProvider>().search(),
-        context.read<ListingFavoriteProvider>().loadFavorites().then((_) {}),
         context.read<PublicOwnerProvider>().loadOwners(refresh: true),
       ]);
       return;
@@ -157,7 +155,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final bannerProvider = context.watch<BannerProvider>();
     final favoriteProvider = context.watch<FavoriteProvider>();
     final isLogeFacileCustomer =
-        authProvider.isTenant || !authProvider.isAuthenticated;
+        authProvider.isTenant || authProvider.isClient || !authProvider.isAuthenticated;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -182,6 +180,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: HomeAppBar(
                         userName: authProvider.user?.fullName ?? 'Client',
                         isTenant: isLogeFacileCustomer,
+                        isAuthenticated: authProvider.isAuthenticated,
                       ),
                     ),
 
@@ -229,7 +228,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildBottomNavigation(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
     final isLogeFacileCustomer =
-        authProvider.isTenant || !authProvider.isAuthenticated;
+        authProvider.isTenant || authProvider.isClient || !authProvider.isAuthenticated;
 
     return RoleBasedNavigation(
       roleItems: {
