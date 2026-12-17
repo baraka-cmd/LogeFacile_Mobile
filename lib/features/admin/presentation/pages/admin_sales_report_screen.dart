@@ -376,7 +376,7 @@ class _AdminSalesReportScreenState extends State<AdminSalesReportScreen> {
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [Color(AppColors.black), Color(AppColors.accent)],
+              colors: [AppColors.black, AppColors.accent],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -504,7 +504,7 @@ class _AdminSalesReportScreenState extends State<AdminSalesReportScreen> {
                 label: 'Clients actifs',
                 value: '${report.activeCustomers}',
                 icon: Icons.people_outline,
-                color: const Color(AppColors.textSecondary),
+                color: const AppColors.textSecondary,
                 change: report.customersChange,
               ),
             ),
@@ -867,8 +867,8 @@ class _AdminSalesReportScreenState extends State<AdminSalesReportScreen> {
         'label': 'Remises',
         'value': report.discountAmountFormatted,
         'icon': Icons.local_offer_outlined,
-        'color': const Color(AppColors.textSecondary),
-        'bgColor': const Color(AppColors.surfaceMuted),
+        'color': const AppColors.textSecondary,
+        'bgColor': const AppColors.surfaceMuted,
       },
       {
         'label': 'Remboursements',
