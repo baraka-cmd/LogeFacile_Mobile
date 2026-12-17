@@ -154,7 +154,11 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
     // Un propriétaire ne doit jamais retomber sur le catalogue commercial.
-    if (authProvider.isOwner) return const OwnerDashboardScreen();
+    if (authProvider.isOwner &&
+        !authProvider.isAdmin &&
+        !(authProvider.user?.isAdminStaff ?? false)) {
+      return const OwnerDashboardScreen();
+    }
 
     final productProvider = context.watch<ProductProvider>();
     final categoryProvider = context.watch<CategoryProvider>();
