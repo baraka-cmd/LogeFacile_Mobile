@@ -536,7 +536,7 @@ class _AdminBrandsScreenState extends State<AdminBrandsScreen> {
         fontFamily: 'Poppins',
         fontSize: 11,
         fontWeight: FontWeight.w600,
-        color: selected ? Colors.white : AppColors.textSecondary,
+        color: selected ? AppColors.black : AppColors.textSecondary,
       ),
       backgroundColor: AppColors.background,
       selectedColor: AppColors.primary,
