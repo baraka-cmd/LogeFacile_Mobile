@@ -51,7 +51,7 @@ class VisitCard extends StatelessWidget {
                     ),
                     child: const Icon(
                       Icons.event_available_outlined,
-                      color: AppColors.primary,
+                      color: AppColors.primaryDark,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -67,7 +67,7 @@ class VisitCard extends StatelessWidget {
                             fontFamily: 'Poppins',
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
                         ),
                         Text(
@@ -77,7 +77,7 @@ class VisitCard extends StatelessWidget {
                           style: const TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 10,
-                            color: AppColors.textSecondary,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -88,7 +88,7 @@ class VisitCard extends StatelessWidget {
                   const SizedBox(width: 2),
                   const Icon(
                     Icons.chevron_right_rounded,
-                    color: AppColors.textTertiary,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ],
               ),
@@ -110,7 +110,7 @@ class VisitCard extends StatelessWidget {
                             fontFamily: 'Poppins',
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
                         ),
                         const SizedBox(height: 3),
@@ -121,7 +121,7 @@ class VisitCard extends StatelessWidget {
                           style: const TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 11,
-                            color: AppColors.textSecondary,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                         ),
                         if (participantName.isNotEmpty) ...[
@@ -133,7 +133,7 @@ class VisitCard extends StatelessWidget {
                                     ? Icons.person_outline
                                     : Icons.home_work_outlined,
                                 size: 14,
-                                color: AppColors.primary,
+                                color: AppColors.primaryDark,
                               ),
                               const SizedBox(width: 5),
                               Expanded(
@@ -145,7 +145,7 @@ class VisitCard extends StatelessWidget {
                                     fontFamily: 'Poppins',
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
-                                    color: AppColors.textPrimary,
+                                    color: Theme.of(context).colorScheme.onSurface,
                                   ),
                                 ),
                               ),
@@ -165,7 +165,7 @@ class VisitCard extends StatelessWidget {
                   vertical: 9,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.surface,
+                  color: Theme.of(context).colorScheme.surfaceContainerHigh,
                   borderRadius: BorderRadius.circular(11),
                 ),
                 child: Row(
@@ -173,7 +173,7 @@ class VisitCard extends StatelessWidget {
                     const Icon(
                       Icons.calendar_month_outlined,
                       size: 16,
-                      color: AppColors.primary,
+                      color: AppColors.primaryDark,
                     ),
                     const SizedBox(width: 7),
                     Expanded(
@@ -183,7 +183,7 @@ class VisitCard extends StatelessWidget {
                           fontFamily: 'Poppins',
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                     ),
@@ -194,7 +194,7 @@ class VisitCard extends StatelessWidget {
                           fontFamily: 'Poppins',
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.primary,
+                          color: AppColors.primaryDark,
                         ),
                       ),
                   ],
@@ -222,17 +222,17 @@ class _ListingThumbnail extends StatelessWidget {
         height: 74,
         child: photoUrl == null || photoUrl!.isEmpty
             ? const ColoredBox(
-                color: AppColors.surface,
+                color: Theme.of(context).colorScheme.surfaceContainerHigh,
                 child: Icon(Icons.home_work_outlined, color: AppColors.primary),
               )
             : CachedNetworkImage(
                 imageUrl: photoUrl!,
                 fit: BoxFit.cover,
                 errorWidget: (context, url, error) => const ColoredBox(
-                  color: AppColors.surface,
+                  color: Theme.of(context).colorScheme.surfaceContainerHigh,
                   child: Icon(
                     Icons.home_work_outlined,
-                    color: AppColors.primary,
+                    color: AppColors.primaryDark,
                   ),
                 ),
               ),
