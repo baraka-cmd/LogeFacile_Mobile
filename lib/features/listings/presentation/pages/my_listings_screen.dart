@@ -329,9 +329,28 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                             child: Center(child: CircularProgressIndicator()),
                           );
                         }
-                        return TextButton(
-                          onPressed: provider.loadMore,
-                          child: const Text('Charger plus d’annonces'),
+                        return Column(
+                          children: [
+                            if (provider.error != null)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 8),
+                                child: Text(
+                                  'Impossible de charger la suite : ${provider.error}',
+                                  textAlign: TextAlign.center,
+                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: AppColors.error,
+                                  ),
+                                ),
+                              ),
+                            TextButton(
+                              onPressed: provider.loadMore,
+                              child: Text(
+                                provider.error == null
+                                    ? 'Charger plus d’annonces'
+                                    : 'Réessayer',
+                              ),
+                            ),
+                          ],
                         );
                       }
                       final listing = provider.listings[index];
@@ -754,7 +773,7 @@ class _OwnerListingCard extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       margin: EdgeInsets.zero,
-      color: Colors.white,
+      color: theme.colorScheme.surface,
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(22),
@@ -866,8 +885,7 @@ class _OwnerListingCard extends StatelessWidget {
                     runSpacing: 8,
                     children: [
                       _PublicationPill(listing: listing),
-                      if (listing.isPublished &&
-                          listing.moderationStatus == 'normal')
+                      if (listing.isPublished)
                         AppStatusBadge(
                           availabilityStatus: listing.availabilityStatus,
                         ),
