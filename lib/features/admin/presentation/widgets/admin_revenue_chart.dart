@@ -88,7 +88,7 @@ class AdminRevenueChart extends StatelessWidget {
             drawVerticalLine: false,
             horizontalInterval: chartMaxY / 4,
             getDrawingHorizontalLine: (_) => FlLine(
-              color: AppColors.borderColor.withValues(alpha: 0.72),
+              color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.72),
               strokeWidth: 1,
             ),
           ),
@@ -137,7 +137,7 @@ class AdminRevenueChart extends StatelessWidget {
                     space: 8,
                     child: Text(
                       points[index].label,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 9,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -183,7 +183,7 @@ class AdminRevenueChart extends StatelessWidget {
                 show: points.length == 1,
                 getDotPainter: (_, _, _, _) => FlDotCirclePainter(
                   radius: 4,
-                  color: AppColors.primary,
+                  color: AppColors.primaryDark,
                   strokeWidth: 2,
                   strokeColor: Theme.of(context).colorScheme.surface,
                 ),
