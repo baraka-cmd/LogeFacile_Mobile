@@ -48,9 +48,9 @@ class _RoleBasedNavigationState extends State<RoleBasedNavigation> {
       margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFE7ECE9)),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.06),
@@ -207,7 +207,7 @@ class _RoleBasedNavigationState extends State<RoleBasedNavigation> {
                         decoration: BoxDecoration(
                           color: AppColors.error,
                           shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 1.5),
+                          border: Border.all(color: Theme.of(context).colorScheme.surface, width: 1.5),
                         ),
                         constraints: const BoxConstraints(
                           minWidth: 16,
@@ -290,7 +290,7 @@ class _RoleBasedNavigationState extends State<RoleBasedNavigation> {
                 height: 12,
                 child: CircularProgressIndicator(
                   strokeWidth: 1.5,
-                  color: AppColors.primary,
+                  color: AppColors.primaryDark,
                 ),
               ),
             );
@@ -334,8 +334,8 @@ class NavigationItem {
     required this.label,
     required this.icon,
     required this.selectedIcon,
-    this.selectedColor = AppColors.primary,
-    this.unselectedColor = const Color(0xFF68756F),
+    this.selectedColor = AppColors.primaryDark,
+    this.unselectedColor = const Color(0xFF737373),
     this.badgeCount,
     this.onTap,
     this.isProfile = false,
@@ -353,7 +353,7 @@ class RoleNavigationItems {
       label: 'Accueil',
       icon: Icons.home_outlined,
       selectedIcon: Icons.home,
-      selectedColor: Color(0xFF087F5B),
+      selectedColor: AppColors.primaryDark,
       unselectedColor: Color(0xFF68756F),
     ),
     const NavigationItem(
@@ -438,7 +438,7 @@ class RoleNavigationItems {
       label: 'Dashboard',
       icon: Icons.dashboard_outlined,
       selectedIcon: Icons.dashboard,
-      selectedColor: AppColors.warning,
+      selectedColor: AppColors.primaryDark,
       unselectedColor: Color(0xFF68756F),
     ),
     const NavigationItem(
