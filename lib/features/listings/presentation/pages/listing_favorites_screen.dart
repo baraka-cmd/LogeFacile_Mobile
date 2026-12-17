@@ -18,6 +18,7 @@ class ListingFavoritesScreen extends StatefulWidget {
 class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
   String _selectedFilter = 'all';
   String _currentSort = 'recent';
+  String _searchQuery = '';
 
   @override
   void initState() {
@@ -28,17 +29,37 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
   }
 
   List<Listing> _filteredFavorites(List<Listing> favorites) {
+    final normalizedQuery = _searchQuery.trim().toLowerCase();
     final filtered = switch (_selectedFilter) {
       'available' => favorites.where((listing) => listing.isAvailable).toList(),
       'rented' => favorites.where((listing) => listing.isRented).toList(),
       _ => List<Listing>.of(favorites),
-    };
+    }.where((listing) {
+      if (normalizedQuery.isEmpty) return true;
+      return listing.title.toLowerCase().contains(normalizedQuery) ||
+          listing.neighborhood.toLowerCase().contains(normalizedQuery) ||
+          listing.propertyTypeLabel.toLowerCase().contains(normalizedQuery);
+    }).toList();
 
+    // USD and CDF amounts are not directly comparable. Group by currency
+    // first, then compare rents only inside the same currency.
     switch (_currentSort) {
       case 'rent_asc':
-        filtered.sort((a, b) => a.monthlyRent.compareTo(b.monthlyRent));
+        filtered.sort((a, b) {
+          final currencyOrder = a.currency.compareTo(b.currency);
+          return currencyOrder != 0
+              ? currencyOrder
+              : a.monthlyRent.compareTo(b.monthlyRent);
+        });
       case 'rent_desc':
-        filtered.sort((a, b) => b.monthlyRent.compareTo(a.monthlyRent));
+        filtered.sort((a, b) {
+          final currencyOrder = a.currency.compareTo(b.currency);
+          return currencyOrder != 0
+              ? currencyOrder
+              : b.monthlyRent.compareTo(a.monthlyRent);
+        });
+      default:
+        filtered.sort((a, b) => b.createdAt.compareTo(a.createdAt));
     }
     return filtered;
   }
@@ -115,8 +136,8 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
               ),
               _sortOption(context, 'recent', 'Plus récents'),
-              _sortOption(context, 'rent_asc', 'Loyer croissant'),
-              _sortOption(context, 'rent_desc', 'Loyer décroissant'),
+              _sortOption(context, 'rent_asc', 'Loyer croissant (par devise)'),
+              _sortOption(context, 'rent_desc', 'Loyer décroissant (par devise)'),
             ],
           ),
         ),
@@ -204,7 +225,9 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
           final availableCount = provider.favorites
               .where((listing) => listing.isAvailable)
               .length;
-          final rentedCount = provider.favorites.length - availableCount;
+          final rentedCount = provider.favorites
+              .where((listing) => listing.isRented)
+              .length;
 
           return Column(
             children: [
@@ -240,6 +263,45 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
                       color: AppColors.textSecondary,
                     ),
                   ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.sm,
+                  AppSpacing.lg,
+                  AppSpacing.xs,
+                ),
+                child: TextField(
+                  key: const ValueKey('favorites-search'),
+                  onChanged: (value) => setState(() => _searchQuery = value),
+                  textInputAction: TextInputAction.search,
+                  decoration: InputDecoration(
+                    hintText: 'Rechercher par logement ou quartier',
+                    prefixIcon: const Icon(Icons.search, size: 20),
+                    suffixIcon: _searchQuery.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: 'Effacer la recherche',
+                            onPressed: () => setState(() => _searchQuery = ''),
+                            icon: const Icon(Icons.close, size: 18),
+                          ),
+                    filled: true,
+                    fillColor: Colors.white,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: AppColors.borderColor),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: AppColors.borderColor),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: AppColors.primary),
+                    ),
+                  ),
                 ),
               ),
               Padding(
@@ -353,8 +415,8 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
   }
 
   String get _sortLabel => switch (_currentSort) {
-    'rent_asc' => 'Loyer ↑',
-    'rent_desc' => 'Loyer ↓',
+    'rent_asc' => 'Loyer ↑ / devise',
+    'rent_desc' => 'Loyer ↓ / devise',
     _ => 'Récents',
   };
 
