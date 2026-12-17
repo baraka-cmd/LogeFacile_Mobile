@@ -583,7 +583,7 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
         fontFamily: 'Poppins',
         fontSize: 9,
         fontWeight: FontWeight.w600,
-        color: selected ? Colors.white : AppColors.textSecondary,
+        color: selected ? AppColors.black : AppColors.textSecondary,
       ),
       backgroundColor: Colors.white,
       selectedColor: AppColors.primary,
