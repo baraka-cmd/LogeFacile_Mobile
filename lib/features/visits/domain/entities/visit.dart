@@ -140,6 +140,7 @@ class VisitHistoryEvent {
     'confirmed' => 'Visite confirmée',
     'rejected' => 'Demande refusée',
     'time_proposed' => 'Nouveau créneau proposé',
+    'proposal_declined' => 'Proposition refusée',
     'cancelled' => 'Visite annulée',
     'completed' => 'Visite terminée',
     'no_show' => 'Absence constatée',
