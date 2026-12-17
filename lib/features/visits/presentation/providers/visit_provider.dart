@@ -43,6 +43,8 @@ class VisitProvider extends ChangeNotifier {
   Map<String, int> get statusCounts => Map.unmodifiable(_statusCounts);
   int get pendingCount => _counts['action_required'] ??
       _visits.where((visit) => visit.status == 'pending').length;
+  int get proposalsReceivedCount => _counts['proposals_received'] ??
+      _visits.where((visit) => visit.status == 'reschedule_pending').length;
   int get confirmedCount => _counts['confirmed'] ??
       _visits.where((visit) => visit.status == 'confirmed').length;
   int get todayCount => _counts['today'] ??
