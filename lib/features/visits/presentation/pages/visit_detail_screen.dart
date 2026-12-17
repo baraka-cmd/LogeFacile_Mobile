@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/app_state_widgets.dart';
+import '../../../../routes/app_routes.dart';
 import '../../domain/entities/visit.dart';
 import '../providers/visit_provider.dart';
 import '../widgets/visit_format.dart';
@@ -324,7 +325,15 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
           const SizedBox(height: 12),
           _VisitTimeline(visit: visit),
           const SizedBox(height: 12),
-          _ListingCard(visit: visit),
+          _ListingCard(
+            visit: visit,
+            onOpen: widget.ownerMode
+                ? null
+                : () => Navigator.of(context).pushNamed(
+                    AppRoutes.listingDetail,
+                    arguments: {'listingId': visit.listingId},
+                  ),
+          ),
           const SizedBox(height: 12),
           _ParticipantCard(
             name: personName,
@@ -812,9 +821,10 @@ class _TimelineEvent extends StatelessWidget {
 }
 
 class _ListingCard extends StatelessWidget {
-  const _ListingCard({required this.visit});
+  const _ListingCard({required this.visit, this.onOpen});
 
   final Visit visit;
+  final VoidCallback? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -891,6 +901,21 @@ class _ListingCard extends StatelessWidget {
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                       color: AppColors.primary,
+                    ),
+                  ),
+                ],
+                if (onOpen != null) ...[
+                  const SizedBox(height: 4),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: onOpen,
+                      icon: const Icon(Icons.open_in_new_rounded, size: 14),
+                      label: const Text('Voir l’annonce'),
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        visualDensity: VisualDensity.compact,
+                      ),
                     ),
                   ),
                 ],
