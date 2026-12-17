@@ -112,7 +112,7 @@ void main() {
             create: (_) => ListingFavoriteProvider(api: api),
           ),
         ],
-        child: const MaterialApp(home: ListingSearchScreen()),
+        child: MaterialApp(home: ListingSearchScreen(api: api)),
       ),
     );
     await tester.pumpAndSettle();
@@ -144,7 +144,7 @@ void main() {
             create: (_) => ListingFavoriteProvider(api: api),
           ),
         ],
-        child: const MaterialApp(home: ListingSearchScreen()),
+        child: MaterialApp(home: ListingSearchScreen(api: api)),
       ),
     );
     await tester.pumpAndSettle();
@@ -177,7 +177,7 @@ void main() {
             create: (_) => ListingFavoriteProvider(api: api),
           ),
         ],
-        child: const MaterialApp(home: ListingSearchScreen()),
+        child: MaterialApp(home: ListingSearchScreen(api: api)),
       ),
     );
     await tester.pumpAndSettle();
@@ -204,7 +204,7 @@ void main() {
             create: (_) => ListingFavoriteProvider(api: api),
           ),
         ],
-        child: const MaterialApp(home: ListingSearchScreen()),
+        child: MaterialApp(home: ListingSearchScreen(api: api)),
       ),
     );
     await tester.pumpAndSettle();
