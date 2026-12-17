@@ -647,7 +647,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                   ],
                 )
               else if (!_searchSubmitted)
-                _buildListingSuggestions(provider),
+                _buildListingSuggestions(),
               if (provider.error != null)
                 Padding(
                   padding: const EdgeInsets.symmetric(
@@ -948,7 +948,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
     );
   }
 
-  Widget _buildListingSuggestions(PublicListingProvider provider) {
+  Widget _buildListingSuggestions() {
     return SearchSuggestions(
       listings: _suggestedListings,
       neighborhoods: _suggestedNeighborhoods,
