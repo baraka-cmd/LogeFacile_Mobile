@@ -186,6 +186,7 @@ class NavigationService {
           style: const TextStyle(
             fontFamily: 'Poppins',
             fontSize: 14,
+            color: backgroundColor == AppColors.accent ? AppColors.black : AppColors.white,
           ),
         ),
         backgroundColor: backgroundColor,
