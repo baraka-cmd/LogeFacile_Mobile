@@ -66,6 +66,7 @@ class VisitProvider extends ChangeNotifier {
     _errorMessage = null;
     if (refresh || contextChanged || queryChanged) {
       _visits = [];
+      _isLoadingMore = false;
       _currentPage = 0;
       _hasMore = false;
     }
