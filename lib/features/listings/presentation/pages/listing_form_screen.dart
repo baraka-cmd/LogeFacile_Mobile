@@ -28,7 +28,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
   final List<File> _newPhotos = [];
   List<ListingPhoto> _existingPhotos = [];
   Listing? _savedListing;
-  String _propertyType = Listing.propertyTypes.first;
+  String? _propertyType;
   String _currency = 'USD';
   double? _originalRent;
   String _originalCurrency = 'USD';
@@ -40,11 +40,12 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
   String? _photoError;
 
   static const _steps = [
-    'Informations',
+    'Informations générales',
     'Localisation',
-    'Loyer',
-    'Photos',
-    'Récapitulatif',
+    'Caractéristiques',
+    'Loyer et conditions',
+    'Photo principale',
+    'Aperçu et publication',
   ];
 
   @override
@@ -63,9 +64,9 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
     _propertyType = listing.propertyType;
     _neighborhood.text = listing.neighborhood;
     _rent.text = listing.monthlyRent > 0
-        ? listing.monthlyRent.toStringAsFixed(0)
+        ? listing.monthlyRent.toString()
         : '';
-    _bedrooms.text = listing.bedrooms.toString();
+    _bedrooms.text = listing.bedrooms?.toString() ?? '';
     _description.text = listing.description;
     _currency = listing.currency;
     _originalRent = listing.monthlyRent;
@@ -111,7 +112,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
           : _neighborhood.text.trim(),
       'monthly_rent': rent != null && rent > 0 ? rent : null,
       'currency': _currency,
-      'bedrooms': bedrooms != null && bedrooms >= 0 ? bedrooms : 0,
+      'bedrooms': bedrooms != null && bedrooms >= 0 ? bedrooms : null,
       'description': _description.text.trim().isEmpty
           ? null
           : _description.text.trim(),
@@ -130,11 +131,11 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
 
   Future<void> _continue() async {
     if (!_validateCurrentStep()) return;
-    if (_step == 2) {
+    if (_step == 3) {
       final saved = await _persistDraft();
       if (!mounted || saved == null) return;
     }
-    if (_step == 3) {
+    if (_step == 4) {
       await _uploadSelectedPhotos();
       if (!mounted || _photoError != null) return;
     }
@@ -249,8 +250,8 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
     final current = _savedListing;
     if (current == null || current.galleryUrls.isEmpty) {
       setState(() {
-        _step = 3;
-        _photoError = 'Ajoutez au moins une photo avant la publication.';
+        _step = 4;
+        _photoError = 'Ajoutez une photo principale avant la publication.';
       });
       return;
     }
@@ -261,7 +262,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
     if (!published) {
       final error = context.read<ListingProvider>().error;
       setState(() {
-        _step = 4;
+        _step = 5;
         _photoError = error ?? 'La publication a échoué.';
       });
       return;
@@ -283,8 +284,8 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
           builder: (dialogContext) => AlertDialog(
             title: const Text('Confirmer la modification du loyer'),
             content: Text(
-              'Loyer actuel : ${_originalRent!.toStringAsFixed(0)} $_originalCurrency / mois\n'
-              'Nouveau loyer : ${nextRent.toStringAsFixed(0)} $_currency / mois\n\n'
+              'Loyer actuel : ${_originalRent!.toStringAsFixed(2)} $_originalCurrency / mois\n'
+              'Nouveau loyer : ${nextRent.toStringAsFixed(2)} $_currency / mois\n\n'
               'Cette annonce a déjà pu être consultée et mise en favoris.',
             ),
             actions: [
@@ -304,10 +305,12 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
 
   bool _validateAllFields() {
     final titleValid = _title.text.trim().length >= 5;
+    final propertyTypeValid = _propertyType != null;
     final neighborhoodValid = _neighborhood.text.trim().length >= 2;
     final rent = double.tryParse(_rent.text.trim().replaceAll(',', '.'));
     final bedrooms = int.tryParse(_bedrooms.text.trim());
     return titleValid &&
+        propertyTypeValid &&
         neighborhoodValid &&
         rent != null &&
         rent > 0 &&
@@ -317,11 +320,17 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
   }
 
   int _firstInvalidStep() {
-    if (_title.text.trim().length < 5 || _description.text.trim().length < 10) {
+    if (_title.text.trim().length < 5 ||
+        _propertyType == null ||
+        _description.text.trim().length < 10) {
       return 0;
     }
     if (_neighborhood.text.trim().length < 2) return 1;
-    return 2;
+    final bedrooms = int.tryParse(_bedrooms.text.trim());
+    if (bedrooms == null || bedrooms < 0) return 2;
+    final rent = double.tryParse(_rent.text.trim().replaceAll(',', '.'));
+    if (rent == null || rent <= 0) return 3;
+    return 4;
   }
 
   Future<void> _removeExistingPhoto(ListingPhoto photo) async {
@@ -487,20 +496,19 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
   String get _stepTitle => switch (_step) {
     0 => 'Présentez votre logement',
     1 => 'Où se trouve-t-il ?',
-    2 => 'Loyer et caractéristiques',
-    3 => 'Ajoutez de belles photos',
+    2 => 'Décrivez ses caractéristiques',
+    3 => 'Fixez le loyer et les conditions',
+    4 => 'Ajoutez la photo principale',
     _ => 'Vérifiez votre annonce',
   };
 
   String get _stepDescription => switch (_step) {
-    0 =>
-      'Un titre précis et une description honnête aident les locataires à se projeter.',
-    1 =>
-      'Indiquez le quartier. L’adresse exacte ne sera pas exposée par cette annonce.',
-    2 => 'Renseignez le loyer mensuel, la devise et le nombre de chambres.',
-    3 =>
-      'Ajoutez une photo principale nette et récente du logement. Vous pourrez étendre la galerie dans une prochaine version.',
-    _ => 'Relisez les informations avant d’enregistrer ou de publier.',
+    0 => 'Un titre précis, un type choisi et une description honnête aident les locataires à comprendre le logement.',
+    1 => 'Indiquez le quartier sans publier de numéro de porte ni d’adresse résidentielle privée.',
+    2 => 'Précisez le nombre de chambres. Zéro est une valeur valide pour un studio sans chambre séparée.',
+    3 => 'Saisissez le montant exact du loyer mensuel et choisissez USD ou CDF. Les conditions complémentaires seront activées lorsqu’elles seront prises en charge par le contrat métier et l’API.',
+    4 => 'Ajoutez une photo principale nette et récente. Vous pourrez la remplacer avant ou après publication.',
+    _ => 'Vérifiez l’aperçu public et corrigez chaque section avant de publier.',
   };
 
   Widget _buildStepHeader() {
@@ -596,8 +604,9 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
   Widget _buildStepContent(ListingProvider provider) => switch (_step) {
     0 => _buildInformationFields(provider),
     1 => _buildLocationFields(provider),
-    2 => _buildRentFields(provider),
-    3 => _buildPhotoFields(),
+    2 => _buildCharacteristicsFields(provider),
+    3 => _buildRentFields(provider),
+    4 => _buildPhotoFields(),
     _ => _buildSummary(),
   };
 
@@ -637,9 +646,9 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
               ),
             )
             .toList(),
-        onChanged: (value) {
-          if (value != null) setState(() => _propertyType = value);
-        },
+        validator: (value) =>
+            value == null ? 'Choisissez un type de logement' : null,
+        onChanged: (value) => setState(() => _propertyType = value),
       ),
       const SizedBox(height: 14),
       _textField(
@@ -689,7 +698,38 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
     ],
   );
 
+  Widget _buildCharacteristicsFields(ListingProvider provider) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      _textField(
+        _bedrooms,
+        'Nombre de chambres',
+        hint: 'Ex. : 3 (0 pour un studio sans chambre séparée)',
+        keyboardType: TextInputType.number,
+        errorText: provider.fieldErrors['bedrooms'],
+        validator: (value) {
+          final count = int.tryParse(value?.trim() ?? '');
+          return count == null || count < 0
+              ? 'Indiquez un nombre entier égal ou supérieur à zéro'
+              : null;
+        },
+      ),
+      const SizedBox(height: 12),
+      Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: const Text(
+          'Si vous ne connaissez pas encore le nombre de chambres, enregistrez le logement comme brouillon. La valeur manquante restera distincte de zéro.',
+        ),
+      ),
+    ],
+  );
+
   Widget _buildRentFields(ListingProvider provider) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Row(
         children: [
@@ -697,15 +737,15 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
             child: _textField(
               _rent,
               'Loyer mensuel',
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
               errorText: provider.fieldErrors['monthly_rent'],
               validator: (value) {
                 final amount = double.tryParse(
                   (value ?? '').trim().replaceAll(',', '.'),
                 );
-                return amount == null || amount <= 0 ? 'Loyer invalide' : null;
+                return amount == null || amount <= 0
+                    ? 'Loyer invalide'
+                    : null;
               },
             ),
           ),
@@ -718,7 +758,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                 labelText: 'Devise',
                 filled: true,
                 fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
               ),
               items: const [
                 DropdownMenuItem(value: 'USD', child: Text('USD')),
@@ -732,15 +772,15 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
         ],
       ),
       const SizedBox(height: 14),
-      _textField(
-        _bedrooms,
-        'Nombre de chambres',
-        keyboardType: TextInputType.number,
-        errorText: provider.fieldErrors['bedrooms'],
-        validator: (value) {
-          final count = int.tryParse(value?.trim() ?? '');
-          return count == null || count < 0 ? 'Nombre invalide' : null;
-        },
+      Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: const Text(
+          'La caution, l’avance, la négociabilité et les conditions particulières ne sont pas encore des champs persistés par l’API. Pour éviter de perdre vos informations, ces options ne sont pas proposées dans ce formulaire.',
+        ),
       ),
     ],
   );
@@ -907,12 +947,17 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
   );
 
   Widget _buildSummary() {
-    final allPhotos = _existingPhotos.length + _newPhotos.length;
+    final rent = _rent.text.trim();
+    final bedrooms = _bedrooms.text.trim();
+    final totalPhotos = _existingPhotos.length + _newPhotos.length;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        _buildSummaryPhoto(),
+        const SizedBox(height: 12),
         _summaryCard(
-          title: 'Informations',
+          title: 'Informations générales',
           onEdit: () => setState(() => _step = 0),
           children: [
             _summaryLine('Titre', _title.text.trim()),
@@ -928,24 +973,40 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
         ),
         const SizedBox(height: 12),
         _summaryCard(
-          title: 'Loyer et caractéristiques',
+          title: 'Caractéristiques',
           onEdit: () => setState(() => _step = 2),
           children: [
             _summaryLine(
-              'Loyer mensuel',
-              '${_rent.text.trim()} $_currency / mois',
+              'Chambres',
+              bedrooms.isEmpty
+                  ? 'À compléter'
+                  : bedrooms == '0'
+                  ? '0 — aucune chambre séparée'
+                  : bedrooms,
             ),
-            _summaryLine('Chambres', _bedrooms.text.trim()),
           ],
         ),
         const SizedBox(height: 12),
         _summaryCard(
-          title: 'Photos',
+          title: 'Loyer et conditions',
           onEdit: () => setState(() => _step = 3),
           children: [
             _summaryLine(
-              'Galerie',
-              '$allPhotos photo${allPhotos == 1 ? '' : 's'}',
+              'Loyer mensuel',
+              rent.isEmpty ? 'À compléter' : '$rent $_currency / mois',
+            ),
+            _summaryLine('Caution et avance', 'Non renseignées dans cette version'),
+            _summaryLine('Négociabilité', 'Non renseignée dans cette version'),
+          ],
+        ),
+        const SizedBox(height: 12),
+        _summaryCard(
+          title: 'Photo principale',
+          onEdit: () => setState(() => _step = 4),
+          children: [
+            _summaryLine(
+              'Photo',
+              totalPhotos == 0 ? 'À ajouter' : 'Photo principale prête',
             ),
           ],
         ),
@@ -963,6 +1024,33 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
             style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
         ],
+      ],
+    );
+  }
+
+  Widget _buildSummaryPhoto() {
+    final Widget? preview = _newPhotos.isNotEmpty
+        ? Image.file(_newPhotos.first, fit: BoxFit.cover)
+        : _existingPhotos.isNotEmpty
+        ? Image.network(
+            _existingPhotos.first.url,
+            fit: BoxFit.cover,
+            errorBuilder: (_, _, _) => const _PhotoPlaceholder(),
+          )
+        : null;
+
+    return _summaryCard(
+      title: 'Aperçu de la photo principale',
+      onEdit: () => setState(() => _step = 4),
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(14),
+          child: SizedBox(
+            width: double.infinity,
+            height: 180,
+            child: preview ?? const _PhotoPlaceholder(),
+          ),
+        ),
       ],
     );
   }
