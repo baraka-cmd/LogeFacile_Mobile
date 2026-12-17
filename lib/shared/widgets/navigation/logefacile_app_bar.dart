@@ -31,8 +31,13 @@ class LogeFacileAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final auth = context.watch<AuthProvider>();
-    final user = auth.user;
+    AuthProvider? auth;
+    try {
+      auth = context.watch<AuthProvider>();
+    } on ProviderNotFoundException {
+      // L'AppBar peut aussi être utilisée dans un écran de présentation isolé.
+    }
+    final user = auth?.user;
     var unreadCount = 0;
     try {
       unreadCount = context.watch<NotificationProvider>().unreadCount;
