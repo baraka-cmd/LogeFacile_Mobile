@@ -70,7 +70,6 @@ class PreferencesProvider extends ChangeNotifier {
     const allowedKeys = {
       'listing_updates',
       'favorite_availability',
-      'platform_announcements',
     };
     if (!allowedKeys.contains(eventKey)) {
       throw ArgumentError.value(
