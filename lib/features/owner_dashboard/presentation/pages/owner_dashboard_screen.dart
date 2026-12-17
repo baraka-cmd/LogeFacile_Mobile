@@ -116,7 +116,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Votre espace propriétaire',
+                              'Bonjour ${dashboard.ownerName.isEmpty ? 'propriétaire' : dashboard.ownerName}',
                               style: Theme.of(context).textTheme.titleLarge
                                   ?.copyWith(
                                     fontWeight: FontWeight.w800,
@@ -126,7 +126,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                             ),
                             const SizedBox(height: 5),
                             Text(
-                              'Gérez vos logements, visites et avis.',
+                              'Voici l’activité de vos logements. Gérez vos annonces et vos visites au même endroit.',
                               style: Theme.of(context).textTheme.bodySmall
                                   ?.copyWith(
                                     color: Colors.white.withValues(alpha: 0.88),
@@ -139,7 +139,16 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: FilledButton.icon(
+                    onPressed: () => Navigator.pushNamed(context, AppRoutes.listingForm),
+                    icon: const Icon(Icons.add_home_outlined),
+                    label: const Text('Ajouter un logement'),
+                  ),
+                ),
+                const SizedBox(height: 20),
                 Text(
                   'Vue d’ensemble',
                   style: Theme.of(
@@ -150,33 +159,51 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                 _OwnerKpiGrid(
                   cards: [
                     _StatCard(
-                      label: 'Logements disponibles',
-                      value: dashboard.statistics.availableListings,
-                      icon: Icons.home_outlined,
-                      color: AppColors.success,
-                    ),
-                    _StatCard(
                       label: 'Demandes en attente',
                       value: dashboard.statistics.pendingVisits,
                       icon: Icons.pending_actions_outlined,
                       color: AppColors.warning,
                     ),
                     _StatCard(
-                      label: 'Visites à venir',
-                      value: dashboard.statistics.upcomingVisits,
+                      label: 'Visites aujourd’hui',
+                      value: dashboard.statistics.todayVisits,
                       icon: Icons.event_available_outlined,
                       color: AppColors.primary,
                     ),
                     _StatCard(
-                      label: 'Note moyenne',
+                      label: 'Logements disponibles',
+                      value: dashboard.statistics.availableListings,
+                      icon: Icons.home_outlined,
+                      color: AppColors.success,
+                    ),
+                    _StatCard(
+                      label: dashboard.statistics.publishedReviews == 0
+                          ? 'Note moyenne'
+                          : 'Note moyenne · ${dashboard.statistics.publishedReviews} avis',
                       value: dashboard.statistics.averageRating,
                       icon: Icons.star_outline,
                       color: AppColors.warning,
-                      suffix: '/5',
+                      suffix: dashboard.statistics.publishedReviews == 0 ? null : '/5',
+                      emptyValueLabel: dashboard.statistics.publishedReviews == 0
+                          ? 'Pas encore d’avis'
+                          : null,
                     ),
                   ],
                 ),
-                if (!dashboard.onboarding.dismissed) ...[
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _DashboardCountChip(label: 'Annonces', value: dashboard.statistics.totalListings),
+                    _DashboardCountChip(label: 'Loués', value: dashboard.statistics.rentedListings),
+                    _DashboardCountChip(label: 'Brouillons', value: dashboard.statistics.draftListings),
+                    _DashboardCountChip(label: 'À corriger', value: dashboard.statistics.listingsNeedingAttention),
+                    _DashboardCountChip(label: 'À venir', value: dashboard.statistics.upcomingVisits),
+                    _DashboardCountChip(label: 'Avis sans réponse', value: dashboard.statistics.unansweredReviews),
+                  ],
+                ),
+                if (!dashboard.onboarding.dismissed && dashboard.onboarding.completedCount < dashboard.onboarding.totalCount) ...[
                   const SizedBox(height: 24),
                   Card(
                     color: Theme.of(context).cardTheme.color,
@@ -219,11 +246,15 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                             return InkWell(
                               borderRadius: BorderRadius.circular(12),
                               onTap: () {
-                                final route = _routeForOnboardingAction(
-                                  step.action,
-                                );
+                                final route = _routeForOnboardingAction(step.action);
                                 if (route != null) {
-                                  Navigator.pushNamed(context, route);
+                                  Navigator.pushNamed(
+                                    context,
+                                    route,
+                                    arguments: step.listingId == null
+                                        ? null
+                                        : {'listingId': step.listingId},
+                                  );
                                 }
                               },
                               child: Padding(
@@ -303,7 +334,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                       ),
                     ),
                   ),
-                ] else ...[
+                ] else if (dashboard.onboarding.dismissed && dashboard.onboarding.completedCount < dashboard.onboarding.totalCount) ...[
                   const SizedBox(height: 16),
                   Align(
                     alignment: Alignment.centerLeft,
@@ -339,12 +370,14 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                         borderRadius: BorderRadius.circular(14),
                         child: InkWell(
                           borderRadius: BorderRadius.circular(14),
-                          onTap: () => Navigator.pushNamed(
-                            context,
-                            alert.action == 'owner_reviews'
-                                ? AppRoutes.ownerReviews
-                                : AppRoutes.ownerVisits,
-                          ),
+                          onTap: () {
+                            final route = switch (alert.action) {
+                              'owner_reviews' => AppRoutes.ownerReviews,
+                              'owner_listings_attention' => AppRoutes.myListings,
+                              _ => AppRoutes.ownerVisits,
+                            };
+                            Navigator.pushNamed(context, route);
+                          },
                           child: Container(
                             padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(
@@ -418,7 +451,43 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                 ],
                 const SizedBox(height: 24),
                 Text(
-                  'Demandes de visite récentes',
+                  'Demandes à examiner',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 10),
+                if (dashboard.pendingVisits.isEmpty)
+                  const _OwnerInlineEmpty(
+                    icon: Icons.pending_actions_outlined,
+                    title: 'Aucune demande en attente',
+                    message: 'Les nouvelles demandes à traiter apparaîtront ici.',
+                  )
+                else
+                  ...dashboard.pendingVisits
+                      .take(3)
+                      .map((visit) => _OwnerVisitTile(visit: visit)),
+                const SizedBox(height: 20),
+                Text(
+                  'Visites du jour',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 10),
+                if (dashboard.todayVisits.isEmpty)
+                  const _OwnerInlineEmpty(
+                    icon: Icons.today_outlined,
+                    title: 'Aucune visite aujourd’hui',
+                    message: 'Vos rendez-vous confirmés du jour apparaîtront ici.',
+                  )
+                else
+                  ...dashboard.todayVisits
+                      .take(3)
+                      .map((visit) => _OwnerVisitTile(visit: visit)),
+                const SizedBox(height: 20),
+                Text(
+                  'Activité récente',
                   style: Theme.of(
                     context,
                   ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
@@ -426,9 +495,9 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                 const SizedBox(height: 10),
                 if (dashboard.recentVisits.isEmpty)
                   const _OwnerInlineEmpty(
-                    icon: Icons.event_available_outlined,
-                    title: 'Aucune demande récente',
-                    message: 'Les nouvelles demandes apparaîtront ici.',
+                    icon: Icons.history_outlined,
+                    title: 'Aucune activité récente',
+                    message: 'Les visites terminées ou passées apparaîtront ici.',
                   )
                 else
                   ...dashboard.recentVisits
@@ -558,12 +627,55 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
   }
 }
 
+class _DashboardCountChip extends StatelessWidget {
+  final String label;
+  final int value;
+
+  const _DashboardCountChip({required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    return Chip(
+      label: Text('$label · $value'),
+      visualDensity: VisualDensity.compact,
+      side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
+    );
+  }
+}
+
+class _ListingStatusBadge extends StatelessWidget {
+  final String label;
+
+  const _ListingStatusBadge({required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(
+        color: colors.secondaryContainer,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          color: colors.onSecondaryContainer,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+}
+
 class _StatCard extends StatelessWidget {
   final String label;
   final num value;
   final IconData icon;
   final Color color;
   final String? suffix;
+  final String? emptyValueLabel;
 
   const _StatCard({
     required this.label,
@@ -571,15 +683,16 @@ class _StatCard extends StatelessWidget {
     required this.icon,
     this.color = AppColors.primary,
     this.suffix,
+    this.emptyValueLabel,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final displayValue = value is double
+    final displayValue = emptyValueLabel ?? (value is double
         ? value.toStringAsFixed(value == 0 ? 0 : 1)
-        : value.toString();
+        : value.toString());
     return Container(
       constraints: const BoxConstraints(minHeight: 118),
       padding: const EdgeInsets.all(14),
@@ -742,13 +855,50 @@ class _ListingTile extends StatelessWidget {
       color: Theme.of(context).cardTheme.color,
       margin: const EdgeInsets.only(bottom: 10),
       child: ListTile(
-        leading: const Icon(Icons.home_work_outlined),
-        title: Text(listing.title),
+        leading: ClipRRect(
+          borderRadius: BorderRadius.circular(9),
+          child: listing.galleryUrls.isNotEmpty
+              ? Image.network(
+                  listing.galleryUrls.first,
+                  width: 54,
+                  height: 54,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => const SizedBox(
+                    width: 54,
+                    height: 54,
+                    child: Icon(Icons.home_work_outlined),
+                  ),
+                )
+              : const SizedBox(
+                  width: 54,
+                  height: 54,
+                  child: Icon(Icons.home_work_outlined),
+                ),
+        ),
+        title: Text(listing.title, maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: Text(
           '${listing.neighborhood} • ${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency}',
         ),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () => Navigator.pushNamed(context, AppRoutes.myListings),
+        trailing: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            _ListingStatusBadge(
+              label: listing.isRented
+                  ? 'Loué'
+                  : listing.moderationStatus == 'flagged'
+                      ? 'À corriger'
+                      : listing.isAvailable
+                          ? 'Disponible'
+                          : listing.status,
+            ),
+            const Icon(Icons.chevron_right),
+          ],
+        ),
+        onTap: () => Navigator.pushNamed(
+          context,
+          AppRoutes.myListings,
+          arguments: {'listingId': listing.id},
+        ),
       ),
     );
   }
