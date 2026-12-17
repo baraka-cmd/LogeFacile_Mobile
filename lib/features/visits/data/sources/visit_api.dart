@@ -131,8 +131,6 @@ class VisitApi {
         final refreshed = await _authClient.refreshAuthentication();
         if (refreshed) {
           response = await send();
-        } else {
-          await _authClient.handleUnauthorizedResponse();
         }
       }
       final decoded = response.body.isEmpty
