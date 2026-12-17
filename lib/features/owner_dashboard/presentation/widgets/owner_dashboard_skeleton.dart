@@ -9,10 +9,10 @@ class OwnerDashboardSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Shimmer.fromColors(
-      baseColor: isDark ? const Color(AppColors.darkSurface) : const Color(AppColors.border),
+      baseColor: isDark ? const AppColors.darkSurface : const AppColors.border,
       highlightColor: isDark
-          ? const Color(AppColors.darkBorder)
-          : const Color(AppColors.surfaceMuted),
+          ? const AppColors.darkBorder
+          : const AppColors.surfaceMuted,
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: List.generate(
