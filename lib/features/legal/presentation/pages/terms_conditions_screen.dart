@@ -50,7 +50,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
         elevation: 0,
         leading: IconButton(
           onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_ios,
             color: Theme.of(context).colorScheme.onSurface,
             size: 20,
@@ -112,7 +112,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
                           color: AppColors.primary.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.description_outlined,
                           size: 20,
                           color: AppColors.primary,
@@ -125,7 +125,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
                           children: [
                             Text(
                               document.title,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontFamily: 'Poppins',
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
@@ -135,7 +135,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
                             const SizedBox(height: 2),
                             Text(
                               'Version ${document.version} • ${document.formattedPublishedAt}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontFamily: 'Poppins',
                                 fontSize: 11,
                                 color: AppColors.textSecondary,
@@ -171,7 +171,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
                                 await provider.loadTermsConditions();
                               }
                             },
-                      icon: const Icon(Icons.check_circle_outline),
+                      icon: Icon(Icons.check_circle_outline),
                       label: const Text('J’accepte les conditions de LogeFacile'),
                     ),
                   ),
@@ -203,7 +203,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
                 color: AppColors.error.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.error_outline,
                 size: 40,
                 color: AppColors.error,
@@ -213,7 +213,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
             Text(
               message ?? 'Erreur de chargement',
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 14,
                 color: AppColors.textSecondary,
@@ -263,7 +263,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
               color: AppColors.surface,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.description_outlined,
               size: 40,
               color: AppColors.textLight,
