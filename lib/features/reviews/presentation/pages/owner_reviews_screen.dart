@@ -187,7 +187,7 @@ class _OwnerReviewsScreenState extends State<OwnerReviewsScreen> {
           Column(
             children: [
               Text(
-                value.averageRating.toStringAsFixed(1),
+                value.publishedReviews == 0 ? '—' : value.averageRating.toStringAsFixed(1),
                 style: const TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
@@ -205,6 +205,9 @@ class _OwnerReviewsScreenState extends State<OwnerReviewsScreen> {
                 _Metric(label: 'Avis reçus', value: value.totalReviews),
                 _Metric(label: 'Publiés', value: value.publishedReviews),
                 _Metric(label: 'Sans réponse', value: value.unansweredReviews),
+                _Metric(label: 'Négatifs', value: value.negativeReviews),
+                _Metric(label: 'À examiner', value: value.pendingReviews),
+                _Metric(label: 'Logements évalués', value: value.evaluatedListings),
               ],
             ),
           ),
@@ -243,6 +246,14 @@ class _OwnerReviewsScreenState extends State<OwnerReviewsScreen> {
         onChanged: (rating) => provider.setFilters(
           rating: rating,
           resetRating: rating == null,
+        ),
+      ),
+      FilterChip(
+        label: const Text('Avec réponse'),
+        selected: provider.hasResponseFilter == true,
+        onSelected: (selected) => provider.setFilters(
+          hasResponse: selected ? true : null,
+          resetHasResponse: !selected,
         ),
       ),
       FilterChip(
@@ -340,7 +351,7 @@ class _ListingReviewTile extends StatelessWidget {
         style: const TextStyle(fontWeight: FontWeight.w600),
       ),
       subtitle: Text(
-        '${summary.listing.neighborhood} · ${summary.reviewsCount} avis · ${summary.unansweredReviewsCount} sans réponse',
+        '${summary.listing.neighborhood} · ${summary.listing.bedrooms} chambres · ${summary.listing.monthlyRent.toStringAsFixed(0)} ${summary.listing.currency}/mois\n${summary.reviewsCount} avis · ${summary.unansweredReviewsCount} sans réponse',
       ),
       trailing: Column(
         mainAxisAlignment: MainAxisAlignment.center,
