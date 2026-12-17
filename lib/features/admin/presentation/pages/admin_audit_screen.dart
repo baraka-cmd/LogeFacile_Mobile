@@ -346,7 +346,7 @@ class _AdminAuditScreenState extends State<AdminAuditScreen> {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              gradient: AppColors.primaryGradient,
+              gradient: AppColors.heroGradient,
               borderRadius: BorderRadius.circular(15),
             ),
             child: const Icon(
