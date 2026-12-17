@@ -68,7 +68,9 @@ class PreferencesProvider extends ChangeNotifier {
 
   Future<void> setNotificationPreference(String eventKey, bool enabled) async {
     const allowedKeys = {
+      'visit_updates',
       'listing_updates',
+      'review_updates',
       'favorite_availability',
       'platform_announcements',
     };
@@ -80,7 +82,9 @@ class PreferencesProvider extends ChangeNotifier {
       );
     }
     final updated = switch (eventKey) {
+      'visit_updates' => _preferences.copyWith(visitUpdates: enabled),
       'listing_updates' => _preferences.copyWith(listingUpdates: enabled),
+      'review_updates' => _preferences.copyWith(reviewUpdates: enabled),
       'favorite_availability' => _preferences.copyWith(
         favoriteAvailability: enabled,
       ),
