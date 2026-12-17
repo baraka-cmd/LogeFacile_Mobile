@@ -66,8 +66,8 @@ void main() {
     await tester.enterText(find.byType(TextField), 'Himbi');
     await tester.tap(find.byTooltip('Filtres'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField).at(1), '3');
-    await tester.enterText(find.byType(TextFormField).at(2), '200');
+    await tester.enterText(find.byType(TextFormField).at(1), '200');
+    await tester.enterText(find.byType(TextFormField).at(2), '3');
     await tester.tap(find.text('Appliquer'));
     await tester.pumpAndSettle();
 
