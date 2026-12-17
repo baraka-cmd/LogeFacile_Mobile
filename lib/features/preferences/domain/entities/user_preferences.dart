@@ -6,6 +6,7 @@ class UserPreferences {
     this.favoriteAvailability = true,
     this.visitRequests = true,
     this.visitUpdates = true,
+    this.platformAnnouncements = true,
   });
 
   final String themeMode;
@@ -14,6 +15,7 @@ class UserPreferences {
   final bool favoriteAvailability;
   final bool visitRequests;
   final bool visitUpdates;
+  final bool platformAnnouncements;
 
   UserPreferences copyWith({
     String? themeMode,
@@ -22,6 +24,7 @@ class UserPreferences {
     bool? favoriteAvailability,
     bool? visitRequests,
     bool? visitUpdates,
+    bool? platformAnnouncements,
   }) {
     return UserPreferences(
       themeMode: themeMode ?? this.themeMode,
@@ -30,6 +33,8 @@ class UserPreferences {
       favoriteAvailability: favoriteAvailability ?? this.favoriteAvailability,
       visitRequests: visitRequests ?? this.visitRequests,
       visitUpdates: visitUpdates ?? this.visitUpdates,
+      platformAnnouncements:
+          platformAnnouncements ?? this.platformAnnouncements,
     );
   }
 
@@ -41,6 +46,7 @@ class UserPreferences {
       'favorite_availability': favoriteAvailability,
       'visit_requests': visitRequests,
       'visit_updates': visitUpdates,
+      'platform_announcements': platformAnnouncements,
     },
   };
 
@@ -69,6 +75,7 @@ class UserPreferences {
       'favorite_availability',
       'visit_requests',
       'visit_updates',
+      'platform_announcements',
     };
     if (notificationMap.keys.any(
       (key) => !supportedNotificationKeys.contains(key),
@@ -92,6 +99,7 @@ class UserPreferences {
       favoriteAvailability: notificationEnabled('favorite_availability'),
       visitRequests: notificationEnabled('visit_requests'),
       visitUpdates: notificationEnabled('visit_updates'),
+      platformAnnouncements: notificationEnabled('platform_announcements'),
     );
   }
 }
