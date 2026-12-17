@@ -147,14 +147,14 @@ class _AdminSearchBarState extends State<AdminSearchBar> {
           // INDICATEUR DE CHARGEMENT OU BOUTON EFFACER
           // ============================================
           if (widget.isLoading)
-            const Padding(
-              padding: EdgeInsets.only(right: 12),
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
               child: SizedBox(
                 width: 16,
                 height: 16,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: AppColors.primaryDark,
+                  color: Theme.of(context).colorScheme.primary,
                 ),
               ),
             )
@@ -163,10 +163,10 @@ class _AdminSearchBarState extends State<AdminSearchBar> {
               padding: const EdgeInsets.only(right: 4),
               child: IconButton(
                 onPressed: _clearSearch,
-                icon: const Icon(
+                icon: Icon(
                   Icons.close,
                   size: 16,
-                  color: AppColors.textTertiary,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
                 tooltip: 'Effacer',
                 splashRadius: 16,
