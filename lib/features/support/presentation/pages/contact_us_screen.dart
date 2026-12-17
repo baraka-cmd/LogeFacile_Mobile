@@ -8,6 +8,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../providers/support_provider.dart';
 import '../widgets/contact_form.dart';
 
@@ -46,6 +47,26 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
       ),
       body: Consumer<SupportProvider>(
         builder: (context, provider, child) {
+          if (!context.watch<AuthProvider>().isAuthenticated) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.lock_outline, size: 42),
+                    const SizedBox(height: 12),
+                    const Text('Connectez-vous pour envoyer une demande d’assistance.'),
+                    const SizedBox(height: 12),
+                    ElevatedButton(
+                      onPressed: () => Navigator.of(context).pushNamed('/login'),
+                      child: const Text('Se connecter'),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
           return SingleChildScrollView(
             padding: const EdgeInsets.all(20),
             child: Column(
