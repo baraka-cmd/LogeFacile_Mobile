@@ -79,7 +79,7 @@ class ProfileHeader extends StatelessWidget {
                         fit: BoxFit.cover,
                         loadingBuilder: (context, child, loadingProgress) {
                           if (loadingProgress == null) return child;
-                          return _buildInitialsAvatar();
+                          return _buildInitialsAvatar(context);
                         },
                         errorBuilder: (context, error, stackTrace) {
                           return _buildInitialsAvatar();
@@ -99,7 +99,7 @@ class ProfileHeader extends StatelessWidget {
             name,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 20,
               fontWeight: FontWeight.bold,
@@ -129,7 +129,7 @@ class ProfileHeader extends StatelessWidget {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
+                Icon(
                   Icons.phone_outlined,
                   size: 13,
                   color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.7),
@@ -199,7 +199,7 @@ class ProfileHeader extends StatelessWidget {
                   const SizedBox(width: 5),
                   Text(
                     role!.toUpperCase(),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
@@ -238,7 +238,7 @@ class ProfileHeader extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.edit_outlined,
                     size: 16,
                     color: Theme.of(context).colorScheme.primary,
@@ -266,18 +266,18 @@ class ProfileHeader extends StatelessWidget {
   // AVATAR AVEC INITIALES
   // ============================================
 
-  Widget _buildInitialsAvatar() {
+  Widget _buildInitialsAvatar(BuildContext context) {
     final initials = _getInitials(name);
 
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
       ),
       child: Center(
         child: Text(
           initials,
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: 'Poppins',
             fontSize: 28,
             fontWeight: FontWeight.bold,
