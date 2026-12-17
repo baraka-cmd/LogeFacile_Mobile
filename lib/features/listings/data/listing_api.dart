@@ -16,14 +16,23 @@ typedef ListingAuthenticatedHttpRequest = Future<http.Response> Function(
 );
 
 class ListingApi {
-  ListingApi({ListingAuthenticatedHttpRequest? authenticatedHttpRequest})
-      : _authenticatedHttpRequest = authenticatedHttpRequest;
+  ListingApi({
+    ListingAuthenticatedHttpRequest? authenticatedHttpRequest,
+    http.Client? client,
+    Future<String?> Function()? authorizationHeaderProvider,
+  }) : _authenticatedHttpRequest = authenticatedHttpRequest,
+       _client = client ?? http.Client(),
+       _authorizationHeaderProvider = authorizationHeaderProvider;
 
   final TokenService _tokens = TokenService();
   final ListingAuthenticatedHttpRequest? _authenticatedHttpRequest;
+  final http.Client _client;
+  final Future<String?> Function()? _authorizationHeaderProvider;
 
   Future<Map<String, String>> _headers({bool json = true}) async {
-    final authorization = await _tokens.getAuthorizationHeader();
+    final authorization = _authorizationHeaderProvider != null
+        ? await _authorizationHeaderProvider!()
+        : await _tokens.getAuthorizationHeader();
     final headers = <String, String>{'Accept': 'application/json'};
     if (json) headers['Content-Type'] = 'application/json';
     if (authorization != null) headers['Authorization'] = authorization;
@@ -248,7 +257,7 @@ class ListingApi {
     final uri = Uri.parse(
       '${ApiConstants.baseUrl}/annonces',
     ).replace(queryParameters: queryParameters);
-    final response = await http.get(uri, headers: await _headers());
+    final response = await _client.get(uri, headers: await _headers());
     return _decodeResponse(response);
   }
 
