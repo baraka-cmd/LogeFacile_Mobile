@@ -124,6 +124,34 @@ class _OwnerReviewsScreenState extends State<OwnerReviewsScreen> {
                       ),
                     ),
                   ),
+                const SizedBox(height: 18),
+                Text('Derniers avis reçus', style: Theme.of(context).textTheme.titleLarge),
+                const SizedBox(height: 10),
+                TextField(
+                  decoration: const InputDecoration(
+                    prefixIcon: Icon(Icons.search),
+                    hintText: 'Rechercher un avis, un logement ou un locataire',
+                    border: OutlineInputBorder(),
+                  ),
+                  onChanged: (value) => provider.setFilters(search: value),
+                ),
+                const SizedBox(height: 8),
+                _filters(provider),
+                const SizedBox(height: 8),
+                if (provider.reviews.isEmpty)
+                  const _EmptyReviews(message: 'Aucun avis ne correspond à votre recherche.')
+                else
+                  ...provider.reviews.map((review) => _OwnerReviewCard(
+                    review: review,
+                    responding: provider.responding,
+                    onRespond: () => _respond(context, provider, review),
+                    onTap: () => Navigator.of(context).pushNamed(
+                      AppRoutes.ownerReviewDetail,
+                      arguments: {'review_id': review.id},
+                    ),
+                  )),
+                if (provider.loadingMore)
+                  const Center(child: CircularProgressIndicator()),
               ] else ...[
                 _selectedListingSummary(provider),
                 const SizedBox(height: 16),
