@@ -118,7 +118,7 @@ class OrderStatusBadge extends StatelessWidget {
       case 'confirmed':
         return AppColors.info;
       case 'processing':
-        return const AppColors.textSecondary;
+        return AppColors.textSecondary;
       case 'shipped':
         return AppColors.primary;
       case 'partially_shipped':
