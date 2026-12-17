@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_state_widgets.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../../routes/app_routes.dart';
 import '../../domain/entities/public_owner.dart';
 import '../../../listings/presentation/widgets/listing_card.dart';
@@ -73,6 +74,8 @@ class _OwnerDetailScreenState extends State<OwnerDetailScreen> {
       ),
       body: Consumer<PublicOwnerProvider>(
         builder: (context, provider, _) {
+          final isOwnerPreview =
+              context.watch<AuthProvider>().user?.isOwner == true;
           final owner = provider.selectedOwner?.id == widget.ownerId
               ? provider.selectedOwner
               : null;
@@ -157,9 +160,11 @@ class _OwnerDetailScreenState extends State<OwnerDetailScreen> {
                           return ListingCard(
                             listing: listing,
                             compact: true,
-                            trailing: ListingFavoriteButton(
-                              listingId: listing.id,
-                            ),
+                            trailing: isOwnerPreview
+                                ? null
+                                : ListingFavoriteButton(
+                                    listingId: listing.id,
+                                  ),
                             onTap: () => Navigator.of(context).pushNamed(
                               AppRoutes.listingDetail,
                               arguments: {'listingId': listing.id},
