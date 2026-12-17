@@ -90,7 +90,31 @@ class TicketCard extends StatelessWidget {
               ),
             ),
 
-            const SizedBox(height: 10),
+            if (ticket.lastMessagePreview?.trim().isNotEmpty == true) ...[
+              const SizedBox(height: 8),
+              Text(
+                (ticket.lastMessageSenderLabel ?? 'Dernier message') + ' :',
+                style: const TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                ticket.lastMessagePreview!,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 11,
+                  color: AppColors.textSecondary,
+                  height: 1.4,
+                ),
+              ),
+            ] else
+              const SizedBox(height: 10),
 
             // ============================================
             // CATÉGORIE + PRIORITÉ
