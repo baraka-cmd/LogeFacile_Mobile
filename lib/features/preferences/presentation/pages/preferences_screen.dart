@@ -62,6 +62,18 @@ class PreferencesScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     _NotificationSetting(
+                      title: 'Demandes et rendez-vous de visite',
+                      subtitle:
+                          'Demandes reçues, confirmations, changements et rappels.',
+                      value: preferences.visitUpdates,
+                      enabled: !provider.saving && !provider.loading,
+                      onChanged: (value) => _save(
+                        context,
+                        provider.setNotificationPreference('visit_updates', value),
+                      ),
+                    ),
+                    const Divider(height: 1),
+                    _NotificationSetting(
                       title: 'Mises à jour de mes annonces',
                       subtitle:
                           'Confirmations de publication de vos logements.',
@@ -73,6 +85,18 @@ class PreferencesScreen extends StatelessWidget {
                           'listing_updates',
                           value,
                         ),
+                      ),
+                    ),
+                    const Divider(height: 1),
+                    _NotificationSetting(
+                      title: 'Avis et réponses',
+                      subtitle:
+                          'Avis reçus sur vos logements et réponses à vos avis.',
+                      value: preferences.reviewUpdates,
+                      enabled: !provider.saving && !provider.loading,
+                      onChanged: (value) => _save(
+                        context,
+                        provider.setNotificationPreference('review_updates', value),
                       ),
                     ),
                     const Divider(height: 1),
