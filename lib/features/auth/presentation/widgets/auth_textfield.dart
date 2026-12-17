@@ -16,7 +16,6 @@
 // ============================================
 
 import 'package:flutter/material.dart';
-import '../../../../core/constants/app_colors.dart';
 
 // ============================================
 // WIDGET PRINCIPAL
@@ -103,11 +102,11 @@ class _AuthTextFieldState extends State<AuthTextField> {
           // ============================================
           Text(
             widget.label,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
 
@@ -135,39 +134,39 @@ class _AuthTextFieldState extends State<AuthTextField> {
               textCapitalization: widget.textCapitalization,
               autocorrect: widget.autocorrect,
               enableSuggestions: widget.enableSuggestions,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 15,
                 fontWeight: FontWeight.w500,
-                color: AppColors.textPrimary,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
               decoration: InputDecoration(
                 hintText: widget.hint,
-                hintStyle: const TextStyle(
+                hintStyle: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 13,
                   fontWeight: FontWeight.w400,
-                  color: AppColors.textLight,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
                 prefixIcon: Container(
                   margin: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: _isFocused
-                        ? AppColors.primary.withValues(alpha: 0.1)
-                        : AppColors.surface,
+                        ? Theme.of(context).colorScheme.primaryContainer
+                        : Theme.of(context).colorScheme.surfaceContainerHigh,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(
                     widget.icon,
                     size: 18,
                     color: _isFocused
-                        ? AppColors.primary
-                        : AppColors.textSecondary,
+                        ? Theme.of(context).colorScheme.onPrimaryContainer
+                        : Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
                 suffixIcon: widget.suffixIcon,
                 filled: true,
-                fillColor: AppColors.surface,
+                fillColor: Theme.of(context).colorScheme.surfaceContainerHigh,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 14,
                   vertical: 14,
@@ -175,7 +174,7 @@ class _AuthTextFieldState extends State<AuthTextField> {
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: const BorderSide(
-                    color: AppColors.borderColor,
+                    color: Theme.of(context).colorScheme.outlineVariant,
                     width: 1,
                   ),
                 ),
@@ -189,14 +188,14 @@ class _AuthTextFieldState extends State<AuthTextField> {
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: const BorderSide(
-                    color: AppColors.primary,
+                    color: Theme.of(context).colorScheme.primary,
                     width: 1.5,
                   ),
                 ),
                 errorBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: const BorderSide(
-                    color: AppColors.error,
+                    color: Theme.of(context).colorScheme.error,
                     width: 1,
                   ),
                 ),
