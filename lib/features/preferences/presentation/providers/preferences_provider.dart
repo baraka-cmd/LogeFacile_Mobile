@@ -70,7 +70,8 @@ class PreferencesProvider extends ChangeNotifier {
     const allowedKeys = {
       'listing_updates',
       'favorite_availability',
-      'platform_announcements',
+      'visit_requests',
+      'visit_updates',
     };
     if (!allowedKeys.contains(eventKey)) {
       throw ArgumentError.value(
@@ -84,6 +85,8 @@ class PreferencesProvider extends ChangeNotifier {
       'favorite_availability' => _preferences.copyWith(
         favoriteAvailability: enabled,
       ),
+      'visit_requests' => _preferences.copyWith(visitRequests: enabled),
+      'visit_updates' => _preferences.copyWith(visitUpdates: enabled),
       _ => _preferences.copyWith(platformAnnouncements: enabled),
     };
     await _update(updated, {
