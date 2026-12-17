@@ -450,7 +450,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
               fontFamily: 'Poppins',
               fontSize: 10,
               fontWeight: FontWeight.w600,
-              color: AppColors.primaryDark,
+              color: Theme.of(context).colorScheme.onPrimaryContainer,
             ),
           ),
         ),
