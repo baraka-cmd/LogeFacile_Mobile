@@ -14,7 +14,6 @@ import '../../../auth/domain/entities/user_role.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../notifications/presentation/providers/notification_provider.dart';
 import '../../../listings/presentation/providers/listing_favorite_provider.dart';
-import '../../../visits/presentation/providers/visit_provider.dart';
 import '../widgets/profile_header.dart';
 import '../widgets/profile_menu_item.dart';
 import '../../../navigation/presentation/widgets/role_based_drawer.dart';
@@ -37,9 +36,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (isTenant) {
         context.read<ListingFavoriteProvider>().loadFavorites();
       }
-      if (isTenant || isOwner) {
-        context.read<VisitProvider>().loadVisits(ownerMode: isOwner);
-      }
     });
   }
 
@@ -48,7 +44,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final authProvider = context.watch<AuthProvider>();
     final notificationProvider = context.watch<NotificationProvider>();
     final listingFavoriteProvider = context.watch<ListingFavoriteProvider>();
-    final visitProvider = context.watch<VisitProvider>();
 
     final user = authProvider.user;
     final ownerMode = user?.roles.contains('owner') == true;
@@ -161,7 +156,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             // ============================================
             ProfileHeader(
               name: user?.fullName ?? 'Utilisateur',
-              email: user?.email ?? 'email@example.com',
+              email: user?.email.trim().isNotEmpty == true
+                  ? user!.email
+                  : 'Adresse e-mail non renseignée',
               avatarUrl: user?.avatar,
               role: user?.roleName ?? 'Invité',
 
@@ -172,6 +169,46 @@ class _ProfileScreenState extends State<ProfileScreen> {
               onAvatarTap: () {
                 _showAvatarDialog(context, user?.avatar, user?.fullName ?? '');
               },
+            ),
+
+            const SizedBox(height: 12),
+
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: (user?.hasVerifiedEmail == true)
+                    ? AppColors.success.withValues(alpha: 0.08)
+                    : AppColors.warning.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    (user?.hasVerifiedEmail == true)
+                        ? Icons.verified_outlined
+                        : Icons.info_outline,
+                    color: (user?.hasVerifiedEmail == true)
+                        ? AppColors.success
+                        : AppColors.warning,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      (user?.hasVerifiedEmail == true)
+                          ? 'Adresse e-mail vérifiée'
+                          : 'Adresse e-mail non vérifiée',
+                      style: const TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
 
             const SizedBox(height: 20),
@@ -259,7 +296,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   : 'Suivre vos demandes de visite',
               iconColor: AppColors.primary,
               iconBackgroundColor: AppColors.primary.withValues(alpha: 0.1),
-              badge: '${visitProvider.visits.length}',
               onTap: () {
                 Navigator.of(context).pushNamed(
                   user?.isOwner == true
@@ -270,6 +306,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
 
             const SizedBox(height: 10),
+
+            if (user?.isOwner == true) ...[
+              ProfileMenuItem(
+                icon: Icons.star_outline,
+                title: 'Mes avis et ma réputation',
+                subtitle: 'Consulter les avis reçus par logement',
+                iconColor: AppColors.warning,
+                iconBackgroundColor: AppColors.warning.withValues(alpha: 0.1),
+                onTap: () {
+                  Navigator.of(context).pushNamed(AppRoutes.ownerReviews);
+                },
+              ),
+              const SizedBox(height: 10),
+            ],
 
             const SizedBox(height: 25),
 
