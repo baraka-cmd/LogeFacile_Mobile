@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 import '../../routes/app_routes.dart';
+import '../constants/app_colors.dart';
 
 class NavigationService {
   static final NavigationService _instance = NavigationService._internal();
@@ -199,7 +200,7 @@ class NavigationService {
   void showSuccessSnackBar(String message) {
     showSnackBar(
       message,
-      backgroundColor: Colors.green,
+      backgroundColor: AppColors.accent,
     );
   }
 
@@ -207,7 +208,7 @@ class NavigationService {
   void showErrorSnackBar(String message) {
     showSnackBar(
       message,
-      backgroundColor: Colors.red,
+      backgroundColor: AppColors.danger,
     );
   }
 }
