@@ -183,7 +183,7 @@ class AdminSidebar extends StatelessWidget {
           ),
 
           // Séparateur
-          _buildSeparator(),
+          _buildSeparator(context),
 
           // ============================================
           // DÉCONNEXION
