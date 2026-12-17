@@ -5,6 +5,8 @@
 // et déconnexion. Design ShopPro.
 // ============================================
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -33,7 +35,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final authProvider = context.read<AuthProvider>();
-      authProvider.refreshProfile();
+      unawaited(authProvider.refreshProfile());
 
       final isTenant = authProvider.user?.isTenant == true;
       if (isTenant) {
