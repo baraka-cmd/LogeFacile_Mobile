@@ -441,7 +441,8 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                     style: const TextStyle(color: AppColors.error),
                   ),
                 ),
-              if (provider.listings.isNotEmpty)
+              if (provider.listings.isNotEmpty &&
+                  (_neighborhood.text.trim().isEmpty || _searchSubmitted))
                 Padding(
                   padding: const EdgeInsets.fromLTRB(
                     AppSpacing.lg,
@@ -479,7 +480,9 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                   ),
                 ),
               Expanded(
-                child: provider.listings.isEmpty
+                child: (_neighborhood.text.trim().isNotEmpty && !_searchSubmitted)
+                    ? const SizedBox.shrink()
+                    : provider.listings.isEmpty
                     ? AppEmptyState(
                         title: 'Aucun logement trouvé',
                         message: provider.hasActiveFilters
@@ -588,7 +591,12 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
               final value = item['value']?.toString();
               if (value != null) {
                 setState(() => _selectedPropertyType = value);
-                _submitSearch(_neighborhood.text);
+                if (_neighborhood.text.trim().isEmpty) {
+                  setState(() => _searchSubmitted = true);
+                  _search();
+                } else {
+                  _submitSearch(_neighborhood.text);
+                }
               }
             },
           )).toList()),
