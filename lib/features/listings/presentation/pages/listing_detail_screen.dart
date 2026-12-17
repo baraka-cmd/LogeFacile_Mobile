@@ -118,7 +118,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     final submitted = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -240,14 +240,14 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
   Widget build(BuildContext context) {
     if (_loading) {
       return Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         appBar: AppBar(),
         body: const AppLoadingState(message: 'Chargement de l’annonce…'),
       );
     }
     if (_error != null) {
       return Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         appBar: AppBar(title: const Text('Annonce')),
         body: AppErrorState(message: _error!, onRetry: _load),
       );
@@ -256,7 +256,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     final listing = _listing!;
     final auth = context.watch<AuthProvider>();
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       body: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(child: _buildTopBar(listing)),
@@ -282,7 +282,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                     fontSize: 25,
                     height: 1.2,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 7),
@@ -291,7 +291,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                     const Icon(
                       Icons.location_on_outlined,
                       size: 17,
-                      color: AppColors.primary,
+                      color: AppColors.primaryDark,
                     ),
                     const SizedBox(width: 4),
                     Expanded(
@@ -300,7 +300,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                         style: const TextStyle(
                           fontFamily: 'Poppins',
                           fontSize: 13,
-                          color: AppColors.textSecondary,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ),
@@ -334,7 +334,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                                 fontSize: 10,
                                 letterSpacing: .7,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.textSecondary,
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
                               ),
                             ),
                             const SizedBox(height: 3),
@@ -346,7 +346,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                                 fontFamily: 'Poppins',
                                 fontSize: 22,
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.primary,
+                                color: AppColors.primaryDark,
                               ),
                             ),
                             const Text(
@@ -354,7 +354,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                               style: TextStyle(
                                 fontFamily: 'Poppins',
                                 fontSize: 12,
-                                color: AppColors.textSecondary,
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
                               ),
                             ),
                           ],
@@ -390,7 +390,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                           fontFamily: 'Poppins',
                           fontSize: 17,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                       const SizedBox(height: 10),
@@ -400,7 +400,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                           fontFamily: 'Poppins',
                           fontSize: 14,
                           height: 1.6,
-                          color: AppColors.textSecondary,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -573,7 +573,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
               fontFamily: 'Poppins',
               fontSize: 12,
               fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: 2),
@@ -585,7 +585,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
             style: const TextStyle(
               fontFamily: 'Poppins',
               fontSize: 9,
-              color: AppColors.textSecondary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ],
@@ -677,7 +677,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                 fontFamily: 'Poppins',
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
           ],
@@ -688,7 +688,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
           style: const TextStyle(
             fontFamily: 'Poppins',
             fontSize: 11,
-            color: AppColors.textSecondary,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
       ],
@@ -713,7 +713,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
               fontFamily: 'Poppins',
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: 4),
@@ -722,7 +722,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
             style: const TextStyle(
               fontFamily: 'Poppins',
               fontSize: 13,
-              color: AppColors.textSecondary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
           if (listing.ownerPhone != null && listing.isAvailable) ...[
@@ -777,7 +777,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
               fontFamily: 'Poppins',
               fontSize: 17,
               fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: 12),
@@ -838,7 +838,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                     style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 9,
-                      color: AppColors.textSecondary,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                   Text(
@@ -849,7 +849,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                       fontFamily: 'Poppins',
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                 ],
