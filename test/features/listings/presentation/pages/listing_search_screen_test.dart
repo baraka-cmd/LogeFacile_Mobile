@@ -66,6 +66,7 @@ void main() {
 
     expect(find.text('Maison Himbi'), findsOneWidget);
     expect(find.text('Disponible'), findsOneWidget);
+    expect(find.text('34 logements trouvés'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'Himbi');
     await tester.tap(find.byTooltip('Filtres'));
@@ -289,7 +290,7 @@ class _FakeListingApi extends ListingApi {
                 'availability_status': 'available',
               },
             ],
-      'pagination': {'current_page': page, 'has_more': false, 'total': empty ? 0 : 1, 'per_page': 15, 'last_page': 1},
+      'pagination': {'current_page': page, 'has_more': !empty && page == 1, 'total': empty ? 0 : 34, 'per_page': 15, 'last_page': empty ? 1 : 3},
     };
   }
 }
