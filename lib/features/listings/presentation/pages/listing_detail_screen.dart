@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -43,6 +45,8 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
   Listing? _listing;
   String? _error;
   bool _loading = true;
+  int? _reviewUserId;
+  bool? _reviewSessionAuthenticated;
 
   @override
   void initState() {
@@ -57,6 +61,36 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     });
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_syncReviewSession());
+    });
+  }
+
+  Future<void> _syncReviewSession({bool force = false}) async {
+    if (widget.ownerPreview || _listing == null) return;
+
+    final auth = context.read<AuthProvider>();
+    final canCheckEligibility = auth.isAuthenticated &&
+        (auth.isTenant || auth.isClient);
+    final userId = canCheckEligibility ? auth.user?.id : null;
+
+    if (!force &&
+        _reviewUserId == userId &&
+        _reviewSessionAuthenticated == canCheckEligibility) {
+      return;
+    }
+
+    _reviewUserId = userId;
+    _reviewSessionAuthenticated = canCheckEligibility;
+    await context.read<ListingReviewsProvider>().loadListing(
+      _listing!.id,
+      authenticated: canCheckEligibility,
+    );
+  }
+
   Future<void> _load() async {
     setState(() {
       _loading = true;
@@ -69,12 +103,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
       if (mounted) {
         setState(() => _listing = listing);
         if (!widget.ownerPreview) {
-          final auth = context.read<AuthProvider>();
-          await context.read<ListingReviewsProvider>().loadListing(
-            listing.id,
-            authenticated:
-                auth.isAuthenticated && (auth.isTenant || auth.isClient),
-          );
+          await _syncReviewSession(force: true);
         }
       }
     } catch (error) {
@@ -226,10 +255,6 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
 
     final listing = _listing!;
     final auth = context.watch<AuthProvider>();
-    final canUseTenantReview =
-        !widget.ownerPreview &&
-        auth.isAuthenticated &&
-        (auth.isTenant || auth.isClient);
     return Scaffold(
       backgroundColor: AppColors.background,
       body: CustomScrollView(
@@ -387,7 +412,8 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                   Consumer<ListingReviewsProvider>(
                     builder: (context, reviews, _) => ListingReviewsSection(
                       provider: reviews,
-                      isAuthenticated: canUseTenantReview,
+                      isAuthenticated: auth.isAuthenticated,
+                      canReviewRole: auth.isTenant || auth.isClient,
                       onWriteReview: _writeReview,
                       onLogin: _openLogin,
                       onSeeAll: () => Navigator.of(context).pushNamed(

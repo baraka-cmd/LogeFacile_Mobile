@@ -92,22 +92,34 @@ class _ListingReviewsScreenState extends State<ListingReviewsScreen> {
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: 4),
-              Text(
-                '${provider.summary.averageRating.toStringAsFixed(1)}/5 · ${provider.summary.totalReviews} avis',
-                style: const TextStyle(color: AppColors.textSecondary),
-              ),
+              _ReviewSummaryPanel(provider: provider),
               const SizedBox(height: 12),
-              Row(
+              Wrap(
+                spacing: 10,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  const Text('Note :'),
-                  const SizedBox(width: 8),
+                  const Text('Trier :'),
+                  DropdownButton<String>(
+                    value: provider.sortBy,
+                    underline: const SizedBox.shrink(),
+                    items: const [
+                      DropdownMenuItem(value: 'recent', child: Text('Récents')),
+                      DropdownMenuItem(value: 'rating_desc', child: Text('Mieux notés')),
+                      DropdownMenuItem(value: 'rating_asc', child: Text('Moins bien notés')),
+                    ],
+                    onChanged: (sort) {
+                      if (sort != null) provider.setFilters(sortBy: sort);
+                    },
+                  ),
                   DropdownButton<int?>(
                     value: provider.ratingFilter,
-                    hint: const Text('Toutes'),
+                    hint: const Text('Toutes les notes'),
+                    underline: const SizedBox.shrink(),
                     items: [
                       const DropdownMenuItem<int?>(
                         value: null,
-                        child: Text('Toutes'),
+                        child: Text('Toutes les notes'),
                       ),
                       ...List.generate(
                         5,
@@ -117,9 +129,11 @@ class _ListingReviewsScreenState extends State<ListingReviewsScreen> {
                         ),
                       ),
                     ],
-                    onChanged: (rating) => provider.setFilters(rating: rating),
+                    onChanged: (rating) => provider.setFilters(
+                      rating: rating,
+                      resetRating: rating == null,
+                    ),
                   ),
-                  const Spacer(),
                   FilterChip(
                     label: const Text('Avec photos'),
                     selected: provider.withPhotosFilter,
@@ -140,6 +154,14 @@ class _ListingReviewsScreenState extends State<ListingReviewsScreen> {
                 ),
               if (provider.loadingMore)
                 const Center(child: CircularProgressIndicator()),
+              if (!provider.loadingMore && provider.error != null && provider.reviews.isNotEmpty)
+                Center(
+                  child: TextButton.icon(
+                    onPressed: provider.loadMore,
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Réessayer le chargement'),
+                  ),
+                ),
             ],
           ),
         );
@@ -152,6 +174,90 @@ class _ListingReviewsScreenState extends State<ListingReviewsScreen> {
     return provider.loadListing(
       widget.listingId,
       authenticated: auth.isAuthenticated && (auth.isTenant || auth.isClient),
+    );
+  }
+}
+
+
+class _ReviewSummaryPanel extends StatelessWidget {
+  const _ReviewSummaryPanel({required this.provider});
+
+  final ListingReviewsProvider provider;
+
+  @override
+  Widget build(BuildContext context) {
+    final summary = provider.summary;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.borderColor.withValues(alpha: .5)),
+      ),
+      child: Row(
+        children: [
+          Column(
+            children: [
+              Text(
+                summary.averageRating.toStringAsFixed(1),
+                style: const TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 30,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const Text('/5', style: TextStyle(color: AppColors.textTertiary)),
+              Text(
+                '${summary.totalReviews} avis',
+                style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+              ),
+            ],
+          ),
+          const SizedBox(width: 18),
+          Expanded(
+            child: Column(
+              children: List.generate(5, (index) {
+                final stars = 5 - index;
+                final count = summary.distribution[stars] ?? 0;
+                final fraction = summary.totalReviews == 0
+                    ? 0.0
+                    : count / summary.totalReviews;
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 12,
+                        child: Text('$stars', style: const TextStyle(fontSize: 10)),
+                      ),
+                      const Icon(Icons.star, size: 11, color: AppColors.ratingColor),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: LinearProgressIndicator(
+                          value: fraction,
+                          minHeight: 5,
+                          borderRadius: BorderRadius.circular(5),
+                          color: AppColors.ratingColor,
+                          backgroundColor: AppColors.surface,
+                        ),
+                      ),
+                      SizedBox(
+                        width: 26,
+                        child: Text(
+                          '$count',
+                          textAlign: TextAlign.end,
+                          style: const TextStyle(fontSize: 10, color: AppColors.textTertiary),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

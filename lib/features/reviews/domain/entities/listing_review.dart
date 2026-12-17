@@ -33,6 +33,9 @@ class ListingReviewEntry {
     this.createdAt,
     this.images = const [],
     this.response,
+    this.responseCreatedAt,
+    this.avatarUrl,
+    this.status = 'published',
   });
 
   final int id;
@@ -47,6 +50,9 @@ class ListingReviewEntry {
   final DateTime? createdAt;
   final List<String> images;
   final String? response;
+  final DateTime? responseCreatedAt;
+  final String? avatarUrl;
+  final String status;
 
   factory ListingReviewEntry.fromJson(Map<String, dynamic> json) {
     final tenant = json['tenant'] is Map
@@ -75,6 +81,9 @@ class ListingReviewEntry {
           .whereType<String>()
           .toList(growable: false),
       response: response?['content']?.toString(),
+      responseCreatedAt: DateTime.tryParse(response?['created_at']?.toString() ?? ''),
+      avatarUrl: tenant['avatar_url']?.toString(),
+      status: json['status']?.toString() ?? 'published',
     );
   }
 }

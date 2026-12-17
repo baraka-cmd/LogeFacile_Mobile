@@ -105,6 +105,7 @@ class _FakeListingReviewsApi extends ListingReviewsApi {
     int page = 1,
     int? rating,
     bool withPhotos = false,
+    String sortBy = 'recent',
   }) async => {
     'data': [],
     'stats': {

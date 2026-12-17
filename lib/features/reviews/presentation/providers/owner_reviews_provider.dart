@@ -22,6 +22,7 @@ class OwnerReviewsProvider extends ChangeNotifier {
   bool _responding = false;
   String? _error;
   String? _responseError;
+  int _requestGeneration = 0;
 
   OwnerReviewSummary? get summary => _summary;
   List<OwnerListingReviewSummary> get listings => List.unmodifiable(_listings);
@@ -38,25 +39,32 @@ class OwnerReviewsProvider extends ChangeNotifier {
   String? get responseError => _responseError;
 
   Future<void> load({int? listingId}) async {
+    final generation = ++_requestGeneration;
     _selectedListingId = listingId;
     _loading = true;
+    _loadingMore = false;
     _error = null;
     _reviews = [];
     _currentPage = 1;
+    _lastPage = 1;
     notifyListeners();
     try {
-      final summaryResponse = await _api.ownerSummary();
-      final listingsResponse = await _api.ownerListings();
-      final reviewsResponse = await _api.ownerReviews(
-        listingId: listingId,
-        rating: _ratingFilter,
-        hasResponse: _hasResponseFilter,
-        withPhotos: _withPhotosFilter,
-      );
+      final responses = await Future.wait([
+        _api.ownerSummary(),
+        _api.ownerListings(),
+        _api.ownerReviews(
+          listingId: listingId,
+          rating: _ratingFilter,
+          hasResponse: _hasResponseFilter,
+          withPhotos: _withPhotosFilter,
+        ),
+      ]);
+      if (generation != _requestGeneration || listingId != _selectedListingId) return;
+
       _summary = OwnerReviewSummary.fromJson(
-        Map<String, dynamic>.from(summaryResponse['data'] as Map),
+        Map<String, dynamic>.from(responses[0]['data'] as Map),
       );
-      _listings = (listingsResponse['data'] as List? ?? const [])
+      _listings = (responses[1]['data'] as List? ?? const [])
           .whereType<Map>()
           .map(
             (item) => OwnerListingReviewSummary.fromJson(
@@ -64,44 +72,61 @@ class OwnerReviewsProvider extends ChangeNotifier {
             ),
           )
           .toList(growable: false);
-      _applyReviewsResponse(reviewsResponse);
+      _applyReviewsResponse(responses[2]);
     } catch (error) {
-      _error = error.toString().replaceFirst('HttpException: ', '');
+      if (generation == _requestGeneration && listingId == _selectedListingId) {
+        _error = error.toString().replaceFirst('HttpException: ', '');
+      }
     } finally {
-      _loading = false;
-      notifyListeners();
+      if (generation == _requestGeneration && listingId == _selectedListingId) {
+        _loading = false;
+        notifyListeners();
+      }
     }
   }
 
   Future<void> loadMore() async {
     if (!hasMore || _loadingMore) return;
+    final generation = _requestGeneration;
+    final listingId = _selectedListingId;
+    final nextPage = _currentPage + 1;
     _loadingMore = true;
+    _error = null;
     notifyListeners();
     try {
       final response = await _api.ownerReviews(
-        listingId: _selectedListingId,
-        page: _currentPage + 1,
+        listingId: listingId,
+        page: nextPage,
         rating: _ratingFilter,
         hasResponse: _hasResponseFilter,
         withPhotos: _withPhotosFilter,
       );
+      if (generation != _requestGeneration || listingId != _selectedListingId) return;
       _appendReviewsResponse(response);
     } catch (error) {
-      _error = error.toString().replaceFirst('HttpException: ', '');
+      if (generation == _requestGeneration && listingId == _selectedListingId) {
+        _error = error.toString().replaceFirst('HttpException: ', '');
+      }
     } finally {
-      _loadingMore = false;
-      notifyListeners();
+      if (generation == _requestGeneration && listingId == _selectedListingId) {
+        _loadingMore = false;
+        notifyListeners();
+      }
     }
   }
 
   Future<void> setFilters({
     int? rating,
+    bool resetRating = false,
     bool? hasResponse,
+    bool resetHasResponse = false,
     bool? withPhotos,
   }) async {
-    _ratingFilter = rating;
-    _hasResponseFilter = hasResponse;
-    _withPhotosFilter = withPhotos ?? _withPhotosFilter;
+    if (rating != null || resetRating) _ratingFilter = rating;
+    if (hasResponse != null || resetHasResponse) {
+      _hasResponseFilter = hasResponse;
+    }
+    if (withPhotos != null) _withPhotosFilter = withPhotos;
     await load(listingId: _selectedListingId);
   }
 
@@ -129,12 +154,14 @@ class OwnerReviewsProvider extends ChangeNotifier {
 
   void _appendReviewsResponse(Map<String, dynamic> response) {
     final data = response['data'] as List? ?? const [];
-    _reviews = [
-      ..._reviews,
-      ...data.whereType<Map>().map(
-        (item) => ListingReviewEntry.fromJson(Map<String, dynamic>.from(item)),
-      ),
-    ];
+    final existingIds = _reviews.map((review) => review.id).toSet();
+    final nextReviews = data
+        .whereType<Map>()
+        .map(
+          (item) => ListingReviewEntry.fromJson(Map<String, dynamic>.from(item)),
+        )
+        .where((review) => existingIds.add(review.id));
+    _reviews = [..._reviews, ...nextReviews];
     final pagination = Map<String, dynamic>.from(
       response['pagination'] as Map? ?? const {},
     );
