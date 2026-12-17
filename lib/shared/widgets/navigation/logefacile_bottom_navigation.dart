@@ -94,7 +94,7 @@ class _BottomDestination extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final accent = AppColors.primary;
+    final accent = AppColors.navigationPrimary;
 
     if (destination.isPrimaryAction) {
       return Semantics(
