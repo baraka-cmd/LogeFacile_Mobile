@@ -33,6 +33,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Mes annonces'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Maison lumineuse à Himbi'),
+      240,
+      scrollable: find.descendant(
+        of: find.byKey(const ValueKey('owner-listings-list')),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.pumpAndSettle();
     expect(find.text('Maison lumineuse à Himbi'), findsOneWidget);
     expect(find.text('250 USD'), findsOneWidget);
     expect(find.text('Gérer l’annonce'), findsOneWidget);
