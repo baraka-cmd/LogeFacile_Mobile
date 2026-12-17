@@ -5,6 +5,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/navigation/navigation_config.dart';
 import '../../../features/auth/domain/entities/user_role.dart';
 import '../../../features/auth/presentation/providers/auth_provider.dart';
+import '../../../routes/app_routes.dart';
 
 /// Barre inférieure LogeFacile construite depuis la même configuration que
 /// le Drawer. Les actions principales et les routes ne sont donc pas dupliquées.
@@ -71,7 +72,12 @@ class LogeFacileBottomNavigation extends StatelessWidget {
 
   void _navigate(BuildContext context, String route) {
     if (ModalRoute.of(context)?.settings.name == route) return;
-    Navigator.of(context).pushNamedAndRemoveUntil(
+    final navigator = Navigator.of(context);
+    if (route == AppRoutes.home || route == AppRoutes.ownerDashboard) {
+      navigator.popUntil((current) => current.isFirst);
+      return;
+    }
+    navigator.pushNamedAndRemoveUntil(
       route,
       (current) => current.isFirst,
     );
