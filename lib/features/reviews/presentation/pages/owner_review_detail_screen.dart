@@ -203,5 +203,5 @@ class _OwnerReviewDetailScreenState extends State<OwnerReviewDetailScreen> {
   }
 
   String _date(DateTime value) => '${value.day.toString().padLeft(2, '0')}/${value.month.toString().padLeft(2, '0')}/${value.year}';
-  String _initials(String value) => value.trim().split(RegExp(r'\\s+')).take(2).map((part) => part.isEmpty ? '' : part[0]).join().toUpperCase();
+  String _initials(String value) => value.trim().split(RegExp(r'\s+')).take(2).map((part) => part.isEmpty ? '' : part[0]).join().toUpperCase();
 }
