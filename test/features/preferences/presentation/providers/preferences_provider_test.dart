@@ -17,9 +17,11 @@ void main() {
       },
     });
 
+    expect(preferences.allNotifications, isFalse);
     expect(preferences.visitUpdates, isFalse);
     expect(preferences.reviewUpdates, isFalse);
     expect(preferences.toJson()['notifications'], {
+      'all_notifications': false,
       'visit_updates': false,
       'listing_updates': true,
       'review_updates': false,
@@ -73,14 +75,19 @@ void main() {
       provider.onAuthenticationChanged(authenticated: true, userId: 7);
       await Future<void>.delayed(Duration.zero);
 
+      await provider.setNotificationPreference('all_notifications', false);
       await provider.setNotificationPreference('visit_updates', false);
       await provider.setNotificationPreference('review_updates', false);
       await provider.setNotificationPreference('favorite_availability', false);
 
+      expect(repository.remote.allNotifications, isFalse);
       expect(repository.remote.visitUpdates, isFalse);
       expect(repository.remote.reviewUpdates, isFalse);
       expect(repository.remote.favoriteAvailability, isFalse);
       expect(repository.savedPayloads, [
+        {
+          'notifications': {'all_notifications': false},
+        },
         {
           'notifications': {'visit_updates': false},
         },
@@ -150,6 +157,7 @@ class _FakePreferencesRepository implements PreferencesRepository {
     final notifications = payload['notifications'];
     if (notifications is Map<String, dynamic>) {
       remote = remote.copyWith(
+        allNotifications: notifications['all_notifications'] as bool?,
         visitUpdates: notifications['visit_updates'] as bool?,
         listingUpdates: notifications['listing_updates'] as bool?,
         reviewUpdates: notifications['review_updates'] as bool?,
