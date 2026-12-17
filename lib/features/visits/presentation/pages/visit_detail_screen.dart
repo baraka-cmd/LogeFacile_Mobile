@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/theme/app_theme_extensions.dart';
 import '../../../../core/widgets/app_state_widgets.dart';
 import '../../../../routes/app_routes.dart';
 import '../../domain/entities/visit.dart';
@@ -256,7 +257,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
       builder: (context, provider, _) {
         final visit = provider.currentVisit;
         return Scaffold(
-          backgroundColor: AppColors.cream,
+          backgroundColor: Theme.of(context).colorScheme.surface,
           appBar: AppBar(
             backgroundColor: Colors.white,
             elevation: 0,
@@ -269,16 +270,16 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
                     fontFamily: 'Poppins',
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 if (visit != null)
                   Text(
                     visit.reference,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 10,
-                      color: AppColors.textSecondary,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
               ],
@@ -286,7 +287,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
           ),
           body: provider.isLoading && visit == null
               ? const Center(
-                  child: CircularProgressIndicator(color: AppColors.primary),
+                  child: CircularProgressIndicator(color: Theme.of(context).colorScheme.primary),
                 )
               : provider.errorMessage != null && visit == null
               ? AppErrorState(
@@ -298,16 +299,16 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
                 )
               : visit == null
               ? const SizedBox.shrink()
-              : _buildBody(visit),
+              : _buildBody(context, visit),
           bottomNavigationBar: visit == null
               ? null
-              : _buildActions(visit, provider),
+              : _buildActions(context, visit, provider),
         );
       },
     );
   }
 
-  Widget _buildBody(Visit visit) {
+  Widget _buildBody(BuildContext context, Visit visit) {
     final personName = widget.ownerMode ? visit.tenantName : visit.ownerName;
     final personPhone = widget.ownerMode ? visit.tenantPhone : visit.ownerPhone;
     return RefreshIndicator(
@@ -351,9 +352,9 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
               title: 'Nouvelle date proposée',
               icon: Icons.event_repeat_outlined,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(formatVisitDateTime(visit.proposedFor), style: const TextStyle(fontFamily: 'Poppins', fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-                if (visit.proposedByName != null) Text('Proposée par ${visit.proposedByName}', style: const TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppColors.textSecondary)),
-                if (visit.scheduledAt != null) Text('Ancien rendez-vous : ${formatVisitDateTime(visit.scheduledAt)}', style: const TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppColors.textSecondary)),
+                Text(formatVisitDateTime(visit.proposedFor), style: TextStyle(fontFamily: 'Poppins', fontSize: 13, fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.onSurface)),
+                if (visit.proposedByName != null) Text('Proposée par ${visit.proposedByName}', style: TextStyle(fontFamily: 'Poppins', fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                if (visit.scheduledAt != null) Text('Ancien rendez-vous : ${formatVisitDateTime(visit.scheduledAt)}', style: TextStyle(fontFamily: 'Poppins', fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant)),
               ]),
             ),
           ],
@@ -364,11 +365,11 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
               icon: Icons.chat_bubble_outline,
               child: Text(
                 visit.message!,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 12,
                   height: 1.5,
-                  color: AppColors.textPrimary,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
             ),
@@ -392,7 +393,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
     );
   }
 
-  Widget _buildActions(Visit visit, VisitProvider provider) {
+  Widget _buildActions(BuildContext context, Visit visit, VisitProvider provider) {
     final isBusy = provider.updatingVisitId == visit.id;
     final canConfirm = visit.permissions['can_confirm'] == true;
     final canDeclineProposal = visit.permissions['can_decline_proposal'] == true;
@@ -575,11 +576,11 @@ class _VisitHeaderCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   visit.reference,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
               ),
@@ -592,16 +593,16 @@ class _VisitHeaderCard extends StatelessWidget {
               const Icon(
                 Icons.schedule_rounded,
                 size: 15,
-                color: AppColors.textSecondary,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   'Demandée ${formatVisitDateTime(visit.requestedAt)}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 11,
-                    color: AppColors.textSecondary,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
               ),
@@ -611,7 +612,7 @@ class _VisitHeaderCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               'Date initialement demandée : ${formatVisitDateTime(visit.requestedFor)}',
-              style: const TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppColors.textSecondary),
+              style: TextStyle(fontFamily: 'Poppins', fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
           ],
           const SizedBox(height: 10),
@@ -619,7 +620,7 @@ class _VisitHeaderCard extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(11),
             decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.06),
+              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.06),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
@@ -627,17 +628,17 @@ class _VisitHeaderCard extends StatelessWidget {
                 const Icon(
                   Icons.event_outlined,
                   size: 18,
-                  color: AppColors.primary,
+                  color: Theme.of(context).colorScheme.primary,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     formatVisitDateTime(visit.displayDateTime),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                 ),
@@ -671,14 +672,14 @@ class _NextActionHint extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
-        color: waitingForMe ? AppColors.warning.withValues(alpha: 0.10) : AppColors.primary.withValues(alpha: 0.06),
+        color: waitingForMe ? Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.10) : Theme.of(context).colorScheme.primary.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(13),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(message, style: const TextStyle(fontFamily: 'Poppins', fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+        Text(message, style: TextStyle(fontFamily: 'Poppins', fontSize: 12, fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.onSurface)),
         if (detail != null) ...[
           const SizedBox(height: 3),
-          Text(detail, style: const TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppColors.textSecondary)),
+          Text(detail, style: TextStyle(fontFamily: 'Poppins', fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant)),
         ],
       ]),
     );
@@ -702,7 +703,7 @@ class _VisitTimeline extends StatelessWidget {
               style: TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 11,
-                color: AppColors.textSecondary,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             )
           : Column(
@@ -732,7 +733,7 @@ class _TimelineEvent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = current ? AppColors.primary : AppColors.textTertiary;
+    final color = current ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.onSurfaceVariant;
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -746,21 +747,21 @@ class _TimelineEvent extends StatelessWidget {
                   height: 24,
                   decoration: BoxDecoration(
                     color: current
-                        ? AppColors.primary
-                        : AppColors.primary.withValues(alpha: 0.1),
+                        ? Theme.of(context).colorScheme.primary
+                        : Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     current ? Icons.check_rounded : Icons.circle,
                     size: current ? 14 : 7,
-                    color: current ? Colors.white : AppColors.primary,
+                    color: current ? Colors.white : Theme.of(context).colorScheme.primary,
                   ),
                 ),
                 if (!last)
                   Expanded(
                     child: Container(
                       width: 2,
-                      color: AppColors.primary.withValues(alpha: 0.18),
+                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.18),
                     ),
                   ),
               ],
@@ -779,40 +780,40 @@ class _TimelineEvent extends StatelessWidget {
                       fontFamily: 'Poppins',
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: current ? AppColors.textPrimary : color,
+                      color: current ? Theme.of(context).colorScheme.onSurface : color,
                     ),
                   ),
                   if (event.actorName?.isNotEmpty == true)
                     Text(
                       'Par ${event.actorName}',
-                      style: const TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppColors.textSecondary),
+                      style: TextStyle(fontFamily: 'Poppins', fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant),
                     ),
                   if (event.proposedFor != null)
                     Text(
                       'Créneau proposé : ${formatVisitDateTime(event.proposedFor)}',
-                      style: const TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppColors.textSecondary),
+                      style: TextStyle(fontFamily: 'Poppins', fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant),
                     ),
                   if (event.previousScheduledAt != null)
                     Text(
                       'Ancien rendez-vous : ${formatVisitDateTime(event.previousScheduledAt)}',
-                      style: const TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppColors.textSecondary),
+                      style: TextStyle(fontFamily: 'Poppins', fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant),
                     ),
                   if (event.createdAt != null)
                     Text(
                       formatVisitDateTime(event.createdAt),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 10,
-                        color: AppColors.textSecondary,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                   if (event.reason?.isNotEmpty == true)
                     Text(
                       event.reason!,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 10,
-                        color: AppColors.textSecondary,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                 ],
@@ -845,20 +846,20 @@ class _ListingCard extends StatelessWidget {
               height: 66,
               child: visit.photoUrl == null || visit.photoUrl!.isEmpty
                   ? const ColoredBox(
-                      color: AppColors.surface,
+                      color: Theme.of(context).colorScheme.surfaceContainerHigh,
                       child: Icon(
                         Icons.home_work_outlined,
-                        color: AppColors.primary,
+                        color: Theme.of(context).colorScheme.primary,
                       ),
                     )
                   : Image.network(
                       visit.photoUrl!,
                       fit: BoxFit.cover,
                       errorBuilder: (_, _, _) => const ColoredBox(
-                        color: AppColors.surface,
+                        color: Theme.of(context).colorScheme.surfaceContainerHigh,
                         child: Icon(
                           Icons.home_work_outlined,
-                          color: AppColors.primary,
+                          color: Theme.of(context).colorScheme.primary,
                         ),
                       ),
                     ),
@@ -871,21 +872,21 @@ class _ListingCard extends StatelessWidget {
               children: [
                 Text(
                   visit.listingTitle,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   '${visit.neighborhood} · ${visit.propertyTypeLabel}'
                   '${visit.bedrooms == null ? '' : ' · ${visit.bedrooms} chambres'}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 11,
-                    color: AppColors.textSecondary,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
                 if (visit.availabilityStatus != null) ...[
@@ -894,18 +895,18 @@ class _ListingCard extends StatelessWidget {
                     visit.availabilityStatus == 'available'
                         ? 'Logement disponible'
                         : 'Disponibilité : ${visit.availabilityStatus}',
-                    style: const TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppColors.textSecondary),
+                    style: TextStyle(fontFamily: 'Poppins', fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
                 ],
                 if (visit.monthlyRent != null) ...[
                   const SizedBox(height: 5),
                   Text(
                     '${formatVisitMoney(visit.monthlyRent, visit.currency)} / mois',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.primary,
+                      color: Theme.of(context).colorScheme.primary,
                     ),
                   ),
                 ],
@@ -962,26 +963,26 @@ class _ParticipantCard extends StatelessWidget {
                 IconButton(
                   tooltip: 'WhatsApp',
                   onPressed: onWhatsApp,
-                  icon: const Icon(Icons.chat_outlined, color: AppColors.success),
+                  icon: const Icon(Icons.chat_outlined, color: context.semanticColors.success),
                 ),
               if (onCall != null)
                 IconButton(
                   tooltip: 'Appeler',
                   onPressed: onCall,
-                  icon: const Icon(Icons.call_outlined, color: AppColors.primary),
+                  icon: const Icon(Icons.call_outlined, color: Theme.of(context).colorScheme.primary),
                 ),
             ]),
       child: Row(
         children: [
           CircleAvatar(
             radius: 21,
-            backgroundColor: AppColors.primary.withValues(alpha: 0.1),
+            backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
             child: Text(
               name.isEmpty ? '?' : name.trim()[0].toUpperCase(),
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Poppins',
                 fontWeight: FontWeight.w700,
-                color: AppColors.primary,
+                color: Theme.of(context).colorScheme.primary,
               ),
             ),
           ),
@@ -992,29 +993,29 @@ class _ParticipantCard extends StatelessWidget {
               children: [
                 Text(
                   name.isEmpty ? 'Utilisateur' : name,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 if (location != null && location!.isNotEmpty)
                   Text(
                     location!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 10,
-                      color: AppColors.textSecondary,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 if (phone != null && phone!.isNotEmpty)
                   Text(
                     phone!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 11,
-                      color: AppColors.textSecondary,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
               ],
@@ -1038,10 +1039,10 @@ class _ReasonCard extends StatelessWidget {
     icon: Icons.info_outline,
     child: Text(
       reason,
-      style: const TextStyle(
+      style: TextStyle(
         fontFamily: 'Poppins',
         fontSize: 11,
-        color: AppColors.textPrimary,
+        color: Theme.of(context).colorScheme.onSurface,
       ),
     ),
   );
@@ -1068,16 +1069,16 @@ class _InfoCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, size: 17, color: AppColors.primary),
+              Icon(icon, size: 17, color: Theme.of(context).colorScheme.primary),
               const SizedBox(width: 7),
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
               ),
@@ -1103,7 +1104,7 @@ class _CardShell extends StatelessWidget {
     decoration: BoxDecoration(
       color: Colors.white,
       borderRadius: BorderRadius.circular(17),
-      border: Border.all(color: AppColors.borderColor.withValues(alpha: 0.6)),
+      border: Border.all(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.6)),
       boxShadow: AppColors.softShadow,
     ),
     child: child,
@@ -1133,7 +1134,7 @@ class _ActionButton extends StatelessWidget {
         const EdgeInsets.symmetric(horizontal: 8),
       ),
       textStyle: WidgetStateProperty.all(
-        const TextStyle(fontFamily: 'Poppins', fontSize: 10),
+        TextStyle(fontFamily: 'Poppins', fontSize: 10),
       ),
     );
     final child = isLoading
@@ -1153,7 +1154,7 @@ class _ActionButton extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+                  style: TextStyle(fontWeight: FontWeight.w700),
                 ),
               ),
             ],
