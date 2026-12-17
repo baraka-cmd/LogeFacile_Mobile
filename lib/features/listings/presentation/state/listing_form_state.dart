@@ -12,6 +12,7 @@ class ListingFormState {
   final TextEditingController title = TextEditingController();
   final TextEditingController neighborhood = TextEditingController();
   final TextEditingController rent = TextEditingController();
+  /// Empty means unknown; `0` remains a valid studio value.
   final TextEditingController bedrooms = TextEditingController();
   final TextEditingController description = TextEditingController();
 
