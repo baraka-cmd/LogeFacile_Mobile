@@ -122,7 +122,7 @@ class AdminFilterBar extends StatelessWidget {
           // ============================================
           // ICÔNE FILTRE
           // ============================================
-          const Icon(
+          Icon(
             Icons.filter_list,
             size: 18,
             color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -221,7 +221,7 @@ class AdminFilterBar extends StatelessWidget {
               Icon(
                 filter.icon,
                 size: 14,
-                color: AppColors.textTertiary,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
               const SizedBox(width: 6),
               Text(
@@ -262,7 +262,7 @@ class AdminFilterBar extends StatelessWidget {
                     ],
                     Text(
                       option.label,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 12,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -316,7 +316,7 @@ class AdminFilterBar extends StatelessWidget {
               Icon(
                 filter.icon,
                 size: 14,
-                color: isActive ? Colors.white : AppColors.textTertiary,
+                color: isActive ? Theme.of(context).colorScheme.onPrimaryContainer : Theme.of(context).colorScheme.onSurfaceVariant,
               ),
               const SizedBox(width: 6),
               Text(
@@ -330,7 +330,7 @@ class AdminFilterBar extends StatelessWidget {
               ),
               if (isActive) ...[
                 const SizedBox(width: 4),
-                const Icon(
+                Icon(
                   Icons.check,
                   size: 14,
                   color: Theme.of(context).colorScheme.onPrimaryContainer,
