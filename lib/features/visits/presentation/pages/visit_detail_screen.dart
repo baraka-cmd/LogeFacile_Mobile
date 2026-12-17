@@ -311,7 +311,6 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
 
   Widget _buildActions(Visit visit, VisitProvider provider) {
     final isBusy = provider.updatingVisitId == visit.id;
-    final isPending = visit.status == 'pending';
     final canConfirm = visit.permissions['can_confirm'] == true;
     final canAccept = visit.permissions['can_accept'] == true;
     final canReject = visit.permissions['can_reject'] == true;
@@ -334,7 +333,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
           ),
         ),
       );
-      buttons.add(
+      if (canReject) buttons.add(
         _ActionButton(
           label: 'Refuser',
           icon: Icons.close_rounded,
@@ -359,24 +358,24 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
         ),
       );
     }
-    if (canProposeTime || canCancel) {
+    if (canProposeTime) {
       buttons.add(
         _ActionButton(
           label: visit.status == 'confirmed'
               ? 'Proposer une autre date'
               : 'Proposer un créneau',
           icon: Icons.edit_calendar_outlined,
-          onPressed: !canProposeTime || isBusy ? null : () => _proposeTime(visit),
+          onPressed: isBusy ? null : () => _proposeTime(visit),
         ),
       );
-      if (canCancel) buttons.add(
+    }
+    if (canCancel) buttons.add(
         _ActionButton(
           label: 'Annuler la visite',
           icon: Icons.event_busy_outlined,
           onPressed: isBusy ? null : () => _cancel(visit),
         ),
       );
-    }
     if (canComplete || canMarkNoShow) {
       if (canComplete) buttons.add(
         _ActionButton(
