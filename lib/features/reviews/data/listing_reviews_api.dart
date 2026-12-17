@@ -32,8 +32,6 @@ class ListingReviewsApi {
         'per_page': '10',
         'sort_by': sortBy,
         if (rating != null) 'rating': '$rating',
-        if (minRating != null) 'rating_min': '$minRating',
-        if (maxRating != null) 'rating_max': '$maxRating',
         if (withPhotos) 'with_photos': '1',
       },
     );
@@ -108,6 +106,8 @@ class ListingReviewsApi {
         'per_page': '15',
         if (listingId != null) 'listing_id': '$listingId',
         if (rating != null) 'rating': '$rating',
+        if (minRating != null) 'rating_min': '$minRating',
+        if (maxRating != null) 'rating_max': '$maxRating',
         if (hasResponse != null) 'has_response': hasResponse ? '1' : '0',
         if (withPhotos) 'with_photos': 'true',
         if (search?.trim().isNotEmpty == true) 'search': search!.trim(),
