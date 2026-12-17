@@ -142,6 +142,16 @@ class _OwnerReviewsScreenState extends State<OwnerReviewsScreen> {
                   ),
                 if (provider.loadingMore)
                   const Center(child: CircularProgressIndicator()),
+                if (!provider.loadingMore &&
+                    provider.error != null &&
+                    provider.reviews.isNotEmpty)
+                  Center(
+                    child: TextButton.icon(
+                      onPressed: provider.loadMore,
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Réessayer le chargement'),
+                    ),
+                  ),
               ],
             ],
           ),
@@ -217,13 +227,19 @@ class _OwnerReviewsScreenState extends State<OwnerReviewsScreen> {
             ),
           ),
         ],
-        onChanged: (rating) => provider.setFilters(rating: rating),
+        onChanged: (rating) => provider.setFilters(
+          rating: rating,
+          resetRating: rating == null,
+        ),
       ),
       FilterChip(
         label: const Text('Sans réponse'),
         selected: provider.hasResponseFilter == false,
         onSelected: (selected) =>
-            provider.setFilters(hasResponse: selected ? false : null),
+            provider.setFilters(
+              hasResponse: selected ? false : null,
+              resetHasResponse: !selected,
+            ),
       ),
       FilterChip(
         label: const Text('Avec photos'),
