@@ -8,9 +8,11 @@ void main() {
     final provider = PublicListingProvider(api: api);
 
     await provider.search(
-      neighborhood: 'Himbi',
+      query: 'Himbi',
       maxRent: 200,
+      currency: 'USD',
       bedrooms: 3,
+      bedroomsMode: 'minimum',
       propertyType: 'villa',
       sort: 'popular',
     );
@@ -18,9 +20,12 @@ void main() {
     expect(provider.listings, hasLength(1));
     expect(provider.listings.first.title, 'Maison Himbi');
     expect(provider.hasMore, isTrue);
-    expect(api.lastNeighborhood, 'Himbi');
+    expect(api.lastQuery, 'Himbi');
+    expect(api.lastNeighborhood, isNull);
     expect(api.lastMaxRent, 200);
+    expect(api.lastCurrency, 'USD');
     expect(api.lastBedrooms, 3);
+    expect(api.lastBedroomsMode, 'minimum');
     expect(api.lastPropertyType, 'villa');
     expect(api.lastSort, 'popular');
 
@@ -28,17 +33,21 @@ void main() {
 
     expect(provider.listings, hasLength(2));
     expect(api.lastPage, 2);
-    expect(api.lastNeighborhood, 'Himbi');
+    expect(api.lastQuery, 'Himbi');
     expect(api.lastMaxRent, 200);
+    expect(api.lastCurrency, 'USD');
     expect(api.lastBedrooms, 3);
+    expect(api.lastBedroomsMode, 'minimum');
     expect(api.lastPropertyType, 'villa');
     expect(api.lastSort, 'popular');
 
     await provider.search();
 
     expect(api.lastPage, 1);
+    expect(api.lastQuery, isNull);
     expect(api.lastNeighborhood, isNull);
     expect(api.lastMaxRent, isNull);
+    expect(api.lastCurrency, isNull);
     expect(api.lastBedrooms, isNull);
     expect(api.lastPropertyType, isNull);
     expect(provider.hasActiveFilters, isFalse);
@@ -47,9 +56,12 @@ void main() {
 
 class _FakeListingApi extends ListingApi {
   int lastPage = 1;
+  String? lastQuery;
   String? lastNeighborhood;
   double? lastMaxRent;
+  String? lastCurrency;
   int? lastBedrooms;
+  String lastBedroomsMode = 'exact';
   String? lastPropertyType;
   String lastSort = 'recent';
 
@@ -68,9 +80,12 @@ class _FakeListingApi extends ListingApi {
     String sort = 'recent',
   }) async {
     lastPage = page;
+    lastQuery = query;
     lastNeighborhood = neighborhood;
     lastMaxRent = maxRent;
+    lastCurrency = currency;
     lastBedrooms = bedrooms;
+    lastBedroomsMode = bedroomsMode;
     lastPropertyType = propertyType;
     lastSort = sort;
 
