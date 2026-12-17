@@ -63,9 +63,11 @@ class ListingReviewsSection extends StatelessWidget {
             color: Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
-              color: AppColors.borderColor.withValues(alpha: .5),
+              color: Theme.of(context).colorScheme.outlineVariant,
             ),
-            boxShadow: AppColors.softShadow,
+            boxShadow: Theme.of(context).brightness == Brightness.dark
+                ? const []
+                : AppColors.softShadow,
           ),
           child: Row(
             children: [
@@ -82,7 +84,7 @@ class ListingReviewsSection extends StatelessWidget {
                   ),
                   Text(
                     '/5',
-                    style: TextStyle(color: AppColors.textTertiary),
+                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
                   Text(
                     '${summary.totalReviews} avis',
