@@ -46,9 +46,12 @@ void main() {
         await tester.drag(find.byType(ListView).first, const Offset(0, -3000));
         await tester.pumpAndSettle();
         expect(find.text('Aucune annonce pour le moment'), findsOneWidget);
-        expect(find.text('Annonces'), findsOneWidget);
-        expect(find.text('Visites'), findsOneWidget);
-        expect(find.text('Avis'), findsOneWidget);
+        expect(find.text('Mes annonces'), findsOneWidget);
+        expect(find.text('Mes visites'), findsOneWidget);
+
+        await tester.tap(find.byTooltip('Ouvrir le menu'));
+        await tester.pumpAndSettle();
+        expect(find.text('Avis de mes logements'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );
