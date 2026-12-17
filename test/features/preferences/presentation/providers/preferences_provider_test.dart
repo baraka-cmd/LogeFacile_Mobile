@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:logefacile/features/preferences/domain/entities/user_preferences.dart';
 import 'package:logefacile/features/preferences/domain/repositories/preferences_repository.dart';
