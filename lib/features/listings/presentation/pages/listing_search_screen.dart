@@ -508,7 +508,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                         actionLabel: provider.hasActiveFilters
                             ? 'Réinitialiser les filtres'
                             : null,
-                        onAction: provider.hasActiveFilters ? _resetFilters : null,
+                        onAction: provider.hasActiveFilters ? () => _resetFilters() : null,
                       )
                     : RefreshIndicator(
                         onRefresh: provider.refresh,
