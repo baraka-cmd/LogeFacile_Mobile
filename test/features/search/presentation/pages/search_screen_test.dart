@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:logefacile/features/listings/data/listing_api.dart';
 import 'package:logefacile/features/listings/presentation/providers/listing_favorite_provider.dart';
 import 'package:logefacile/features/listings/presentation/providers/public_listing_provider.dart';
@@ -7,6 +8,10 @@ import 'package:logefacile/features/search/presentation/pages/search_screen.dart
 import 'package:provider/provider.dart';
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
   testWidgets('general search displays real housing listings', (tester) async {
     final api = _FakeListingApi();
 
@@ -29,9 +34,35 @@ void main() {
     expect(find.text('Produit test'), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('search entry point forwards the initial query to the listing API', (
+    tester,
+  ) async {
+    final api = _FakeListingApi();
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(
+            create: (_) => PublicListingProvider(api: api),
+          ),
+          ChangeNotifierProvider(
+            create: (_) => ListingFavoriteProvider(api: api),
+          ),
+        ],
+        child: const MaterialApp(home: SearchScreen(initialQuery: 'Himbi')),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(api.lastQuery, 'Himbi');
+    expect(find.text('Himbi'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
 
 class _FakeListingApi extends ListingApi {
+  String? lastQuery;
   @override
   Future<Map<String, dynamic>> publicSuggestions(String query) async => const {
     'neighborhoods': [],
@@ -52,7 +83,9 @@ class _FakeListingApi extends ListingApi {
     int? bedrooms,
     String? propertyType,
     String sort = 'recent',
-  }) async => {
+  }) async {
+    lastQuery = query;
+    return {
     'success': true,
     'data': [
       {
@@ -69,5 +102,6 @@ class _FakeListingApi extends ListingApi {
       },
     ],
     'pagination': {'current_page': page, 'has_more': false, 'total': 1, 'per_page': 15, 'last_page': 1},
-  };
+    };
+  }
 }
