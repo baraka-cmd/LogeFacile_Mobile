@@ -534,7 +534,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                       const Spacer(),
                       if (provider.hasActiveFilters)
                         TextButton(
-                          onPressed: _resetFilters,
+                          onPressed: () => _resetFilters(),
                           style: TextButton.styleFrom(
                             visualDensity: VisualDensity.compact,
                           ),
