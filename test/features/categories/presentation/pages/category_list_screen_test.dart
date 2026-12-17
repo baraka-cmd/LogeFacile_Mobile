@@ -42,9 +42,14 @@ class _FakeListingApi extends ListingApi {
   @override
   Future<Map<String, dynamic>> publicList({
     int page = 1,
+    String? query,
     String? neighborhood,
+    double? minRent,
     double? maxRent,
+    String? currency,
     int? bedrooms,
+    int? bedroomsMin,
+    String bedroomsMode = 'exact',
     String? propertyType,
     String sort = 'recent',
   }) async {
