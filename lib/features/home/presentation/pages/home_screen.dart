@@ -21,7 +21,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../auth/domain/entities/user_role.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
@@ -359,7 +358,7 @@ class _HomeScreenState extends State<HomeScreen> {
           title: 'Livraison gratuite',
           subtitle: 'Dès 50 000 FCFA d\'achat',
           icon: Icons.local_shipping_outlined,
-          backgroundColor: AppColors.success,
+          backgroundColor: Theme.of(context).colorScheme.secondary,
           buttonText: 'En savoir plus',
         ),
 
@@ -461,7 +460,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     'Les types de logements ne sont pas disponibles pour le moment.',
                     style: TextStyle(
                       fontSize: 12,
-                      color: AppColors.textSecondary,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ),
@@ -626,7 +625,7 @@ class _HomeScreenState extends State<HomeScreen> {
             const Expanded(
               child: Text(
                 'Cette sélection est momentanément indisponible.',
-                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
             ),
             TextButton(
@@ -659,7 +658,7 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(
               children: [
-                Icon(icon, size: 20, color: AppColors.primary),
+                Icon(icon, size: 20, color: Theme.of(context).colorScheme.primary),
                 const SizedBox(width: 6),
                 Text(
                   title,
@@ -667,7 +666,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     fontFamily: 'Poppins',
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 const Spacer(),
@@ -688,7 +687,7 @@ class _HomeScreenState extends State<HomeScreen> {
               style: const TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 11,
-                color: AppColors.textSecondary,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
           ),
@@ -738,7 +737,7 @@ class _HomeScreenState extends State<HomeScreen> {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
           child: Row(
             children: [
-              Icon(icon, size: 20, color: AppColors.primary),
+              Icon(icon, size: 20, color: Theme.of(context).colorScheme.primary),
               const SizedBox(width: 6),
               Text(
                 title,
@@ -746,7 +745,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   fontFamily: 'Poppins',
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
               const Spacer(),
@@ -767,7 +766,7 @@ class _HomeScreenState extends State<HomeScreen> {
             style: const TextStyle(
               fontFamily: 'Poppins',
               fontSize: 11,
-              color: AppColors.textSecondary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ),
@@ -874,7 +873,7 @@ class _HomeScreenState extends State<HomeScreen> {
               'Retiré des favoris',
               style: TextStyle(fontFamily: 'Poppins', fontSize: 13),
             ),
-            backgroundColor: AppColors.error,
+            backgroundColor: Theme.of(context).colorScheme.error,
             behavior: SnackBarBehavior.floating,
             margin: EdgeInsets.all(20),
             duration: Duration(seconds: 2),
@@ -915,7 +914,7 @@ class _HomeScreenState extends State<HomeScreen> {
               'Ajouté aux favoris !',
               style: TextStyle(fontFamily: 'Poppins', fontSize: 13),
             ),
-            backgroundColor: AppColors.success,
+            backgroundColor: Theme.of(context).colorScheme.secondary,
             behavior: SnackBarBehavior.floating,
             margin: EdgeInsets.all(20),
             duration: Duration(seconds: 2),
