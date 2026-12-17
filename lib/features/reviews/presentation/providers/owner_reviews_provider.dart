@@ -120,9 +120,10 @@ class OwnerReviewsProvider extends ChangeNotifier {
 
   void onAuthenticationChanged({
     required bool authenticated,
+    required bool isOwner,
     int? userId,
   }) {
-    final nextOwnerId = authenticated ? userId : null;
+    final nextOwnerId = authenticated && isOwner ? userId : null;
     if (_ownerId == nextOwnerId) return;
     clearForSessionChange();
     _ownerId = nextOwnerId;
