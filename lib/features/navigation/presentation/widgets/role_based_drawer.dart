@@ -23,7 +23,7 @@ class RoleBasedDrawer extends StatelessWidget {
     final user = authProvider.user;
 
     return Drawer(
-      backgroundColor: Colors.white,
+      backgroundColor: AppTheme.surfaceOf(context),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.horizontal(right: Radius.circular(25)),
       ),
@@ -140,7 +140,7 @@ class RoleBasedDrawer extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(role.icon, size: 13, color: AppColors.black),
+                Icon(role.icon, size: 13, color: AppTheme.textPrimaryOf(context)),
                 const SizedBox(width: 6),
                 Text(
                   role.label,
@@ -602,7 +602,7 @@ class RoleBasedDrawer extends StatelessWidget {
           color: AppTheme.mutedSurfaceOf(context),
           borderRadius: BorderRadius.circular(10),
         ),
-        child: Icon(icon, size: 18, color: AppColors.textSecondary),
+        child: Icon(icon, size: 18, color: AppTheme.textSecondaryOf(context)),
       ),
       title: Text(
         title,
@@ -641,8 +641,8 @@ class RoleBasedDrawer extends StatelessWidget {
       },
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       hoverColor: color == AppColors.primary || color == AppColors.warning
-          ? AppColors.accentSoft
-          : AppColors.surfaceMuted,
+          ? AppTheme.accentSurfaceOf(context)
+          : AppTheme.mutedSurfaceOf(context),
     );
   }
 
