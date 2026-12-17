@@ -49,7 +49,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
         elevation: 0,
         leading: IconButton(
           onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_ios,
             color: Theme.of(context).colorScheme.onSurface,
             size: 20,
@@ -111,7 +111,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                           color: AppColors.info.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.lock_outline,
                           size: 20,
                           color: AppColors.info,
@@ -124,7 +124,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                           children: [
                             Text(
                               document.title,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontFamily: 'Poppins',
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
@@ -134,7 +134,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                             const SizedBox(height: 2),
                             Text(
                               'Version ${document.version} • ${document.formattedPublishedAt}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontFamily: 'Poppins',
                                 fontSize: 11,
                                 color: AppColors.textSecondary,
@@ -181,7 +181,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                 color: AppColors.error.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.error_outline,
                 size: 40,
                 color: AppColors.error,
@@ -191,7 +191,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
             Text(
               message ?? 'Erreur de chargement',
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 14,
                 color: AppColors.textSecondary,
@@ -241,7 +241,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
               color: AppColors.surface,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.lock_outline,
               size: 40,
               color: AppColors.textLight,
