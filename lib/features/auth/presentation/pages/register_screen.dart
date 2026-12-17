@@ -152,7 +152,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 25),
@@ -204,7 +204,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           fontFamily: 'Poppins',
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
+                          color: Theme.of(context).colorScheme.onSurface,
                           letterSpacing: 0.3,
                         ),
                       ),
@@ -217,7 +217,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           fontFamily: 'Poppins',
                           fontSize: 13,
                           fontWeight: FontWeight.w400,
-                          color: AppColors.textSecondary,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -343,7 +343,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             fontFamily: 'Poppins',
                             fontSize: 12,
                             fontWeight: FontWeight.w400,
-                            color: AppColors.textSecondary,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                             height: 1.5,
                           ),
                           children: [
@@ -351,7 +351,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             TextSpan(
                               text: 'CGU',
                               style: const TextStyle(
-                                color: AppColors.primary,
+                                color: AppColors.primaryDark,
                                 fontWeight: FontWeight.w600,
                               ),
                               recognizer: null,
@@ -361,7 +361,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             TextSpan(
                               text: 'Politique de Confidentialité',
                               style: const TextStyle(
-                                color: AppColors.primary,
+                                color: AppColors.primaryDark,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -430,7 +430,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           fontFamily: 'Poppins',
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
-                          color: AppColors.textSecondary,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ),
@@ -470,7 +470,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           fontFamily: 'Poppins',
                           fontSize: 13,
                           fontWeight: FontWeight.w400,
-                          color: AppColors.textSecondary,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                       GestureDetector(
@@ -485,7 +485,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             fontFamily: 'Poppins',
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.primary,
+                            color: AppColors.primaryDark,
                           ),
                         ),
                       ),
