@@ -74,6 +74,15 @@ class VisitRepositoryImpl implements VisitRepository {
   }) => _api.cancelVisit(id: id, ownerMode: ownerMode, reason: reason);
 
   @override
-  Future<Visit> completeVisit(int id, {required bool noShow}) =>
-      _api.completeVisit(id, noShow: noShow);
+  Future<Visit> completeVisit(
+    int id, {
+    required bool noShow,
+    String? noShowBy,
+    String? reason,
+  }) => _api.completeVisit(
+    id,
+    noShow: noShow,
+    noShowBy: noShowBy,
+    reason: reason,
+  );
 }
