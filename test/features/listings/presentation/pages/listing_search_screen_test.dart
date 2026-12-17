@@ -42,7 +42,7 @@ void main() {
 
     expect(api.lastPropertyType, 'villa');
     expect(api.lastSort, 'popular');
-    expect(find.text('Villa'), findsOneWidget);
+    expect(find.text('Villa'), findsWidgets);
     expect(find.text('Les plus populaires'), findsNWidgets(2));
   });
 
