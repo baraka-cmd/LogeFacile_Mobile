@@ -284,8 +284,19 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
         slivers: [
           SliverToBoxAdapter(child: _buildHeader()),
           SliverToBoxAdapter(
-            child: _buildSearchBar(hintText: 'Rechercher un logement...'),
+            child: _buildSearchBar(
+              hintText: 'Rechercher un logement...',
+              readOnly: true,
+              onTap: () => Navigator.of(context).pushNamed(AppRoutes.listingList),
+            ),
           ),
+          if (provider.categoriesError != null)
+            SliverToBoxAdapter(
+              child: _buildErrorBanner(
+                provider.categoriesError!,
+                provider.loadCategoryCounts,
+              ),
+            ),
           if (provider.error != null && listings.isEmpty)
             SliverToBoxAdapter(
               child: _buildErrorBanner(provider.error!, provider.refresh),
@@ -410,7 +421,11 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
   // BARRE DE RECHERCHE
   // ============================================
 
-  Widget _buildSearchBar({String hintText = 'Rechercher une catégorie...'}) {
+  Widget _buildSearchBar({
+    String hintText = 'Rechercher une catégorie...',
+    bool readOnly = false,
+    VoidCallback? onTap,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Container(
@@ -428,11 +443,13 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
             Expanded(
               child: TextField(
                 controller: _searchController,
-                onChanged: (value) {
-                  setState(() {
-                    _searchQuery = value.trim();
-                  });
-                },
+                readOnly: readOnly,
+                onTap: onTap,
+                onChanged: readOnly
+                    ? null
+                    : (value) {
+                        setState(() => _searchQuery = value.trim());
+                      },
                 decoration: InputDecoration(
                   hintText: hintText,
                   hintStyle: TextStyle(
