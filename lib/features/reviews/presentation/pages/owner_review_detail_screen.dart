@@ -57,7 +57,7 @@ class _OwnerReviewDetailScreenState extends State<OwnerReviewDetailScreen> {
             const SizedBox(height: 12),
             _panel([
               const Text('Vérification de la visite', style: TextStyle(fontWeight: FontWeight.bold)),
-              const Text('✓ Visite vérifiée', style: TextStyle(color: Theme.of(context).colorScheme.secondary)),
+              Text('✓ Visite vérifiée', style: TextStyle(color: Theme.of(context).colorScheme.secondary)),
               if (review.visitReference != null) Text('Référence : ${review.visitReference}'),
               if (review.visitScheduledAt != null) Text('Rendez-vous : ${_date(review.visitScheduledAt!)}'),
               if (review.visitCompletedAt != null) Text('Visite terminée : ${_date(review.visitCompletedAt!)}'),
