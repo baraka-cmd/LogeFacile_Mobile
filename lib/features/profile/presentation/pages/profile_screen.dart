@@ -17,6 +17,7 @@ import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../notifications/presentation/providers/notification_provider.dart';
 import '../../../listings/presentation/providers/listing_favorite_provider.dart';
 import '../widgets/profile_header.dart';
+import '../providers/profile_summary_provider.dart';
 import '../widgets/profile_menu_item.dart';
 import '../../../navigation/presentation/widgets/role_based_drawer.dart';
 import '../../../navigation/presentation/widgets/role_based_navigation.dart';
@@ -37,6 +38,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final authProvider = context.read<AuthProvider>();
       unawaited(authProvider.refreshProfile());
 
+      if (authProvider.isAuthenticated &&
+          (authProvider.isOwner || authProvider.isTenant)) {
+        context.read<ProfileSummaryProvider>().load(force: true);
+      }
       final isTenant = authProvider.user?.isTenant == true;
       if (isTenant) {
         context.read<ListingFavoriteProvider>().loadFavorites();
@@ -49,6 +54,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final authProvider = context.watch<AuthProvider>();
     final notificationProvider = context.watch<NotificationProvider>();
     final listingFavoriteProvider = context.watch<ListingFavoriteProvider>();
+    final profileSummaryProvider = context.watch<ProfileSummaryProvider>();
 
     final user = authProvider.user;
     final ownerMode = user?.roles.contains('owner') == true;
@@ -176,6 +182,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
               },
             ),
 
+            const SizedBox(height: 12),
+            _buildActivitySummary(
+              context,
+              profileSummaryProvider,
+              ownerMode: ownerMode,
+              tenantMode: user?.isTenant == true,
+            ),
             const SizedBox(height: 12),
 
             Container(
@@ -558,6 +571,102 @@ class _ProfileScreenState extends State<ProfileScreen> {
   // ============================================
   // DIALOG AVATAR
   // ============================================
+
+
+  Widget _buildActivitySummary(
+    BuildContext context,
+    ProfileSummaryProvider provider, {
+    required bool ownerMode,
+    required bool tenantMode,
+  }) {
+    final theme = Theme.of(context);
+    if (provider.isLoading && provider.summary == null) {
+      return const LinearProgressIndicator(minHeight: 2);
+    }
+    if (provider.hasError && provider.summary == null) {
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          onPressed: () => provider.load(force: true),
+          icon: const Icon(Icons.refresh, size: 16),
+          label: const Text('Actualiser mes statistiques'),
+        ),
+      );
+    }
+    final summary = provider.summary;
+    if (summary == null || (!ownerMode && !tenantMode)) {
+      return const SizedBox.shrink();
+    }
+    final metrics = ownerMode
+        ? [
+            ('Annonces', summary.listingsTotal),
+            ('Visites reçues', summary.visitsReceived),
+            ('Avis reçus', summary.reviewsReceived),
+          ]
+        : [
+            ('Mes visites', summary.visitsTotal),
+            ('En attente', summary.visitsPending),
+            ('Favoris', summary.favoritesTotal),
+          ];
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'MON ACTIVITÉ',
+            style: theme.textTheme.labelMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.1,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: metrics.map((metric) {
+              final index = metrics.indexOf(metric);
+              return Expanded(
+                child: Container(
+                  margin: EdgeInsets.only(right: index == metrics.length - 1 ? 0 : 8),
+                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surfaceContainerHigh,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    children: [
+                      Text(
+                        metric.$2.toString(),
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: theme.colorScheme.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        metric.$1,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ],
+      ),
+    );
+  }
 
   void _showAvatarDialog(BuildContext context, String? avatarUrl, String name) {
     showDialog(
