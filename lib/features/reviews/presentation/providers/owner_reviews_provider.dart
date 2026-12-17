@@ -33,6 +33,7 @@ class OwnerReviewsProvider extends ChangeNotifier {
   String? _detailError;
   String? _searchQuery;
   int _requestGeneration = 0;
+  int _listingsGeneration = 0;
   int _detailGeneration = 0;
 
   OwnerReviewSummary? get summary => _summary;
@@ -60,6 +61,7 @@ class OwnerReviewsProvider extends ChangeNotifier {
 
   Future<void> load({int? listingId}) async {
     final generation = ++_requestGeneration;
+    _listingsGeneration++;
     _selectedListingId = listingId;
     _loading = true;
     _loadingMore = false;
@@ -117,6 +119,7 @@ class OwnerReviewsProvider extends ChangeNotifier {
 
   void clearForSessionChange() {
     _requestGeneration++;
+    _listingsGeneration++;
     _detailGeneration++;
     _summary = null;
     _listings = [];
@@ -147,13 +150,13 @@ class OwnerReviewsProvider extends ChangeNotifier {
 
   Future<void> loadMoreListings() async {
     if (!hasMoreListings || _loadingMoreListings) return;
-    final generation = _requestGeneration;
+    final generation = _listingsGeneration;
     final nextPage = _listingsPage + 1;
     _loadingMoreListings = true;
     notifyListeners();
     try {
       final response = await _api.ownerListings(page: nextPage);
-      if (generation != _requestGeneration) return;
+      if (generation != _listingsGeneration) return;
       final items = (response['data'] as List? ?? const [])
           .whereType<Map>()
           .map((item) => OwnerListingReviewSummary.fromJson(
@@ -168,7 +171,7 @@ class OwnerReviewsProvider extends ChangeNotifier {
     } catch (error) {
       _error = error.toString().replaceFirst('HttpException: ', '');
     } finally {
-      if (generation == _requestGeneration) {
+      if (generation == _listingsGeneration) {
         _loadingMoreListings = false;
         notifyListeners();
       }
