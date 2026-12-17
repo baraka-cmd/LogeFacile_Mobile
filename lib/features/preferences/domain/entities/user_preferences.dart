@@ -66,6 +66,7 @@ class UserPreferences {
     if (notifications != null && notifications is! Map) {
       throw const FormatException('Préférences de notifications invalides.');
     }
+
     final notificationMap = notifications == null
         ? const <String, dynamic>{}
         : Map<String, dynamic>.from(notifications as Map);

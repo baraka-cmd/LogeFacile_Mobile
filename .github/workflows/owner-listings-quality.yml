@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [logefacile-phase-1]
   push:
-    branches: [feature/owner-listings-management]
+    branches: [feature/owner-listings-management, feature/settings-center-hardening]
 
 permissions:
   contents: read
@@ -39,6 +39,8 @@ jobs:
           test/features/listings/data/listing_api_favorites_test.dart
           test/features/listings/presentation/pages/my_listings_screen_test.dart
           test/features/listings/presentation/providers/listing_provider_test.dart
+          lib/features/preferences
+          test/features/preferences/presentation/providers/preferences_provider_test.dart
 
       - name: Run owner listings tests
         run: >

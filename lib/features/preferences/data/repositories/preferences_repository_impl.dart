@@ -10,26 +10,47 @@ class PreferencesRepositoryImpl implements PreferencesRepository {
   PreferencesRepositoryImpl({PreferencesApi? api})
     : _api = api ?? PreferencesApi();
 
-  static const _cacheKey = 'logefacile_user_preferences';
+  static const _deviceThemeKey = 'logefacile_device_theme';
+  static const _accountCachePrefix = 'logefacile_user_preferences_';
+
   final PreferencesApi _api;
 
+  String _accountCacheKey(int userId) => '$_accountCachePrefix$userId';
+
   @override
-  Future<UserPreferences> loadLocal() async {
-    final preferences = await SharedPreferences.getInstance();
-    final value = preferences.getString(_cacheKey);
+  Future<UserPreferences> loadLocal({int? userId}) async {
+    final storage = await SharedPreferences.getInstance();
+
+    if (userId == null) {
+      final deviceTheme = storage.getString(_deviceThemeKey) ?? 'system';
+      return UserPreferences(themeMode: deviceTheme);
+    }
+
+    final value = storage.getString(_accountCacheKey(userId));
     if (value == null) return const UserPreferences();
+
     final decoded = jsonDecode(value);
     if (decoded is! Map) {
       throw const FormatException('Préférences locales invalides.');
     }
+
     return UserPreferences.fromJson(Map<String, dynamic>.from(decoded));
   }
 
   @override
-  Future<void> saveLocal(UserPreferences userPreferences) async {
-    final preferences = await SharedPreferences.getInstance();
-    await preferences.setString(
-      _cacheKey,
+  Future<void> saveLocal(
+    UserPreferences userPreferences, {
+    int? userId,
+  }) async {
+    final storage = await SharedPreferences.getInstance();
+
+    if (userId == null) {
+      await storage.setString(_deviceThemeKey, userPreferences.themeMode);
+      return;
+    }
+
+    await storage.setString(
+      _accountCacheKey(userId),
       jsonEncode(userPreferences.toJson()),
     );
   }
@@ -38,13 +59,9 @@ class PreferencesRepositoryImpl implements PreferencesRepository {
   Future<UserPreferences> loadRemote() => _api.getPreferences();
 
   @override
-  @override
   Future<UserPreferences> saveRemote(Map<String, dynamic> payload) async {
     try {
-      final remote = await _api.updatePreferences(payload);
-      final preferences = await SharedPreferences.getInstance();
-      await preferences.setString(_cacheKey, jsonEncode(remote.toJson()));
-      return remote;
+      return await _api.updatePreferences(payload);
     } on PreferencesApiException catch (error) {
       if (error.statusCode >= 400 && error.statusCode < 500) {
         throw PreferencesRejectedException(error.message);
