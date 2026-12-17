@@ -66,14 +66,18 @@ void main() {
 
   test('recovers remote preferences when an account cache is corrupted', () async {
     repository.failAccountCacheReads = true;
-    repository.remote = const UserPreferences(themeMode: 'dark');
+    repository.remote = const UserPreferences(
+      themeMode: 'dark',
+      favoriteAvailability: false,
+    );
 
     provider.onAuthenticationChanged(authenticated: true, userId: 11);
     await Future<void>.delayed(Duration.zero);
 
-    expect(provider.themeMode.name, 'dark');
+    expect(provider.themeMode, ThemeMode.system);
+    expect(provider.preferences.favoriteAvailability, isFalse);
     expect(provider.error, isNull);
-    expect(repository.accountPreferences[11]!.themeMode, 'dark');
+    expect(repository.accountPreferences[11]!.themeMode, 'system');
   });
 
   test('keeps offline notification changes pending across logout and relogin', () async {
