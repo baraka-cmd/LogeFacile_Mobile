@@ -58,12 +58,16 @@ class LogeFacileProfileMenu extends StatelessWidget {
     switch (action) {
       case _ProfileMenuAction.profile:
         Navigator.of(context).pushNamed(AppRoutes.profile);
+        return;
       case _ProfileMenuAction.preferences:
         Navigator.of(context).pushNamed(AppRoutes.preferences);
+        return;
       case _ProfileMenuAction.support:
         Navigator.of(context).pushNamed(AppRoutes.support);
+        return;
       case _ProfileMenuAction.logout:
         _confirmLogout(context);
+        return;
     }
   }
 
