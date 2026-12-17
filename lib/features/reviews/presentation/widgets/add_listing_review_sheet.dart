@@ -35,6 +35,8 @@ class _AddListingReviewSheetState extends State<AddListingReviewSheet> {
   final Map<String, int> _ratings = {};
   final List<String> _photos = [];
   int _rating = 0;
+  bool _showOptionalRatings = false;
+  String? _validationError;
 
   @override
   void dispose() {
@@ -46,7 +48,11 @@ class _AddListingReviewSheetState extends State<AddListingReviewSheet> {
   Future<void> _pickPhotos() async {
     final remaining = 5 - _photos.length;
     if (remaining <= 0) return;
-    final selected = await _picker.pickMultiImage(imageQuality: 85);
+    final selected = await _picker.pickMultiImage(
+      maxWidth: 1920,
+      maxHeight: 1920,
+      imageQuality: 82,
+    );
     if (!mounted || selected.isEmpty) return;
     setState(() {
       _photos.addAll(selected.take(remaining).map((photo) => photo.path));
@@ -54,7 +60,16 @@ class _AddListingReviewSheetState extends State<AddListingReviewSheet> {
   }
 
   Future<void> _submit() async {
-    if (_rating == 0 || _contentController.text.trim().length < 5) return;
+    if (widget.isSubmitting) return;
+    if (_rating == 0 || _contentController.text.trim().length < 5) {
+      setState(() {
+        _validationError = _rating == 0
+            ? 'Choisissez une note globale.'
+            : 'Votre commentaire doit contenir au moins 5 caractères.';
+      });
+      return;
+    }
+    setState(() => _validationError = null);
     final success = await widget.onSubmit(
       rating: _rating,
       content: _contentController.text.trim(),
@@ -120,25 +135,39 @@ class _AddListingReviewSheetState extends State<AddListingReviewSheet> {
             onChanged: (value) => setState(() => _rating = value),
           ),
           const SizedBox(height: 12),
-          ..._ratingFields.entries.map(
-            (entry) => Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      entry.value,
-                      style: const TextStyle(fontSize: 12),
-                    ),
-                  ),
-                  _StarSelector(
-                    compact: true,
-                    value: _ratings[entry.key] ?? 0,
-                    onChanged: (value) =>
-                        setState(() => _ratings[entry.key] = value),
-                  ),
-                ],
+          Theme(
+            data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+            child: ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              childrenPadding: EdgeInsets.zero,
+              title: const Text(
+                'Évaluer les différents aspects (facultatif)',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
               ),
+              initiallyExpanded: _showOptionalRatings,
+              onExpansionChanged: (expanded) =>
+                  setState(() => _showOptionalRatings = expanded),
+              children: _ratingFields.entries.map(
+                (entry) => Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          entry.value,
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                      ),
+                      _StarSelector(
+                        compact: true,
+                        value: _ratings[entry.key] ?? 0,
+                        onChanged: (value) =>
+                            setState(() => _ratings[entry.key] = value),
+                      ),
+                    ],
+                  ),
+                ),
+              ).toList(),
             ),
           ),
           const SizedBox(height: 8),
@@ -203,6 +232,10 @@ class _AddListingReviewSheetState extends State<AddListingReviewSheet> {
                 ),
               ),
             ),
+          ],
+          if (_validationError != null) ...[
+            const SizedBox(height: 10),
+            Text(_validationError!, style: const TextStyle(color: AppColors.error)),
           ],
           if (widget.error != null) ...[
             const SizedBox(height: 10),
