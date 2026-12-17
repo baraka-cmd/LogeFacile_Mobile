@@ -14,6 +14,9 @@ import '../../../search/presentation/widgets/search_history.dart';
 import '../../../search/presentation/widgets/search_suggestions.dart';
 import '../../../search/presentation/widgets/search_bar.dart' as search_ui;
 import '../../../../routes/app_routes.dart';
+import '../../../../shared/widgets/navigation/logefacile_drawer.dart';
+import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
+import '../../../../shared/widgets/navigation/logefacile_app_bar.dart';
 import '../../domain/entities/listing.dart';
 import '../../data/listing_api.dart';
 import '../providers/public_listing_provider.dart';
@@ -502,32 +505,42 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
       // Isolated widget tests and guest-only shells use guest history.
     }
 
+    final isLogeFacileTenant = context.watch<AuthProvider>().isTenant;
     return Scaffold(
       backgroundColor: AppColors.surfaceAlt,
-      appBar: AppBar(
-        backgroundColor: AppColors.surfaceAlt,
-        elevation: 0,
-        title: Text(
-          widget.sectionTitle ?? 'Explorer les logements',
-          style: const TextStyle(
-            fontFamily: 'Poppins',
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Mes favoris',
-            onPressed: () =>
-                Navigator.pushNamed(context, AppRoutes.listingFavorites),
-            icon: const Icon(
-              Icons.favorite_outline,
-              color: AppColors.textPrimary,
+      drawer: isLogeFacileTenant ? const LogeFacileDrawer() : null,
+      bottomNavigationBar: isLogeFacileTenant
+          ? const LogeFacileBottomNavigation()
+          : null,
+      appBar: isLogeFacileTenant
+          ? LogeFacileAppBar(
+              title: widget.sectionTitle ?? 'Explorer les logements',
+              actions: [
+                IconButton(
+                  tooltip: 'Mes favoris',
+                  onPressed: () => Navigator.pushNamed(
+                    context,
+                    AppRoutes.listingFavorites,
+                  ),
+                  icon: const Icon(Icons.favorite_outline),
+                ),
+              ],
+            )
+          : AppBar(
+              backgroundColor: AppColors.surfaceAlt,
+              elevation: 0,
+              title: Text(widget.sectionTitle ?? 'Explorer les logements'),
+              actions: [
+                IconButton(
+                  tooltip: 'Mes favoris',
+                  onPressed: () => Navigator.pushNamed(
+                    context,
+                    AppRoutes.listingFavorites,
+                  ),
+                  icon: const Icon(Icons.favorite_outline),
+                ),
+              ],
             ),
-          ),
-        ],
-      ),
       body: Consumer<PublicListingProvider>(
         builder: (context, provider, _) {
           if (provider.loading && provider.listings.isEmpty) {
