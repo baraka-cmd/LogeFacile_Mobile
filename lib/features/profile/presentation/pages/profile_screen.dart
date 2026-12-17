@@ -356,6 +356,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 subtitle: 'Gérer vos logements',
                 iconColor: AppColors.primary,
                 iconBackgroundColor: AppColors.primary.withValues(alpha: 0.1),
+                badge: summary == null ? null : '${summary.listingsTotal}',
                 onTap: () {
                   Navigator.of(context).pushNamed(AppRoutes.myListings);
                 },
