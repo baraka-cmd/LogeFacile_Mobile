@@ -24,21 +24,21 @@ class ListingCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       margin: EdgeInsets.zero,
-      color: AppColors.card,
+      color: Theme.of(context).colorScheme.surface,
       clipBehavior: Clip.antiAlias,
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: AppColors.borderColor),
+        side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: InkWell(
         onTap: onTap,
-        child: compact ? _buildCompactCard() : _buildListCard(),
+        child: compact ? _buildCompactCard(context) : _buildListCard(context),
       ),
     );
   }
 
-  Widget _buildListCard() {
+  Widget _buildListCard(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Row(
@@ -69,7 +69,7 @@ class ListingCard extends StatelessWidget {
                       ? '${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency} / mois'
                       : 'Loyer à compléter',
                   style: AppTextStyles.body.copyWith(
-                    color: AppColors.primary,
+                    color: Theme.of(context).colorScheme.onPrimaryContainer,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -99,7 +99,7 @@ class ListingCard extends StatelessWidget {
     );
   }
 
-  Widget _buildCompactCard() {
+  Widget _buildCompactCard(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -119,7 +119,7 @@ class ListingCard extends StatelessWidget {
                   right: 7,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: Theme.of(context).colorScheme.surface,
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
@@ -152,11 +152,11 @@ class ListingCard extends StatelessWidget {
                   listing.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: Theme.of(context).colorScheme.onSurface,
                     height: 1.3,
                   ),
                 ),
@@ -165,10 +165,10 @@ class ListingCard extends StatelessWidget {
                   '${listing.propertyTypeLabel} · ${listing.neighborhood}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 11,
-                    color: AppColors.textSecondary,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -178,20 +178,20 @@ class ListingCard extends StatelessWidget {
                       : 'Loyer à compléter',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.primary,
+                    color: AppColors.primaryDark,
                   ),
                 ),
                 const Spacer(),
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.bed_outlined,
                       size: 13,
-                      color: AppColors.textSecondary,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                     const SizedBox(width: 3),
                     Expanded(
@@ -199,15 +199,15 @@ class ListingCard extends StatelessWidget {
                         '${listing.bedrooms == null ? 'Chambres à compléter' : '${listing.bedrooms} chambre${listing.bedrooms == 1 ? '' : 's'}'}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: 'Poppins',
                           fontSize: 10,
-                          color: AppColors.textSecondary,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ),
                     if (listing.favoritesCount > 0) ...[
-                      const Icon(
+                      Icon(
                         Icons.favorite,
                         size: 12,
                         color: AppColors.error,
@@ -215,10 +215,10 @@ class ListingCard extends StatelessWidget {
                       const SizedBox(width: 3),
                       Text(
                         '${listing.favoritesCount}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: 'Poppins',
                           fontSize: 10,
-                          color: AppColors.textSecondary,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -252,20 +252,20 @@ class _ListingImage extends StatelessWidget {
         width: width,
         height: height,
         child: photoUrl == null
-            ? _placeholder()
+            ? _placeholder(context)
             : Image.network(
                 photoUrl!,
                 fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => _placeholder(),
+                errorBuilder: (_, _, _) => _placeholder(context),
               ),
       ),
     );
   }
 
-  Widget _placeholder() {
-    return const ColoredBox(
-      color: AppColors.surface,
-      child: Icon(Icons.home_work_outlined, color: AppColors.primary, size: 38),
+  Widget _placeholder(BuildContext context) {
+    return ColoredBox(
+      color: Theme.of(context).colorScheme.surfaceContainerHigh,
+      child: Icon(Icons.home_work_outlined, color: AppColors.primaryDark, size: 38),
     );
   }
 }

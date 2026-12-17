@@ -94,10 +94,10 @@ class _AdminSearchBarState extends State<AdminSearchBar> {
       width: widget.width,
       height: widget.height,
       decoration: BoxDecoration(
-        color: AppColors.surfaceAlt,
+        color: Theme.of(context).colorScheme.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: AppColors.borderColor,
+          color: Theme.of(context).colorScheme.outlineVariant,
         ),
       ),
       child: Row(
@@ -105,12 +105,12 @@ class _AdminSearchBarState extends State<AdminSearchBar> {
           // ============================================
           // ICÔNE DE RECHERCHE
           // ============================================
-          const Padding(
-            padding: EdgeInsets.only(left: 12),
+          Padding(
+            padding: const EdgeInsets.only(left: 12),
             child: Icon(
               Icons.search,
               size: 18,
-              color: AppColors.textTertiary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
 
@@ -124,17 +124,17 @@ class _AdminSearchBarState extends State<AdminSearchBar> {
               controller: _controller,
               focusNode: _focusNode,
               onChanged: _onTextChanged,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 13,
-                color: AppColors.textPrimary,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
               decoration: InputDecoration(
                 hintText: widget.placeholder,
-                hintStyle: const TextStyle(
+                hintStyle: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 13,
-                  color: AppColors.textLight,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
                 border: InputBorder.none,
                 isDense: true,
@@ -147,14 +147,14 @@ class _AdminSearchBarState extends State<AdminSearchBar> {
           // INDICATEUR DE CHARGEMENT OU BOUTON EFFACER
           // ============================================
           if (widget.isLoading)
-            const Padding(
-              padding: EdgeInsets.only(right: 12),
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
               child: SizedBox(
                 width: 16,
                 height: 16,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: AppColors.primary,
+                  color: Theme.of(context).colorScheme.primary,
                 ),
               ),
             )
@@ -163,10 +163,10 @@ class _AdminSearchBarState extends State<AdminSearchBar> {
               padding: const EdgeInsets.only(right: 4),
               child: IconButton(
                 onPressed: _clearSearch,
-                icon: const Icon(
+                icon: Icon(
                   Icons.close,
                   size: 16,
-                  color: AppColors.textTertiary,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
                 tooltip: 'Effacer',
                 splashRadius: 16,

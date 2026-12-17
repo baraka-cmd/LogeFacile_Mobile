@@ -115,22 +115,22 @@ class _AddListingReviewSheetState extends State<AddListingReviewSheet> {
             ),
           ),
           const SizedBox(height: 18),
-          const Text(
+          Text(
             'Donner un avis sur ce logement',
             style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 19,
               fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: 4),
-          const Text(
+          Text(
             'Votre visite est vérifiée. Décrivez uniquement ce que vous avez constaté.',
             style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 12,
-              color: AppColors.textSecondary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: 18),

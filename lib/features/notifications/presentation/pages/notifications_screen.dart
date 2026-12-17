@@ -67,13 +67,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     return Scaffold(
       backgroundColor: AppColors.cream,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0,
         leading: IconButton(
           onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_ios,
-            color: AppColors.textPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
             size: 20,
           ),
         ),
@@ -83,11 +83,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               provider.isEmpty
                   ? 'Notifications'
                   : 'Notifications (${provider.unreadCount})',
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             );
           },
@@ -100,9 +100,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               }
               return IconButton(
                 onPressed: () => provider.markAllAsRead(),
-                icon: const Icon(
+                icon: Icon(
                   Icons.done_all,
-                  color: AppColors.primary,
+                  color: AppColors.primaryDark,
                   size: 22,
                 ),
                 tooltip: 'Tout marquer comme lu',
@@ -114,7 +114,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               if (provider.isEmpty) return const SizedBox.shrink();
               return IconButton(
                 onPressed: () => _showClearDialog(provider),
-                icon: const Icon(
+                icon: Icon(
                   Icons.delete_outline,
                   color: AppColors.error,
                   size: 22,
@@ -154,7 +154,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               Expanded(
                 child: RefreshIndicator(
                   onRefresh: _loadNotifications,
-                  color: AppColors.primary,
+                  color: AppColors.primaryDark,
                   child: filteredNotifications.isEmpty
                       ? const EmptyNotifications()
                       : ListView.builder(
@@ -244,6 +244,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     required VoidCallback onTap,
     Color color = AppColors.primary,
   }) {
+    final scheme = Theme.of(context).colorScheme;
+    final selectedForeground = color == scheme.error
+        ? scheme.onError
+        : color == scheme.primary
+            ? scheme.onPrimary
+            : Colors.white;
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -251,10 +257,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         curve: Curves.easeInOut,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: isSelected ? color : Colors.white,
+          color: isSelected ? color : scheme.surfaceContainerLow,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? color : AppColors.borderColor,
+            color: isSelected ? color : scheme.outlineVariant,
             width: 1.5,
           ),
           boxShadow: isSelected
@@ -270,7 +276,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 fontFamily: 'Poppins',
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                color: isSelected ? Colors.white : AppColors.textPrimary,
+                color: isSelected ? selectedForeground : scheme.onSurface,
               ),
             ),
             if (count > 0) ...[
@@ -279,8 +285,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? Colors.white.withValues(alpha: 0.3)
-                      : AppColors.surface,
+                      ? selectedForeground.withValues(alpha: 0.16)
+                      : scheme.surfaceContainerHigh,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
@@ -289,7 +295,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     fontFamily: 'Poppins',
                     fontSize: 9,
                     fontWeight: FontWeight.bold,
-                    color: isSelected ? Colors.white : AppColors.textSecondary,
+                    color: isSelected ? selectedForeground : scheme.onSurfaceVariant,
                   ),
                 ),
               ),
@@ -334,11 +340,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: const Text(
+        content: Text(
           'Notification supprimée',
           style: TextStyle(fontFamily: 'Poppins', fontSize: 13),
         ),
-        backgroundColor: AppColors.textPrimary,
+        backgroundColor: Theme.of(context).colorScheme.inverseSurface,
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.all(20),
         duration: const Duration(seconds: 3),
@@ -365,35 +371,35 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          backgroundColor: Colors.white,
+          backgroundColor: Theme.of(context).colorScheme.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
-          title: const Text(
+          title: Text(
             'Tout effacer ?',
             style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
-          content: const Text(
+          content: Text(
             'Toutes les notifications seront supprimées.',
             style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 14,
-              color: AppColors.textSecondary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text(
+              child: Text(
                 'Annuler',
                 style: TextStyle(
                   fontFamily: 'Poppins',
-                  color: AppColors.textSecondary,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
@@ -409,7 +415,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
-              child: const Text(
+              child: Text(
                 'Effacer',
                 style: TextStyle(
                   fontFamily: 'Poppins',

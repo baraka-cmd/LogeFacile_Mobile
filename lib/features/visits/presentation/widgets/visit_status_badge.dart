@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_colors.dart';
+import '../../../../core/theme/app_theme_extensions.dart';
 import '../../domain/entities/visit.dart';
 
 class VisitStatusBadge extends StatelessWidget {
@@ -10,7 +10,15 @@ class VisitStatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = _colorFor(visit.status);
+    final colors = context.semanticColors;
+    final color = switch (visit.status) {
+      'pending' || 'awaiting_tenant_confirmation' => colors.warning,
+      'reschedule_pending' => colors.info,
+      'confirmed' => colors.success,
+      'rejected' || 'cancelled' => colors.danger,
+      'completed' => colors.success,
+      _ => Theme.of(context).colorScheme.onSurfaceVariant,
+    };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
@@ -32,12 +40,4 @@ class VisitStatusBadge extends StatelessWidget {
     );
   }
 
-  Color _colorFor(String status) => switch (status) {
-    'pending' || 'awaiting_tenant_confirmation' => AppColors.warning,
-    'reschedule_pending' => AppColors.info,
-    'confirmed' => AppColors.success,
-    'rejected' || 'cancelled' => AppColors.error,
-    'completed' => AppColors.primary,
-    _ => AppColors.textSecondary,
-  };
 }

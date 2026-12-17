@@ -56,13 +56,13 @@ class _OwnerReviewsScreenState extends State<OwnerReviewsScreen> {
             roleItems: {UserRole.owner: RoleNavigationItems.ownerItems},
           )
         : null,
-    backgroundColor: AppColors.background,
+    backgroundColor: Theme.of(context).colorScheme.surface,
     appBar: AppBar(
       title: Text(
         widget.listingId == null ? 'Avis de mes logements' : 'Avis du logement',
       ),
-      backgroundColor: AppColors.background,
-      foregroundColor: AppColors.textPrimary,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      foregroundColor: Theme.of(context).colorScheme.onSurface,
       elevation: 0,
       leading: widget.listingId == null
           ? null
@@ -311,8 +311,8 @@ class _ListingReviewTile extends StatelessWidget {
     margin: const EdgeInsets.only(bottom: 10),
     child: ListTile(
       onTap: onTap,
-      leading: const CircleAvatar(
-        backgroundColor: AppColors.surface,
+      leading: CircleAvatar(
+        backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
         child: Icon(Icons.home_work_outlined, color: AppColors.primary),
       ),
       title: Text(
@@ -391,7 +391,7 @@ class _OwnerReviewCard extends StatelessWidget {
             '${review.listingTitle} · ${review.listingNeighborhood ?? ''}',
             style: const TextStyle(
               fontWeight: FontWeight.w600,
-              color: AppColors.primary,
+              color: AppColors.primaryDark,
             ),
           ),
         ),

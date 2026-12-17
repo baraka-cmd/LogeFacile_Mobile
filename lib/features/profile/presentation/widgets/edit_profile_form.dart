@@ -6,7 +6,6 @@
 // ============================================
 
 import 'package:flutter/material.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../auth/presentation/widgets/auth_textfield.dart';
 
@@ -49,13 +48,13 @@ class _EditProfileFormState extends State<EditProfileForm> {
         // ============================================
         // SECTION : INFORMATIONS PERSONNELLES
         // ============================================
-        const Text(
+        Text(
           'INFORMATIONS PERSONNELLES',
           style: TextStyle(
             fontFamily: 'Poppins',
             fontSize: 12,
             fontWeight: FontWeight.bold,
-            color: AppColors.textSecondary,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
             letterSpacing: 1.5,
           ),
         ),
@@ -131,8 +130,8 @@ class _EditProfileFormState extends State<EditProfileForm> {
           contentPadding: EdgeInsets.zero,
           value: widget.contactPhoneVisible,
           onChanged: widget.onContactPhoneVisibleChanged,
-          title: const Text('Afficher ce numéro aux locataires'),
-          subtitle: const Text(
+          title: Text('Afficher ce numéro aux locataires'),
+          subtitle: Text(
             'Votre numéro privé reste masqué dans les réponses publiques.',
           ),
         ),
@@ -142,13 +141,13 @@ class _EditProfileFormState extends State<EditProfileForm> {
         // ============================================
         // SECTION : ADRESSE
         // ============================================
-        const Text(
+        Text(
           'ADRESSE',
           style: TextStyle(
             fontFamily: 'Poppins',
             fontSize: 12,
             fontWeight: FontWeight.bold,
-            color: AppColors.textSecondary,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
             letterSpacing: 1.5,
           ),
         ),

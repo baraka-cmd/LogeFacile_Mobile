@@ -257,7 +257,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
     return await showDialog<bool>(
           context: context,
           builder: (dialogContext) => AlertDialog(
-            title: const Text('Confirmer la modification du loyer'),
+            title: Text('Confirmer la modification du loyer'),
             content: Text(
               'Loyer actuel : ${_originalRent!.toStringAsFixed(2)} $_originalCurrency / mois\n'
               'Nouveau loyer : ${nextRent.toStringAsFixed(2)} $_currency / mois\n\n'
@@ -266,11 +266,11 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(dialogContext, false),
-                child: const Text('Revoir'),
+                child: Text('Revoir'),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(dialogContext, true),
-                child: const Text('Confirmer le loyer'),
+                child: Text('Confirmer le loyer'),
               ),
             ],
           ),
@@ -379,7 +379,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
         foregroundColor: Theme.of(context).colorScheme.onSurface,
         leading: IconButton(
           onPressed: busy ? null : _back,
-          icon: const Icon(Icons.arrow_back),
+          icon: Icon(Icons.arrow_back),
         ),
         title: Text(
           widget.listing == null ? 'Ajouter un logement' : 'Modifier l’annonce',
@@ -429,7 +429,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                                 _stepDescription,
                                 style: Theme.of(context).textTheme.bodyMedium
                                     ?.copyWith(
-                                      color: AppColors.textSecondary,
+                                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                                       height: 1.5,
                                     ),
                               ),
@@ -451,7 +451,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                             ),
                             child: Text(
                               provider.error!,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.errorDark,
                                 height: 1.4,
                               ),
@@ -510,8 +510,8 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                 ),
                 child: Text(
                   '${_step + 1}',
-                  style: const TextStyle(
-                    color: AppColors.primaryDark,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onPrimaryContainer,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -522,9 +522,9 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                   _steps[_step],
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Poppins',
-                    color: AppColors.textPrimary,
+                    color: Theme.of(context).colorScheme.onSurface,
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
@@ -532,9 +532,9 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
               ),
               Text(
                 'Étape ${_step + 1}/${_steps.length}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
-                  color: AppColors.textSecondary,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -546,8 +546,8 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
             child: LinearProgressIndicator(
               value: (_step + 1) / _steps.length,
               minHeight: 6,
-              backgroundColor: AppColors.surface,
-              color: AppColors.primary,
+              backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+              color: Theme.of(context).colorScheme.onPrimaryContainer,
             ),
           ),
           const SizedBox(height: 11),
@@ -696,7 +696,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
           color: Theme.of(context).colorScheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(14),
         ),
-        child: const Text(
+        child: Text(
           'Si vous ne connaissez pas encore le nombre de chambres, enregistrez le logement comme brouillon. La valeur manquante restera distincte de zéro.',
         ),
       ),
@@ -753,7 +753,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
           color: Theme.of(context).colorScheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(14),
         ),
-        child: const Text(
+        child: Text(
           'La caution, l’avance, la négociabilité et les conditions particulières ne sont pas encore des champs persistés par l’API. Pour éviter de perdre vos informations, ces options ne sont pas proposées dans ce formulaire.',
         ),
       ),
@@ -770,8 +770,8 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
             Expanded(
               child: OutlinedButton.icon(
                 onPressed: _pickGalleryPhotos,
-                icon: const Icon(Icons.photo_library_outlined),
-                label: const Text('Choisir une photo'),
+                icon: Icon(Icons.photo_library_outlined),
+                label: Text('Choisir une photo'),
               ),
             ),
             const SizedBox(width: 10),
@@ -781,9 +781,9 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
               child: IconButton(
                 tooltip: 'Prendre une photo',
                 onPressed: _takePhoto,
-                icon: const Icon(
+                icon: Icon(
                   Icons.camera_alt_outlined,
-                  color: AppColors.primaryDark,
+                  color: Theme.of(context).colorScheme.onPrimaryContainer,
                 ),
               ),
             ),
@@ -792,14 +792,14 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
         const SizedBox(height: 16),
         Row(
           children: [
-            const Expanded(
+            Expanded(
               child: Text(
                 'Galerie du logement',
                 style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
             ),
@@ -807,16 +807,16 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
                 color: totalPhotos > 0
-                    ? AppColors.primarySoft
-                    : AppColors.surface,
+                    ? Theme.of(context).colorScheme.primaryContainer
+                    : Theme.of(context).colorScheme.surfaceContainerHigh,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
                 totalPhotos > 0 ? 'Photo principale prête' : 'Photo obligatoire',
                 style: TextStyle(
                   color: totalPhotos > 0
-                      ? AppColors.primaryDark
-                      : AppColors.textSecondary,
+                      ? Theme.of(context).colorScheme.onPrimaryContainer
+                      : Theme.of(context).colorScheme.onSurfaceVariant,
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                 ),
@@ -845,16 +845,16 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 18),
             decoration: BoxDecoration(
-              color: AppColors.surfaceAlt,
+              color: Theme.of(context).colorScheme.surfaceContainerLow,
               borderRadius: BorderRadius.circular(18),
               border: Border.all(color: AppColors.borderColor),
             ),
-            child: const Column(
+            child: Column(
               children: [
                 Icon(
                   Icons.add_photo_alternate_outlined,
                   size: 38,
-                  color: AppColors.primary,
+                  color: Theme.of(context).colorScheme.onPrimaryContainer,
                 ),
                 SizedBox(height: 10),
                 Text(
@@ -862,7 +862,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 SizedBox(height: 5),
@@ -872,7 +872,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                   style: TextStyle(
                     fontSize: 12,
                     height: 1.4,
-                    color: AppColors.textSecondary,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -987,9 +987,9 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
         ),
         const SizedBox(height: 16),
         if (widget.listing?.isPublished == true)
-          const Text('Les modifications seront appliquées à l’annonce publiée.')
+          Text('Les modifications seront appliquées à l’annonce publiée.')
         else
-          const Text(
+          Text(
             'Enregistrer comme brouillon ne rend pas le logement visible aux locataires.',
           ),
         if (_photoError != null) ...[
@@ -1058,7 +1058,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                     ),
                   ),
                 ),
-                TextButton(onPressed: onEdit, child: const Text('Modifier')),
+                TextButton(onPressed: onEdit, child: Text('Modifier')),
               ],
             ),
             ...children,
@@ -1129,7 +1129,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                               width: 18,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Text('Publier'),
+                          : Text('Publier'),
                     ),
                   ),
                 ],
@@ -1139,13 +1139,13 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                   if (_step > 0)
                     TextButton(
                       onPressed: busy ? null : _back,
-                      child: const Text('Retour'),
+                      child: Text('Retour'),
                     ),
                   const Spacer(),
                   IconButton(
                     tooltip: 'Enregistrer le brouillon',
                     onPressed: busy ? null : _saveDraft,
-                    icon: const Icon(Icons.save_outlined),
+                    icon: Icon(Icons.save_outlined),
                   ),
                   const SizedBox(width: 4),
                   FilledButton(
@@ -1156,7 +1156,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                             width: 18,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Text('Continuer'),
+                        : Text('Continuer'),
                   ),
                 ],
               ),
@@ -1195,7 +1195,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.4),
+          borderSide: BorderSide(color: Theme.of(context).colorScheme.onPrimaryContainer, width: 1.4),
         ),
         alignLabelWithHint: maxLines > 1,
       ),
@@ -1235,7 +1235,7 @@ class _PhotoTile extends StatelessWidget {
             ),
             child: Text(
               isCover ? 'Couverture' : 'Photo',
-              style: const TextStyle(
+              style: TextStyle(
                 color: Colors.white,
                 fontSize: 10,
                 fontWeight: FontWeight.w600,
@@ -1249,7 +1249,7 @@ class _PhotoTile extends StatelessWidget {
           child: IconButton.filledTonal(
             tooltip: 'Supprimer la photo',
             onPressed: onRemove,
-            icon: const Icon(Icons.close, size: 18),
+            icon: Icon(Icons.close, size: 18),
           ),
         ),
         if (onMakeCover != null)
@@ -1259,7 +1259,7 @@ class _PhotoTile extends StatelessWidget {
             child: IconButton.filledTonal(
               tooltip: 'Définir comme couverture',
               onPressed: onMakeCover,
-              icon: const Icon(Icons.star_outline, size: 18),
+              icon: Icon(Icons.star_outline, size: 18),
             ),
           ),
       ],

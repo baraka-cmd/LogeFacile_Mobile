@@ -81,8 +81,11 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [AppColors.primary, AppColors.successDark],
+                    gradient: LinearGradient(
+                      colors: [
+                        Theme.of(context).colorScheme.primaryContainer,
+                        Theme.of(context).colorScheme.surfaceContainerHigh,
+                      ],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
@@ -101,12 +104,12 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                         width: 48,
                         height: 48,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.16),
+                          color: Theme.of(context).colorScheme.primary,
                           borderRadius: BorderRadius.circular(14),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.home_work_outlined,
-                          color: Colors.white,
+                          color: Theme.of(context).colorScheme.onPrimary,
                           size: 26,
                         ),
                       ),
@@ -120,7 +123,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                               style: Theme.of(context).textTheme.titleLarge
                                   ?.copyWith(
                                     fontWeight: FontWeight.w800,
-                                    color: Colors.white,
+                                    color: Theme.of(context).colorScheme.onPrimaryContainer,
                                     height: 1.2,
                                   ),
                             ),
@@ -129,7 +132,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                               'Gérez vos logements, visites et avis.',
                               style: Theme.of(context).textTheme.bodySmall
                                   ?.copyWith(
-                                    color: Colors.white.withValues(alpha: 0.88),
+                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                                     height: 1.35,
                                   ),
                             ),
@@ -165,7 +168,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                       label: 'Visites à venir',
                       value: dashboard.statistics.upcomingVisits,
                       icon: Icons.event_available_outlined,
-                      color: AppColors.primary,
+                      color: Theme.of(context).colorScheme.onPrimaryContainer,
                     ),
                     _StatCard(
                       label: 'Note moyenne',
@@ -577,6 +580,14 @@ class _StatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final accentColor = color == AppColors.success
+        ? (isDark ? const Color(0xFF75D5A7) : AppColors.success)
+        : color == AppColors.warning
+            ? (isDark ? const Color(0xFFFFD477) : AppColors.warning)
+            : color == AppColors.primary
+                ? colors.onPrimaryContainer
+                : color;
     final displayValue = value is double
         ? value.toStringAsFixed(value == 0 ? 0 : 1)
         : value.toString();
@@ -603,10 +614,10 @@ class _StatCard extends StatelessWidget {
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.10),
+              color: accentColor.withValues(alpha: 0.10),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(icon, color: color, size: 20),
+            child: Icon(icon, color: accentColor, size: 20),
           ),
           const SizedBox(height: 8),
           Text(
@@ -782,7 +793,7 @@ class _OwnerVisitTile extends StatelessWidget {
             color: AppColors.primary.withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: const Icon(Icons.event_outlined, color: AppColors.primary),
+          child: Icon(Icons.event_outlined, color: Theme.of(context).colorScheme.onPrimaryContainer),
         ),
         title: Text(
           visit.listingTitle,
@@ -995,10 +1006,10 @@ class _DashboardSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Shimmer.fromColors(
-      baseColor: isDark ? const Color(0xFF1D2621) : const Color(0xFFE5E7EB),
+      baseColor: isDark ? const Color(0xFF1E1E1E) : const Color(0xFFEDEDED),
       highlightColor: isDark
-          ? const Color(0xFF35423A)
-          : const Color(0xFFF9FAFB),
+          ? const Color(0xFF292929)
+          : const Color(0xFFF7F7F7),
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: List.generate(
@@ -1007,7 +1018,7 @@ class _DashboardSkeleton extends StatelessWidget {
             height: 72,
             margin: const EdgeInsets.only(bottom: 12),
             decoration: BoxDecoration(
-              color: Theme.of(context).cardTheme.color ?? Colors.white,
+              color: Theme.of(context).cardTheme.color ?? Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(12),
             ),
           ),

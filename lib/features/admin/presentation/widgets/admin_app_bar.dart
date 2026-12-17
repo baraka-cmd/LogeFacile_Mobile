@@ -100,9 +100,9 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
       height: toolbarHeight,
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: AppColors.background,
-        border: const Border(
-          bottom: BorderSide(color: AppColors.borderColor, width: 0.7),
+        color: Theme.of(context).colorScheme.surface,
+        border: Border(
+          bottom: BorderSide(color: Theme.of(context).colorScheme.outlineVariant, width: 0.7),
         ),
       ),
       child: Row(
@@ -113,8 +113,8 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
           IconButton(
             onPressed: onMenuTap ?? () => Scaffold.of(context).openDrawer(),
             style: IconButton.styleFrom(
-              backgroundColor: AppColors.surface,
-              foregroundColor: AppColors.textPrimary,
+              backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+              foregroundColor: Theme.of(context).colorScheme.onSurface,
               fixedSize: const Size(42, 42),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
@@ -136,11 +136,11 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -149,11 +149,11 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
                   const SizedBox(height: 1),
                   Text(
                     subtitle!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 11,
                       fontWeight: FontWeight.w400,
-                      color: AppColors.textSecondary,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -171,14 +171,14 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
           // ============================================
           // NOTIFICATIONS
           // ============================================
-          _buildNotificationButton(),
+          _buildNotificationButton(context),
 
           const SizedBox(width: 8),
 
           // ============================================
           // AVATAR ADMIN
           // ============================================
-          _buildAdminProfile(),
+          _buildAdminProfile(context),
         ],
       ),
     );
@@ -188,15 +188,15 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
   // BOUTON NOTIFICATIONS
   // ============================================
 
-  Widget _buildNotificationButton() {
+  Widget _buildNotificationButton(BuildContext context) {
     return Stack(
       children: [
         IconButton(
           onPressed: onNotificationsTap,
-          icon: const Icon(
+          icon: Icon(
             Icons.notifications_outlined,
             size: 22,
-            color: AppColors.textPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
           tooltip: 'Notifications',
         ),
@@ -209,13 +209,13 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
               decoration: BoxDecoration(
                 color: AppColors.error,
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.background, width: 2),
+                border: Border.all(color: Theme.of(context).colorScheme.surface, width: 2),
               ),
               constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
               child: Text(
                 notificationCount > 99 ? '99+' : '$notificationCount',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 9,
                   fontWeight: FontWeight.w600,
@@ -232,7 +232,7 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
   // PROFIL ADMIN
   // ============================================
 
-  Widget _buildAdminProfile() {
+  Widget _buildAdminProfile(BuildContext context) {
     return InkWell(
       onTap: onProfileTap,
       borderRadius: BorderRadius.circular(20),
@@ -240,7 +240,7 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
         width: 36,
         height: 36,
         decoration: BoxDecoration(
-          color: AppColors.primarySoft,
+          color: Theme.of(context).colorScheme.primaryContainer,
           shape: BoxShape.circle,
         ),
         child: Center(
@@ -252,25 +252,25 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
                     height: 34,
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) {
-                      return _buildInitials();
+                      return _buildInitials(context);
                     },
                   ),
                 )
-              : _buildInitials(),
+              : _buildInitials(context),
         ),
       ),
     );
   }
 
   /// Construit les initiales pour l'avatar.
-  Widget _buildInitials() {
+  Widget _buildInitials(BuildContext context) {
     return Text(
       _getInitials(adminName),
-      style: const TextStyle(
+      style: TextStyle(
         fontFamily: 'Poppins',
         fontSize: 14,
         fontWeight: FontWeight.w600,
-        color: AppColors.primary,
+        color: Theme.of(context).colorScheme.onPrimaryContainer,
       ),
     );
   }
