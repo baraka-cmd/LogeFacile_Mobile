@@ -326,7 +326,7 @@ class AdminSidebar extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             decoration: BoxDecoration(
-              color: const AppColors.adminSidebarActive.withOpacity(0.5),
+              color: AppColors.adminSidebarActive.withValues(alpha: 0.5),
               borderRadius: BorderRadius.circular(8),
             ),
             child: const Row(
