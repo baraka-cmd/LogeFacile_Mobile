@@ -37,6 +37,18 @@ class NotificationSettingsScreen extends StatelessWidget {
               Card(
                 child: Column(
                   children: [
+                    _NotificationSwitch(
+                      title: 'Informations et annonces de LogeFacile',
+                      subtitle: 'Recevoir les annonces générales et informations de la plateforme.',
+                      value: preferences.platformAnnouncements,
+                      enabled: enabled,
+                      onChanged: (value) => _save(
+                        context,
+                        provider.setNotificationPreference('platform_announcements', value),
+                      ),
+                    ),
+                    if (isOwner)
+                      const Divider(height: 1),
                     if (isOwner)
                       _NotificationSwitch(
                         title: 'Nouvelles demandes de visite',
