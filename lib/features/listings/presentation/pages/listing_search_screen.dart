@@ -677,16 +677,20 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                         size: 17,
                       ),
                       const SizedBox(width: 7),
-                      Text(
-                        '${provider.total} logement${provider.total == 1 ? '' : 's'} trouvé${provider.total == 1 ? '' : 's'}',
-                        style: const TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textSecondary,
+                      Expanded(
+                        child: Text(
+                          '${provider.total} logement${provider.total == 1 ? '' : 's'} trouvé${provider.total == 1 ? '' : 's'}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       ),
-                      const Spacer(),
+                      const SizedBox(width: AppSpacing.sm),
                       DropdownButtonHideUnderline(
                         child: DropdownButton<String>(
                           value: _selectedSort,
