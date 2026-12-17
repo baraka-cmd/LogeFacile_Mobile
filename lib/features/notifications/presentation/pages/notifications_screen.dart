@@ -8,6 +8,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../../shared/widgets/navigation/logefacile_drawer.dart';
+import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
 import '../providers/notification_provider.dart';
 import '../widgets/notification_card.dart';
 import '../widgets/empty_notifications.dart';
@@ -64,19 +67,27 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final auth = context.watch<AuthProvider>();
+    final showGlobalNavigation = auth.isOwner || auth.isTenant;
     return Scaffold(
-      backgroundColor: AppColors.cream,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      drawer: showGlobalNavigation ? const LogeFacileDrawer() : null,
+      bottomNavigationBar: showGlobalNavigation ? const LogeFacileBottomNavigation() : null,
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0,
-        leading: IconButton(
-          onPressed: () => Navigator.of(context).pop(),
-          icon: Icon(
-            Icons.arrow_back_ios,
-            color: Theme.of(context).colorScheme.onSurface,
-            size: 20,
-          ),
-        ),
+        leading: showGlobalNavigation
+            ? Builder(
+                builder: (drawerContext) => IconButton(
+                  tooltip: 'Ouvrir le menu',
+                  onPressed: () => Scaffold.of(drawerContext).openDrawer(),
+                  icon: const Icon(Icons.menu_rounded),
+                ),
+              )
+            : IconButton(
+                onPressed: () => Navigator.of(context).maybePop(),
+                icon: Icon(Icons.arrow_back_ios, color: Theme.of(context).colorScheme.onSurface, size: 20),
+              ),
         title: Consumer<NotificationProvider>(
           builder: (context, provider, child) {
             return Text(
