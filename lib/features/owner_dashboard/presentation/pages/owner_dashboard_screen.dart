@@ -425,10 +425,18 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                           onTap: () {
                             final route = switch (alert.action) {
                               'owner_reviews' => AppRoutes.ownerReviews,
-                              'owner_listings_attention' => AppRoutes.myListings,
+                              'owner_profile' || 'owner_email_verification' =>
+                                AppRoutes.profile,
+                              'owner_listings_attention' || 'owner_listings_drafts' =>
+                                AppRoutes.myListings,
                               _ => AppRoutes.ownerVisits,
                             };
-                            Navigator.pushNamed(context, route);
+                            final arguments = switch (alert.action) {
+                              'owner_listings_attention' => {'initialFilter': 'flagged'},
+                              'owner_listings_drafts' => {'initialFilter': 'draft'},
+                              _ => null,
+                            };
+                            Navigator.pushNamed(context, route, arguments: arguments);
                           },
                           child: Container(
                             padding: const EdgeInsets.all(14),
