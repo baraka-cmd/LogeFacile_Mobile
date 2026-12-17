@@ -62,16 +62,17 @@ class LogeFacileAppBar extends StatelessWidget implements PreferredSizeWidget {
               ),
             )
           : null,
-      title: Text(
-        title,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: theme.textTheme.titleMedium?.copyWith(
-          fontFamily: 'Poppins',
-          fontWeight: FontWeight.w700,
-          color: theme.colorScheme.onSurface,
-        ),
-      ),
+      title: titleWidget ??
+          Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontFamily: 'Poppins',
+              fontWeight: FontWeight.w700,
+              color: theme.colorScheme.onSurface,
+            ),
+          ),
       actions: [
         if (showNotifications)
           IconButton(
