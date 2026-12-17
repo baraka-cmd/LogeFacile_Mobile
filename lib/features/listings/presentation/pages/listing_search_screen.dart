@@ -41,6 +41,8 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   final _scrollController = ScrollController();
   Timer? _searchDebounce;
   String? _selectedPropertyType;
+  late String _sort;
+  bool _isGridView = true;
   bool _searchSubmitted = false;
   String? _ignoreNextSearchChange;
 
@@ -48,11 +50,12 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   void initState() {
     super.initState();
     _selectedPropertyType = widget.initialPropertyType;
+    _sort = widget.initialSort;
     _scrollController.addListener(_onScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<PublicListingProvider>().search(
         propertyType: _selectedPropertyType,
-        sort: widget.initialSort,
+        sort: _sort,
       );
     });
   }
@@ -85,7 +88,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
       maxRent: double.tryParse(_maxRent.text.trim()),
       bedrooms: int.tryParse(_bedrooms.text.trim()),
       propertyType: _selectedPropertyType,
-      sort: widget.initialSort,
+      sort: _sort,
     );
   }
 
@@ -147,11 +150,12 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
     _bedrooms.clear();
     setState(() {
       _selectedPropertyType = null;
+      _sort = widget.initialSort;
       _searchSubmitted = false;
     });
     if (_scrollController.hasClients) _scrollController.jumpTo(0);
     await context.read<PublicListingProvider>().search(
-      sort: widget.initialSort,
+      sort: _sort,
     );
     if (mounted) Navigator.of(context).pop();
   }
@@ -381,6 +385,36 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                   ],
                 ),
               ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.xs,
+                  AppSpacing.lg,
+                  AppSpacing.xs,
+                ),
+                child: Row(
+                  children: [
+                    TextButton.icon(
+                      onPressed: _openSort,
+                      icon: const Icon(Icons.sort, size: 18),
+                      label: Text(_sortLabel),
+                    ),
+                    const Spacer(),
+                    IconButton(
+                      tooltip: _isGridView ? 'Vue liste' : 'Vue grille',
+                      onPressed: () => setState(() => _isGridView = !_isGridView),
+                      icon: Icon(
+                        _isGridView ? Icons.view_list_outlined : Icons.grid_view,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (provider.hasActiveFilters)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                  child: _buildActiveFilterChips(),
+                ),
               if (widget.sectionTitle != null)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(
@@ -458,62 +492,182 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                     ? AppEmptyState(
                         title: 'Aucun logement trouvé',
                         message: provider.hasActiveFilters
-                            ? 'Aucun logement ne correspond à ces critères. Modifiez le quartier ou augmentez votre budget.'
+                            ? 'Aucun logement ne correspond à ces critères. Modifiez votre recherche ou votre budget.'
                             : 'Aucun logement disponible pour le moment. Réessayez plus tard.',
                         actionLabel: provider.hasActiveFilters
                             ? 'Réinitialiser les filtres'
                             : null,
-                        onAction: provider.hasActiveFilters
-                            ? _resetFilters
-                            : null,
+                        onAction: provider.hasActiveFilters ? _resetFilters : null,
                       )
                     : RefreshIndicator(
                         onRefresh: provider.refresh,
-                        child: GridView.builder(
-                          controller: _scrollController,
-                          padding: const EdgeInsets.fromLTRB(
-                            AppSpacing.lg,
-                            AppSpacing.sm,
-                            AppSpacing.lg,
-                            AppSpacing.xl,
-                          ),
-                          gridDelegate:
-                              const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
-                                mainAxisSpacing: 12,
-                                crossAxisSpacing: 12,
-                                childAspectRatio: 0.64,
+                        child: _isGridView
+                            ? GridView.builder(
+                                controller: _scrollController,
+                                padding: const EdgeInsets.fromLTRB(
+                                  AppSpacing.lg,
+                                  AppSpacing.sm,
+                                  AppSpacing.lg,
+                                  AppSpacing.xl,
+                                ),
+                                gridDelegate:
+                                    const SliverGridDelegateWithFixedCrossAxisCount(
+                                      crossAxisCount: 2,
+                                      mainAxisSpacing: 12,
+                                      crossAxisSpacing: 12,
+                                      childAspectRatio: 0.64,
+                                    ),
+                                itemCount: provider.listings.length +
+                                    (provider.loadingMore ? 1 : 0),
+                                itemBuilder: (context, index) {
+                                  if (index == provider.listings.length) {
+                                    return const Center(
+                                      child: CircularProgressIndicator(),
+                                    );
+                                  }
+                                  final listing = provider.listings[index];
+                                  return ListingCard(
+                                    listing: listing,
+                                    compact: true,
+                                    trailing: ListingFavoriteButton(
+                                      listingId: listing.id,
+                                    ),
+                                    onTap: () => _openListing(listing.id),
+                                  );
+                                },
+                              )
+                            : ListView.builder(
+                                controller: _scrollController,
+                                padding: const EdgeInsets.fromLTRB(
+                                  AppSpacing.lg,
+                                  AppSpacing.sm,
+                                  AppSpacing.lg,
+                                  AppSpacing.xl,
+                                ),
+                                itemCount: provider.listings.length +
+                                    (provider.loadingMore ? 1 : 0),
+                                itemBuilder: (context, index) {
+                                  if (index == provider.listings.length) {
+                                    return const Padding(
+                                      padding: EdgeInsets.all(20),
+                                      child: Center(
+                                        child: CircularProgressIndicator(),
+                                      ),
+                                    );
+                                  }
+                                  final listing = provider.listings[index];
+                                  return Padding(
+                                    padding: const EdgeInsets.only(bottom: 10),
+                                    child: ListingCard(
+                                      listing: listing,
+                                      compact: false,
+                                      trailing: ListingFavoriteButton(
+                                        listingId: listing.id,
+                                      ),
+                                      onTap: () => _openListing(listing.id),
+                                    ),
+                                  );
+                                },
                               ),
-                          itemCount:
-                              provider.listings.length +
-                              (provider.loadingMore ? 1 : 0),
-                          itemBuilder: (context, index) {
-                            if (index == provider.listings.length) {
-                              return const Center(
-                                child: CircularProgressIndicator(),
-                              );
-                            }
-                            final listing = provider.listings[index];
-                            return ListingCard(
-                              listing: listing,
-                              compact: true,
-                              trailing: ListingFavoriteButton(
-                                listingId: listing.id,
-                              ),
-                              onTap: () => Navigator.pushNamed(
-                                context,
-                                AppRoutes.listingDetail,
-                                arguments: {'listingId': listing.id},
-                              ),
-                            );
-                          },
-                        ),
                       ),
               ),
+),
             ],
           );
         },
       ),
+    );
+  }
+
+  String get _sortLabel => switch (_sort) {
+    'rent_asc' => 'Loyer croissant',
+    'rent_desc' => 'Loyer décroissant',
+    'popular' => 'Populaires',
+    _ => 'Plus récents',
+  };
+
+  Future<void> _openSort() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final option in const [
+              ('recent', 'Plus récents'),
+              ('rent_asc', 'Loyer le moins cher'),
+              ('rent_desc', 'Loyer le plus élevé'),
+              ('popular', 'Populaires'),
+            ])
+              ListTile(
+                title: Text(option.$2),
+                trailing: _sort == option.$1
+                    ? const Icon(Icons.check, color: AppColors.primary)
+                    : null,
+                onTap: () {
+                  Navigator.of(sheetContext).pop();
+                  if (_sort == option.$1) return;
+                  setState(() => _sort = option.$1);
+                  _search();
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildActiveFilterChips() {
+    final chips = <Widget>[];
+    final query = _neighborhood.text.trim();
+    if (query.isNotEmpty) {
+      chips.add(_activeChip(query, () {
+        _neighborhood.clear();
+        _searchSubmitted = false;
+        _search();
+      }));
+    }
+    if (_minRent.text.trim().isNotEmpty) {
+      chips.add(_activeChip('Min. ${_minRent.text} USD', () {
+        _minRent.clear();
+        _search();
+      }));
+    }
+    if (_maxRent.text.trim().isNotEmpty) {
+      chips.add(_activeChip('Max. ${_maxRent.text} USD', () {
+        _maxRent.clear();
+        _search();
+      }));
+    }
+    if (_bedrooms.text.trim().isNotEmpty) {
+      chips.add(_activeChip('${_bedrooms.text} chambres', () {
+        _bedrooms.clear();
+        _search();
+      }));
+    }
+    if (_selectedPropertyType != null) {
+      chips.add(_activeChip(
+        Listing.propertyTypeName(_selectedPropertyType!),
+        () {
+          setState(() => _selectedPropertyType = null);
+          _search();
+        },
+      ));
+    }
+    return Wrap(spacing: 6, runSpacing: 4, children: chips);
+  }
+
+  Widget _activeChip(String label, VoidCallback onDeleted) => InputChip(
+    label: Text(label, style: const TextStyle(fontSize: 11)),
+    onDeleted: onDeleted,
+    visualDensity: VisualDensity.compact,
+  );
+
+  void _openListing(int listingId) {
+    Navigator.pushNamed(
+      context,
+      AppRoutes.listingDetail,
+      arguments: {'listingId': listingId},
     );
   }
 
