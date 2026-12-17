@@ -72,7 +72,8 @@ void main() {
     await tester.tap(find.text('Appliquer'));
     await tester.pumpAndSettle();
 
-    expect(api.lastNeighborhood, 'Himbi');
+    expect(api.lastQuery, 'Himbi');
+    expect(api.lastNeighborhood, isNull);
     expect(api.lastMaxRent, 200);
     expect(api.lastBedrooms, 3);
 
@@ -81,6 +82,7 @@ void main() {
     await tester.tap(find.text('Réinitialiser'));
     await tester.pumpAndSettle();
 
+    expect(api.lastQuery, isNull);
     expect(api.lastNeighborhood, isNull);
     expect(api.lastMaxRent, isNull);
     expect(api.lastBedrooms, isNull);
@@ -149,6 +151,7 @@ class _FakeListingApi extends ListingApi {
 
   final bool empty;
   final bool throwError;
+  String? lastQuery;
   String? lastNeighborhood;
   double? lastMaxRent;
   int? lastBedrooms;
@@ -172,6 +175,7 @@ class _FakeListingApi extends ListingApi {
     String? propertyType,
     String sort = 'recent',
   }) async {
+    lastQuery = query;
     lastNeighborhood = neighborhood;
     lastMaxRent = maxRent;
     lastBedrooms = bedrooms;
