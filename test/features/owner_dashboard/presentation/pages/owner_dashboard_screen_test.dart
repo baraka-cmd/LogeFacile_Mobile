@@ -51,6 +51,7 @@ void main() {
 
         await tester.tap(find.byTooltip('Ouvrir le menu'));
         await tester.pumpAndSettle();
+        expect(find.text('Espace propriétaire'), findsOneWidget);
         final drawerScroll = find.descendant(
           of: find.byKey(const ValueKey('logefacile-drawer-list')),
           matching: find.byType(Scrollable),
