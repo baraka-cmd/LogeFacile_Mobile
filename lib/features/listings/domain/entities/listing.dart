@@ -20,6 +20,9 @@ class Listing {
   final List<String> photoUrls;
   final int favoritesCount;
   final int visitsCount;
+  final int visitRequestsCount;
+  final int confirmedVisitsCount;
+  final int completedVisitsCount;
   final String? ownerName;
   final String? ownerPhone;
   final DateTime? createdAt;
@@ -45,6 +48,9 @@ class Listing {
     this.photoUrls = const [],
     this.favoritesCount = 0,
     this.visitsCount = 0,
+    this.visitRequestsCount = 0,
+    this.confirmedVisitsCount = 0,
+    this.completedVisitsCount = 0,
     this.ownerName,
     this.ownerPhone,
     this.createdAt,
@@ -91,13 +97,13 @@ class Listing {
     return Listing(
       id: (json['id'] as num).toInt(),
       ownerId: (json['owner_id'] as num?)?.toInt(),
-      title: json['title'] as String,
+      title: json['title']?.toString() ?? '',
       propertyType: json['property_type'] as String? ?? 'apartment',
-      neighborhood: json['neighborhood'] as String,
-      monthlyRent: (json['monthly_rent'] as num).toDouble(),
+      neighborhood: json['neighborhood']?.toString() ?? '',
+      monthlyRent: (json['monthly_rent'] as num?)?.toDouble() ?? 0,
       currency: json['currency'] as String? ?? 'USD',
       bedrooms: (json['bedrooms'] as num).toInt(),
-      description: json['description'] as String? ?? '',
+      description: json['description']?.toString() ?? '',
       status: json['status'] as String? ?? 'draft',
       availabilityStatus: json['availability_status'] as String? ?? 'available',
       moderationStatus: json['moderation_status'] as String? ?? 'normal',
@@ -107,7 +113,16 @@ class Listing {
       photos: photos,
       photoUrls: photoUrls,
       favoritesCount: (json['favorites_count'] as num?)?.toInt() ?? 0,
-      visitsCount: (json['visits_count'] as num?)?.toInt() ?? 0,
+      visitsCount: (json['visit_requests_count'] as num?)?.toInt() ??
+          (json['visits_count'] as num?)?.toInt() ??
+          0,
+      visitRequestsCount: (json['visit_requests_count'] as num?)?.toInt() ??
+          (json['visits_count'] as num?)?.toInt() ??
+          0,
+      confirmedVisitsCount:
+          (json['confirmed_visits_count'] as num?)?.toInt() ?? 0,
+      completedVisitsCount:
+          (json['completed_visits_count'] as num?)?.toInt() ?? 0,
       ownerName: owner is Map<String, dynamic> ? owner['nom'] as String? : null,
       ownerPhone: owner is Map<String, dynamic>
           ? owner['telephone'] as String?
