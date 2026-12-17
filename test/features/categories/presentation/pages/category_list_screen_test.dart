@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:logefacile/features/auth/presentation/providers/auth_provider.dart';
 import 'package:logefacile/features/categories/presentation/pages/category_list_screen.dart';
+import 'package:logefacile/routes/app_routes.dart';
 import 'package:logefacile/features/listings/data/listing_api.dart';
 import 'package:logefacile/features/listings/presentation/providers/public_listing_provider.dart';
 import 'package:provider/provider.dart';
@@ -20,7 +21,14 @@ void main() {
           ),
           ChangeNotifierProvider<PublicListingProvider>.value(value: provider),
         ],
-        child: const MaterialApp(home: CategoryListScreen()),
+        child: MaterialApp(
+          home: const CategoryListScreen(),
+          routes: {
+            AppRoutes.listingList: (_) => const Scaffold(
+              body: Center(child: Text('Catalogue national')),
+            ),
+          },
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -30,6 +38,10 @@ void main() {
     expect(find.text('Appartement'), findsWidgets);
     expect(find.text('Villa'), findsWidgets);
     expect(find.text('Électronique'), findsNothing);
+
+    await tester.tap(find.byType(TextField));
+    await tester.pumpAndSettle();
+    expect(find.text('Catalogue national'), findsOneWidget);
   });
 }
 
