@@ -146,48 +146,17 @@ enum UserRole {
   }
 
   /// Couleur principale du rôle
-  Color get color {
-    switch (this) {
-      case UserRole.admin:
-        return AppColors.error;
-      case UserRole.adminStaff:
-        return AppColors.info;
-      case UserRole.seller:
-        return AppColors.warning;
-      case UserRole.owner:
-        return AppColors.primary;
-      case UserRole.tenant:
-        return AppColors.primary;
-      case UserRole.deliveryDriver:
-        return AppColors.primary;
-      case UserRole.client:
-        return AppColors.primary;
-      case UserRole.guest:
-        return AppColors.textSecondary;
-    }
-  }
+  /// Couleur neutre commune aux badges de rôle.
+  /// La distinction entre rôles repose sur le libellé et l'icône, pas sur
+  /// des couleurs concurrentes ou sur le rouge réservé aux erreurs.
+  Color get color => this == UserRole.guest
+      ? AppColors.textSecondary
+      : AppColors.black;
 
-  /// Couleur de fond du badge
-  Color get backgroundColor {
-    switch (this) {
-      case UserRole.admin:
-        return AppColors.error.withValues(alpha: 0.1);
-      case UserRole.adminStaff:
-        return AppColors.info.withValues(alpha: 0.1);
-      case UserRole.seller:
-        return AppColors.warning.withValues(alpha: 0.1);
-      case UserRole.owner:
-        return AppColors.primary.withValues(alpha: 0.1);
-      case UserRole.tenant:
-        return AppColors.primary.withValues(alpha: 0.1);
-      case UserRole.deliveryDriver:
-        return AppColors.primary.withValues(alpha: 0.1);
-      case UserRole.client:
-        return AppColors.primary.withValues(alpha: 0.1);
-      case UserRole.guest:
-        return AppColors.textSecondary.withValues(alpha: 0.1);
-    }
-  }
+  /// Fond tonal commun des badges de rôle.
+  Color get backgroundColor => this == UserRole.guest
+      ? AppColors.surfaceMuted
+      : AppColors.accentSoft;
 
   /// Niveau hiérarchique
   int get level {
