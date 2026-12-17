@@ -1,3 +1,5 @@
+import 'package:logefacile/core/constants/app_color_values.dart';
+
 // ============================================
 // ENTITÉ TICKET MESSAGE (DOMAINE) - VERSION PREMIUM
 // ============================================
@@ -73,13 +75,13 @@ class TicketMessage {
   int get senderColorHex {
     switch (senderType) {
       case 'user':
-        return 0xFF087F5B; // Emerald
+        return AppColorValues.textSecondary; // Emerald
       case 'admin':
-        return 0xFF3B82F6; // Bleu
+        return AppColorValues.textSecondary; // Bleu
       case 'system':
-        return 0xFF68756F; // Gris
+        return AppColorValues.textMuted; // Gris
       default:
-        return 0xFF68756F;
+        return AppColorValues.textMuted;
     }
   }
 

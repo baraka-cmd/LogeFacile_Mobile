@@ -10,6 +10,7 @@
 // ============================================
 
 import 'package:flutter/material.dart';
+import 'package:logefacile/core/constants/app_colors.dart';
 import 'package:provider/provider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
@@ -152,7 +153,7 @@ class _AdminReviewsScreenState extends State<AdminReviewsScreen> {
           _buildStatTile(
             label: 'Avec photos',
             value: '${provider.withPhotosCount}',
-            color: const Color(0xFF8B5CF6),
+            color: AppColors.textSecondary,
           ),
           _buildStatTile(
             label: 'Moyenne',
@@ -532,7 +533,7 @@ class _AdminReviewsScreenState extends State<AdminReviewsScreen> {
                 if (withPhotos > 0)
                   _buildMiniBadge(
                     '$withPhotos photos',
-                    const Color(0xFF8B5CF6),
+                    AppColors.textSecondary,
                     Icons.photo_camera_outlined,
                   ),
               ],
@@ -1190,6 +1191,7 @@ class _AdminReviewsScreenState extends State<AdminReviewsScreen> {
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
+                        foregroundColor: AppColors.black,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 16,
                           vertical: 10,
@@ -1203,7 +1205,7 @@ class _AdminReviewsScreenState extends State<AdminReviewsScreen> {
                         style: TextStyle(
                           fontFamily: 'Poppins',
                           fontSize: 12,
-                          color: Colors.white,
+                          color: AppColors.black,
                         ),
                       ),
                     ),

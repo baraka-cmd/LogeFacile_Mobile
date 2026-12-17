@@ -1,3 +1,5 @@
+import 'package:logefacile/core/constants/app_color_values.dart';
+
 // ============================================
 // ENTITÉ SUPPORT TICKET (DOMAINE) - VERSION PREMIUM
 // ============================================
@@ -119,17 +121,17 @@ class SupportTicket {
   int get statusColorHex {
     switch (status) {
       case 'open':
-        return 0xFF087F5B; // Emerald
+        return AppColorValues.textSecondary; // Emerald
       case 'pending':
-        return 0xFFF4B942; // Gold
+        return AppColorValues.accent; // Gold
       case 'resolved':
-        return 0xFF3B82F6; // Bleu
+        return AppColorValues.textSecondary; // Bleu
       case 'closed':
-        return 0xFF68756F; // Gris
+        return AppColorValues.textMuted; // Gris
       case 'reopened':
-        return 0xFFFF6B6B; // Coral
+        return AppColorValues.textSecondary; // État métier neutre
       default:
-        return 0xFF68756F;
+        return AppColorValues.textMuted;
     }
   }
 
@@ -137,15 +139,15 @@ class SupportTicket {
   int get priorityColorHex {
     switch (priority) {
       case 'low':
-        return 0xFF68756F; // Gris
+        return AppColorValues.textMuted; // Gris
       case 'medium':
-        return 0xFF3B82F6; // Bleu
+        return AppColorValues.textSecondary; // Bleu
       case 'high':
-        return 0xFFF4B942; // Gold
+        return AppColorValues.accent; // Gold
       case 'urgent':
-        return 0xFFFF6B6B; // Coral
+        return AppColorValues.danger; // Coral
       default:
-        return 0xFF68756F;
+        return AppColorValues.textMuted;
     }
   }
 

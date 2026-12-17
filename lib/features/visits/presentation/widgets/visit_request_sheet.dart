@@ -209,7 +209,7 @@ class _VisitRequestSheetState extends State<VisitRequestSheet> {
                             height: 18,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Colors.white,
+                              color: AppColors.black,
                             ),
                           )
                         : const Icon(Icons.send_outlined),

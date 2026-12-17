@@ -1,3 +1,5 @@
+import 'package:logefacile/core/constants/app_color_values.dart';
+
 // Entité StockMovement (Domaine)
 // Représente un mouvement de stock (entrée, sortie, ajustement)
 
@@ -91,18 +93,18 @@ class StockMovement {
       case 'purchase':
       case 'return':
       case 'release':
-        return 0xFF27AE60;
+        return AppColorValues.textSecondary;
       case 'out':
       case 'sale':
-        return 0xFFE74C3C;
+        return AppColorValues.danger;
       case 'adjustment':
-        return 0xFFF39C12;
+        return AppColorValues.accent;
       case 'transfer':
-        return 0xFF3498DB;
+        return AppColorValues.textSecondary;
       case 'reservation':
-        return 0xFF9C27B0;
+        return AppColorValues.textMuted;
       default:
-        return 0xFF7F8C8D;
+        return AppColorValues.textMuted;
     }
   }
 

@@ -983,13 +983,13 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
         label = 'Échoué';
         break;
       case 'refunded':
-        bgColor = const Color(0xFFF3E8FF);
-        textColor = const Color(0xFF6B21A8);
+        bgColor = AppColors.surfaceMuted;
+        textColor = AppColors.textSecondary;
         label = 'Remboursé';
         break;
       case 'partially_refunded':
-        bgColor = const Color(0xFFF3E8FF);
-        textColor = const Color(0xFF6B21A8);
+        bgColor = AppColors.surfaceMuted;
+        textColor = AppColors.textSecondary;
         label = 'Partiellement remboursé';
         break;
       default:

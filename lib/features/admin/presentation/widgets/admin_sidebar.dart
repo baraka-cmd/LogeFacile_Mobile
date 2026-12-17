@@ -2,10 +2,10 @@
 // WIDGET : AdminSidebar
 // ============================================
 // Sidebar de navigation du backoffice admin.
-// Design moderne avec couleur primaire bleu profond.
+// Design moderne avec fond noir profond et accent LogeFacile.
 //
 // Structure :
-// - Logo ShopPro en haut
+// - Identité LogeFacile en haut
 // - Menu de navigation avec icônes
 // - Élément actif mis en évidence
 // - Déconnexion en bas
@@ -20,6 +20,7 @@ import 'package:flutter/material.dart';
 
 // Core
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 
 // ============================================
 // MODÈLE D'ÉLÉMENT DE MENU
@@ -45,7 +46,7 @@ class AdminMenuItem {
 /// Sidebar de navigation de l'administration.
 ///
 /// Affiche :
-/// - Le logo ShopPro
+/// - Le logo LogeFacile
 /// - Les liens de navigation
 /// - L'élément actif en surbrillance
 /// - Le bouton de déconnexion
@@ -149,7 +150,7 @@ class AdminSidebar extends StatelessWidget {
     return Container(
       width: width,
       decoration: BoxDecoration(
-        color: AppColors.adminSidebarBackground,
+        color: AppTheme.surfaceOf(context),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.05),
@@ -163,10 +164,10 @@ class AdminSidebar extends StatelessWidget {
           // ============================================
           // LOGO
           // ============================================
-          _buildLogo(),
+          _buildLogo(context),
 
           // Séparateur
-          _buildSeparator(),
+          _buildSeparator(context),
 
           // ============================================
           // MENU DE NAVIGATION
@@ -188,7 +189,7 @@ class AdminSidebar extends StatelessWidget {
           // ============================================
           // DÉCONNEXION
           // ============================================
-          _buildLogoutButton(),
+          _buildLogoutButton(context),
         ],
       ),
     );
@@ -198,8 +199,8 @@ class AdminSidebar extends StatelessWidget {
   // WIDGETS INTERNES
   // ============================================
 
-  /// Construit le logo ShopPro.
-  Widget _buildLogo() {
+  /// Construit le logo LogeFacile.
+  Widget _buildLogo(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
       child: Row(
@@ -209,12 +210,12 @@ class AdminSidebar extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: AppColors.adminAccent,
+              color: AppTheme.textPrimaryOf(context),
               borderRadius: BorderRadius.circular(10),
             ),
             child: const Icon(
-              Icons.shopping_bag_outlined,
-              color: Colors.white,
+              Icons.home_work_outlined,
+              color: AppTheme.textPrimaryOf(context),
               size: 22,
             ),
           ),
@@ -224,12 +225,12 @@ class AdminSidebar extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'ShopPro',
+                'LogeFacile',
                 style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: AppTheme.textPrimaryOf(context),
                 ),
               ),
               Text(
@@ -238,7 +239,7 @@ class AdminSidebar extends StatelessWidget {
                   fontFamily: 'Poppins',
                   fontSize: 11,
                   fontWeight: FontWeight.w400,
-                  color: Color(0xFF94A3B8),
+                  color: AppTheme.textSecondaryOf(context),
                 ),
               ),
             ],
@@ -249,11 +250,11 @@ class AdminSidebar extends StatelessWidget {
   }
 
   /// Construit un séparateur.
-  Widget _buildSeparator() {
+  Widget _buildSeparator(BuildContext context) {
     return Container(
       height: 1,
       margin: const EdgeInsets.symmetric(horizontal: 16),
-      color: const Color(0xFF2D4A6E),
+      color: AppTheme.borderOf(context),
     );
   }
 
@@ -271,7 +272,7 @@ class AdminSidebar extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             decoration: BoxDecoration(
-              color: isActive ? const Color(0xFF2D4A6E) : Colors.transparent,
+              color: isActive ? AppTheme.accentSurfaceOf(context) : Colors.transparent,
               borderRadius: BorderRadius.circular(8),
             ),
             child: Row(
@@ -281,8 +282,8 @@ class AdminSidebar extends StatelessWidget {
                   item.icon,
                   size: 20,
                   color: isActive
-                      ? AppColors.adminAccent
-                      : const Color(0xFF94A3B8),
+                      ? AppTheme.textPrimaryOf(context)
+                      : AppTheme.textSecondaryOf(context),
                 ),
                 const SizedBox(width: 12),
                 // Label
@@ -292,7 +293,7 @@ class AdminSidebar extends StatelessWidget {
                     fontFamily: 'Poppins',
                     fontSize: 14,
                     fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
-                    color: isActive ? Colors.white : const Color(0xFF94A3B8),
+                    color: isActive ? AppTheme.textPrimaryOf(context) : AppTheme.textSecondaryOf(context),
                   ),
                 ),
                 // Indicateur actif
@@ -302,7 +303,7 @@ class AdminSidebar extends StatelessWidget {
                     height: 20,
                     margin: const EdgeInsets.only(left: 8),
                     decoration: BoxDecoration(
-                      color: AppColors.adminAccent,
+                      color: AppColors.accent,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -315,7 +316,7 @@ class AdminSidebar extends StatelessWidget {
   }
 
   /// Construit le bouton de déconnexion.
-  Widget _buildLogoutButton() {
+  Widget _buildLogoutButton(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Material(
@@ -326,7 +327,7 @@ class AdminSidebar extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             decoration: BoxDecoration(
-              color: const Color(0xFF2D4A6E).withOpacity(0.5),
+              color: AppTheme.accentSurfaceOf(context).withValues(alpha: 0.5),
               borderRadius: BorderRadius.circular(8),
             ),
             child: const Row(
@@ -334,7 +335,7 @@ class AdminSidebar extends StatelessWidget {
                 Icon(
                   Icons.logout,
                   size: 20,
-                  color: Color(0xFFF87171),
+                  color: AppColors.danger,
                 ),
                 SizedBox(width: 12),
                 Text(
@@ -343,7 +344,7 @@ class AdminSidebar extends StatelessWidget {
                     fontFamily: 'Poppins',
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
-                    color: Color(0xFFF87171),
+                    color: AppColors.danger,
                   ),
                 ),
               ],

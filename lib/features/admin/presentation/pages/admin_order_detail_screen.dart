@@ -1622,7 +1622,7 @@ class _AdminOrderDetailScreenState extends State<AdminOrderDetailScreen>
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
+                foregroundColor: AppColors.black,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 20,
                   vertical: 12,

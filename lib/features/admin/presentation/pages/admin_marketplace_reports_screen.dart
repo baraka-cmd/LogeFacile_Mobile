@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:logefacile/core/constants/app_colors.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_colors.dart';
@@ -229,11 +230,7 @@ class _AdminMarketplaceReportsScreenState
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.primaryDark, Color(0xFF2563EB)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        gradient: AppColors.heroGradient,
         borderRadius: BorderRadius.circular(20),
         boxShadow: AppColors.elevatedShadow,
       ),
@@ -564,10 +561,10 @@ class _AdminMarketplaceReportsScreenState
             final progress = maxSales > 0 ? sales / maxSales : 0.0;
             final colors = [
               AppColors.primary,
-              const Color(0xFF14B8A6),
+              AppColors.textMuted,
               AppColors.warning,
-              const Color(0xFF8B5CF6),
-              const Color(0xFFF97316),
+              AppColors.textSecondary,
+              AppColors.accentPressed,
             ];
             return Padding(
               padding: EdgeInsets.only(
@@ -761,8 +758,8 @@ class _AdminMarketplaceReportsScreenState
       AppColors.successLight,
       AppColors.infoLight,
       AppColors.warningLight,
-      Color(0xFFEDE9FE),
-      Color(0xFFCCFBF1),
+      AppColors.surfaceMuted,
+      AppColors.accentSoft,
     ];
 
     return _responsiveMetricGrid([

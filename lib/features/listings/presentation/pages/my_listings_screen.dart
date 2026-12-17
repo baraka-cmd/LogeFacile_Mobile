@@ -397,7 +397,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
                     borderSide: const BorderSide(
-                      color: AppColors.primary,
+                      color: AppColors.black,
                       width: 1.4,
                     ),
                   ),
@@ -425,7 +425,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                       ),
                       labelStyle: TextStyle(
                         color: _filter == value
-                            ? Colors.white
+                            ? AppColors.black
                             : AppColors.textSecondary,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -679,7 +679,7 @@ class _OwnerListingCard extends StatelessWidget {
                                   ? '${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency}'
                                   : 'Loyer à compléter',
                               style: theme.textTheme.titleLarge?.copyWith(
-                                color: AppColors.primary,
+                                color: AppColors.black,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
@@ -963,7 +963,7 @@ class _OwnerListingCard extends StatelessWidget {
     child: Center(
       child: Icon(
         Icons.home_work_outlined,
-        color: AppColors.primary.withValues(alpha: .75),
+        color: AppColors.black,
         size: 54,
       ),
     ),
@@ -1040,7 +1040,7 @@ class _Stat extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 18, color: AppColors.primary),
+        Icon(icon, size: 18, color: AppColors.black),
         const SizedBox(width: 7),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,

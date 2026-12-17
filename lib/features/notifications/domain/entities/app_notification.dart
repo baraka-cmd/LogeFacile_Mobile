@@ -1,3 +1,5 @@
+import 'package:logefacile/core/constants/app_color_values.dart';
+
 // ============================================
 // ENTITÉ APP NOTIFICATION (DOMAINE) - PREMIUM
 // ============================================
@@ -139,27 +141,27 @@ class AppNotification {
   int get typeColorHex {
     switch (type) {
       case typeOrder:
-        return 0xFF3B82F6; // Bleu
+        return AppColorValues.textSecondary; // Neutre
       case typePromotion:
-        return 0xFFF4B942; // Gold
+        return AppColorValues.accent; // Accent
       case typePriceAlert:
-        return 0xFFFF6B6B; // Coral
+        return AppColorValues.accent; // Alerte informative
       case typeStockAlert:
-        return 0xFF087F5B; // Emerald
+        return AppColorValues.textSecondary; // Neutre
       case typeDelivery:
-        return 0xFF20C997; // Mint
+        return AppColorValues.textSecondary; // Accent ou neutre
       case typeListingPublished:
       case typeListingRestored:
       case typeFavoriteListingAvailable:
-        return 0xFF087F5B;
+        return AppColorValues.textSecondary;
       case typeListingHidden:
-        return 0xFFEF4444;
+        return AppColorValues.textSecondary;
       case typeFavoriteListingRented:
-        return 0xFFF59E0B; // Mint
+        return AppColorValues.accent; // Accent ou neutre
       case typeSystem:
-        return 0xFF68756F; // Gris
+        return AppColorValues.textMuted; // Gris
       default:
-        return 0xFF68756F;
+        return AppColorValues.textMuted;
     }
   }
 

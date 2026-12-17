@@ -212,7 +212,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
           ),
           body: provider.isLoading && visit == null
               ? const Center(
-                  child: CircularProgressIndicator(color: AppColors.primary),
+                  child: CircularProgressIndicator(color: AppColors.black),
                 )
               : provider.errorMessage != null && visit == null
               ? AppErrorState(
@@ -485,7 +485,7 @@ class _VisitHeaderCard extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(11),
             decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.06),
+              color: AppColors.accentSoft,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
@@ -493,7 +493,7 @@ class _VisitHeaderCard extends StatelessWidget {
                 const Icon(
                   Icons.event_outlined,
                   size: 18,
-                  color: AppColors.primary,
+                  color: AppColors.black,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -567,7 +567,7 @@ class _TimelineEvent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = current ? AppColors.primary : AppColors.textTertiary;
+    final color = current ? AppColors.black : AppColors.textTertiary;
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -581,21 +581,21 @@ class _TimelineEvent extends StatelessWidget {
                   height: 24,
                   decoration: BoxDecoration(
                     color: current
-                        ? AppColors.primary
-                        : AppColors.primary.withValues(alpha: 0.1),
+                        ? AppColors.accent
+                        : AppColors.accentSoft,
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     current ? Icons.check_rounded : Icons.circle,
                     size: current ? 14 : 7,
-                    color: current ? Colors.white : AppColors.primary,
+                    color: AppColors.black,
                   ),
                 ),
                 if (!last)
                   Expanded(
                     child: Container(
                       width: 2,
-                      color: AppColors.primary.withValues(alpha: 0.18),
+                      color: AppColors.borderStrong,
                     ),
                   ),
               ],
@@ -667,7 +667,7 @@ class _ListingCard extends StatelessWidget {
                       color: AppColors.surface,
                       child: Icon(
                         Icons.home_work_outlined,
-                        color: AppColors.primary,
+                        color: AppColors.black,
                       ),
                     )
                   : Image.network(
@@ -677,7 +677,7 @@ class _ListingCard extends StatelessWidget {
                         color: AppColors.surface,
                         child: Icon(
                           Icons.home_work_outlined,
-                          color: AppColors.primary,
+                          color: AppColors.black,
                         ),
                       ),
                     ),
@@ -714,7 +714,7 @@ class _ListingCard extends StatelessWidget {
                       fontFamily: 'Poppins',
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.primary,
+                      color: AppColors.black,
                     ),
                   ),
                 ],
@@ -752,19 +752,19 @@ class _ParticipantCard extends StatelessWidget {
           : IconButton(
               tooltip: 'Appeler',
               onPressed: onCall,
-              icon: const Icon(Icons.call_outlined, color: AppColors.primary),
+              icon: const Icon(Icons.call_outlined, color: AppColors.black),
             ),
       child: Row(
         children: [
           CircleAvatar(
             radius: 21,
-            backgroundColor: AppColors.primary.withValues(alpha: 0.1),
+            backgroundColor: AppColors.accentSoft,
             child: Text(
               name.isEmpty ? '?' : name.trim()[0].toUpperCase(),
               style: const TextStyle(
                 fontFamily: 'Poppins',
                 fontWeight: FontWeight.w700,
-                color: AppColors.primary,
+                color: AppColors.black,
               ),
             ),
           ),
@@ -851,7 +851,7 @@ class _InfoCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, size: 17, color: AppColors.primary),
+              Icon(icon, size: 17, color: AppColors.black),
               const SizedBox(width: 7),
               Expanded(
                 child: Text(

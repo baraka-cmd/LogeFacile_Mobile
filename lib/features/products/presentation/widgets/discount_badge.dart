@@ -91,11 +91,11 @@ class DiscountBadge extends StatelessWidget {
     switch (style) {
       case DiscountBadgeStyle.solid:
         return BoxDecoration(
-          color: AppColors.error,
+          color: AppColors.accent,
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: AppColors.error.withValues(alpha: 0.3),
+              color: AppColors.accent.withValues(alpha: 0.3),
               blurRadius: 4,
               offset: const Offset(0, 2),
             ),
@@ -107,7 +107,7 @@ class DiscountBadge extends StatelessWidget {
           color: Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: AppColors.error,
+            color: AppColors.accent,
             width: 1.5,
           ),
         );
@@ -116,8 +116,8 @@ class DiscountBadge extends StatelessWidget {
         return BoxDecoration(
           gradient: LinearGradient(
             colors: [
-              AppColors.error,
-              AppColors.error.withValues(alpha: 0.7),
+              AppColors.accent,
+              AppColors.accentPressed,
             ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -125,7 +125,7 @@ class DiscountBadge extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: AppColors.error.withValues(alpha: 0.3),
+              color: AppColors.accent.withValues(alpha: 0.3),
               blurRadius: 6,
               offset: const Offset(0, 3),
             ),
@@ -168,9 +168,9 @@ class DiscountBadge extends StatelessWidget {
     switch (style) {
       case DiscountBadgeStyle.solid:
       case DiscountBadgeStyle.gradient:
-        return Colors.white;
+        return AppColors.black;
       case DiscountBadgeStyle.outlined:
-        return AppColors.error;
+        return AppColors.black;
     }
   }
 }

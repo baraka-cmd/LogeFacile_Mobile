@@ -98,14 +98,14 @@ class DynamicSectionItem extends StatelessWidget {
                             fontFamily: 'Poppins',
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.primary,
+                            color: AppColors.black,
                           ),
                         ),
                         SizedBox(width: 3),
                         Icon(
                           Icons.arrow_forward,
                           size: 14,
-                          color: AppColors.primary,
+                          color: AppColors.black,
                         ),
                       ],
                     ),
@@ -285,7 +285,7 @@ class DynamicSectionItem extends StatelessWidget {
                         fontFamily: 'Poppins',
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.primary,
+                        color: AppColors.black,
                       ),
                     ),
                   ],
@@ -307,21 +307,16 @@ class DynamicSectionItem extends StatelessWidget {
       height: 100,
       margin: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            bannerColor ?? AppColors.primary,
-            (bannerColor ?? AppColors.primary).withValues(alpha: 0.6),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        gradient: bannerColor != null
+            ? AppColors.promoGradient
+            : AppColors.heroGradient,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Center(
         child: Icon(
           bannerIcon ?? Icons.local_offer,
           size: 30,
-          color: Colors.white,
+          color: bannerColor != null ? AppColors.black : AppColors.white,
         ),
       ),
     );

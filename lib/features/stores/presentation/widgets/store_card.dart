@@ -142,7 +142,7 @@ class StoreCard extends StatelessWidget {
         if (bannerUrl == null)
           Container(
             decoration: const BoxDecoration(
-              gradient: AppColors.primaryGradient,
+              gradient: AppColors.heroGradient,
             ),
             child: const Icon(
               Icons.storefront_outlined,
@@ -156,7 +156,7 @@ class StoreCard extends StatelessWidget {
             fit: BoxFit.cover,
             errorWidget: (_, __, ___) => Container(
               decoration: const BoxDecoration(
-                gradient: AppColors.primaryGradient,
+                gradient: AppColors.heroGradient,
               ),
               child: const Icon(
                 Icons.storefront_outlined,

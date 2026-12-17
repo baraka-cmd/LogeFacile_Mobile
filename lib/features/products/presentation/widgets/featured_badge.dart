@@ -80,7 +80,7 @@ class FeaturedBadge extends StatelessWidget {
 
       case FeaturedBadgeStyle.soft:
         return BoxDecoration(
-          color: AppColors.warning.withValues(alpha: 0.1),
+          color: AppColors.accentSoft,
           borderRadius: BorderRadius.circular(20),
         );
     }
@@ -93,10 +93,10 @@ class FeaturedBadge extends StatelessWidget {
   Color _buildTextColor() {
     switch (style) {
       case FeaturedBadgeStyle.solid:
-        return Colors.white;
+        return AppColors.black;
       case FeaturedBadgeStyle.outlined:
       case FeaturedBadgeStyle.soft:
-        return AppColors.warning;
+        return AppColors.black;
     }
   }
 }

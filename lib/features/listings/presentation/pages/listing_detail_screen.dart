@@ -291,7 +291,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                     const Icon(
                       Icons.location_on_outlined,
                       size: 17,
-                      color: AppColors.primary,
+                      color: AppColors.black,
                     ),
                     const SizedBox(width: 4),
                     Expanded(
@@ -344,7 +344,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                                 fontFamily: 'Poppins',
                                 fontSize: 22,
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.primary,
+                                color: AppColors.black,
                               ),
                             ),
                             const Text(
@@ -556,7 +556,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 4),
       child: Column(
         children: [
-          Icon(icon, size: 19, color: AppColors.primary),
+          Icon(icon, size: 19, color: AppColors.black),
           const SizedBox(height: 6),
           Text(
             value,
@@ -663,7 +663,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 17, color: AppColors.primary),
+            Icon(icon, size: 17, color: AppColors.black),
             const SizedBox(width: 6),
             Text(
               '$value',
@@ -855,7 +855,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                 label: const Text('Demander une visite'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
+                  foregroundColor: AppColors.black,
                   minimumSize: const Size.fromHeight(50),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),

@@ -179,7 +179,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         width: 70,
                         height: 70,
                         decoration: BoxDecoration(
-                          gradient: AppColors.primaryGradient,
+                          gradient: AppColors.heroGradient,
                           borderRadius: BorderRadius.circular(20),
                           boxShadow: [
                             BoxShadow(
@@ -351,7 +351,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             TextSpan(
                               text: 'CGU',
                               style: const TextStyle(
-                                color: AppColors.primary,
+                                color: AppColors.black,
                                 fontWeight: FontWeight.w600,
                               ),
                               recognizer: null,
@@ -381,7 +381,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   onPressed: _isLoading ? null : _handleRegister,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
+                    foregroundColor: AppColors.black,
                     minimumSize: const Size(double.infinity, 52),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
@@ -397,7 +397,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           width: 22,
                           height: 22,
                           child: CircularProgressIndicator(
-                            color: Colors.white,
+                            color: AppColors.black,
                             strokeWidth: 2.5,
                           ),
                         )
@@ -485,7 +485,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             fontFamily: 'Poppins',
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.primary,
+                            color: AppColors.black,
                           ),
                         ),
                       ),

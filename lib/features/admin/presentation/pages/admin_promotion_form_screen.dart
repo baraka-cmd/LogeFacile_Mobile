@@ -416,7 +416,7 @@ Widget build(BuildContext context) {
                 Icon(
                   type['icon'] as IconData,
                   size: 18,
-                  color: isSelected ? Colors.white : AppColors.textTertiary,
+                  color: isSelected ? AppColors.black : AppColors.textTertiary,
                 ),
                 const SizedBox(width: 8),
                 Text(
@@ -425,7 +425,7 @@ Widget build(BuildContext context) {
                     fontFamily: 'Poppins',
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: isSelected ? Colors.white : AppColors.textTertiary,
+                    color: isSelected ? AppColors.black : AppColors.textTertiary,
                   ),
                 ),
               ],
@@ -815,11 +815,11 @@ Widget build(BuildContext context) {
                   height: 18,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Colors.white,
+                    color: AppColors.black,
                   ),
                 )
               else
-                const Icon(Icons.save_outlined, size: 18, color: Colors.white),
+                const Icon(Icons.save_outlined, size: 18, color: AppColors.black),
               const SizedBox(width: 8),
               Text(
                 _isSaving ? 'Enregistrement...' : 'Enregistrer',
@@ -827,7 +827,7 @@ Widget build(BuildContext context) {
                   fontFamily: 'Poppins',
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white,
+                  color: AppColors.black,
                 ),
               ),
             ],
@@ -857,7 +857,7 @@ Widget build(BuildContext context) {
           data: ThemeData.light().copyWith(
             colorScheme: const ColorScheme.light(
               primary: AppColors.primary,
-              onPrimary: Colors.white,
+              onPrimary: AppColors.black,
               surface: AppColors.surface,
               onSurface: AppColors.textPrimary,
             ),

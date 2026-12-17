@@ -635,7 +635,7 @@ class ClientDashboard extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                gradient: AppColors.primaryGradient,
+                gradient: AppColors.heroGradient,
                 borderRadius: BorderRadius.circular(20),
                 boxShadow: AppColors.mediumShadow,
               ),
@@ -795,7 +795,7 @@ class GuestDashboard extends StatelessWidget {
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
+                foregroundColor: AppColors.black,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 30,
                   vertical: 14,

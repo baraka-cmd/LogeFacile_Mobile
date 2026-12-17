@@ -1,3 +1,5 @@
+import 'package:logefacile/core/constants/app_color_values.dart';
+
 // ============================================
 // ENTITÉ PAYMENT (DOMAINE) - VERSION PREMIUM
 // ============================================
@@ -109,24 +111,24 @@ class Payment {
   int get statusColorHex {
     switch (status) {
       case 'pending':
-        return 0xFFF4B942; // Gold
+        return AppColorValues.accent; // Gold
       case 'processing':
-        return 0xFF3B82F6; // Bleu
+        return AppColorValues.textSecondary; // Bleu
       case 'success':
       case 'completed':
-        return 0xFF087F5B; // Emerald
+        return AppColorValues.textSecondary; // Emerald
       case 'failed':
-        return 0xFFFF6B6B; // Coral
+        return AppColorValues.danger; // Coral
       case 'cancelled':
-        return 0xFF68756F; // Gris
+        return AppColorValues.textMuted; // Gris
       case 'expired':
-        return 0xFF68756F; // Gris
+        return AppColorValues.textMuted; // Gris
       case 'refund_pending':
-        return 0xFFF4B942; // Gold
+        return AppColorValues.accent; // Gold
       case 'refunded':
-        return 0xFF3B82F6; // Bleu
+        return AppColorValues.textSecondary; // Bleu
       default:
-        return 0xFF68756F;
+        return AppColorValues.textMuted;
     }
   }
 

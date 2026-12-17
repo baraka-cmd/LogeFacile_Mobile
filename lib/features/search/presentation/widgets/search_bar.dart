@@ -210,7 +210,7 @@ class _CustomSearchBarState extends State<CustomSearchBar>
         boxShadow: _isFocused || _isListening
             ? [
                 BoxShadow(
-                  color: (_isListening ? AppColors.error : AppColors.primary)
+                  color: (_isListening ? AppColors.error : AppColors.black)
                       .withValues(alpha: 0.15),
                   blurRadius: 8,
                   offset: const Offset(0, 2),
@@ -272,7 +272,7 @@ class _CustomSearchBarState extends State<CustomSearchBar>
                   fontWeight: FontWeight.w500,
                   color: AppColors.textPrimary,
                 ),
-                cursorColor: AppColors.primary,
+                cursorColor: AppColors.black,
                 decoration: InputDecoration(
                   hintText: _isListening
                       ? 'Parlez maintenant...'

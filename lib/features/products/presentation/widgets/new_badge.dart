@@ -59,11 +59,11 @@ class NewBadge extends StatelessWidget {
     switch (style) {
       case NewBadgeStyle.solid:
         return BoxDecoration(
-          color: AppColors.success,
+          color: AppColors.accent,
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: AppColors.success.withValues(alpha: 0.3),
+              color: AppColors.accent.withValues(alpha: 0.3),
               blurRadius: 4,
               offset: const Offset(0, 2),
             ),
@@ -72,27 +72,27 @@ class NewBadge extends StatelessWidget {
 
       case NewBadgeStyle.outlined:
         return BoxDecoration(
-          color: Colors.white,
+          color: AppColors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: AppColors.success,
+            color: AppColors.accent,
             width: 1.5,
           ),
         );
 
       case NewBadgeStyle.soft:
         return BoxDecoration(
-          color: AppColors.success.withValues(alpha: 0.1),
+          color: AppColors.accentSoft,
           borderRadius: BorderRadius.circular(20),
         );
 
       case NewBadgeStyle.gradient:
         return BoxDecoration(
-          gradient: AppColors.successGradient,
+          gradient: AppColors.primaryGradient,
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: AppColors.success.withValues(alpha: 0.3),
+              color: AppColors.accent.withValues(alpha: 0.3),
               blurRadius: 6,
               offset: const Offset(0, 3),
             ),
@@ -109,10 +109,10 @@ class NewBadge extends StatelessWidget {
     switch (style) {
       case NewBadgeStyle.solid:
       case NewBadgeStyle.gradient:
-        return Colors.white;
+        return AppColors.black;
       case NewBadgeStyle.outlined:
       case NewBadgeStyle.soft:
-        return AppColors.success;
+        return AppColors.black;
     }
   }
 }
@@ -122,8 +122,8 @@ class NewBadge extends StatelessWidget {
 // ============================================
 
 enum NewBadgeStyle {
-  solid,     // Vert plein
-  outlined,  // Blanc avec bordure
-  soft,      // Fond vert clair
-  gradient,  // Dégradé vert → vert clair
+  solid,     // Accent jaune-orangé
+  outlined,  // Blanc avec bordure accent
+  soft,      // Fond accent doux
+  gradient,  // Dégradé accent
 }

@@ -10,6 +10,7 @@
 // ============================================
 
 import 'package:flutter/material.dart';
+import 'package:logefacile/core/constants/app_colors.dart';
 import 'package:provider/provider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
@@ -98,7 +99,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
     return FloatingActionButton.extended(
       onPressed: _navigateToCreate,
       backgroundColor: AppColors.primary,
-      foregroundColor: Colors.white,
+      foregroundColor: AppColors.black,
       elevation: 4,
       icon: const Icon(Icons.person_add_alt_1, size: 20),
       label: const Text(
@@ -287,7 +288,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
         value:
             (provider.roleCounts['admin'] ?? 0) +
             (provider.roleCounts['admin_staff'] ?? 0),
-        color: const Color(0xFF8B5CF6),
+        color: AppColors.textSecondary,
       ),
       (
         label: 'Vendeurs',
@@ -747,7 +748,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       width: 54,
       height: 54,
       decoration: BoxDecoration(
-        gradient: AppColors.primaryGradient,
+        gradient: AppColors.heroGradient,
         shape: BoxShape.circle,
         border: Border.all(color: Colors.white, width: 2),
         boxShadow: AppColors.softShadow,
@@ -772,7 +773,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
           fontFamily: 'Poppins',
           fontSize: 18,
           fontWeight: FontWeight.w600,
-          color: Colors.white,
+          color: AppColors.black,
         ),
       ),
     );
@@ -841,8 +842,8 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       );
       label = roles.map((item) => item.displayName).join(' · ');
       if (role == AdminUserRole.admin || role == AdminUserRole.adminStaff) {
-        color = const Color(0xFF6B21A8);
-        bgColor = const Color(0xFFF3E8FF);
+        color = AppColors.textSecondary;
+        bgColor = AppColors.surfaceMuted;
       } else if (role == AdminUserRole.seller) {
         color = AppColors.warningDark;
         bgColor = AppColors.warningLight;

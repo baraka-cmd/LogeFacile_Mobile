@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:logefacile/core/constants/app_colors.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_colors.dart';
@@ -154,7 +155,7 @@ class _AdminBrandsScreenState extends State<AdminBrandsScreen> {
                             label: 'Note moyenne',
                             value: provider.averageRating.toStringAsFixed(1),
                             icon: Icons.star_outline_rounded,
-                            iconBackgroundColor: const Color(0xFFFFF3D6),
+                            iconBackgroundColor: AppColors.accentSoft,
                             iconColor: AppColors.warning,
                             variationLabel: 'sur 5 étoiles',
                           ),
@@ -180,11 +181,7 @@ class _AdminBrandsScreenState extends State<AdminBrandsScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.primaryDark, Color(0xFF2563EB)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        gradient: AppColors.heroGradient,
         borderRadius: BorderRadius.circular(20),
         boxShadow: AppColors.elevatedShadow,
       ),
@@ -325,9 +322,9 @@ class _AdminBrandsScreenState extends State<AdminBrandsScreen> {
               final maxProducts = rows.first.productsCount;
               final chartColors = [
                 AppColors.primary,
-                const Color(0xFF14B8A6),
+                AppColors.textMuted,
                 AppColors.warning,
-                const Color(0xFF8B5CF6),
+                AppColors.textSecondary,
               ];
 
               return Padding(
@@ -539,7 +536,7 @@ class _AdminBrandsScreenState extends State<AdminBrandsScreen> {
         fontFamily: 'Poppins',
         fontSize: 11,
         fontWeight: FontWeight.w600,
-        color: selected ? Colors.white : AppColors.textSecondary,
+        color: selected ? AppColors.black : AppColors.textSecondary,
       ),
       backgroundColor: AppColors.background,
       selectedColor: AppColors.primary,

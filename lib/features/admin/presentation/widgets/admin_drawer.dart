@@ -21,6 +21,7 @@ import 'package:provider/provider.dart';
 
 // Core
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 
@@ -263,7 +264,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
     );
 
     return Drawer(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppTheme.backgroundOf(context),
       width: MediaQuery.sizeOf(context).width < 360
           ? MediaQuery.sizeOf(context).width * 0.88
           : 300,
@@ -281,7 +282,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
             child: Column(
               children: [
-                _buildSearchField(),
+                _buildSearchField(context),
                 const SizedBox(height: 10),
                 Row(
                   children: [
@@ -301,7 +302,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
                       _searchQuery.isEmpty
                           ? '$itemCount liens'
                           : '$itemCount résultat${itemCount == 1 ? '' : 's'}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 10,
                         fontWeight: FontWeight.w600,
@@ -319,24 +320,24 @@ class _AdminDrawerState extends State<AdminDrawer> {
           // ============================================
           Expanded(
             child: sections.isEmpty
-                ? _buildNoResults()
+                ? _buildNoResults(context)
                 : ListView(
                     keyboardDismissBehavior:
                         ScrollViewKeyboardDismissBehavior.onDrag,
                     padding: const EdgeInsets.only(bottom: 12),
-                    children: sections.map(_buildSection).toList(),
+                    children: sections.map((section) => _buildSection(context, section)).toList(),
                   ),
           ),
 
           // ============================================
           // SÉPARATEUR
           // ============================================
-          Container(height: 1, color: AppColors.borderColor),
+          Container(height: 1, color: AppTheme.borderOf(context)),
 
           // ============================================
           // DÉCONNEXION
           // ============================================
-          _buildLogoutButton(),
+          _buildLogoutButton(context),
         ],
       ),
     );
@@ -404,18 +405,18 @@ class _AdminDrawerState extends State<AdminDrawer> {
         .toList();
   }
 
-  Widget _buildSearchField() {
+  Widget _buildSearchField(BuildContext context) {
     return TextField(
       controller: _searchController,
       onChanged: (value) => setState(() => _searchQuery = value),
-      style: const TextStyle(
+      style: TextStyle(
         fontFamily: 'Poppins',
         fontSize: 12,
-        color: AppColors.textPrimary,
+        color: AppTheme.textPrimaryOf(context),
       ),
       decoration: InputDecoration(
         hintText: 'Rechercher une page',
-        hintStyle: const TextStyle(
+        hintStyle: TextStyle(
           fontFamily: 'Poppins',
           fontSize: 11,
           color: AppColors.textTertiary,
@@ -433,7 +434,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
               ),
         isDense: true,
         filled: true,
-        fillColor: AppColors.surfaceAlt,
+        fillColor: AppTheme.mutedSurfaceOf(context),
         contentPadding: const EdgeInsets.symmetric(vertical: 12),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(13),
@@ -451,7 +452,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
     );
   }
 
-  Widget _buildNoResults() {
+  Widget _buildNoResults(BuildContext context) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -462,7 +463,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
               width: 54,
               height: 54,
               decoration: BoxDecoration(
-                color: AppColors.surfaceAlt,
+                color: AppTheme.mutedSurfaceOf(context),
                 borderRadius: BorderRadius.circular(18),
               ),
               child: const Icon(
@@ -476,11 +477,11 @@ class _AdminDrawerState extends State<AdminDrawer> {
                   ? 'Aucun lien disponible'
                   : 'Aucun résultat pour « $_searchQuery »',
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
-                color: AppColors.textSecondary,
+                color: AppTheme.textSecondaryOf(context),
               ),
             ),
           ],
@@ -497,7 +498,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(19, 20, 19, 18),
-      decoration: const BoxDecoration(gradient: AppColors.sidebarGradient),
+      decoration: BoxDecoration(color: AppTheme.surfaceOf(context)),
       child: Stack(
         children: [
           Positioned(
@@ -508,7 +509,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
               height: 140,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white.withValues(alpha: 0.045),
+                color: AppTheme.accentSurfaceOf(context).withValues(alpha: 0.25),
               ),
             ),
           ),
@@ -520,7 +521,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
               height: 140,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white.withValues(alpha: 0.035),
+                color: AppTheme.accentSurfaceOf(context).withValues(alpha: 0.18),
               ),
             ),
           ),
@@ -533,27 +534,27 @@ class _AdminDrawerState extends State<AdminDrawer> {
                     width: 34,
                     height: 34,
                     decoration: BoxDecoration(
-                      color: AppColors.adminAccent,
+                      color: AppColors.accent,
                       borderRadius: BorderRadius.circular(11),
                     ),
-                    child: const Icon(
-                      Icons.shopping_bag_outlined,
-                      color: Colors.white,
+                    child: Icon(
+                      Icons.home_work_outlined,
+                      color: AppTheme.textPrimaryOf(context),
                       size: 19,
                     ),
                   ),
                   const SizedBox(width: 10),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'ShopPro',
+                          'LogeFacile',
                           style: TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
-                            color: Colors.white,
+                            color: AppTheme.textPrimaryOf(context),
                             height: 1.1,
                           ),
                         ),
@@ -565,7 +566,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
                             fontSize: 8,
                             fontWeight: FontWeight.w600,
                             letterSpacing: 1.1,
-                            color: Color(0xFFB8C6D9),
+                            color: AppTheme.textSecondaryOf(context),
                           ),
                         ),
                       ],
@@ -575,8 +576,8 @@ class _AdminDrawerState extends State<AdminDrawer> {
                     tooltip: 'Fermer le menu',
                     onPressed: () => Navigator.of(context).maybePop(),
                     style: IconButton.styleFrom(
-                      foregroundColor: Colors.white.withValues(alpha: 0.85),
-                      backgroundColor: Colors.white.withValues(alpha: 0.1),
+                      foregroundColor: AppTheme.textSecondaryOf(context),
+                      backgroundColor: AppTheme.mutedSurfaceOf(context),
                       fixedSize: const Size(36, 36),
                     ),
                     icon: const Icon(Icons.close_rounded, size: 19),
@@ -590,10 +591,10 @@ class _AdminDrawerState extends State<AdminDrawer> {
                     width: 46,
                     height: 46,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.13),
+                      color: AppTheme.mutedSurfaceOf(context),
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.45),
+                        color: AppTheme.borderOf(context),
                         width: 1.5,
                       ),
                     ),
@@ -605,9 +606,9 @@ class _AdminDrawerState extends State<AdminDrawer> {
                             widget.adminAvatar!,
                             fit: BoxFit.cover,
                             errorBuilder: (context, error, stackTrace) =>
-                                _buildInitials(),
+                                _buildInitials(context),
                           )
-                        : _buildInitials(),
+                        : _buildInitials(context),
                   ),
                   const SizedBox(width: 11),
                   Expanded(
@@ -616,11 +617,11 @@ class _AdminDrawerState extends State<AdminDrawer> {
                       children: [
                         Text(
                           widget.adminName,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
-                            color: Colors.white,
+                            color: AppTheme.textPrimaryOf(context),
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -628,10 +629,10 @@ class _AdminDrawerState extends State<AdminDrawer> {
                         const SizedBox(height: 3),
                         Text(
                           widget.adminEmail,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 10,
-                            color: Color(0xFFB8C6D9),
+                            color: AppTheme.textSecondaryOf(context),
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -646,17 +647,17 @@ class _AdminDrawerState extends State<AdminDrawer> {
                       vertical: 5,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.12),
+                      color: AppTheme.accentSurfaceOf(context),
                       borderRadius: BorderRadius.circular(9),
                     ),
-                    child: const Text(
+                    child: Text(
                       'ADMIN',
                       style: TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 8,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.5,
-                        color: Colors.white,
+                        color: AppTheme.textPrimaryOf(context),
                       ),
                     ),
                   ),
@@ -670,14 +671,14 @@ class _AdminDrawerState extends State<AdminDrawer> {
   }
 
   /// Construit les initiales pour l'avatar.
-  Widget _buildInitials() {
+  Widget _buildInitials(BuildContext context) {
     return Text(
       _getInitials(widget.adminName),
-      style: const TextStyle(
+      style: TextStyle(
         fontFamily: 'Poppins',
         fontSize: 18,
         fontWeight: FontWeight.bold,
-        color: Colors.white,
+        color: AppTheme.textPrimaryOf(context),
       ),
     );
   }
@@ -699,7 +700,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
   // SECTION DE MENU
   // ============================================
 
-  Widget _buildSection(Map<String, dynamic> section) {
+  Widget _buildSection(BuildContext context, Map<String, dynamic> section) {
     final title = section['title'] as String;
     final items = section['items'] as List<AdminDrawerItem>;
 
@@ -720,7 +721,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
               Expanded(
                 child: Text(
                   title.toUpperCase(),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 9,
                     fontWeight: FontWeight.w700,
@@ -731,7 +732,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
               ),
               Text(
                 '${items.length}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 9,
                   fontWeight: FontWeight.w600,
@@ -742,7 +743,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
           ),
         ),
         // Items
-        ...items.map((item) => _buildMenuItem(item)),
+        ...items.map((item) => _buildMenuItem(context, item)),
       ],
     );
   }
@@ -768,7 +769,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
   // ÉLÉMENT DE MENU
   // ============================================
 
-  Widget _buildMenuItem(AdminDrawerItem item) {
+  Widget _buildMenuItem(BuildContext context, AdminDrawerItem item) {
     final isActive =
         widget.currentRoute == item.route ||
         widget.currentRoute.startsWith('${item.route}/');
@@ -802,14 +803,14 @@ class _AdminDrawerState extends State<AdminDrawer> {
                     height: 36,
                     decoration: BoxDecoration(
                       color: isActive
-                          ? itemColor.withValues(alpha: 0.12)
-                          : AppColors.surfaceAlt,
+                          ? AppTheme.accentSurfaceOf(context)
+                          : AppTheme.mutedSurfaceOf(context),
                       borderRadius: BorderRadius.circular(11),
                     ),
                     child: Icon(
                       item.icon,
                       size: 18,
-                      color: isActive ? itemColor : AppColors.textSecondary,
+                      color: isActive ? AppTheme.textPrimaryOf(context) : AppTheme.textSecondaryOf(context),
                     ),
                   ),
                   const SizedBox(width: 11),
@@ -823,8 +824,8 @@ class _AdminDrawerState extends State<AdminDrawer> {
                             ? FontWeight.w600
                             : FontWeight.w500,
                         color: isActive
-                            ? AppColors.textPrimary
-                            : AppColors.textSecondary,
+                            ? AppTheme.textPrimaryOf(context)
+                            : AppTheme.textSecondaryOf(context),
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -858,7 +859,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
   // BOUTON DÉCONNEXION
   // ============================================
 
-  Widget _buildLogoutButton() {
+  Widget _buildLogoutButton(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
       child: Material(

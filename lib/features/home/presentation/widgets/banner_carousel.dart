@@ -277,7 +277,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
 
   Widget _buildPlaceholder(BannerModel banner) {
     return Container(
-      decoration: BoxDecoration(gradient: AppColors.primaryGradient),
+      decoration: BoxDecoration(gradient: AppColors.heroGradient),
       child: Center(
         child: Icon(
           Icons.shopping_bag_outlined,

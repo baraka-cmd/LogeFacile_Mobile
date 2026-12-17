@@ -1,3 +1,5 @@
+import 'package:logefacile/core/constants/app_color_values.dart';
+
 // ============================================
 // ENTITÉ : SellerProfile
 // ============================================
@@ -22,9 +24,9 @@
 // ============================================
 
 enum SellerKycStatus {
-  pending('pending', 'En attente', 0xFFF59E0B),  // warning
-  verified('verified', 'Vérifié', 0xFF10B981),    // success
-  rejected('rejected', 'Refusé', 0xFFEF4444);     // error
+  pending('pending', 'En attente', AppColorValues.accent),  // warning
+  verified('verified', 'Vérifié', AppColorValues.textSecondary),    // success
+  rejected('rejected', 'Refusé', AppColorValues.danger);     // error
 
   final String code;
   final String displayName;

@@ -696,7 +696,7 @@ class _AdminSellersScreenState extends State<AdminSellersScreen> {
       width: 50,
       height: 50,
       decoration: BoxDecoration(
-        gradient: AppColors.primaryGradient,
+        gradient: AppColors.heroGradient,
         borderRadius: BorderRadius.circular(15),
       ),
       alignment: Alignment.center,
@@ -723,7 +723,7 @@ class _AdminSellersScreenState extends State<AdminSellersScreen> {
         fontFamily: 'Poppins',
         fontSize: 15,
         fontWeight: FontWeight.w700,
-        color: Colors.white,
+        color: AppColors.black,
       ),
     );
   }

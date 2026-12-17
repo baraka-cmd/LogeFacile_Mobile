@@ -256,7 +256,7 @@ class _StoreDetailScreenState extends State<StoreDetailScreen> {
           child: bannerUrl == null
               ? Container(
                   decoration: const BoxDecoration(
-                    gradient: AppColors.primaryGradient,
+                    gradient: AppColors.heroGradient,
                   ),
                   child: const Icon(
                     Icons.storefront_outlined,
@@ -269,7 +269,7 @@ class _StoreDetailScreenState extends State<StoreDetailScreen> {
                   fit: BoxFit.cover,
                   errorWidget: (_, __, ___) => Container(
                     decoration: const BoxDecoration(
-                      gradient: AppColors.primaryGradient,
+                      gradient: AppColors.heroGradient,
                     ),
                     child: const Icon(
                       Icons.storefront_outlined,

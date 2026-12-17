@@ -10,6 +10,7 @@
 // ============================================
 
 import 'package:flutter/material.dart';
+import 'package:logefacile/core/constants/app_colors.dart';
 import 'package:provider/provider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
@@ -347,7 +348,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
           fontFamily: 'Poppins',
           fontSize: 30,
           fontWeight: FontWeight.bold,
-          color: Colors.white,
+          color: AppColors.black,
         ),
       ),
     );
@@ -365,8 +366,8 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
 
     if (user.isAdmin) {
       label = 'Administrateur';
-      color = const Color(0xFF6B21A8);
-      bgColor = const Color(0xFFF3E8FF);
+      color = AppColors.textSecondary;
+      bgColor = AppColors.surfaceMuted;
       icon = Icons.admin_panel_settings_outlined;
     } else if (user.isSeller) {
       label = 'Vendeur';
@@ -538,8 +539,8 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
               icon: Icons.favorite_outline,
               label: 'Favoris',
               value: '${user.favoritesCount}',
-              color: const Color(0xFFEC4899),
-              bgColor: const Color(0xFFFCE7F3),
+              color: AppColors.accent,
+              bgColor: AppColors.surfaceMuted,
             ),
             _buildStatItem(
               icon: Icons.login,
@@ -552,8 +553,8 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
               icon: Icons.access_time,
               label: 'Membre depuis',
               value: user.createdAtFormatted,
-              color: const Color(0xFF8B5CF6),
-              bgColor: const Color(0xFFF3E8FF),
+              color: AppColors.textSecondary,
+              bgColor: AppColors.surfaceMuted,
             ),
           ],
         ),
@@ -854,6 +855,9 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
     required VoidCallback? onTap,
   }) {
     final enabled = onTap != null;
+    final foregroundColor = color == AppColors.warning
+        ? AppColors.black
+        : AppColors.white;
 
     return Material(
       color: enabled ? color : AppColors.surfaceAlt,
@@ -869,7 +873,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
               Icon(
                 icon,
                 size: 17,
-                color: enabled ? Colors.white : AppColors.textLight,
+                color: enabled ? foregroundColor : AppColors.textLight,
               ),
               const SizedBox(width: 6),
               Flexible(
@@ -879,7 +883,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
                     fontFamily: 'Poppins',
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: enabled ? Colors.white : AppColors.textLight,
+                    color: enabled ? foregroundColor : AppColors.textLight,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -1405,7 +1409,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
+                foregroundColor: AppColors.black,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 20,
                   vertical: 12,

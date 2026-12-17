@@ -172,8 +172,8 @@ class _SellerPayoutsScreenState extends State<SellerPayoutsScreen> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color(0xFFF59E0B),  // warning
-            Color(0xFFEA580C),  // orange-600
+            AppColors.accent,  // warning
+            AppColors.accentPressed,  // orange-600
           ],
         ),
         borderRadius: BorderRadius.circular(20),

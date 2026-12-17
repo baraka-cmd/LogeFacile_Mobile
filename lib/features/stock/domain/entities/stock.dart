@@ -1,3 +1,5 @@
+import 'package:logefacile/core/constants/app_color_values.dart';
+
 // Entité Stock (Domaine)
 // Représente le stock d'un produit
 
@@ -67,13 +69,13 @@ class Stock {
   int get statusColor {
     switch (status) {
       case 'out_of_stock':
-        return 0xFFE74C3C;
+        return AppColorValues.danger;
       case 'low_stock':
-        return 0xFFF39C12;
+        return AppColorValues.accent;
       case 'in_stock':
-        return 0xFF27AE60;
+        return AppColorValues.textSecondary;
       default:
-        return 0xFF7F8C8D;
+        return AppColorValues.textMuted;
     }
   }
 

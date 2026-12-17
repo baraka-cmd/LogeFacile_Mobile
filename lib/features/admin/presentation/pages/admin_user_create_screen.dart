@@ -11,6 +11,7 @@
 
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:logefacile/core/constants/app_colors.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
@@ -324,7 +325,7 @@ class _AdminUserCreateScreenState extends State<AdminUserCreateScreen> {
                     child: const Icon(
                       Icons.camera_alt,
                       size: 16,
-                      color: Colors.white,
+                      color: AppColors.black,
                     ),
                   ),
                 ),
@@ -676,7 +677,7 @@ class _AdminUserCreateScreenState extends State<AdminUserCreateScreen> {
           'value': 'admin',
           'label': 'Admin',
           'icon': Icons.admin_panel_settings_outlined,
-          'color': const Color(0xFF8B5CF6),
+          'color': AppColors.textSecondary,
         },
       if (canAssignAdmin)
         {
@@ -889,7 +890,7 @@ class _AdminUserCreateScreenState extends State<AdminUserCreateScreen> {
                             height: 16,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Colors.white,
+                              color: AppColors.black,
                             ),
                           )
                         : const Icon(Icons.check_circle_outline, size: 18),
@@ -903,7 +904,7 @@ class _AdminUserCreateScreenState extends State<AdminUserCreateScreen> {
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
+                      foregroundColor: AppColors.black,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),

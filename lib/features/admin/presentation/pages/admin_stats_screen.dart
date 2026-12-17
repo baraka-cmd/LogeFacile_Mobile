@@ -11,6 +11,7 @@
 
 // Flutter
 import 'package:flutter/material.dart';
+import 'package:logefacile/core/constants/app_colors.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
@@ -326,7 +327,7 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
         ),
         child: const Row(
           children: [
-            Icon(Icons.download, size: 14, color: Colors.white),
+            Icon(Icons.download, size: 14, color: AppColors.black),
             SizedBox(width: 4),
             Text(
               'Export',
@@ -334,7 +335,7 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
                 fontFamily: 'Poppins',
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
-                color: Colors.white,
+                color: AppColors.black,
               ),
             ),
           ],
@@ -392,8 +393,8 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
           label: 'Panier Moyen',
           value: report.averageOrderValueFormatted,
           icon: Icons.shopping_cart_outlined,
-          iconBackgroundColor: const Color(0xFFF3E8FF),
-          iconColor: const Color(0xFF8B5CF6),
+          iconBackgroundColor: AppColors.surfaceMuted,
+          iconColor: AppColors.textSecondary,
           variation: report.averageOrderChange,
           isPositiveVariation: report.averageOrderChange >= 0,
           variationLabel: report.comparisonType.displayName,
@@ -629,7 +630,7 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
               widthFactor: (percentage / 100).clamp(0, 1).toDouble(),
               child: Container(
                 decoration: BoxDecoration(
-                  gradient: AppColors.primaryGradient,
+                  gradient: AppColors.heroGradient,
                   borderRadius: BorderRadius.circular(3),
                 ),
               ),

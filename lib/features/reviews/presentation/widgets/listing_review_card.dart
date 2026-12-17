@@ -161,7 +161,7 @@ class ListingReviewCard extends StatelessWidget {
                       fontFamily: 'Poppins',
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
+                      color: AppColors.black,
                     ),
                   ),
                   const SizedBox(height: 4),

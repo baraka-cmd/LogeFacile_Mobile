@@ -439,7 +439,7 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
                       height: 18,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: Colors.white,
+                        color: AppColors.black,
                       ),
                     )
                   : const Icon(Icons.save_outlined),

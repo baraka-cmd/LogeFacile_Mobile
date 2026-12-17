@@ -445,7 +445,7 @@ class _SellerProductStepPricingState extends State<SellerProductStepPricing> {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: AppColors.promo,
+              color: AppColors.accent,
               borderRadius: BorderRadius.circular(10),
             ),
             child: Center(
@@ -455,7 +455,7 @@ class _SellerProductStepPricingState extends State<SellerProductStepPricing> {
                   fontFamily: 'Poppins',
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: AppColors.black,
                 ),
               ),
             ),

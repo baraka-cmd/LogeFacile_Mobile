@@ -59,6 +59,7 @@ class SellerPayoutModel extends SellerPayout {
   // ============================================
 
   factory SellerPayoutModel.fromJson(Map<String, dynamic> json) {
+    final status = SellerPayoutStatus.fromCode(json['status'] as String?);
     return SellerPayoutModel(
       id: _parseInt(json['id']),
       reference: _parseString(json['reference'], 'PAYOUT-XXXX'),
@@ -73,9 +74,9 @@ class SellerPayoutModel extends SellerPayout {
       methodLabel: _parseString(json['method_label'], 'Autre'),
       methodIcon: _parseString(json['method_icon'], 'payment'),
       accountMasked: _parseNullableString(json['account_masked']),
-      status: SellerPayoutStatus.fromCode(json['status'] as String?),
+      status: status,
       statusLabel: _parseString(json['status_label'], 'Inconnu'),
-      statusColorHex: _parseColorHex(json['status_color']),
+      statusColorHex: status.colorHex,
       isPending: _parseBool(json['is_pending']),
       isProcessing: _parseBool(json['is_processing']),
       isCompleted: _parseBool(json['is_completed']),
@@ -452,20 +453,6 @@ DateTime? _parseDate(dynamic value) {
 /// Parse une couleur hexadécimale en int.
 ///
 /// Accepte "#F59E0B", "F59E0B", "#FFF59E0B"
-int _parseColorHex(dynamic value, {int defaultValue = 0xFF6B7280}) {
-  if (value == null) return defaultValue;
-
-  try {
-    String hex = value.toString().replaceFirst('#', '').trim();
-    if (hex.isEmpty) return defaultValue;
-    if (hex.length == 6) hex = 'FF$hex';
-    if (hex.length == 8) return int.parse(hex, radix: 16);
-    return defaultValue;
-  } catch (_) {
-    return defaultValue;
-  }
-}
-
 /// Convertit un int couleur en string hex.
 String _colorHexToString(int colorHex) {
   final hex = colorHex.toRadixString(16).padLeft(8, '0');

@@ -180,7 +180,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               width: double.infinity,
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.08),
+                color: AppColors.accentSoft,
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Row(
@@ -189,7 +189,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     user?.isOwner == true
                         ? Icons.vpn_key_outlined
                         : Icons.house_outlined,
-                    color: AppColors.primary,
+                    color: AppColors.black,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -231,8 +231,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 icon: Icons.home_work_outlined,
                 title: 'Mes annonces',
                 subtitle: 'Gérer vos logements',
-                iconColor: AppColors.primary,
-                iconBackgroundColor: AppColors.primary.withValues(alpha: 0.1),
+                iconColor: AppColors.black,
+                iconBackgroundColor: AppColors.accentSoft,
                 onTap: () {
                   Navigator.of(context).pushNamed(AppRoutes.myListings);
                 },
@@ -242,8 +242,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 icon: Icons.favorite_outline,
                 title: 'Mes favoris',
                 subtitle: 'Vos logements sauvegardés',
-                iconColor: AppColors.error,
-                iconBackgroundColor: AppColors.error.withValues(alpha: 0.1),
+                iconColor: AppColors.black,
+                iconBackgroundColor: AppColors.accentSoft,
                 badge: '${listingFavoriteProvider.favorites.length}',
                 onTap: () {
                   Navigator.of(context).pushNamed(AppRoutes.listingFavorites);
@@ -256,8 +256,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 icon: Icons.checklist_outlined,
                 title: 'Checklist de démarrage',
                 subtitle: 'Revoir les étapes de votre espace propriétaire',
-                iconColor: AppColors.primary,
-                iconBackgroundColor: AppColors.primary.withValues(alpha: 0.1),
+                iconColor: AppColors.black,
+                iconBackgroundColor: AppColors.accentSoft,
                 onTap: () {
                   Navigator.of(context).pushNamed(
                     AppRoutes.ownerDashboard,
@@ -273,8 +273,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               subtitle: user?.isOwner == true
                   ? 'Consulter les demandes de vos logements'
                   : 'Suivre vos demandes de visite',
-              iconColor: AppColors.primary,
-              iconBackgroundColor: AppColors.primary.withValues(alpha: 0.1),
+              iconColor: AppColors.black,
+              iconBackgroundColor: AppColors.accentSoft,
               badge: '${visitProvider.visits.length}',
               onTap: () {
                 Navigator.of(context).pushNamed(
@@ -304,8 +304,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               icon: Icons.tune,
               title: 'Préférences',
               subtitle: 'Thème et notifications',
-              iconColor: AppColors.primary,
-              iconBackgroundColor: AppColors.primary.withValues(alpha: 0.1),
+              iconColor: AppColors.black,
+              iconBackgroundColor: AppColors.accentSoft,
               onTap: () {
                 Navigator.of(context).pushNamed(AppRoutes.preferences);
               },
@@ -336,8 +336,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               icon: Icons.lock_outline,
               title: 'Changer mot de passe',
               subtitle: 'Modifier votre mot de passe',
-              iconColor: AppColors.primary,
-              iconBackgroundColor: AppColors.primary.withValues(alpha: 0.1),
+              iconColor: AppColors.black,
+              iconBackgroundColor: AppColors.accentSoft,
               onTap: () {
                 Navigator.of(context).pushNamed(AppRoutes.changePassword);
               },
@@ -452,8 +452,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ProfileMenuItem(
               icon: Icons.logout,
               title: 'Se déconnecter',
-              iconColor: AppColors.error,
-              iconBackgroundColor: AppColors.error.withValues(alpha: 0.1),
+              iconColor: AppColors.black,
+              iconBackgroundColor: AppColors.accentSoft,
               isDestructive: true,
               showArrow: false,
               onTap: () {
@@ -579,7 +579,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             fontFamily: 'Poppins',
             fontSize: 60,
             fontWeight: FontWeight.bold,
-            color: AppColors.primary,
+            color: AppColors.black,
           ),
         ),
       ),

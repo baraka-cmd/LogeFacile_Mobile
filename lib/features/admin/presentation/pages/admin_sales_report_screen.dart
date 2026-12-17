@@ -15,6 +15,7 @@ import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:logefacile/core/constants/app_colors.dart';
 import 'package:provider/provider.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -261,11 +262,11 @@ class _AdminSalesReportScreenState extends State<AdminSalesReportScreen> {
                   height: 14,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Colors.white,
+                    color: AppColors.black,
                   ),
                 )
               else
-                Icon(icon, size: 14, color: Colors.white),
+                Icon(icon, size: 14, color: AppColors.black),
               const SizedBox(width: 4),
               Text(
                 label,
@@ -273,7 +274,7 @@ class _AdminSalesReportScreenState extends State<AdminSalesReportScreen> {
                   fontFamily: 'Poppins',
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white,
+                  color: AppColors.black,
                 ),
               ),
             ],
@@ -374,11 +375,7 @@ class _AdminSalesReportScreenState extends State<AdminSalesReportScreen> {
           width: double.infinity,
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF1E3A5F), Color(0xFF2563EB)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
+            gradient: AppColors.heroGradient,
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
@@ -414,7 +411,7 @@ class _AdminSalesReportScreenState extends State<AdminSalesReportScreen> {
                             fontFamily: 'Poppins',
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
-                            color: Color(0xFFDCE8FF),
+                            color: AppColors.surfaceMuted,
                           ),
                         ),
                       ),
@@ -436,8 +433,8 @@ class _AdminSalesReportScreenState extends State<AdminSalesReportScreen> {
                                   : Icons.trending_down_rounded,
                               size: 14,
                               color: isUp
-                                  ? const Color(0xFFB7F7DA)
-                                  : const Color(0xFFFFD1D1),
+                                  ? AppColors.accentSoft
+                                  : AppColors.surfaceMuted,
                             ),
                             const SizedBox(width: 4),
                             Text(
@@ -447,8 +444,8 @@ class _AdminSalesReportScreenState extends State<AdminSalesReportScreen> {
                                 fontSize: 10,
                                 fontWeight: FontWeight.w700,
                                 color: isUp
-                                    ? const Color(0xFFB7F7DA)
-                                    : const Color(0xFFFFD1D1),
+                                    ? AppColors.accentSoft
+                                    : AppColors.surfaceMuted,
                               ),
                             ),
                           ],
@@ -477,7 +474,7 @@ class _AdminSalesReportScreenState extends State<AdminSalesReportScreen> {
                     style: const TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 10,
-                      color: Color(0xFFDCE8FF),
+                      color: AppColors.surfaceMuted,
                     ),
                   ),
                 ],
@@ -503,7 +500,7 @@ class _AdminSalesReportScreenState extends State<AdminSalesReportScreen> {
                 label: 'Clients actifs',
                 value: '${report.activeCustomers}',
                 icon: Icons.people_outline,
-                color: const Color(0xFF8B5CF6),
+                color: AppColors.textSecondary,
                 change: report.customersChange,
               ),
             ),
@@ -866,8 +863,8 @@ class _AdminSalesReportScreenState extends State<AdminSalesReportScreen> {
         'label': 'Remises',
         'value': report.discountAmountFormatted,
         'icon': Icons.local_offer_outlined,
-        'color': const Color(0xFF8B5CF6),
-        'bgColor': const Color(0xFFF3E8FF),
+        'color': AppColors.textSecondary,
+        'bgColor': AppColors.surfaceMuted,
       },
       {
         'label': 'Remboursements',

@@ -1,3 +1,5 @@
+import 'package:logefacile/core/constants/app_color_values.dart';
+
 // ============================================
 // ENTITÉ : SellerPayout
 // ============================================
@@ -20,11 +22,11 @@
 // ============================================
 
 enum SellerPayoutStatus {
-  pending('pending', 'En attente', 0xFFF59E0B),       // warning
-  processing('processing', 'En cours', 0xFF3B82F6),   // info
-  completed('completed', 'Complété', 0xFF10B981),     // success
-  failed('failed', 'Échoué', 0xFFEF4444),             // error
-  cancelled('cancelled', 'Annulé', 0xFF6B7280);       // gray
+  pending('pending', 'En attente', AppColorValues.accent),       // warning
+  processing('processing', 'En cours', AppColorValues.textSecondary),   // info
+  completed('completed', 'Complété', AppColorValues.textSecondary),     // success
+  failed('failed', 'Échoué', AppColorValues.danger),             // error
+  cancelled('cancelled', 'Annulé', AppColorValues.textMuted);       // gray
 
   final String code;
   final String displayName;

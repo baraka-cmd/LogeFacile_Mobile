@@ -1,3 +1,5 @@
+import 'package:logefacile/core/constants/app_color_values.dart';
+
 // ============================================
 // ENTITÉ ADDRESS (DOMAINE) - VERSION PREMIUM
 // ============================================
@@ -141,17 +143,17 @@ class Address {
   int get typeColorHex {
     switch (type) {
       case 'home':
-        return 0xFF087F5B;
+        return AppColorValues.textSecondary;
       case 'work':
-        return 0xFF3B82F6;
+        return AppColorValues.textSecondary;
       case 'shop':
-        return 0xFFF4B942;
+        return AppColorValues.accent;
       case 'parents':
-        return 0xFFE91E63;
+        return AppColorValues.textSecondary;
       case 'other':
-        return 0xFF68756F;
+        return AppColorValues.textMuted;
       default:
-        return 0xFF087F5B;
+        return AppColorValues.textSecondary;
     }
   }
 

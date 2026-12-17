@@ -46,12 +46,12 @@ class VisitCard extends StatelessWidget {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.1),
+                      color: AppColors.accentSoft,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Icon(
                       Icons.event_available_outlined,
-                      color: AppColors.primary,
+                      color: AppColors.black,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -133,7 +133,7 @@ class VisitCard extends StatelessWidget {
                                     ? Icons.person_outline
                                     : Icons.home_work_outlined,
                                 size: 14,
-                                color: AppColors.primary,
+                                color: AppColors.black,
                               ),
                               const SizedBox(width: 5),
                               Expanded(
@@ -173,7 +173,7 @@ class VisitCard extends StatelessWidget {
                     const Icon(
                       Icons.calendar_month_outlined,
                       size: 16,
-                      color: AppColors.primary,
+                      color: AppColors.black,
                     ),
                     const SizedBox(width: 7),
                     Expanded(
@@ -194,7 +194,7 @@ class VisitCard extends StatelessWidget {
                           fontFamily: 'Poppins',
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.primary,
+                          color: AppColors.black,
                         ),
                       ),
                   ],
@@ -223,7 +223,7 @@ class _ListingThumbnail extends StatelessWidget {
         child: photoUrl == null || photoUrl!.isEmpty
             ? const ColoredBox(
                 color: AppColors.surface,
-                child: Icon(Icons.home_work_outlined, color: AppColors.primary),
+                child: Icon(Icons.home_work_outlined, color: AppColors.black),
               )
             : CachedNetworkImage(
                 imageUrl: photoUrl!,
@@ -232,7 +232,7 @@ class _ListingThumbnail extends StatelessWidget {
                   color: AppColors.surface,
                   child: Icon(
                     Icons.home_work_outlined,
-                    color: AppColors.primary,
+                    color: AppColors.black,
                   ),
                 ),
               ),

@@ -169,7 +169,7 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: AppColors.primaryGradient,
+        gradient: AppColors.heroGradient,
         borderRadius: BorderRadius.circular(20),
         boxShadow: AppColors.elevatedShadow,
       ),
@@ -263,8 +263,8 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
                 'Votes utiles',
                 _stats['helpful_count'],
                 Icons.thumb_up_alt_outlined,
-                const Color(0xFF7C3AED),
-                const Color(0xFFF3E8FF),
+                AppColors.textSecondary,
+                AppColors.surfaceMuted,
               ),
             ),
           ],
@@ -375,7 +375,7 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
                         icon,
                         size: 15,
                         color: _tab == index
-                            ? Colors.white
+                            ? AppColors.black
                             : AppColors.textSecondary,
                       ),
                       const SizedBox(width: 4),
@@ -389,7 +389,7 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
                             fontSize: 9,
                             fontWeight: FontWeight.w600,
                             color: _tab == index
-                                ? Colors.white
+                                ? AppColors.black
                                 : AppColors.textSecondary,
                           ),
                         ),
@@ -583,7 +583,7 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
         fontFamily: 'Poppins',
         fontSize: 9,
         fontWeight: FontWeight.w600,
-        color: selected ? Colors.white : AppColors.textSecondary,
+        color: selected ? AppColors.black : AppColors.textSecondary,
       ),
       backgroundColor: Colors.white,
       selectedColor: AppColors.primary,
@@ -1119,7 +1119,7 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
       question: '${faq['question'] ?? ''}',
       valueLabel: '$helpful votes utiles · $views vues',
       progress: rate,
-      color: const Color(0xFF7C3AED),
+      color: AppColors.textSecondary,
     );
   }
 

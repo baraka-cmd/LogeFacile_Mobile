@@ -65,7 +65,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
         onPressed: _navigateToCreate,
         backgroundColor: AppColors.warning,
         tooltip: 'Ajouter une catégorie',
-        child: const Icon(Icons.add, color: Colors.white),
+        child: const Icon(Icons.add, color: AppColors.black),
       ),
       child: _buildContent(),
     );
@@ -157,7 +157,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        gradient: AppColors.primaryGradient,
+        gradient: AppColors.heroGradient,
         borderRadius: BorderRadius.circular(20),
         boxShadow: AppColors.elevatedShadow,
       ),
@@ -243,8 +243,8 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
                 label: 'Sous-catégories',
                 value: provider.subCategories,
                 icon: Icons.subdirectory_arrow_right,
-                color: const Color(0xFF7C3AED),
-                background: const Color(0xFFF3E8FF),
+                color: AppColors.textSecondary,
+                background: AppColors.surfaceMuted,
               ),
             ),
             const SizedBox(width: 12),
@@ -536,7 +536,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
               fontFamily: 'Poppins',
               fontSize: 10,
               fontWeight: FontWeight.w600,
-              color: selected ? Colors.white : AppColors.textSecondary,
+              color: selected ? AppColors.black : AppColors.textSecondary,
             ),
             padding: const EdgeInsets.symmetric(horizontal: 7),
             side: BorderSide(
@@ -686,8 +686,8 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
                       label: category.parentId == null
                           ? 'Principale'
                           : 'Sous-catégorie',
-                      color: const Color(0xFF6D28D9),
-                      background: const Color(0xFFF3E8FF),
+                      color: AppColors.textSecondary,
+                      background: AppColors.surfaceMuted,
                       icon: category.parentId == null
                           ? Icons.account_tree_outlined
                           : Icons.subdirectory_arrow_right,

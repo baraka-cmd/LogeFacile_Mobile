@@ -92,7 +92,7 @@ class _OwnerDetailScreenState extends State<OwnerDetailScreen> {
           }
 
           return RefreshIndicator(
-            color: AppColors.primary,
+            color: AppColors.black,
             onRefresh: () =>
                 provider.loadOwnerDetails(widget.ownerId, refresh: true),
             child: CustomScrollView(
@@ -149,7 +149,7 @@ class _OwnerDetailScreenState extends State<OwnerDetailScreen> {
                           if (index >= provider.ownerListings.length) {
                             return const Center(
                               child: CircularProgressIndicator(
-                                color: AppColors.primary,
+                                color: AppColors.black,
                               ),
                             );
                           }
@@ -211,7 +211,7 @@ class _OwnerDetailScreenState extends State<OwnerDetailScreen> {
                 height: 145,
                 width: double.infinity,
                 decoration: const BoxDecoration(
-                  gradient: AppColors.primaryGradient,
+                  gradient: AppColors.heroGradient,
                 ),
                 child: const Icon(
                   Icons.home_work_outlined,
@@ -315,7 +315,7 @@ class _OwnerDetailScreenState extends State<OwnerDetailScreen> {
           fontFamily: 'Poppins',
           fontSize: 28,
           fontWeight: FontWeight.w600,
-          color: AppColors.primary,
+          color: AppColors.black,
         ),
       ),
     ),

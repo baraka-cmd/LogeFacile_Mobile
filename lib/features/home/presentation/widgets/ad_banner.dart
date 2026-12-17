@@ -97,7 +97,7 @@ class AdBanner extends StatelessWidget {
                             fontFamily: 'Poppins',
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color: AppColors.black,
                             letterSpacing: 0.3,
                           ),
                         ),
@@ -111,7 +111,7 @@ class AdBanner extends StatelessWidget {
                             fontFamily: 'Poppins',
                             fontSize: 11,
                             fontWeight: FontWeight.w400,
-                            color: Colors.white.withValues(alpha: 0.85),
+                            color: AppColors.black.withValues(alpha: 0.75),
                           ),
                         ),
                       ],
@@ -123,7 +123,7 @@ class AdBanner extends StatelessWidget {
                             vertical: 5,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: AppColors.black,
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: Text(
@@ -132,7 +132,7 @@ class AdBanner extends StatelessWidget {
                               fontFamily: 'Poppins',
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
-                              color: backgroundColor,
+                              color: AppColors.white,
                             ),
                           ),
                         ),
@@ -179,10 +179,10 @@ class AdBanner extends StatelessWidget {
       width: 50,
       height: 50,
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.2),
+        color: AppColors.black.withValues(alpha: 0.08),
         shape: BoxShape.circle,
       ),
-      child: Icon(icon, size: 24, color: Colors.white),
+      child: Icon(icon, size: 24, color: AppColors.black),
     );
   }
 }

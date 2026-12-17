@@ -673,7 +673,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                     children: [
                       const Icon(
                         Icons.home_work_outlined,
-                        color: AppColors.primary,
+                        color: AppColors.black,
                         size: 17,
                       ),
                       const SizedBox(width: 7),
@@ -931,7 +931,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                 avatar: const Icon(
                   Icons.trending_up,
                   size: 15,
-                  color: AppColors.primary,
+                  color: AppColors.black,
                 ),
                 label: Text(
                   count is num ? '$label · ${count.toInt()} annonces' : label,
@@ -1004,7 +1004,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
           fontFamily: 'Poppins',
           fontSize: 12,
           fontWeight: FontWeight.w600,
-          color: selected ? Colors.white : AppColors.textPrimary,
+          color: selected ? AppColors.black : AppColors.textPrimary,
         ),
       ),
       selected: _selectedPropertyType == type,

@@ -537,7 +537,7 @@ class _ShopHeader extends StatelessWidget {
           fontFamily: 'Poppins',
           fontSize: 18,
           fontWeight: FontWeight.bold,
-          color: Colors.white,
+          color: AppColors.black,
         ),
       ),
     );
@@ -882,7 +882,7 @@ class _SalesChartSection extends StatelessWidget {
                   fontFamily: 'Poppins',
                   fontSize: 10.5,
                   fontWeight: FontWeight.w600,
-                  color: isActive ? Colors.white : AppColors.textSecondary,
+                  color: isActive ? AppColors.black : AppColors.textSecondary,
                   height: 1.2,
                 ),
               ),
@@ -1249,7 +1249,7 @@ class _ErrorState extends StatelessWidget {
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.warning,
-                foregroundColor: Colors.white,
+                foregroundColor: AppColors.black,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 24,
                   vertical: 12,
@@ -1398,7 +1398,7 @@ class _SellerVerificationState extends StatelessWidget {
                 backgroundColor: isKycIssue
                     ? AppColors.error
                     : AppColors.warning,
-                foregroundColor: Colors.white,
+                foregroundColor: isKycIssue ? AppColors.white : AppColors.black,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 24,
                   vertical: 12,
@@ -1478,7 +1478,7 @@ class _UnauthorizedState extends StatelessWidget {
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.warning,
-                foregroundColor: Colors.white,
+                foregroundColor: AppColors.black,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 24,
                   vertical: 12,

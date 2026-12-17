@@ -415,7 +415,7 @@ class _AdminBrandFormScreenState extends State<AdminBrandFormScreen> {
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.upload, size: 16, color: Colors.white),
+                    Icon(Icons.upload, size: 16, color: AppColors.black),
                     SizedBox(width: 6),
                     Text(
                       'Choisir un logo',
@@ -423,7 +423,7 @@ class _AdminBrandFormScreenState extends State<AdminBrandFormScreen> {
                         fontFamily: 'Poppins',
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: Colors.white,
+                        color: AppColors.black,
                       ),
                     ),
                   ],
@@ -677,11 +677,11 @@ class _AdminBrandFormScreenState extends State<AdminBrandFormScreen> {
                   height: 18,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Colors.white,
+                    color: AppColors.black,
                   ),
                 )
               else
-                const Icon(Icons.save_outlined, size: 18, color: Colors.white),
+                const Icon(Icons.save_outlined, size: 18, color: AppColors.black),
               const SizedBox(width: 8),
               Text(
                 _isSaving ? 'Enregistrement...' : 'Enregistrer',
@@ -689,7 +689,7 @@ class _AdminBrandFormScreenState extends State<AdminBrandFormScreen> {
                   fontFamily: 'Poppins',
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white,
+                  color: AppColors.black,
                 ),
               ),
             ],

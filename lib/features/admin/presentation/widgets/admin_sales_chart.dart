@@ -336,7 +336,7 @@ class _AdminSalesChartState extends State<AdminSalesChart>
               color: isSelected ? AppColors.warning : widget.barColor,
               borderRadius: BorderRadius.circular(6),
               gradient: isSelected
-                  ? AppColors.primaryGradient
+                  ? AppColors.heroGradient
                   : LinearGradient(
                       colors: [
                         widget.barColor.withValues(alpha: 0.62),

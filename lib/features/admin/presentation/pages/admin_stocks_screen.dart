@@ -98,7 +98,8 @@ class _AdminStocksScreenState extends State<AdminStocksScreen> {
       floatingActionButton: FloatingActionButton(
         onPressed: _showCreateStockDialog,
         backgroundColor: AppColors.primary,
-        child: const Icon(Icons.add, color: Colors.white),
+        foregroundColor: AppColors.black,
+        child: const Icon(Icons.add, color: AppColors.black),
       ),
       child: _buildContent(),
     );
@@ -256,8 +257,8 @@ class _AdminStocksScreenState extends State<AdminStocksScreen> {
                 label: 'Unités totales',
                 value: provider.totalQuantity,
                 icon: Icons.all_inbox_outlined,
-                color: const Color(0xFF7C3AED),
-                background: const Color(0xFFF3E8FF),
+                color: AppColors.textSecondary,
+                background: AppColors.surfaceMuted,
               ),
             ),
           ],
@@ -505,7 +506,7 @@ class _AdminStocksScreenState extends State<AdminStocksScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFFBEB),
+        color: AppColors.accentSoft,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.warning.withValues(alpha: 0.35)),
       ),
