@@ -100,7 +100,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         actions: [
           IconButton(
             onPressed: () {
-              Navigator.of(context).pushNamed(AppRoutes.notifications);
+              _navigateToActivity(AppRoutes.notifications);
             },
             icon: Stack(
               clipBehavior: Clip.none,
@@ -259,7 +259,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             iconBackgroundColor:
                                 AppColors.primary.withValues(alpha: 0.1),
                             onTap: () => Navigator.of(context)
-                                .pushNamed(AppRoutes.myListings),
+                                _navigateToActivity(AppRoutes.myListings),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -272,7 +272,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             iconBackgroundColor:
                                 AppColors.info.withValues(alpha: 0.1),
                             onTap: () => Navigator.of(context)
-                                .pushNamed(AppRoutes.ownerVisits),
+                                _navigateToActivity(AppRoutes.ownerVisits),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -285,7 +285,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             iconBackgroundColor:
                                 AppColors.warning.withValues(alpha: 0.1),
                             onTap: () => Navigator.of(context)
-                                .pushNamed(AppRoutes.ownerReviews),
+                                _navigateToActivity(AppRoutes.ownerReviews),
                           ),
                         ),
                       ]
@@ -299,7 +299,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             iconBackgroundColor:
                                 AppColors.primary.withValues(alpha: 0.1),
                             onTap: () => Navigator.of(context)
-                                .pushNamed(AppRoutes.visits),
+                                _navigateToActivity(AppRoutes.visits),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -312,7 +312,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             iconBackgroundColor:
                                 AppColors.error.withValues(alpha: 0.1),
                             onTap: () => Navigator.of(context)
-                                .pushNamed(AppRoutes.listingFavorites),
+                                _navigateToActivity(AppRoutes.listingFavorites),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -325,7 +325,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             iconBackgroundColor:
                                 AppColors.warning.withValues(alpha: 0.1),
                             onTap: () => Navigator.of(context)
-                                .pushNamed(AppRoutes.visits),
+                                _navigateToActivity(AppRoutes.visits),
                           ),
                         ),
                       ],
@@ -358,7 +358,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 iconBackgroundColor: AppColors.primary.withValues(alpha: 0.1),
                 badge: summary == null ? null : '${summary.listingsTotal}',
                 onTap: () {
-                  Navigator.of(context).pushNamed(AppRoutes.myListings);
+                  _navigateToActivity(AppRoutes.myListings);
                 },
               )
             else if (tenantMode)
@@ -370,7 +370,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 iconBackgroundColor: AppColors.error.withValues(alpha: 0.1),
                 badge: summary == null ? null : '${summary.favoritesTotal}',
                 onTap: () {
-                  Navigator.of(context).pushNamed(AppRoutes.listingFavorites);
+                  _navigateToActivity(AppRoutes.listingFavorites);
                 },
               ),
 
@@ -408,7 +408,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ? null
                     : '${summary.reviewsReceived}',
                 onTap: () {
-                  Navigator.of(context).pushNamed(AppRoutes.ownerReviews);
+                  _navigateToActivity(AppRoutes.ownerReviews);
                 },
               ),
             ],
@@ -486,7 +486,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ? '${notificationProvider.unreadCount}'
                   : null,
               onTap: () {
-                Navigator.of(context).pushNamed(AppRoutes.notifications);
+                _navigateToActivity(AppRoutes.notifications);
               },
             ),
 
@@ -597,6 +597,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
   // ============================================
   // DIALOG AVATAR
   // ============================================
+
+  Future<void> _navigateToActivity(String routeName) async {
+    await Navigator.of(context).pushNamed(routeName);
+    if (!mounted) return;
+
+    final user = context.read<AuthProvider>().user;
+    if (user?.isOwner == true || user?.isTenant == true) {
+      await context.read<ProfileSummaryProvider>().load(force: true);
+    }
+    await context.read<NotificationProvider>().refreshUnreadCount();
+  }
 
   void _showAvatarDialog(BuildContext context, String? avatarUrl, String name) {
     showDialog(
