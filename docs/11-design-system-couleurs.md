@@ -49,7 +49,7 @@ Les tests `test/core/theme/app_theme_test.dart` vérifient ces contrastes et les
 
 ## Dégradés et graphiques
 
-Un dégradé n'est autorisé que s'il utilise exclusivement les tokens `AppColors` de la palette (accent, variantes tonales, blanc, noir et neutres). Il ne doit jamais réintroduire du bleu, du vert, du violet ou du corail. Les graphiques utilisent l'accent et des neutres ; les couleurs ne doivent pas devenir le seul moyen de distinguer les séries.
+Un dégradé n'est autorisé que s'il utilise exclusivement les tokens `AppColors` de la palette (accent, variantes tonales, blanc, noir et neutres). Les fonds de type hero utilisent `AppColors.heroGradient` (noir vers surface sombre) avec du texte blanc ; les dégradés d'accent utilisent du texte noir. Il ne doit jamais réintroduire du bleu, du vert, du violet ou du corail. Les graphiques utilisent l'accent et des neutres ; les couleurs ne doivent pas devenir le seul moyen de distinguer les séries.
 
 ## Règle de migration des entités
 
