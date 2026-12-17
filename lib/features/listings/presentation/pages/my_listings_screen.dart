@@ -16,8 +16,13 @@ import 'listing_detail_screen.dart';
 
 class MyListingsScreen extends StatefulWidget {
   final String? availabilityStatus;
+  final String? initialFilter;
 
-  const MyListingsScreen({super.key, this.availabilityStatus});
+  const MyListingsScreen({
+    super.key,
+    this.availabilityStatus,
+    this.initialFilter,
+  });
 
   @override
   State<MyListingsScreen> createState() => _MyListingsScreenState();
@@ -48,6 +53,8 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
     if (widget.availabilityStatus == 'available' ||
         widget.availabilityStatus == 'rented') {
       _filter = widget.availabilityStatus!;
+    } else if (_filters.any((filter) => filter.$1 == widget.initialFilter)) {
+      _filter = widget.initialFilter!;
     }
     _scrollController.addListener(_onScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) => _load());
