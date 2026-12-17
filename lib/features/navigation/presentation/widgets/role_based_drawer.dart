@@ -639,7 +639,9 @@ class RoleBasedDrawer extends StatelessWidget {
         Navigator.of(context).pushNamed(route);
       },
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      hoverColor: AppColors.accentSoft,
+      hoverColor: color == AppColors.primary || color == AppColors.warning
+          ? AppColors.accentSoft
+          : AppColors.surfaceMuted,
     );
   }
 
