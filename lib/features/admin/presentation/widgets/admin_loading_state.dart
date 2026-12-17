@@ -126,7 +126,7 @@ class _AdminLoadingStateState extends State<AdminLoadingState>
           child: child,
         );
       },
-      child: _buildByType(),
+      child: _buildByType(context),
     );
   }
 
@@ -137,15 +137,15 @@ class _AdminLoadingStateState extends State<AdminLoadingState>
   Widget _buildByType() {
     switch (widget.type) {
       case AdminLoadingType.cards:
-        return _buildCardsLoading();
+        return _buildCardsLoading(context);
       case AdminLoadingType.tableRows:
-        return _buildTableLoading();
+        return _buildTableLoading(context);
       case AdminLoadingType.list:
-        return _buildListLoading();
+        return _buildListLoading(context);
       case AdminLoadingType.form:
-        return _buildFormLoading();
+        return _buildFormLoading(context);
       case AdminLoadingType.detail:
-        return _buildDetailLoading();
+        return _buildDetailLoading(context);
     }
   }
 
@@ -154,7 +154,7 @@ class _AdminLoadingStateState extends State<AdminLoadingState>
   // ============================================
 
   /// Squelettes de cartes statistiques.
-  Widget _buildCardsLoading() {
+  Widget _buildCardsLoading(BuildContext context) {
     return Row(
       children: List.generate(
         widget.itemCount,
@@ -165,18 +165,18 @@ class _AdminLoadingStateState extends State<AdminLoadingState>
             ),
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: AppColors.surface,
+              color: Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(12),
               boxShadow: AppColors.cardShadow,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _skeletonBox(width: 44, height: 44, radius: 10),
+                _skeletonBox(context,width: 44, height: 44, radius: 10),
                 const SizedBox(height: 16),
-                _skeletonBox(width: 120, height: 20),
+                _skeletonBox(context,width: 120, height: 20),
                 const SizedBox(height: 8),
-                _skeletonBox(width: 80, height: 14),
+                _skeletonBox(context,width: 80, height: 14),
               ],
             ),
           ),
@@ -186,10 +186,10 @@ class _AdminLoadingStateState extends State<AdminLoadingState>
   }
 
   /// Squelettes de lignes de tableau.
-  Widget _buildTableLoading() {
+  Widget _buildTableLoading(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
         boxShadow: AppColors.cardShadow,
       ),
@@ -199,7 +199,7 @@ class _AdminLoadingStateState extends State<AdminLoadingState>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             decoration: BoxDecoration(
-              color: AppColors.surfaceAlt,
+              color: Theme.of(context).colorScheme.surfaceContainerHigh,
               borderRadius: const BorderRadius.only(
                 topLeft: Radius.circular(12),
                 topRight: Radius.circular(12),
@@ -209,7 +209,7 @@ class _AdminLoadingStateState extends State<AdminLoadingState>
               children: List.generate(
                 4,
                 (index) => Expanded(
-                  child: _skeletonBox(
+                  child: _skeletonBox(context,
                     width: 60,
                     height: 12,
                     margin: EdgeInsets.only(right: index < 3 ? 16 : 0),
@@ -226,7 +226,7 @@ class _AdminLoadingStateState extends State<AdminLoadingState>
               decoration: BoxDecoration(
                 border: Border(
                   bottom: BorderSide(
-                    color: AppColors.borderColor.withOpacity(0.5),
+                    color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.5),
                   ),
                 ),
               ),
@@ -234,7 +234,7 @@ class _AdminLoadingStateState extends State<AdminLoadingState>
                 children: List.generate(
                   4,
                   (cellIndex) => Expanded(
-                    child: _skeletonBox(
+                    child: _skeletonBox(context,
                       width: 80,
                       height: 14,
                       margin: EdgeInsets.only(right: cellIndex < 3 ? 16 : 0),
@@ -250,7 +250,7 @@ class _AdminLoadingStateState extends State<AdminLoadingState>
   }
 
   /// Squelettes de liste verticale.
-  Widget _buildListLoading() {
+  Widget _buildListLoading(BuildContext context) {
     return Column(
       children: List.generate(
         widget.itemCount,
@@ -258,25 +258,25 @@ class _AdminLoadingStateState extends State<AdminLoadingState>
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.circular(12),
             boxShadow: AppColors.softShadow,
           ),
           child: Row(
             children: [
-              _skeletonBox(width: 48, height: 48, radius: 24),
+              _skeletonBox(context,width: 48, height: 48, radius: 24),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _skeletonBox(width: 150, height: 14),
+                    _skeletonBox(context,width: 150, height: 14),
                     const SizedBox(height: 6),
-                    _skeletonBox(width: 100, height: 12),
+                    _skeletonBox(context,width: 100, height: 12),
                   ],
                 ),
               ),
-              _skeletonBox(width: 60, height: 24, radius: 12),
+              _skeletonBox(context,width: 60, height: 24, radius: 12),
             ],
           ),
         ),
@@ -285,34 +285,34 @@ class _AdminLoadingStateState extends State<AdminLoadingState>
   }
 
   /// Squelettes de formulaire.
-  Widget _buildFormLoading() {
+  Widget _buildFormLoading(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
         boxShadow: AppColors.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _skeletonBox(width: 120, height: 16),
+          _skeletonBox(context,width: 120, height: 16),
           const SizedBox(height: 8),
-          _skeletonBox(width: double.infinity, height: 44),
+          _skeletonBox(context,width: double.infinity, height: 44),
           const SizedBox(height: 20),
-          _skeletonBox(width: 120, height: 16),
+          _skeletonBox(context,width: 120, height: 16),
           const SizedBox(height: 8),
-          _skeletonBox(width: double.infinity, height: 44),
+          _skeletonBox(context,width: double.infinity, height: 44),
           const SizedBox(height: 20),
-          _skeletonBox(width: 120, height: 16),
+          _skeletonBox(context,width: 120, height: 16),
           const SizedBox(height: 8),
-          _skeletonBox(width: double.infinity, height: 100),
+          _skeletonBox(context,width: double.infinity, height: 100),
           const SizedBox(height: 24),
           Row(
             children: [
-              _skeletonBox(width: 100, height: 40),
+              _skeletonBox(context,width: 100, height: 40),
               const SizedBox(width: 12),
-              _skeletonBox(width: 140, height: 40),
+              _skeletonBox(context,width: 140, height: 40),
             ],
           ),
         ],
@@ -321,30 +321,30 @@ class _AdminLoadingStateState extends State<AdminLoadingState>
   }
 
   /// Squelettes de détail.
-  Widget _buildDetailLoading() {
+  Widget _buildDetailLoading(BuildContext context) {
     return Column(
       children: [
         // Carte principale
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.circular(12),
             boxShadow: AppColors.cardShadow,
           ),
           child: Row(
             children: [
-              _skeletonBox(width: 64, height: 64, radius: 32),
+              _skeletonBox(context,width: 64, height: 64, radius: 32),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _skeletonBox(width: 200, height: 18),
+                    _skeletonBox(context,width: 200, height: 18),
                     const SizedBox(height: 8),
-                    _skeletonBox(width: 150, height: 14),
+                    _skeletonBox(context,width: 150, height: 14),
                     const SizedBox(height: 8),
-                    _skeletonBox(width: 100, height: 24, radius: 12),
+                    _skeletonBox(context,width: 100, height: 24, radius: 12),
                   ],
                 ),
               ),
@@ -356,7 +356,7 @@ class _AdminLoadingStateState extends State<AdminLoadingState>
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.circular(12),
             boxShadow: AppColors.cardShadow,
           ),
@@ -368,10 +368,10 @@ class _AdminLoadingStateState extends State<AdminLoadingState>
                 padding: const EdgeInsets.only(bottom: 12),
                 child: Row(
                   children: [
-                    _skeletonBox(width: 100, height: 14),
+                    _skeletonBox(context,width: 100, height: 14),
                     const SizedBox(width: 16),
                     Expanded(
-                      child: _skeletonBox(width: double.infinity, height: 14),
+                      child: _skeletonBox(context,width: double.infinity, height: 14),
                     ),
                   ],
                 ),
@@ -388,7 +388,7 @@ class _AdminLoadingStateState extends State<AdminLoadingState>
   // ============================================
 
   /// Boîte squelette individuelle.
-  Widget _skeletonBox({
+  Widget _skeletonBox(context,{
     required double width,
     required double height,
     double radius = 6,
@@ -399,7 +399,7 @@ class _AdminLoadingStateState extends State<AdminLoadingState>
       height: height,
       margin: margin,
       decoration: BoxDecoration(
-        color: AppColors.surfaceAlt,
+        color: Theme.of(context).colorScheme.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(radius),
       ),
     );
