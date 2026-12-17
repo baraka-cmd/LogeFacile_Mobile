@@ -174,7 +174,7 @@ class NavigationService {
   /// Afficher un SnackBar global
   void showSnackBar(
     String message, {
-    Color backgroundColor = Colors.black87,
+    Color backgroundColor = AppColors.black,
     Duration duration = const Duration(seconds: 3),
   }) {
     if (context == null) return;
