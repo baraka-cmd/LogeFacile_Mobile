@@ -22,6 +22,11 @@ class OwnerReviewsProvider extends ChangeNotifier {
   bool _responding = false;
   String? _error;
   String? _responseError;
+  ListingReviewEntry? _selectedReview;
+  bool _detailLoading = false;
+  bool _reporting = false;
+  String? _detailError;
+  String? _searchQuery;
   int _requestGeneration = 0;
 
   OwnerReviewSummary? get summary => _summary;
@@ -37,6 +42,11 @@ class OwnerReviewsProvider extends ChangeNotifier {
   bool get hasMore => _currentPage < _lastPage;
   String? get error => _error;
   String? get responseError => _responseError;
+  ListingReviewEntry? get selectedReview => _selectedReview;
+  bool get detailLoading => _detailLoading;
+  bool get reporting => _reporting;
+  String? get detailError => _detailError;
+  String? get searchQuery => _searchQuery;
 
   Future<void> load({int? listingId}) async {
     final generation = ++_requestGeneration;
@@ -57,6 +67,7 @@ class OwnerReviewsProvider extends ChangeNotifier {
           rating: _ratingFilter,
           hasResponse: _hasResponseFilter,
           withPhotos: _withPhotosFilter,
+          search: _searchQuery,
         ),
       ]);
       if (generation != _requestGeneration || listingId != _selectedListingId) return;
@@ -100,6 +111,7 @@ class OwnerReviewsProvider extends ChangeNotifier {
         rating: _ratingFilter,
         hasResponse: _hasResponseFilter,
         withPhotos: _withPhotosFilter,
+        search: _searchQuery,
       );
       if (generation != _requestGeneration || listingId != _selectedListingId) return;
       _appendReviewsResponse(response);
@@ -121,13 +133,54 @@ class OwnerReviewsProvider extends ChangeNotifier {
     bool? hasResponse,
     bool resetHasResponse = false,
     bool? withPhotos,
+    String? search,
   }) async {
     if (rating != null || resetRating) _ratingFilter = rating;
     if (hasResponse != null || resetHasResponse) {
       _hasResponseFilter = hasResponse;
     }
     if (withPhotos != null) _withPhotosFilter = withPhotos;
+    if (search != null) _searchQuery = search;
     await load(listingId: _selectedListingId);
+  }
+
+  Future<void> loadDetail(int reviewId) async {
+    _detailLoading = true;
+    _detailError = null;
+    _selectedReview = null;
+    notifyListeners();
+    try {
+      final response = await _api.ownerReviewDetail(reviewId);
+      final data = response['data'];
+      if (data is! Map) throw const FormatException('Détail d’avis invalide.');
+      _selectedReview = ListingReviewEntry.fromJson(
+        Map<String, dynamic>.from(data),
+      );
+    } catch (error) {
+      _detailError = error.toString().replaceFirst('HttpException: ', '');
+    } finally {
+      _detailLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> reportReview(
+    int reviewId, {
+    required String reason,
+    String? details,
+  }) async {
+    _reporting = true;
+    notifyListeners();
+    try {
+      await _api.reportOwnerReview(reviewId, reason: reason, details: details);
+      return true;
+    } catch (error) {
+      _detailError = error.toString().replaceFirst('HttpException: ', '');
+      return false;
+    } finally {
+      _reporting = false;
+      notifyListeners();
+    }
   }
 
   Future<bool> respond(int reviewId, String content) async {
