@@ -31,7 +31,7 @@ class RoleBasedDrawer extends StatelessWidget {
         child: Column(
           children: [
             // En-tête du drawer
-            _buildDrawerHeader(currentRole, user),
+            _buildDrawerHeader(context, currentRole, user),
 
             const SizedBox(height: 10),
 
@@ -201,7 +201,7 @@ class RoleBasedDrawer extends StatelessWidget {
   // Menu Admin
   List<Widget> _buildAdminMenu(BuildContext context) {
     return [
-      _buildSectionLabel('GESTION'),
+      _buildSectionLabel(context, 'GESTION'),
       _buildDrawerItem(
         context: context,
         icon: Icons.dashboard_outlined,
@@ -253,7 +253,7 @@ class RoleBasedDrawer extends StatelessWidget {
         color: AppColors.primaryDark,
       ),
 
-      _buildSectionLabel('SYSTÈME'),
+      _buildSectionLabel(context, 'SYSTÈME'),
       _buildDrawerItem(
         context: context,
         icon: Icons.star_outline,
@@ -290,7 +290,7 @@ class RoleBasedDrawer extends StatelessWidget {
     final user = context.watch<AuthProvider>().user;
     final permissions = user?.permissions ?? const <String>[];
     return [
-      _buildSectionLabel('GESTION AUTORISÉE'),
+      _buildSectionLabel(context, 'GESTION AUTORISÉE'),
       if (permissions.contains('admin.sellers.view'))
         _buildDrawerItem(
           context: context,
@@ -321,7 +321,7 @@ class RoleBasedDrawer extends StatelessWidget {
   // Menu Vendeur
   List<Widget> _buildSellerMenu(BuildContext context) {
     return [
-      _buildSectionLabel('MA BOUTIQUE'),
+      _buildSectionLabel(context, 'MA BOUTIQUE'),
       _buildDrawerItem(
         context: context,
         icon: Icons.dashboard_outlined,
@@ -353,7 +353,7 @@ class RoleBasedDrawer extends StatelessWidget {
           color: AppColors.primary,
         ),
 
-      _buildSectionLabel('ANALYSE'),
+      _buildSectionLabel(context, 'ANALYSE'),
       _buildDrawerItem(
         context: context,
         icon: Icons.bar_chart_outlined,
@@ -366,7 +366,7 @@ class RoleBasedDrawer extends StatelessWidget {
 
   List<Widget> _buildOwnerMenu(BuildContext context) {
     return [
-      _buildSectionLabel('GESTION IMMOBILIÈRE'),
+      _buildSectionLabel(context, 'GESTION IMMOBILIÈRE'),
       _buildDrawerItem(
         context: context,
         icon: Icons.dashboard_outlined,
@@ -402,7 +402,7 @@ class RoleBasedDrawer extends StatelessWidget {
         route: AppRoutes.ownerReviews,
         color: AppColors.warning,
       ),
-      _buildSectionLabel('MON COMPTE'),
+      _buildSectionLabel(context, 'MON COMPTE'),
       _buildDrawerItem(
         context: context,
         icon: Icons.person_outline,
@@ -424,7 +424,7 @@ class RoleBasedDrawer extends StatelessWidget {
         route: AppRoutes.preferences,
         color: AppTheme.textSecondaryOf(context),
       ),
-      _buildSectionLabel('ASSISTANCE'),
+      _buildSectionLabel(context, 'ASSISTANCE'),
       _buildDrawerItem(
         context: context,
         icon: Icons.help_outline,
@@ -448,7 +448,7 @@ class RoleBasedDrawer extends StatelessWidget {
     String favoritesRoute = AppRoutes.favorites,
   }) {
     return [
-      _buildSectionLabel('MES ACTIVITÉS'),
+      _buildSectionLabel(context, 'MES ACTIVITÉS'),
       _buildDrawerItem(
         context: context,
         icon: Icons.event_note_outlined,
@@ -478,7 +478,7 @@ class RoleBasedDrawer extends StatelessWidget {
         color: AppColors.info,
       ),
 
-      _buildSectionLabel('PARAMÈTRES'),
+      _buildSectionLabel(context, 'PARAMÈTRES'),
       _buildDrawerItem(
         context: context,
         icon: Icons.person_outline,
@@ -671,7 +671,7 @@ class RoleBasedDrawer extends StatelessWidget {
   Widget _buildInitials(BuildContext context, String name) {
     final initials = _getInitials(name);
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: AppTheme.accentSurfaceOf(context),
       ),
