@@ -119,6 +119,14 @@ class AuthApi {
     );
   }
 
+  Future<void> resendEmailVerification() async {
+    await _sendJson(
+      httpMethod: 'POST',
+      path: ApiConstants.resendVerification,
+      body: const <String, dynamic>{},
+    );
+  }
+
   Future<Map<String, dynamic>> uploadAvatar(File image) async {
     final request = http.MultipartRequest(
       'POST',
