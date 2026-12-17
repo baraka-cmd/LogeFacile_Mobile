@@ -168,7 +168,7 @@ class AdminDataTable extends StatelessWidget {
             Container(
               width: 80,
               alignment: Alignment.centerRight,
-              child: const Text(
+              child: Text(
                 'Actions',
                 style: TextStyle(
                   fontFamily: 'Poppins',
@@ -194,7 +194,7 @@ class AdminDataTable extends StatelessWidget {
               width: column.width,
               child: _buildHeaderContent(context, column, isSorted, index),
             )
-          : _buildHeaderContent(column, isSorted, index),
+          : _buildHeaderContent(context, column, isSorted, index),
     );
   }
 
@@ -315,10 +315,10 @@ class AdminDataTable extends StatelessWidget {
             width: 64,
             height: 64,
             decoration: BoxDecoration(
-              color: AppColors.surfaceAlt,
+              color: Theme.of(context).colorScheme.surfaceContainerHigh,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.inbox_outlined,
               size: 28,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -328,11 +328,11 @@ class AdminDataTable extends StatelessWidget {
           Text(
             emptyMessage,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 14,
               fontWeight: FontWeight.w500,
-              color: AppColors.textTertiary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ],
