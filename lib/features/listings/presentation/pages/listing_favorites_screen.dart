@@ -47,19 +47,19 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
     final shouldClear = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Vider les favoris ?'),
-        content: const Text(
+        title: Text('Vider les favoris ?'),
+        content: Text(
           'Tous vos logements favoris seront retirés de votre liste.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Annuler'),
+            child: Text('Annuler'),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Vider'),
+            child: Text('Vider'),
           ),
         ],
       ),
@@ -110,7 +110,7 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
-              const Text(
+              Text(
                 'Trier les logements',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
               ),
@@ -132,8 +132,8 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
     return ListTile(
       title: Text(label),
       trailing: _currentSort == value
-          ? const Icon(Icons.check_circle, color: AppColors.primary)
-          : const Icon(Icons.circle_outlined, color: AppColors.textTertiary),
+          ? Icon(Icons.check_circle, color: AppColors.primary)
+          : Icon(Icons.circle_outlined, color: AppColors.textTertiary),
       onTap: () => Navigator.pop(context, value),
     );
   }
@@ -149,14 +149,14 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
         leading: IconButton(
           tooltip: 'Retour',
           onPressed: () => Navigator.of(context).maybePop(),
-          icon: const Icon(Icons.arrow_back_ios_new, size: 20),
+          icon: Icon(Icons.arrow_back_ios_new, size: 20),
         ),
         title: Consumer<ListingFavoriteProvider>(
           builder: (context, provider, _) => Text(
             provider.favorites.isEmpty
                 ? 'Favoris'
                 : 'Favoris (${provider.favorites.length})',
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
           ),
         ),
         actions: [
@@ -168,7 +168,7 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
                     onPressed: provider.updating || provider.loading
                         ? null
                         : () => _confirmClearFavorites(provider),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.delete_outline,
                       color: AppColors.error,
                     ),
@@ -251,7 +251,7 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
                   children: [
                     Text(
                       '${favorites.length} logement${favorites.length == 1 ? '' : 's'}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -274,7 +274,7 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
                         ),
                         child: Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.sort,
                               size: 15,
                               color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -282,7 +282,7 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
                             const SizedBox(width: AppSpacing.xs),
                             Text(
                               _sortLabel,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                                 color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -313,7 +313,7 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
                               child: TextButton(
                                 onPressed: () =>
                                     setState(() => _selectedFilter = 'all'),
-                                child: const Text('Effacer le filtre'),
+                                child: Text('Effacer le filtre'),
                               ),
                             ),
                           ],
@@ -387,7 +387,7 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
                   : AppColors.surface,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Text('$count', style: const TextStyle(fontSize: 10)),
+            child: Text('$count', style: TextStyle(fontSize: 10)),
           ),
         ],
       ),
@@ -447,7 +447,7 @@ class _FavoriteListingCard extends StatelessWidget {
                       listing.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                         height: 1.25,
@@ -459,7 +459,7 @@ class _FavoriteListingCard extends StatelessWidget {
                       '${listing.propertyTypeLabel} · ${listing.neighborhood}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 10,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -471,7 +471,7 @@ class _FavoriteListingCard extends StatelessWidget {
                           : 'Loyer à compléter',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                         color: AppColors.primaryDark,
@@ -503,7 +503,7 @@ class _FavoriteListingCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: AppSpacing.sm),
-                        const Icon(
+                        Icon(
                           Icons.bed_outlined,
                           size: 12,
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -511,7 +511,7 @@ class _FavoriteListingCard extends StatelessWidget {
                         const SizedBox(width: AppSpacing.xs),
                         Text(
                           '${listing.bedrooms == null ? 'À compléter' : '${listing.bedrooms} ch.'}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 10,
                             color: Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
@@ -530,7 +530,7 @@ class _FavoriteListingCard extends StatelessWidget {
                   backgroundColor: AppColors.errorLight.withValues(alpha: 0.65),
                   foregroundColor: AppColors.error,
                 ),
-                icon: const Icon(Icons.delete_outline, size: 19),
+                icon: Icon(Icons.delete_outline, size: 19),
               ),
             ],
           ),
