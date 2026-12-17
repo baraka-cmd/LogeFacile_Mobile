@@ -234,7 +234,7 @@ class _OwnerDetailScreenState extends State<OwnerDetailScreen> {
                   width: 76,
                   height: 76,
                   padding: const EdgeInsets.all(3),
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: Theme.of(context).colorScheme.surface,
                     shape: BoxShape.circle,
                   ),
