@@ -10,10 +10,10 @@ void main() {
       throwsFormatException,
     );
     expect(
-      () => UserPreferences.fromJson({
+      UserPreferences.fromJson({
         'notifications': {'platform_announcements': true},
-      }),
-      throwsFormatException,
+      }).platformAnnouncements,
+      isTrue,
     );
     expect(
       () => UserPreferences.fromJson({
@@ -88,6 +88,18 @@ void main() {
       {'notifications': {'visit_requests': false}},
       {'notifications': {'visit_updates': false}},
     ]);
+  });
+
+  test('synchronizes shared platform announcement preferences', () async {
+    provider.onAuthenticationChanged(authenticated: true, userId: 12);
+    await Future<void>.delayed(Duration.zero);
+
+    await provider.setNotificationPreference('platform_announcements', false);
+
+    expect(repository.remote.platformAnnouncements, isFalse);
+    expect(repository.savedPayloads.single, {
+      'notifications': {'platform_announcements': false},
+    });
   });
 
   test('rolls back a preference when the API rejects the change', () async {
@@ -180,6 +192,8 @@ class _FakePreferencesRepository implements PreferencesRepository {
         favoriteAvailability: notifications['favorite_availability'] as bool?,
         visitRequests: notifications['visit_requests'] as bool?,
         visitUpdates: notifications['visit_updates'] as bool?,
+        platformAnnouncements:
+            notifications['platform_announcements'] as bool?,
       );
     }
     if (themeMode is String) remote = remote.copyWith(themeMode: themeMode);
