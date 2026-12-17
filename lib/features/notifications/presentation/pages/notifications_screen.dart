@@ -113,7 +113,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 onPressed: () => provider.markAllAsRead(),
                 icon: Icon(
                   Icons.done_all,
-                  color: Theme.of(context).colorScheme.primaryDark,
+                  color: Theme.of(context).colorScheme.primary,
                   size: 22,
                 ),
                 tooltip: 'Tout marquer comme lu',
@@ -139,7 +139,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       body: Consumer<NotificationProvider>(
         builder: (context, provider, child) {
           if (provider.isLoading) {
-            return const Center(
+            return Center(
               child: CircularProgressIndicator(color: Theme.of(context).colorScheme.primary),
             );
           }
@@ -165,7 +165,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               Expanded(
                 child: RefreshIndicator(
                   onRefresh: _loadNotifications,
-                  color: Theme.of(context).colorScheme.primaryDark,
+                  color: Theme.of(context).colorScheme.primary,
                   child: filteredNotifications.isEmpty
                       ? const EmptyNotifications()
                       : ListView.builder(
@@ -253,9 +253,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     required int count,
     required bool isSelected,
     required VoidCallback onTap,
-    Color color = Theme.of(context).colorScheme.primary,
+    Color? color,
   }) {
     final scheme = Theme.of(context).colorScheme;
+    final chipColor = color ?? scheme.primary;
     final selectedForeground = color == scheme.error
         ? scheme.onError
         : color == scheme.primary
