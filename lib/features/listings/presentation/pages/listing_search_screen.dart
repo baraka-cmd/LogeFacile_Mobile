@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -37,6 +39,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   final _maxRent = TextEditingController();
   final _bedrooms = TextEditingController();
   final _scrollController = ScrollController();
+  Timer? _searchDebounce;
   String? _selectedPropertyType;
   bool _searchSubmitted = false;
   String? _ignoreNextSearchChange;
@@ -56,6 +59,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     _neighborhood.dispose();
     _minRent.dispose();
     _maxRent.dispose();
@@ -91,22 +95,16 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
       return;
     }
     setState(() => _searchSubmitted = false);
-    if (query.trim().isEmpty) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 350), () {
+      if (!mounted) return;
       _search();
-    } else {
-      context.read<PublicListingProvider>().search(
-        queryText: query,
-        minRent: double.tryParse(_minRent.text.trim()),
-        maxRent: double.tryParse(_maxRent.text.trim()),
-        bedrooms: int.tryParse(_bedrooms.text.trim()),
-        propertyType: _selectedPropertyType,
-        sort: widget.initialSort,
-      );
-    }
+    });
   }
 
   Future<void> _submitSearch(String query) async {
     final normalized = query.trim();
+    _searchDebounce?.cancel();
     if (normalized.isEmpty) return;
     _ignoreNextSearchChange = normalized;
     _neighborhood.value = TextEditingValue(
@@ -119,6 +117,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   }
 
   void _clearSearch() {
+    _searchDebounce?.cancel();
     setState(() => _searchSubmitted = false);
     _search();
   }
@@ -432,7 +431,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                       ),
                       const SizedBox(width: 7),
                       Text(
-                        '${provider.listings.length} logement${provider.listings.length == 1 ? '' : 's'} trouvé${provider.listings.length == 1 ? '' : 's'}',
+                        '${provider.totalResults} logement${provider.totalResults == 1 ? '' : 's'} trouvé${provider.totalResults == 1 ? '' : 's'}',
                         style: const TextStyle(
                           fontFamily: 'Poppins',
                           fontSize: 12,
