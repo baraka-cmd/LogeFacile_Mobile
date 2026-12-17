@@ -3,73 +3,33 @@ import '../../../listings/domain/entities/listing.dart';
 class OwnerDashboard {
   final OwnerDashboardStatistics statistics;
   final List<Listing> recentListings;
+  final List<OwnerRecentVisit> pendingVisits;
+  final List<OwnerRecentVisit> todayVisits;
   final List<OwnerRecentVisit> recentVisits;
   final List<OwnerRecentVisit> upcomingVisits;
   final List<OwnerRecentReview> recentReviews;
+  final List<OwnerVisitTrendPoint> visitTrend;
   final List<OwnerDashboardAlert> alerts;
   final String ownerName;
   final String? ownerPhone;
+  final String? ownerAvatarUrl;
   final OwnerOnboarding onboarding;
 
   const OwnerDashboard({
     required this.statistics,
     required this.recentListings,
+    this.pendingVisits = const [],
+    this.todayVisits = const [],
     this.recentVisits = const [],
     this.upcomingVisits = const [],
     this.recentReviews = const [],
+    this.visitTrend = const [],
     this.alerts = const [],
     required this.ownerName,
     this.ownerPhone,
+    this.ownerAvatarUrl,
     required this.onboarding,
   });
-
-  factory OwnerDashboard.fromJson(Map<String, dynamic> json) {
-    final statistics = Map<String, dynamic>.from(json['statistics'] as Map);
-    final owner = Map<String, dynamic>.from(json['proprietaire'] as Map);
-    final recent = (json['dernieres_annonces'] as List<dynamic>? ?? [])
-        .map((item) => Listing.fromJson(Map<String, dynamic>.from(item as Map)))
-        .toList();
-    final recentVisits = (json['visites_recentes'] as List<dynamic>? ?? [])
-        .map(
-          (item) =>
-              OwnerRecentVisit.fromJson(Map<String, dynamic>.from(item as Map)),
-        )
-        .toList();
-    final upcomingVisits = (json['prochaines_visites'] as List<dynamic>? ?? [])
-        .map(
-          (item) =>
-              OwnerRecentVisit.fromJson(Map<String, dynamic>.from(item as Map)),
-        )
-        .toList();
-    final recentReviews = (json['avis_recents'] as List<dynamic>? ?? [])
-        .map(
-          (item) => OwnerRecentReview.fromJson(
-            Map<String, dynamic>.from(item as Map),
-          ),
-        )
-        .toList();
-    final alerts = (json['alerts'] as List<dynamic>? ?? [])
-        .map(
-          (item) => OwnerDashboardAlert.fromJson(
-            Map<String, dynamic>.from(item as Map),
-          ),
-        )
-        .toList();
-
-    return OwnerDashboard(
-      statistics: OwnerDashboardStatistics.fromJson(statistics),
-      recentListings: recent,
-      recentVisits: recentVisits,
-      upcomingVisits: upcomingVisits,
-      recentReviews: recentReviews,
-      alerts: alerts,
-      ownerName: owner['nom']?.toString() ?? '',
-      ownerPhone: owner['telephone']?.toString(),
-      onboarding: OwnerOnboarding.fromJson(
-        Map<String, dynamic>.from(json['onboarding'] as Map? ?? const {}),
-      ),
-    );
-  }
 }
 
 class OwnerOnboarding {
@@ -86,23 +46,6 @@ class OwnerOnboarding {
     required this.progress,
     required this.dismissed,
   });
-
-  factory OwnerOnboarding.fromJson(Map<String, dynamic> json) {
-    final rawSteps = json['steps'] as List<dynamic>? ?? [];
-    return OwnerOnboarding(
-      steps: rawSteps
-          .whereType<Map>()
-          .map(
-            (step) =>
-                OwnerOnboardingStep.fromJson(Map<String, dynamic>.from(step)),
-          )
-          .toList(),
-      completedCount: (json['completed_count'] as num? ?? 0).toInt(),
-      totalCount: (json['total_count'] as num? ?? 0).toInt(),
-      progress: (json['progress'] as num? ?? 0).toDouble(),
-      dismissed: json['dismissed'] == true,
-    );
-  }
 }
 
 class OwnerOnboardingStep {
@@ -110,28 +53,23 @@ class OwnerOnboardingStep {
   final String title;
   final bool completed;
   final String action;
+  final int? listingId;
 
   const OwnerOnboardingStep({
     required this.id,
     required this.title,
     required this.completed,
     required this.action,
+    this.listingId,
   });
-
-  factory OwnerOnboardingStep.fromJson(Map<String, dynamic> json) {
-    return OwnerOnboardingStep(
-      id: json['id']?.toString() ?? '',
-      title: json['title']?.toString() ?? '',
-      completed: json['completed'] == true,
-      action: json['action']?.toString() ?? '',
-    );
-  }
 }
 
 class OwnerDashboardStatistics {
   final int totalListings;
   final int availableListings;
   final int rentedListings;
+  final int draftListings;
+  final int listingsNeedingAttention;
   final int pendingVisits;
   final int upcomingVisits;
   final int todayVisits;
@@ -144,6 +82,8 @@ class OwnerDashboardStatistics {
     required this.totalListings,
     required this.availableListings,
     required this.rentedListings,
+    this.draftListings = 0,
+    this.listingsNeedingAttention = 0,
     this.pendingVisits = 0,
     this.upcomingVisits = 0,
     this.todayVisits = 0,
@@ -152,21 +92,6 @@ class OwnerDashboardStatistics {
     this.averageRating = 0,
     this.unansweredReviews = 0,
   });
-
-  factory OwnerDashboardStatistics.fromJson(Map<String, dynamic> json) {
-    return OwnerDashboardStatistics(
-      totalListings: (json['total_annonces'] as num? ?? 0).toInt(),
-      availableListings: (json['logements_disponibles'] as num? ?? 0).toInt(),
-      rentedListings: (json['logements_loues'] as num? ?? 0).toInt(),
-      pendingVisits: (json['visites_en_attente'] as num? ?? 0).toInt(),
-      upcomingVisits: (json['visites_a_venir'] as num? ?? 0).toInt(),
-      todayVisits: (json['visites_aujourdhui'] as num? ?? 0).toInt(),
-      totalReviews: (json['avis_total'] as num? ?? 0).toInt(),
-      publishedReviews: (json['avis_publies'] as num? ?? 0).toInt(),
-      averageRating: (json['note_moyenne'] as num? ?? 0).toDouble(),
-      unansweredReviews: (json['avis_sans_reponse'] as num? ?? 0).toInt(),
-    );
-  }
 }
 
 class OwnerRecentVisit {
@@ -185,29 +110,6 @@ class OwnerRecentVisit {
     required this.tenantName,
     this.scheduledAt,
   });
-
-  factory OwnerRecentVisit.fromJson(Map<String, dynamic> json) {
-    final listing = json['listing'] is Map
-        ? Map<String, dynamic>.from(json['listing'] as Map)
-        : const <String, dynamic>{};
-    final tenant = json['tenant'] is Map
-        ? Map<String, dynamic>.from(json['tenant'] as Map)
-        : const <String, dynamic>{};
-    return OwnerRecentVisit(
-      id: (json['id'] as num? ?? 0).toInt(),
-      reference: json['reference']?.toString() ?? '',
-      status: json['status']?.toString() ?? '',
-      listingTitle:
-          listing['title']?.toString() ??
-          json['listing_title']?.toString() ??
-          'Logement',
-      tenantName:
-          tenant['name']?.toString() ??
-          json['tenant_name']?.toString() ??
-          'Locataire',
-      scheduledAt: DateTime.tryParse(json['scheduled_at']?.toString() ?? ''),
-    );
-  }
 }
 
 class OwnerRecentReview {
@@ -228,18 +130,6 @@ class OwnerRecentReview {
     this.content,
     required this.tenantName,
   });
-
-  factory OwnerRecentReview.fromJson(Map<String, dynamic> json) {
-    return OwnerRecentReview(
-      id: (json['id'] as num? ?? 0).toInt(),
-      listingId: (json['listing_id'] as num? ?? 0).toInt(),
-      listingTitle: json['listing_title']?.toString() ?? 'Logement',
-      rating: (json['rating'] as num? ?? 0).toInt(),
-      title: json['title']?.toString(),
-      content: json['content']?.toString(),
-      tenantName: json['tenant_name']?.toString() ?? 'Locataire',
-    );
-  }
 }
 
 class OwnerDashboardAlert {
@@ -254,13 +144,16 @@ class OwnerDashboardAlert {
     required this.message,
     required this.action,
   });
+}
 
-  factory OwnerDashboardAlert.fromJson(Map<String, dynamic> json) {
-    return OwnerDashboardAlert(
-      id: json['id']?.toString() ?? '',
-      title: json['title']?.toString() ?? '',
-      message: json['message']?.toString() ?? '',
-      action: json['action']?.toString() ?? '',
-    );
-  }
+class OwnerVisitTrendPoint {
+  final String date;
+  final String label;
+  final int count;
+
+  const OwnerVisitTrendPoint({
+    required this.date,
+    required this.label,
+    required this.count,
+  });
 }

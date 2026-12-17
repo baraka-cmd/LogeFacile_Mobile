@@ -36,6 +36,19 @@ class ListingReviewEntry {
     this.responseCreatedAt,
     this.avatarUrl,
     this.status = 'published',
+    this.conditionRating,
+    this.listingAccuracyRating,
+    this.locationRating,
+    this.ownerBehaviorRating,
+    this.valueRating,
+    this.responseUpdatedAt,
+    this.visitReference,
+    this.visitScheduledAt,
+    this.visitCompletedAt,
+    this.listingPhotoUrl,
+    this.monthlyRent,
+    this.currency,
+    this.bedrooms,
   });
 
   final int id;
@@ -53,6 +66,19 @@ class ListingReviewEntry {
   final DateTime? responseCreatedAt;
   final String? avatarUrl;
   final String status;
+  final int? conditionRating;
+  final int? listingAccuracyRating;
+  final int? locationRating;
+  final int? ownerBehaviorRating;
+  final int? valueRating;
+  final DateTime? responseUpdatedAt;
+  final String? visitReference;
+  final DateTime? visitScheduledAt;
+  final DateTime? visitCompletedAt;
+  final String? listingPhotoUrl;
+  final double? monthlyRent;
+  final String? currency;
+  final int? bedrooms;
 
   factory ListingReviewEntry.fromJson(Map<String, dynamic> json) {
     final tenant = json['tenant'] is Map
@@ -63,6 +89,9 @@ class ListingReviewEntry {
         : null;
     final listing = json['listing'] is Map
         ? Map<String, dynamic>.from(json['listing'] as Map)
+        : null;
+    final visit = json['visit'] is Map
+        ? Map<String, dynamic>.from(json['visit'] as Map)
         : null;
     return ListingReviewEntry(
       id: (json['id'] as num).toInt(),
@@ -84,6 +113,19 @@ class ListingReviewEntry {
       responseCreatedAt: DateTime.tryParse(response?['created_at']?.toString() ?? ''),
       avatarUrl: tenant['avatar_url']?.toString(),
       status: json['status']?.toString() ?? 'published',
+      conditionRating: (json['condition_rating'] as num?)?.toInt(),
+      listingAccuracyRating: (json['listing_accuracy_rating'] as num?)?.toInt(),
+      locationRating: (json['location_rating'] as num?)?.toInt(),
+      ownerBehaviorRating: (json['owner_behavior_rating'] as num?)?.toInt(),
+      valueRating: (json['value_rating'] as num?)?.toInt(),
+      responseUpdatedAt: DateTime.tryParse(response?['updated_at']?.toString() ?? ''),
+      visitReference: visit?['reference']?.toString(),
+      visitScheduledAt: DateTime.tryParse(visit?['scheduled_at']?.toString() ?? ''),
+      visitCompletedAt: DateTime.tryParse(visit?['completed_at']?.toString() ?? ''),
+      listingPhotoUrl: listing?['photo_url']?.toString(),
+      monthlyRent: (listing?['monthly_rent'] as num?)?.toDouble(),
+      currency: listing?['currency']?.toString(),
+      bedrooms: (listing?['bedrooms'] as num?)?.toInt(),
     );
   }
 }
@@ -123,12 +165,22 @@ class OwnerReviewSummary {
     this.averageRating = 0,
     this.publishedReviews = 0,
     this.unansweredReviews = 0,
+    this.pendingReviews = 0,
+    this.hiddenReviews = 0,
+    this.negativeReviews = 0,
+    this.evaluatedListings = 0,
+    this.ratingDistribution = const {},
   });
 
   final int totalReviews;
   final double averageRating;
   final int publishedReviews;
   final int unansweredReviews;
+  final int pendingReviews;
+  final int hiddenReviews;
+  final int negativeReviews;
+  final int evaluatedListings;
+  final Map<int, int> ratingDistribution;
 
   factory OwnerReviewSummary.fromJson(Map<String, dynamic> json) =>
       OwnerReviewSummary(
@@ -136,6 +188,14 @@ class OwnerReviewSummary {
         averageRating: (json['average_rating'] as num?)?.toDouble() ?? 0,
         publishedReviews: (json['published_reviews'] as num?)?.toInt() ?? 0,
         unansweredReviews: (json['unanswered_reviews'] as num?)?.toInt() ?? 0,
+        pendingReviews: (json['pending_reviews'] as num?)?.toInt() ?? 0,
+        hiddenReviews: (json['hidden_reviews'] as num?)?.toInt() ?? 0,
+        negativeReviews: (json['negative_reviews'] as num?)?.toInt() ?? 0,
+        evaluatedListings: (json['evaluated_listings'] as num?)?.toInt() ?? 0,
+        ratingDistribution: {
+          for (var rating = 1; rating <= 5; rating++)
+            rating: ((json['rating_distribution'] as Map?)?['$rating'] as num?)?.toInt() ?? 0,
+        },
       );
 }
 
@@ -145,12 +205,18 @@ class OwnerListingReviewSummary {
     required this.reviewsCount,
     required this.averageRating,
     required this.unansweredReviewsCount,
+    this.reviewsWithPhotosCount = 0,
+    this.ratingDistribution = const {},
+    this.lastReviewAt,
   });
 
   final Listing listing;
   final int reviewsCount;
   final double averageRating;
   final int unansweredReviewsCount;
+  final int reviewsWithPhotosCount;
+  final Map<int, int> ratingDistribution;
+  final DateTime? lastReviewAt;
 
   factory OwnerListingReviewSummary.fromJson(Map<String, dynamic> json) =>
       OwnerListingReviewSummary(
@@ -161,5 +227,12 @@ class OwnerListingReviewSummary {
         averageRating: (json['average_rating'] as num?)?.toDouble() ?? 0,
         unansweredReviewsCount:
             (json['unanswered_reviews_count'] as num?)?.toInt() ?? 0,
+        reviewsWithPhotosCount:
+            (json['reviews_with_photos_count'] as num?)?.toInt() ?? 0,
+        ratingDistribution: {
+          for (var rating = 1; rating <= 5; rating++)
+            rating: ((json['rating_distribution'] as Map?)?['$rating'] as num?)?.toInt() ?? 0,
+        },
+        lastReviewAt: DateTime.tryParse(json['last_review_at']?.toString() ?? ''),
       );
 }
