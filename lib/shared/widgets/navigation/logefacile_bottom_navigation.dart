@@ -108,20 +108,23 @@ class _BottomDestination extends StatelessWidget {
       return Semantics(
         label: destination.label,
         button: true,
-        child: Center(
-          child: Tooltip(
-            message: destination.label,
-            child: Material(
-              color: accent,
-              elevation: 2,
-              shape: const CircleBorder(),
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                onTap: onTap,
-                child: const SizedBox(
-                  width: 48,
-                  height: 48,
-                  child: Icon(Icons.add_rounded, color: Colors.white, size: 29),
+        child: SizedBox(
+          height: 48,
+          child: Center(
+            child: Tooltip(
+              message: destination.label,
+              child: Material(
+                color: accent,
+                elevation: 2,
+                shape: const CircleBorder(),
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: onTap,
+                  child: const SizedBox(
+                    width: 48,
+                    height: 48,
+                    child: Icon(Icons.add_rounded, color: Colors.white, size: 29),
+                  ),
                 ),
               ),
             ),
