@@ -307,6 +307,24 @@ class _OwnerReviewsScreenState extends State<OwnerReviewsScreen> {
   Widget _filters(OwnerReviewsProvider provider) => Wrap(
     spacing: 8,
     children: [
+      FilterChip(
+        label: const Text('1–2 étoiles'),
+        selected: provider.minRatingFilter == 1 && provider.maxRatingFilter == 2,
+        onSelected: (selected) => provider.setFilters(
+          minRating: selected ? 1 : null,
+          maxRating: selected ? 2 : null,
+          resetRatingRange: !selected,
+        ),
+      ),
+      FilterChip(
+        label: const Text('4–5 étoiles'),
+        selected: provider.minRatingFilter == 4 && provider.maxRatingFilter == 5,
+        onSelected: (selected) => provider.setFilters(
+          minRating: selected ? 4 : null,
+          maxRating: selected ? 5 : null,
+          resetRatingRange: !selected,
+        ),
+      ),
       DropdownButton<int?>(
         value: provider.ratingFilter,
         hint: const Text('Toutes les notes'),
