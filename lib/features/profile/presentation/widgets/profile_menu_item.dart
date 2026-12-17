@@ -51,7 +51,9 @@ class ProfileMenuItem extends StatelessWidget {
                   : AppColors.borderColor.withValues(alpha: 0.5),
               width: 1,
             ),
-            boxShadow: AppColors.softShadow,
+            boxShadow: Theme.of(context).brightness == Brightness.dark
+                ? const []
+                : AppColors.softShadow,
           ),
           child: Row(
             children: [
@@ -147,7 +149,7 @@ class ProfileMenuItem extends StatelessWidget {
                   size: 20,
                   color: isDestructive
                       ? AppColors.error.withValues(alpha: 0.5)
-                      : AppColors.textLight,
+                       : Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
             ],
           ),
