@@ -199,11 +199,11 @@ abstract final class AppTheme {
   }
 
   static ThemeData get darkTheme {
-    const darkSurface = Color(0xFF242424);
-    const darkBackground = Color(0xFF171717);
-    const darkBorder = Color(0xFF3A3A3A);
-    const darkText = Color(0xFFF5F5F5);
-    const darkMuted = Color(0xFFB3B3B3);
+    const darkSurface = AppColors.darkSurface;
+    const darkBackground = AppColors.darkBackground;
+    const darkBorder = AppColors.darkBorder;
+    const darkText = AppColors.darkText;
+    const darkMuted = AppColors.darkMuted;
 
     final scheme = const ColorScheme.dark(
       primary: AppColors.accent,
@@ -215,7 +215,7 @@ abstract final class AppTheme {
       surface: darkSurface,
       onSurface: darkText,
     ).copyWith(
-      primaryContainer: const Color(0xFF4A3A1C),
+      primaryContainer: AppColors.darkAccentSoft,
       onPrimaryContainer: darkText,
       secondaryContainer: const Color(0xFF4A3A1C),
       onSecondaryContainer: darkText,
@@ -231,8 +231,8 @@ abstract final class AppTheme {
       inverseSurface: darkText,
       onInverseSurface: AppColors.black,
       inversePrimary: AppColors.accentPressed,
-      errorContainer: const Color(0xFF4B211E),
-      onErrorContainer: const Color(0xFFFFDAD6),
+      errorContainer: AppColors.darkDangerSoft,
+      onErrorContainer: AppColors.darkDangerText,
     );
 
     return ThemeData(
