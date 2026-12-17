@@ -43,7 +43,7 @@ class ListingReviewsSection extends StatelessWidget {
                 ),
               ),
             ),
-            if (provider.eligibility?.canReview == true)
+            if (isAuthenticated && canReviewRole && provider.eligibility?.canReview == true)
               TextButton.icon(
                 onPressed: onWriteReview,
                 icon: const Icon(Icons.edit_outlined, size: 15),
@@ -171,7 +171,7 @@ class ListingReviewsSection extends StatelessWidget {
               ),
             ),
         ],
-        if (provider.eligibility != null) ...[
+        if (isAuthenticated && canReviewRole && provider.eligibility != null) ...[
           const SizedBox(height: 8),
           _eligibilityMessage(provider.eligibility!),
         ] else if (!isAuthenticated) ...[
