@@ -65,7 +65,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
         onPressed: _navigateToCreate,
         backgroundColor: AppColors.warning,
         tooltip: 'Ajouter une catégorie',
-        child: const Icon(Icons.add, color: Colors.white),
+        child: const Icon(Icons.add, color: AppColors.black),
       ),
       child: _buildContent(),
     );
@@ -536,7 +536,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
               fontFamily: 'Poppins',
               fontSize: 10,
               fontWeight: FontWeight.w600,
-              color: selected ? Colors.white : AppColors.textSecondary,
+              color: selected ? AppColors.black : AppColors.textSecondary,
             ),
             padding: const EdgeInsets.symmetric(horizontal: 7),
             side: BorderSide(
