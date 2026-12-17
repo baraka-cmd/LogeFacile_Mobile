@@ -38,11 +38,11 @@ class ProfileHeader extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 25),
       decoration: BoxDecoration(
-        gradient: AppColors.primaryGradient,
+        color: Theme.of(context).colorScheme.primaryContainer,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.3),
+            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.18),
             blurRadius: 15,
             offset: const Offset(0, 5),
           ),
@@ -61,7 +61,7 @@ class ProfileHeader extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: Colors.white,
+                  color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.7),
                   width: 3,
                 ),
                 boxShadow: [
@@ -103,7 +103,7 @@ class ProfileHeader extends StatelessWidget {
               fontFamily: 'Poppins',
               fontSize: 20,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: Theme.of(context).colorScheme.onPrimaryContainer,
             ),
           ),
 
@@ -120,7 +120,7 @@ class ProfileHeader extends StatelessWidget {
               fontFamily: 'Poppins',
               fontSize: 13,
               fontWeight: FontWeight.w400,
-              color: Colors.white.withValues(alpha: 0.8),
+              color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.8),
             ),
           ),
 
@@ -132,7 +132,7 @@ class ProfileHeader extends StatelessWidget {
                 const Icon(
                   Icons.phone_outlined,
                   size: 13,
-                  color: Colors.white70,
+                  color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.7),
                 ),
                 const SizedBox(width: 5),
                 Text(
@@ -142,7 +142,7 @@ class ProfileHeader extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 12,
-                    color: Colors.white.withValues(alpha: 0.85),
+                    color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.85),
                   ),
                 ),
               ],
@@ -156,7 +156,7 @@ class ProfileHeader extends StatelessWidget {
               Icon(
                 emailVerified ? Icons.verified_outlined : Icons.info_outline,
                 size: 13,
-                color: emailVerified ? Colors.white : Colors.amber.shade100,
+                color: emailVerified ? Theme.of(context).colorScheme.onPrimaryContainer : Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.72),
               ),
               const SizedBox(width: 5),
               Text(
@@ -181,10 +181,10 @@ class ProfileHeader extends StatelessWidget {
                 vertical: 5,
               ),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.2),
+                color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.3),
+                  color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.25),
                   width: 1,
                 ),
               ),
@@ -203,7 +203,7 @@ class ProfileHeader extends StatelessWidget {
                       fontFamily: 'Poppins',
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: Theme.of(context).colorScheme.onPrimaryContainer,
                       letterSpacing: 1,
                     ),
                   ),
@@ -226,7 +226,7 @@ class ProfileHeader extends StatelessWidget {
                 vertical: 10,
               ),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(25),
                 boxShadow: [
                   BoxShadow(
@@ -241,7 +241,7 @@ class ProfileHeader extends StatelessWidget {
                   const Icon(
                     Icons.edit_outlined,
                     size: 16,
-                    color: AppColors.primary,
+                    color: Theme.of(context).colorScheme.primary,
                   ),
                   const SizedBox(width: 8),
                   const Text(
@@ -250,7 +250,7 @@ class ProfileHeader extends StatelessWidget {
                       fontFamily: 'Poppins',
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.primary,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                 ],
@@ -272,7 +272,7 @@ class ProfileHeader extends StatelessWidget {
     return Container(
       decoration: const BoxDecoration(
         shape: BoxShape.circle,
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
       ),
       child: Center(
         child: Text(
