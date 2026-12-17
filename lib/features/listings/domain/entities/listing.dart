@@ -97,7 +97,7 @@ class Listing {
       monthlyRent: (json['monthly_rent'] as num).toDouble(),
       currency: json['currency'] as String? ?? 'USD',
       bedrooms: (json['bedrooms'] as num).toInt(),
-      description: json['description'] as String,
+      description: json['description'] as String? ?? '',
       status: json['status'] as String? ?? 'draft',
       availabilityStatus: json['availability_status'] as String? ?? 'available',
       moderationStatus: json['moderation_status'] as String? ?? 'normal',
