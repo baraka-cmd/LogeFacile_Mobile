@@ -2,7 +2,7 @@
 // WIDGET : AdminSidebar
 // ============================================
 // Sidebar de navigation du backoffice admin.
-// Design moderne avec couleur primaire bleu profond.
+// Design moderne avec fond noir profond et accent LogeFacile.
 //
 // Structure :
 // - Identité LogeFacile en haut
