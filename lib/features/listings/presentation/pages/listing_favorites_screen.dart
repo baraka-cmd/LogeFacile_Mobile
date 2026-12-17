@@ -387,9 +387,9 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
       selected: isSelected,
       showCheckmark: false,
       onSelected: (_) => setState(() => _selectedFilter = value),
-      selectedColor: color,
+      selectedColor: chipColor,
       backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
-      side: BorderSide(color: isSelected ? color : Theme.of(context).colorScheme.outlineVariant),
+      side: BorderSide(color: isSelected ? chipColor : Theme.of(context).colorScheme.outlineVariant),
       label: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
