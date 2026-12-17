@@ -31,7 +31,7 @@ class CustomSearchBar extends StatefulWidget {
     this.onBack,
     this.autoFocus = true,
     this.debounceDuration = const Duration(milliseconds: 350),
-    this.hintText = 'Rechercher un produit...',
+    this.hintText = 'Rechercher un logement, un quartier…',
     this.enableVoice = true, // 👈 NOUVEAU
   });
 
@@ -159,7 +159,7 @@ class _CustomSearchBarState extends State<CustomSearchBar>
     };
 
     final started = await _voice.startListening(
-      localeId: 'fr_FR',
+      localeId: await _voice.preferredLocaleId(),
       listenFor: const Duration(seconds: 15),
       pauseFor: const Duration(seconds: 3),
     );
