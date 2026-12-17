@@ -125,7 +125,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       SnackBar(
         content: Text(
           'Bienvenue ${authProvider.user?.name ?? ""} !',
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: 'Poppins',
             fontSize: 13,
             color: Colors.white,
@@ -166,7 +166,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   child: IconButton(
                     tooltip: 'Retour au choix du compte',
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.arrow_back),
+                    icon: Icon(Icons.arrow_back),
                   ),
                 ),
                 // ============================================
@@ -189,7 +189,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             ),
                           ],
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.person_add,
                           size: 32,
                           color: Colors.white,
@@ -198,7 +198,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                       const SizedBox(height: 16),
 
-                      const Text(
+                      Text(
                         'Créer un compte',
                         style: TextStyle(
                           fontFamily: 'Poppins',
@@ -211,7 +211,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                       const SizedBox(height: 6),
 
-                      const Text(
+                      Text(
                         'Rejoignez LogeFacile dès maintenant',
                         style: TextStyle(
                           fontFamily: 'Poppins',
@@ -339,7 +339,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     Expanded(
                       child: RichText(
                         text: TextSpan(
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 12,
                             fontWeight: FontWeight.w400,
@@ -350,7 +350,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             const TextSpan(text: 'J\'accepte les '),
                             TextSpan(
                               text: 'CGU',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.primaryDark,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -360,7 +360,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             const TextSpan(text: ' et la '),
                             TextSpan(
                               text: 'Politique de Confidentialité',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.primaryDark,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -401,7 +401,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             strokeWidth: 2.5,
                           ),
                         )
-                      : const Text(
+                      : Text(
                           'CRÉER MON COMPTE',
                           style: TextStyle(
                             fontFamily: 'Poppins',
@@ -422,7 +422,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     Expanded(
                       child: Container(height: 1, color: AppColors.borderColor),
                     ),
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.symmetric(horizontal: 12),
                       child: Text(
                         'ou',
@@ -464,7 +464,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Text(
+                      Text(
                         'Déjà un compte ? ',
                         style: TextStyle(
                           fontFamily: 'Poppins',
@@ -479,7 +479,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             context,
                           ).pushReplacementNamed(AppRoutes.login);
                         },
-                        child: const Text(
+                        child: Text(
                           'Se connecter',
                           style: TextStyle(
                             fontFamily: 'Poppins',
@@ -519,12 +519,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
       ),
       child: Row(
         children: [
-          const Icon(Icons.error_outline, color: AppColors.error, size: 20),
+          Icon(Icons.error_outline, color: AppColors.error, size: 20),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               _errorMessage!,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
@@ -538,7 +538,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 _errorMessage = null;
               });
             },
-            child: const Icon(Icons.close, color: AppColors.error, size: 16),
+            child: Icon(Icons.close, color: AppColors.error, size: 16),
           ),
         ],
       ),
