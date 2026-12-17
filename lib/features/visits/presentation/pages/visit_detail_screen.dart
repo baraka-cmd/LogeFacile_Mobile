@@ -498,11 +498,7 @@ class _VisitHeaderCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    formatVisitDateTime(
-                      visit.scheduledAt ??
-                          visit.proposedFor ??
-                          visit.requestedFor,
-                    ),
+                    formatVisitDateTime(visit.displayDateTime),
                     style: const TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 12,
