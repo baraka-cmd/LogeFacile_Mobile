@@ -200,7 +200,7 @@ class HomeAppBar extends StatelessWidget {
         radius: 14,
         backgroundColor: AppColors.primary.withValues(alpha: 0.12),
         foregroundImage: user?.avatar != null && user!.avatar!.isNotEmpty
-            ? NetworkImage(user.avatar!)
+            ? NetworkImage(user!.avatar!)
             : null,
         child: user?.avatar == null || user!.avatar!.isEmpty
             ? Text(
