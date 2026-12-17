@@ -211,7 +211,7 @@ class _OwnerDetailScreenState extends State<OwnerDetailScreen> {
                 height: 145,
                 width: double.infinity,
                 decoration: const BoxDecoration(
-                  gradient: AppColors.primaryGradient,
+                  gradient: AppColors.heroGradient,
                 ),
                 child: const Icon(
                   Icons.home_work_outlined,
