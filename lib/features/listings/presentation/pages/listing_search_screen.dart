@@ -499,13 +499,14 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   @override
   Widget build(BuildContext context) {
     var historyScope = 'guest';
+    var isLogeFacileTenant = false;
     try {
-      historyScope = context.watch<AuthProvider>().user?.id.toString() ?? 'guest';
+      final auth = context.watch<AuthProvider>();
+      historyScope = auth.user?.id.toString() ?? 'guest';
+      isLogeFacileTenant = auth.isTenant;
     } on ProviderNotFoundException {
       // Isolated widget tests and guest-only shells use guest history.
     }
-
-    final isLogeFacileTenant = context.watch<AuthProvider>().isTenant;
     return Scaffold(
       backgroundColor: AppColors.surfaceAlt,
       drawer: isLogeFacileTenant ? const LogeFacileDrawer() : null,
