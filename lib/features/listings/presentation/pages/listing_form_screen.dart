@@ -580,7 +580,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                           complete ? Icons.check_circle : Icons.circle,
                           size: 10,
                           color: active || complete
-                              ? AppColors.primary
+                              ? AppColors.black
                               : AppColors.borderColorDark,
                         ),
                         if (active) ...[
@@ -856,7 +856,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                 Icon(
                   Icons.add_photo_alternate_outlined,
                   size: 38,
-                  color: AppColors.primary,
+                  color: AppColors.black,
                 ),
                 SizedBox(height: 10),
                 Text(
