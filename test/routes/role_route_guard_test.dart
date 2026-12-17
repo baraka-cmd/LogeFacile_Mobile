@@ -16,6 +16,8 @@ void main() {
         roles: ['owner', 'seller'],
       ),
     );
+    expect(ownerWithLegacySellerRole.user?.isOwner, isTrue);
+    expect(ownerWithLegacySellerRole.user?.isSeller, isFalse);
     late BuildContext context;
 
     await tester.pumpWidget(
@@ -55,6 +57,8 @@ void main() {
         roles: ['seller'],
       ),
     );
+    expect(seller.user?.isOwner, isFalse);
+    expect(seller.user?.isSeller, isTrue);
     late BuildContext context;
 
     await tester.pumpWidget(
