@@ -157,7 +157,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        gradient: AppColors.primaryGradient,
+        gradient: AppColors.sidebarGradient,
         borderRadius: BorderRadius.circular(20),
         boxShadow: AppColors.elevatedShadow,
       ),
@@ -219,7 +219,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
                 label: 'Toutes',
                 value: provider.totalCategories,
                 icon: Icons.category_outlined,
-                color: AppColors.primary,
+                color: Theme.of(context).colorScheme.primary,
                 background: AppColors.primarySoft,
               ),
             ),
@@ -243,8 +243,8 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
                 label: 'Sous-catégories',
                 value: provider.subCategories,
                 icon: Icons.subdirectory_arrow_right,
-                color: const Color(0xFF7C3AED),
-                background: const Color(0xFFF3E8FF),
+                color: AppColors.primaryDark,
+                background: AppColors.primarySoft,
               ),
             ),
             const SizedBox(width: 12),
@@ -273,9 +273,9 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.borderColor),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
         boxShadow: AppColors.softShadow,
       ),
       child: Row(
@@ -296,12 +296,12 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
               children: [
                 Text(
                   '$value',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
                     height: 1.1,
-                    color: AppColors.textPrimary,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -309,11 +309,11 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 10,
                     fontWeight: FontWeight.w500,
-                    color: AppColors.textSecondary,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -370,7 +370,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
             style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 10,
-              color: AppColors.textTertiary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: 13),
@@ -441,7 +441,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
           decoration: BoxDecoration(
-            color: AppColors.primarySoft,
+            color: Theme.of(context).colorScheme.primaryContainer,
             borderRadius: BorderRadius.circular(20),
           ),
           child: Text(
