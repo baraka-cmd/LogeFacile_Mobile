@@ -105,7 +105,7 @@ abstract final class AppColors {
     end: Alignment.bottomRight,
   );
   static const LinearGradient sidebarGradient = LinearGradient(
-    colors: [black, darkSurface],
+    colors: [white, surfaceMuted],
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
   );
@@ -130,10 +130,10 @@ abstract final class AppColors {
   ];
 
   // Administration : même identité que propriétaire et locataire.
-  static const Color adminSidebarBackground = black;
-  static const Color adminSidebarActive = darkSurface;
-  static const Color adminSidebarText = textMuted;
-  static const Color adminSidebarTextActive = white;
+  static const Color adminSidebarBackground = white;
+  static const Color adminSidebarActive = accentSoft;
+  static const Color adminSidebarText = textSecondary;
+  static const Color adminSidebarTextActive = black;
   static const Color adminAccent = accent;
   static const Color adminHeaderBackground = white;
 }
