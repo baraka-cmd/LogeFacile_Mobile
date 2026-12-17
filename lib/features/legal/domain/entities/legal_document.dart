@@ -14,6 +14,7 @@ class LegalDocument {
   final String version;
   final DateTime? publishedAt;
   final bool isActive;
+  final bool isAccepted;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -26,6 +27,7 @@ class LegalDocument {
     this.version = '1.0.0',
     this.publishedAt,
     this.isActive = true,
+    this.isAccepted = false,
     this.createdAt,
     this.updatedAt,
   });
@@ -102,6 +104,7 @@ class LegalDocument {
     String? version,
     DateTime? publishedAt,
     bool? isActive,
+    bool? isAccepted,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -114,6 +117,7 @@ class LegalDocument {
       version: version ?? this.version,
       publishedAt: publishedAt ?? this.publishedAt,
       isActive: isActive ?? this.isActive,
+      isAccepted: isAccepted ?? this.isAccepted,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -133,6 +137,7 @@ class LegalDocument {
       'version': version,
       'published_at': publishedAt?.toIso8601String(),
       'is_active': isActive,
+      'is_accepted': isAccepted,
       'created_at': createdAt?.toIso8601String(),
       'updated_at': updatedAt?.toIso8601String(),
     };
@@ -148,6 +153,7 @@ class LegalDocument {
       version: json['version'] as String? ?? '1.0.0',
       publishedAt: DateTime.tryParse(json['published_at'] as String? ?? ''),
       isActive: json['is_active'] as bool? ?? true,
+      isAccepted: json['is_accepted'] as bool? ?? false,
       createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),
       updatedAt: DateTime.tryParse(json['updated_at'] as String? ?? ''),
     );
