@@ -146,6 +146,7 @@ import '../features/support/presentation/pages/support_screen.dart';
 import '../features/support/presentation/pages/faq_screen.dart';
 import '../features/support/presentation/pages/contact_us_screen.dart';
 import '../features/support/presentation/pages/my_tickets_screen.dart';
+import '../features/support/presentation/pages/ticket_detail_screen.dart';
 
 import '../features/products/presentation/pages/all_reviews_screen.dart';
 import '../features/admin/presentation/pages/admin_user_create_screen.dart';
@@ -490,6 +491,13 @@ class RouteGenerator {
 
       case AppRoutes.myTickets:
         return _buildRoute(settings: settings, page: const MyTicketsScreen());
+
+      case AppRoutes.ticketDetail:
+        final args = settings.arguments as Map<String, dynamic>?;
+        return _buildRoute(
+          settings: settings,
+          page: TicketDetailScreen(ticketId: args?['ticket_id'] as int? ?? 0),
+        );
 
       case AppRoutes.adminUserCreate:
         return _buildRoute(
