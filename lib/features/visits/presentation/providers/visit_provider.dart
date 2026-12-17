@@ -17,7 +17,6 @@ class VisitProvider extends ChangeNotifier {
   int? _updatingVisitId;
   String? _errorMessage;
   int _currentPage = 0;
-  int _lastPage = 1;
   int _total = 0;
   int _perPage = 20;
   bool _hasMore = false;
@@ -83,7 +82,6 @@ class VisitProvider extends ChangeNotifier {
       if (requestToken != _listRequestToken) return;
       _visits = page.visits;
       _currentPage = page.currentPage;
-      _lastPage = page.lastPage;
       _total = page.total;
       _hasMore = page.hasMore;
       _summary = page.summary;
@@ -115,7 +113,6 @@ class VisitProvider extends ChangeNotifier {
       final knownIds = _visits.map((visit) => visit.id).toSet();
       _visits = [..._visits, ...page.visits.where((visit) => !knownIds.contains(visit.id))];
       _currentPage = page.currentPage;
-      _lastPage = page.lastPage;
       _total = page.total;
       _hasMore = page.hasMore;
       _summary = page.summary;
@@ -165,7 +162,7 @@ class VisitProvider extends ChangeNotifier {
         requestedFor: requestedFor,
         message: message,
       );
-      _replaceVisit(visit);
+      _replaceVisit(visit, addIfMissing: true);
       return visit;
     } catch (error) {
       _errorMessage = _cleanError(error);
@@ -225,11 +222,13 @@ class VisitProvider extends ChangeNotifier {
     }
   }
 
-  void _replaceVisit(Visit visit) {
+  void _replaceVisit(Visit visit, {bool addIfMissing = false}) {
     final index = _visits.indexWhere((item) => item.id == visit.id);
     if (index == -1) {
-      _visits = [visit, ..._visits];
-      _total += 1;
+      if (addIfMissing) {
+        _visits = [visit, ..._visits];
+        _total += 1;
+      }
     } else {
       _visits = [
         for (var i = 0; i < _visits.length; i++)
