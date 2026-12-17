@@ -32,6 +32,13 @@ class OwnerDashboardModel {
       todayVisits: _visits(json['visites_aujourdhui']),
       recentVisits: _visits(json['visites_recentes']),
       upcomingVisits: _visits(json['prochaines_visites']),
+      visitTrend: _list(json['evolution_visites'])
+          .map((point) => OwnerVisitTrendPoint(
+                date: point['date']?.toString() ?? '',
+                label: point['label']?.toString() ?? '',
+                count: _int(point['count']),
+              ))
+          .toList(growable: false),
       recentReviews: _list(json['avis_recents'])
           .map(_review)
           .toList(growable: false),

@@ -70,6 +70,9 @@ void main() {
         expect(find.text('Visites aujourd’hui'), findsOneWidget);
         expect(find.text('Pas encore d’avis'), findsOneWidget);
         expect(find.text('Note moyenne'), findsOneWidget);
+        await tester.drag(find.byType(ListView).first, const Offset(0, -500));
+        await tester.pumpAndSettle();
+        expect(find.text('Demandes reçues'), findsOneWidget);
         await tester.drag(find.byType(ListView).first, const Offset(0, -3000));
         await tester.pumpAndSettle();
         expect(find.text('Aucune annonce pour le moment'), findsOneWidget);
@@ -91,6 +94,15 @@ class _FakeOwnerDashboardRepository implements OwnerDashboardRepository {
       rentedListings: 0,
     ),
     recentListings: [],
+    visitTrend: [
+      OwnerVisitTrendPoint(date: '2026-12-11', label: '11/12', count: 0),
+      OwnerVisitTrendPoint(date: '2026-12-12', label: '12/12', count: 1),
+      OwnerVisitTrendPoint(date: '2026-12-13', label: '13/12', count: 0),
+      OwnerVisitTrendPoint(date: '2026-12-14', label: '14/12', count: 2),
+      OwnerVisitTrendPoint(date: '2026-12-15', label: '15/12', count: 1),
+      OwnerVisitTrendPoint(date: '2026-12-16', label: '16/12', count: 0),
+      OwnerVisitTrendPoint(date: '2026-12-17', label: '17/12', count: 3),
+    ],
     ownerName: 'Propriétaire Test',
     onboarding: OwnerOnboarding(
       steps: [],

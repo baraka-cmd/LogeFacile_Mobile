@@ -8,6 +8,7 @@ class OwnerDashboard {
   final List<OwnerRecentVisit> recentVisits;
   final List<OwnerRecentVisit> upcomingVisits;
   final List<OwnerRecentReview> recentReviews;
+  final List<OwnerVisitTrendPoint> visitTrend;
   final List<OwnerDashboardAlert> alerts;
   final String ownerName;
   final String? ownerPhone;
@@ -22,6 +23,7 @@ class OwnerDashboard {
     this.recentVisits = const [],
     this.upcomingVisits = const [],
     this.recentReviews = const [],
+    this.visitTrend = const [],
     this.alerts = const [],
     required this.ownerName,
     this.ownerPhone,
@@ -141,5 +143,17 @@ class OwnerDashboardAlert {
     required this.title,
     required this.message,
     required this.action,
+  });
+}
+
+class OwnerVisitTrendPoint {
+  final String date;
+  final String label;
+  final int count;
+
+  const OwnerVisitTrendPoint({
+    required this.date,
+    required this.label,
+    required this.count,
   });
 }
