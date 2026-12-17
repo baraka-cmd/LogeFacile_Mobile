@@ -467,6 +467,13 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
 
   @override
   Widget build(BuildContext context) {
+    var historyScope = 'guest';
+    try {
+      historyScope = context.watch<AuthProvider>().user?.id.toString() ?? 'guest';
+    } on ProviderNotFoundException {
+      // Isolated widget tests and guest-only shells use guest history.
+    }
+
     return Scaffold(
       backgroundColor: AppColors.surfaceAlt,
       appBar: AppBar(
@@ -604,7 +611,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     SearchHistory(
-                      userScope: _currentHistoryScope,
+                      userScope: historyScope,
                       onSearchSelected: _selectSearchHistory,
                     ),
                     _buildPopularSearches(),
