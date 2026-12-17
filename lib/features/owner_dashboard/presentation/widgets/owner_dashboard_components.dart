@@ -146,12 +146,12 @@ class OwnerDashboardKpiGrid extends StatelessWidget {
   }
 }
 
-class _ActionButton extends StatelessWidget {
+class OwnerDashboardActionButton extends StatelessWidget {
   final String label;
   final IconData icon;
   final VoidCallback onTap;
 
-  const _ActionButton({
+  const OwnerDashboardActionButton({
     required this.label,
     required this.icon,
     required this.onTap,
