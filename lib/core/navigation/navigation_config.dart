@@ -119,7 +119,6 @@ class LogeFacileNavigationConfig {
             route: AppRoutes.ownerReviews,
             icon: Icons.star_outline,
             selectedIcon: Icons.star,
-            activeRoutes: {AppRoutes.ownerReviewDetail},
           ),
         ],
       ),
