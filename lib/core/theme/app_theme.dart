@@ -7,8 +7,7 @@ abstract final class AppTheme {
   static const String _fontFamily = 'Poppins';
 
   static ThemeData get lightTheme {
-    const scheme = ColorScheme(
-      brightness: Brightness.light,
+    final scheme = const ColorScheme.light(
       primary: AppColors.accent,
       onPrimary: AppColors.black,
       secondary: AppColors.accentPressed,
@@ -17,26 +16,25 @@ abstract final class AppTheme {
       onError: AppColors.white,
       surface: AppColors.white,
       onSurface: AppColors.black,
-      surfaceContainerHighest: AppColors.surfaceMuted,
-      onSurfaceVariant: AppColors.textSecondary,
-      outline: AppColors.border,
-      outlineVariant: AppColors.surfaceMuted,
-      shadow: AppColors.black,
-      scrim: AppColors.black,
-      inverseSurface: AppColors.black,
-      onInverseSurface: AppColors.white,
-      inversePrimary: AppColors.accent,
-      tertiary: AppColors.textSecondary,
-      onTertiary: AppColors.white,
-      tertiaryContainer: AppColors.surfaceMuted,
-      onTertiaryContainer: AppColors.black,
+    ).copyWith(
       primaryContainer: AppColors.accentSoft,
       onPrimaryContainer: AppColors.black,
       secondaryContainer: AppColors.accentSoft,
       onSecondaryContainer: AppColors.black,
+      tertiary: AppColors.textSecondary,
+      onTertiary: AppColors.white,
+      tertiaryContainer: AppColors.surfaceMuted,
+      onTertiaryContainer: AppColors.black,
+      surfaceContainerHighest: AppColors.surfaceMuted,
+      onSurfaceVariant: AppColors.textSecondary,
+      outline: AppColors.border,
+      outlineVariant: AppColors.surfaceMuted,
+      surfaceTint: AppColors.accent,
+      inverseSurface: AppColors.black,
+      onInverseSurface: AppColors.white,
+      inversePrimary: AppColors.accent,
       errorContainer: AppColors.dangerSoft,
       onErrorContainer: AppColors.danger,
-      surfaceTint: AppColors.accent,
     );
 
     return ThemeData(
@@ -104,10 +102,7 @@ abstract final class AppTheme {
         surfaceTintColor: AppColors.white,
         elevation: 0,
         shadowColor: AppColors.black.withValues(alpha: 0.05),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: AppColors.border),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: AppColors.border)),
         margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       ),
       navigationBarTheme: NavigationBarThemeData(
@@ -210,8 +205,7 @@ abstract final class AppTheme {
     const darkText = Color(0xFFF5F5F5);
     const darkMuted = Color(0xFFB3B3B3);
 
-    final scheme = const ColorScheme(
-      brightness: Brightness.dark,
+    final scheme = const ColorScheme.dark(
       primary: AppColors.accent,
       onPrimary: AppColors.black,
       secondary: AppColors.accent,
@@ -220,26 +214,25 @@ abstract final class AppTheme {
       onError: AppColors.white,
       surface: darkSurface,
       onSurface: darkText,
-      surfaceContainerHighest: darkSurface,
-      onSurfaceVariant: darkMuted,
-      outline: darkBorder,
-      outlineVariant: darkBorder,
-      shadow: AppColors.black,
-      scrim: AppColors.black,
-      inverseSurface: darkText,
-      onInverseSurface: AppColors.black,
-      inversePrimary: AppColors.accentPressed,
+    ).copyWith(
+      primaryContainer: const Color(0xFF4A3A1C),
+      onPrimaryContainer: darkText,
+      secondaryContainer: const Color(0xFF4A3A1C),
+      onSecondaryContainer: darkText,
       tertiary: darkMuted,
       onTertiary: AppColors.black,
       tertiaryContainer: darkSurface,
       onTertiaryContainer: darkText,
-      primaryContainer: Color(0xFF4A3A1C),
-      onPrimaryContainer: darkText,
-      secondaryContainer: Color(0xFF4A3A1C),
-      onSecondaryContainer: darkText,
-      errorContainer: Color(0xFF4B211E),
-      onErrorContainer: Color(0xFFFFDAD6),
+      surfaceContainerHighest: darkSurface,
+      onSurfaceVariant: darkMuted,
+      outline: darkBorder,
+      outlineVariant: darkBorder,
       surfaceTint: AppColors.accent,
+      inverseSurface: darkText,
+      onInverseSurface: AppColors.black,
+      inversePrimary: AppColors.accentPressed,
+      errorContainer: const Color(0xFF4B211E),
+      onErrorContainer: const Color(0xFFFFDAD6),
     );
 
     return ThemeData(
@@ -266,12 +259,7 @@ abstract final class AppTheme {
         style: OutlinedButton.styleFrom(backgroundColor: darkSurface, foregroundColor: darkText, side: const BorderSide(color: darkBorder), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
       ),
       textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: AppColors.accent)),
-      cardTheme: CardThemeData(
-        color: darkSurface,
-        surfaceTintColor: darkSurface,
-        elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: darkBorder)),
-      ),
+      cardTheme: CardThemeData(color: darkSurface, surfaceTintColor: darkSurface, elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: darkBorder))),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: darkSurface,
