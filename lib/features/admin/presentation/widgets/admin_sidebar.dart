@@ -253,7 +253,7 @@ class AdminSidebar extends StatelessWidget {
     return Container(
       height: 1,
       margin: const EdgeInsets.symmetric(horizontal: 16),
-      color: const AppColors.adminSidebarActive,
+      color: AppColors.adminSidebarActive,
     );
   }
 
@@ -271,7 +271,7 @@ class AdminSidebar extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             decoration: BoxDecoration(
-              color: isActive ? const AppColors.adminSidebarActive : Colors.transparent,
+              color: isActive ? AppColors.adminSidebarActive : Colors.transparent,
               borderRadius: BorderRadius.circular(8),
             ),
             child: Row(
@@ -282,7 +282,7 @@ class AdminSidebar extends StatelessWidget {
                   size: 20,
                   color: isActive
                       ? AppColors.adminAccent
-                      : const AppColors.textMuted,
+                      : AppColors.textMuted,
                 ),
                 const SizedBox(width: 12),
                 // Label
@@ -292,7 +292,7 @@ class AdminSidebar extends StatelessWidget {
                     fontFamily: 'Poppins',
                     fontSize: 14,
                     fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
-                    color: isActive ? Colors.white : const AppColors.textMuted,
+                    color: isActive ? Colors.white : AppColors.textMuted,
                   ),
                 ),
                 // Indicateur actif
