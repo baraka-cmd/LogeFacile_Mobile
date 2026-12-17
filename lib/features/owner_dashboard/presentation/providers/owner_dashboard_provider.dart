@@ -24,6 +24,8 @@ class OwnerDashboardProvider extends ChangeNotifier {
   OwnerDashboardStatus _status = OwnerDashboardStatus.initial;
   String? _error;
   int _requestGeneration = 0;
+  int? _activeUserId;
+  bool _authenticated = false;
 
   OwnerDashboard? get dashboard => _dashboard;
   OwnerDashboardStatus get status => _status;
@@ -31,6 +33,23 @@ class OwnerDashboardProvider extends ChangeNotifier {
       _status == OwnerDashboardStatus.loading ||
       _status == OwnerDashboardStatus.refreshing;
   String? get error => _error;
+
+
+  void onAuthenticationChanged({required bool authenticated, int? userId}) {
+    final nextUserId = authenticated ? userId : null;
+    if (_authenticated == authenticated && _activeUserId == nextUserId) return;
+    _authenticated = authenticated;
+    _activeUserId = nextUserId;
+    clearForSessionChange(notify: false);
+  }
+
+  void clearForSessionChange({bool notify = true}) {
+    _requestGeneration++;
+    _dashboard = null;
+    _error = null;
+    _status = OwnerDashboardStatus.initial;
+    if (notify) notifyListeners();
+  }
 
   Future<void> load({bool refresh = false}) async {
     // Chaque chargement invalide les réponses précédentes : un changement de
