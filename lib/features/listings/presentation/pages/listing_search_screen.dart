@@ -335,7 +335,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -370,7 +370,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                     fontFamily: 'Poppins',
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
@@ -503,9 +503,9 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.surfaceAlt,
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
       appBar: AppBar(
-        backgroundColor: AppColors.surfaceAlt,
+        backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
         elevation: 0,
         title: Text(
           widget.sectionTitle ?? 'Explorer les logements',
@@ -513,7 +513,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
             fontFamily: 'Poppins',
             fontSize: 16,
             fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
         actions: [
@@ -523,7 +523,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                 Navigator.pushNamed(context, AppRoutes.listingFavorites),
             icon: const Icon(
               Icons.favorite_outline,
-              color: AppColors.textPrimary,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
         ],
@@ -629,7 +629,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                         fontFamily: 'Poppins',
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                   ),
@@ -673,7 +673,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                     children: [
                       const Icon(
                         Icons.home_work_outlined,
-                        color: AppColors.primary,
+                        color: AppColors.primaryDark,
                         size: 17,
                       ),
                       const SizedBox(width: 7),
@@ -686,7 +686,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                             fontFamily: 'Poppins',
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.textSecondary,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ),
@@ -698,7 +698,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                           style: const TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 11,
-                            color: AppColors.textPrimary,
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
                           items: const [
                             DropdownMenuItem(value: 'relevance', child: Text('Pertinence')),
@@ -916,7 +916,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
               fontSize: 11,
               fontWeight: FontWeight.w600,
               letterSpacing: 0.7,
-              color: AppColors.textSecondary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: 8),
@@ -931,7 +931,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                 avatar: const Icon(
                   Icons.trending_up,
                   size: 15,
-                  color: AppColors.primary,
+                  color: AppColors.primaryDark,
                 ),
                 label: Text(
                   count is num ? '$label · ${count.toInt()} annonces' : label,
@@ -1009,7 +1009,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
       ),
       selected: _selectedPropertyType == type,
       selectedColor: AppColors.primary,
-      backgroundColor: AppColors.surfaceAlt,
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
       side: BorderSide(
         color: selected ? AppColors.primary : AppColors.borderColor,
       ),
