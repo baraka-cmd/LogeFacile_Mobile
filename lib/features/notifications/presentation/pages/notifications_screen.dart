@@ -244,6 +244,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     required VoidCallback onTap,
     Color color = AppColors.primary,
   }) {
+    final scheme = Theme.of(context).colorScheme;
+    final selectedForeground = color == scheme.error
+        ? scheme.onError
+        : color == scheme.primary
+            ? scheme.onPrimary
+            : Colors.white;
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -251,10 +257,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         curve: Curves.easeInOut,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: isSelected ? color : Colors.white,
+          color: isSelected ? color : scheme.surfaceContainerLow,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? color : AppColors.borderColor,
+            color: isSelected ? color : scheme.outlineVariant,
             width: 1.5,
           ),
           boxShadow: isSelected
@@ -270,7 +276,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 fontFamily: 'Poppins',
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                color: isSelected ? Colors.white : AppColors.textPrimary,
+                color: isSelected ? selectedForeground : scheme.onSurface,
               ),
             ),
             if (count > 0) ...[
@@ -279,8 +285,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? Colors.white.withValues(alpha: 0.3)
-                      : AppColors.surface,
+                      ? selectedForeground.withValues(alpha: 0.16)
+                      : scheme.surfaceContainerHigh,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
@@ -289,7 +295,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     fontFamily: 'Poppins',
                     fontSize: 9,
                     fontWeight: FontWeight.bold,
-                    color: isSelected ? Colors.white : AppColors.textSecondary,
+                    color: isSelected ? selectedForeground : scheme.onSurfaceVariant,
                   ),
                 ),
               ),
@@ -338,7 +344,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           'Notification supprimée',
           style: TextStyle(fontFamily: 'Poppins', fontSize: 13),
         ),
-        backgroundColor: AppColors.textPrimary,
+        backgroundColor: Theme.of(context).colorScheme.inverseSurface,
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.all(20),
         duration: const Duration(seconds: 3),
