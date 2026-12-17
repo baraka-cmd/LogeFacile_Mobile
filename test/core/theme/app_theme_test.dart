@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:logefacile/core/constants/app_colors.dart';
 import 'package:logefacile/core/theme/app_theme.dart';
+import 'package:logefacile/features/auth/domain/entities/user_role.dart';
 
 double _contrastRatio(Color foreground, Color background) {
   final first = foreground.computeLuminance();
@@ -24,6 +25,16 @@ void main() {
       expect(AppColors.sidebarGradient.colors, [AppColors.white, AppColors.surfaceMuted]);
       expect(AppColors.promoGradient.colors, [AppColors.accent, AppColors.accentPressed]);
       expect(AppColors.heroGradient.colors, [AppColors.black, AppColors.darkSurface]);
+    });
+
+    test('role identity does not introduce extra brand colors or misuse danger red', () {
+      for (final role in UserRole.values.where((role) => role != UserRole.guest)) {
+        expect(role.color, AppColors.black);
+        expect(role.backgroundColor, AppColors.accentSoft);
+        expect(role.color, isNot(AppColors.danger));
+      }
+      expect(UserRole.guest.color, AppColors.textSecondary);
+      expect(UserRole.guest.backgroundColor, AppColors.surfaceMuted);
     });
 
     test('legacy semantic tokens resolve to the approved palette', () {
