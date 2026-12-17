@@ -111,7 +111,9 @@ class RoleRouteGuard {
     // Les rôles owner et seller ont le même niveau hiérarchique, mais
     // leurs espaces métier ne sont pas interchangeables.
     if (requiredRole == UserRole.owner) return user?.isOwner == true;
-    if (requiredRole == UserRole.seller) return user?.isSeller == true;
+    if (requiredRole == UserRole.seller) {
+      return user?.isSeller == true && user?.isOwner != true;
+    }
 
     if (user?.isAdminStaff == true) {
       if (requiredRole == UserRole.admin) return true;
