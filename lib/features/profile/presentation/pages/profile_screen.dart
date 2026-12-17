@@ -19,8 +19,8 @@ import '../../../listings/presentation/providers/listing_favorite_provider.dart'
 import '../widgets/profile_header.dart';
 import '../providers/profile_summary_provider.dart';
 import '../widgets/profile_menu_item.dart';
-import '../../../navigation/presentation/widgets/role_based_drawer.dart';
-import '../../../navigation/presentation/widgets/role_based_navigation.dart';
+import '../../../../shared/widgets/navigation/logefacile_drawer.dart';
+import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -58,15 +58,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     final user = authProvider.user;
     final ownerMode = user?.roles.contains('owner') == true;
+    final logeFacileMode = ownerMode || user?.isTenant == true;
 
     return Scaffold(
-      backgroundColor: AppColors.cream,
-      drawer: ownerMode ? const RoleBasedDrawer() : null,
-      bottomNavigationBar: ownerMode
-          ? RoleBasedNavigation(
-              roleItems: {UserRole.owner: RoleNavigationItems.ownerItems},
-            )
-          : null,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      drawer: logeFacileMode ? const LogeFacileDrawer() : null,
+      bottomNavigationBar: logeFacileMode ? const LogeFacileBottomNavigation() : null,
 
       // ============================================
       // APP BAR
@@ -75,7 +72,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0,
 
-        leading: ownerMode
+        leading: logeFacileMode
             ? Builder(
                 builder: (context) => IconButton(
                   tooltip: 'Ouvrir le menu',
