@@ -125,7 +125,7 @@ class HomeAppBar extends StatelessWidget {
 
           if (isTenant) ...[
             const SizedBox(height: 12),
-            const Text(
+            Text(
               'Trouvez votre prochain logement',
               style: TextStyle(
                 fontFamily: 'Poppins',
@@ -135,12 +135,12 @@ class HomeAppBar extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 3),
-            const Text(
+            Text(
               'Des logements disponibles partout en RDC.',
               style: TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 11,
-                color: AppColors.textSecondary,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
           ],
@@ -173,10 +173,10 @@ class HomeAppBar extends StatelessWidget {
               isAuthenticated ? AppRoutes.notifications : AppRoutes.login,
             );
           },
-          icon: const Icon(
+          icon: Icon(
             Icons.notifications_outlined,
             size: 22,
-            color: AppColors.textPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
           tooltip: 'Notifications',
           visualDensity: VisualDensity.compact,
@@ -196,7 +196,7 @@ class HomeAppBar extends StatelessWidget {
               child: Text(
                 unreadCount > 99 ? '99+' : '$unreadCount',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 8,
                   fontWeight: FontWeight.bold,
@@ -268,10 +268,10 @@ class HomeAppBar extends StatelessWidget {
           onPressed: () => Navigator.of(context).pushNamed(
             isAuthenticated ? AppRoutes.listingFavorites : AppRoutes.login,
           ),
-          icon: const Icon(
+          icon: Icon(
             Icons.favorite_border,
             size: 22,
-            color: AppColors.textPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
           tooltip: 'Mes favoris',
           visualDensity: VisualDensity.compact,
@@ -330,7 +330,7 @@ class HomeAppBar extends StatelessWidget {
               child: Text(
                 isTenant
                     ? 'Toute la RDC · Ville, quartier ou logement...'
-                    : 'Rechercher un produit...',
+                    : 'Rechercher un logement...',
                 style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 13,
