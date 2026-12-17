@@ -62,7 +62,7 @@ class _OwnerReviewsScreenState extends State<OwnerReviewsScreen> {
         widget.listingId == null ? 'Avis de mes logements' : 'Avis du logement',
       ),
       backgroundColor: Theme.of(context).colorScheme.surface,
-      foregroundColor: AppColors.textPrimary,
+      foregroundColor: Theme.of(context).colorScheme.onSurface,
       elevation: 0,
       leading: widget.listingId == null
           ? null
