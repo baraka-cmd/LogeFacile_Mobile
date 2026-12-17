@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:logefacile/features/visits/domain/entities/visit.dart';
 import 'package:logefacile/features/visits/domain/entities/visit_page.dart';
+import 'package:logefacile/features/visits/domain/entities/visit_listing_option.dart';
 import 'package:logefacile/features/visits/domain/repositories/visit_repository.dart';
 import 'package:logefacile/features/visits/presentation/providers/visit_provider.dart';
 
@@ -51,6 +52,9 @@ class _FakeVisitRepository implements VisitRepository {
     tenantName: 'Aline',
     ownerName: 'Jean',
   );
+
+  @override
+  Future<List<VisitListingOption>> getOwnerListings() async => const [];
 
   @override
   Future<VisitPage> getVisits({
