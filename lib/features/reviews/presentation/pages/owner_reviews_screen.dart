@@ -102,6 +102,8 @@ class _OwnerReviewsScreenState extends State<OwnerReviewsScreen> {
             children: [
               if (widget.listingId == null) ...[
                 _overview(provider.summary),
+                const SizedBox(height: 10),
+                _ratingDistribution(provider.summary?.ratingDistribution ?? const {}),
                 const SizedBox(height: 22),
                 Text(
                   'Avis par logement',
@@ -216,12 +218,62 @@ class _OwnerReviewsScreenState extends State<OwnerReviewsScreen> {
     );
   }
 
+  Widget _ratingDistribution(Map<int, int> distribution) {
+    final total = distribution.values.fold<int>(0, (sum, count) => sum + count);
+    if (total == 0) {
+      return const Card(
+        child: Padding(
+          padding: EdgeInsets.all(14),
+          child: Text('Aucune note disponible pour le moment.'),
+        ),
+      );
+    }
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Répartition des notes', style: TextStyle(fontWeight: FontWeight.w600)),
+            const SizedBox(height: 8),
+            for (var rating = 5; rating >= 1; rating--)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: Row(
+                  children: [
+                    SizedBox(width: 34, child: Text('$rating ★')),
+                    Expanded(
+                      child: LinearProgressIndicator(
+                        value: (distribution[rating] ?? 0) / total,
+                        minHeight: 7,
+                        borderRadius: BorderRadius.circular(8),
+                        color: AppColors.ratingColor,
+                        backgroundColor: AppColors.borderColor.withValues(alpha: .35),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    SizedBox(width: 24, child: Text('${distribution[rating] ?? 0}', textAlign: TextAlign.end)),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _selectedListingSummary(OwnerReviewsProvider provider) {
     final selected = provider.listings
         .where((entry) => entry.listing.id == widget.listingId)
         .firstOrNull;
     if (selected == null) return const SizedBox.shrink();
-    return _ListingReviewTile(summary: selected, onTap: () {});
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _ListingReviewTile(summary: selected, onTap: () {}),
+        _ratingDistribution(selected.ratingDistribution),
+      ],
+    );
   }
 
   Widget _filters(OwnerReviewsProvider provider) => Wrap(
