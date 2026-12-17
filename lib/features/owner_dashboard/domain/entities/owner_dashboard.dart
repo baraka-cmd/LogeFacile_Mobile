@@ -112,6 +112,19 @@ class OwnerRecentVisit {
   });
 }
 
+
+class OwnerVisitTrendPoint {
+  final String date;
+  final String label;
+  final int count;
+
+  const OwnerVisitTrendPoint({
+    required this.date,
+    required this.label,
+    required this.count,
+  });
+}
+
 class OwnerRecentReview {
   final int id;
   final int listingId;
