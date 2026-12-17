@@ -111,7 +111,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                 onPressed: () => _showClearDialog(provider),
                 icon: const Icon(
                   Icons.delete_outline,
-                  color: AppColors.error,
+                  color: AppColors.accent,
                   size: 22,
                 ),
                 tooltip: 'Vider les favoris',
@@ -297,7 +297,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
             label: 'Disponibles',
             count: provider.inStockFavorites.length,
             isSelected: _selectedFilter == 'in_stock',
-            color: AppColors.success,
+            color: AppColors.accent,
             onTap: () {
               setState(() {
                 _selectedFilter = 'in_stock';
@@ -454,7 +454,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
       leading: Icon(
         isSelected ? Icons.check_circle : Icons.circle_outlined,
         size: 20,
-        color: isSelected ? AppColors.primary : AppColors.textTertiary,
+        color: isSelected ? AppColors.black : AppColors.textTertiary,
       ),
       title: Text(
         label,
@@ -462,7 +462,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
           fontFamily: 'Poppins',
           fontSize: 14,
           fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-          color: isSelected ? AppColors.primary : AppColors.textPrimary,
+          color: isSelected ? AppColors.black : AppColors.textPrimary,
         ),
       ),
       onTap: () {
