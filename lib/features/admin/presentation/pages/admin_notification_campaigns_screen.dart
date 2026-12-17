@@ -191,8 +191,8 @@ class _AdminNotificationCampaignsScreenState
                         value:
                             '${_campaigns.fold<int>(0, (sum, item) => sum + item.totalRecipients)}',
                         icon: Icons.groups_outlined,
-                        iconBackgroundColor: const Color(0xFFEDE9FE),
-                        iconColor: const Color(0xFF6D28D9),
+                        iconBackgroundColor: AppColors.surfaceMuted,
+                        iconColor: AppColors.textSecondary,
                         variationLabel: 'sur les campagnes chargées',
                       ),
                     ),
@@ -243,7 +243,7 @@ class _AdminNotificationCampaignsScreenState
             child: Icon(
               Icons.notifications_active_outlined,
               size: 112,
-              color: Colors.white.withValues(alpha: 0.08),
+              color: AppColors.white.withValues(alpha: 0.08),
             ),
           ),
           Column(
@@ -255,7 +255,7 @@ class _AdminNotificationCampaignsScreenState
                   vertical: 5,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.14),
+                  color: AppColors.white.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: const Text(
@@ -285,7 +285,7 @@ class _AdminNotificationCampaignsScreenState
                 'Préparez vos messages et suivez leur diffusion dans l’application.',
                 style: TextStyle(
                   fontFamily: 'Poppins',
-                  color: Colors.white.withValues(alpha: 0.84),
+                  color: AppColors.white.withValues(alpha: 0.84),
                   fontSize: 12,
                   height: 1.5,
                 ),
@@ -297,7 +297,7 @@ class _AdminNotificationCampaignsScreenState
                   vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.10),
+                  color: AppColors.white.withValues(alpha: 0.10),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
@@ -313,7 +313,7 @@ class _AdminNotificationCampaignsScreenState
                         'L’envoi est limité aux notifications dans l’application. Push, e-mail et SMS ne sont pas activés.',
                         style: TextStyle(
                           fontFamily: 'Poppins',
-                          color: Colors.white.withValues(alpha: 0.88),
+                          color: AppColors.white.withValues(alpha: 0.88),
                           fontSize: 10,
                           height: 1.4,
                         ),
