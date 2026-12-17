@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../notifications/presentation/providers/notification_provider.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../../../../core/widgets/app_state_widgets.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../listings/domain/entities/listing.dart';
-import '../../../../shared/widgets/navigation/logefacile_app_bar.dart';
 import '../../../../shared/widgets/navigation/logefacile_drawer.dart';
 import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
 import '../providers/owner_dashboard_provider.dart';
@@ -27,11 +25,6 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<OwnerDashboardProvider>().load();
-      try {
-        context.read<NotificationProvider>().loadNotifications();
-      } on ProviderNotFoundException {
-        // Le dashboard reste utilisable dans les tests et shells isolés.
-      }
     });
   }
 
@@ -40,7 +33,22 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       drawer: const LogeFacileDrawer(),
-      appBar: const LogeFacileAppBar(title: 'Tableau de bord'),
+      appBar: AppBar(
+        title: const Text('Tableau de bord'),
+        actions: [
+          IconButton(
+            tooltip: 'Notifications',
+            onPressed: () =>
+                Navigator.pushNamed(context, AppRoutes.notifications),
+            icon: const Icon(Icons.notifications_none_rounded),
+          ),
+          IconButton(
+            tooltip: 'Mon profil',
+            onPressed: () => Navigator.pushNamed(context, AppRoutes.profile),
+            icon: const Icon(Icons.person_outline_rounded),
+          ),
+        ],
+      ),
       bottomNavigationBar: const LogeFacileBottomNavigation(),
       body: Consumer<OwnerDashboardProvider>(
         builder: (context, provider, _) {
