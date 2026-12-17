@@ -226,11 +226,9 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
 
   Future<void> _saveDraft() async {
     if (!await _confirmRentChange() || !mounted) return;
-    final current = _savedListing;
-    if (current?.isPublished == true) {
-      final unpublished = await context.read<ListingProvider>().unpublish(current!.id);
-      if (!unpublished || !mounted) return;
-    }
+    // Saving edits must not silently change the publication lifecycle.
+    // The owner can explicitly move a published listing back to draft
+    // from the contextual actions on the "Mes annonces" screen.
     final listing = await _persistDraft();
     if (!mounted || listing == null) return;
     await _uploadSelectedPhotos();
@@ -642,7 +640,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
           labelText: 'Type de logement',
           errorText: provider.fieldErrors['property_type'],
           filled: true,
-          fillColor: Colors.white,
+          fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
             borderSide: const BorderSide(color: AppColors.borderColor),
@@ -1053,8 +1051,8 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
       child: Container(
         padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
         decoration: BoxDecoration(
-          color: Colors.white,
-          border: const Border(top: BorderSide(color: AppColors.borderColor)),
+          color: Theme.of(context).colorScheme.surface,
+          border: Border(top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
           borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
           boxShadow: [
             BoxShadow(
@@ -1102,6 +1100,11 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                       child: const Text('Retour'),
                     ),
                   const Spacer(),
+                  TextButton(
+                    onPressed: busy ? null : _saveDraft,
+                    child: const Text('Enregistrer brouillon'),
+                  ),
+                  const SizedBox(width: 8),
                   FilledButton(
                     onPressed: busy ? null : _continue,
                     child: provider.saving
