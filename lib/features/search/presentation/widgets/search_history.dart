@@ -13,12 +13,14 @@ import '../../data/search_history_store.dart';
 class SearchHistory extends StatefulWidget {
   final ValueChanged<String>? onSearchSelected;
   final VoidCallback? onClearAll;
+  final VoidCallback? onHistoryChanged;
   final String userScope;
 
   const SearchHistory({
     super.key,
     this.onSearchSelected,
     this.onClearAll,
+    this.onHistoryChanged,
     this.userScope = 'guest',
   });
 
@@ -71,6 +73,7 @@ class _SearchHistoryState extends State<SearchHistory> {
       setState(() {
         _history = history;
       });
+      widget.onHistoryChanged?.call();
     }
   }
 
@@ -87,6 +90,7 @@ class _SearchHistoryState extends State<SearchHistory> {
       });
     }
 
+    widget.onHistoryChanged?.call();
     widget.onClearAll?.call();
   }
 
