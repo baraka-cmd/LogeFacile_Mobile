@@ -303,7 +303,7 @@ class AdminSidebar extends StatelessWidget {
                     height: 20,
                     margin: const EdgeInsets.only(left: 8),
                     decoration: BoxDecoration(
-                      color: AppColors.adminAccent,
+                      color: AppColors.accent,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
