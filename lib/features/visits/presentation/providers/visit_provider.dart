@@ -297,6 +297,7 @@ class VisitProvider extends ChangeNotifier {
         status: _status,
         search: _search,
         period: _period,
+        sort: _sort,
       );
       return true;
     } catch (error) {
