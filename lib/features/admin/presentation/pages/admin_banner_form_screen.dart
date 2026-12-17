@@ -736,7 +736,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
                         const SizedBox(height: 4),
                         Text(
                           _subtitleController.text,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 12,
                             fontWeight: FontWeight.w400,
