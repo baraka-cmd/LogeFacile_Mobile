@@ -6,9 +6,8 @@ import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/app_state_widgets.dart';
 import '../../../../routes/app_routes.dart';
-import '../../../auth/domain/entities/user_role.dart';
-import '../../../navigation/presentation/widgets/role_based_drawer.dart';
-import '../../../navigation/presentation/widgets/role_based_navigation.dart';
+import '../../../../shared/widgets/navigation/logefacile_drawer.dart';
+import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
 import '../../domain/entities/visit.dart';
 import '../providers/visit_provider.dart';
 import '../widgets/visit_card.dart';
@@ -151,13 +150,9 @@ class _VisitListScreenState extends State<VisitListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      drawer: widget.ownerMode && widget.listingId == null
-          ? const RoleBasedDrawer()
-          : null,
-      bottomNavigationBar: widget.ownerMode && widget.listingId == null
-          ? RoleBasedNavigation(
-              roleItems: {UserRole.owner: RoleNavigationItems.ownerItems},
-            )
+      drawer: widget.listingId == null ? const LogeFacileDrawer() : null,
+      bottomNavigationBar: widget.listingId == null
+          ? const LogeFacileBottomNavigation()
           : null,
       backgroundColor: AppColors.cream,
       appBar: AppBar(
