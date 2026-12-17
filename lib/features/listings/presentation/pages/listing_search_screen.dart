@@ -63,6 +63,8 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
     super.initState();
     _selectedPropertyType = widget.initialPropertyType;
     _selectedSort = widget.initialSort;
+    _currencyFilterEnabled =
+        widget.initialSort == 'rent_asc' || widget.initialSort == 'rent_desc';
     _neighborhood.text = widget.initialQuery?.trim() ?? '';
     _searchSubmitted = _neighborhood.text.isNotEmpty;
     _scrollController.addListener(_onScroll);
@@ -72,10 +74,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
       if (initialQuery.isNotEmpty) {
         _submitSearch(initialQuery);
       } else {
-        context.read<PublicListingProvider>().search(
-          propertyType: _selectedPropertyType,
-          sort: _selectedSort,
-        );
+        _search();
       }
     });
   }
