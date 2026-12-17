@@ -179,24 +179,4 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
     );
   }
 
-  // ============================================
-  // LIGNE D'INFO CONTACT
-  // ============================================
-
-  Widget _buildContactInfo({required IconData icon, required String label}) {
-    return Row(
-      children: [
-        Icon(icon, size: 16, color: AppColors.primary),
-        const SizedBox(width: 8),
-        Text(
-          label,
-          style: TextStyle(
-            fontFamily: 'Poppins',
-            fontSize: 12,
-            color: AppColors.textPrimary,
-          ),
-        ),
-      ],
-    );
-  }
 }
