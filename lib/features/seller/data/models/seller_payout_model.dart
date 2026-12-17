@@ -10,8 +10,6 @@
 //   - Gérer les valeurs null (parsing défensif)
 // ============================================
 
-import 'package:logefacile/core/constants/app_color_values.dart';
-
 import '../../domain/entities/seller_payout.dart';
 
 // ============================================
