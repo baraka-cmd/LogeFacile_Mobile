@@ -34,6 +34,13 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       drawer: const LogeFacileDrawer(),
       appBar: AppBar(
+        leading: Builder(
+          builder: (drawerContext) => IconButton(
+            tooltip: 'Ouvrir le menu',
+            onPressed: () => Scaffold.of(drawerContext).openDrawer(),
+            icon: const Icon(Icons.menu_rounded),
+          ),
+        ),
         title: const Text('Tableau de bord'),
         actions: [
           IconButton(
