@@ -42,6 +42,8 @@ class NotificationProvider extends ChangeNotifier {
   String _currentFilter = 'all';
   int _serverUnreadCount = 0;
   int _sessionRevision = 0;
+  int? _activeUserId;
+  bool _authenticated = false;
 
   // ============================================
   // GETTERS DE BASE
@@ -396,14 +398,22 @@ class NotificationProvider extends ChangeNotifier {
 
   /// Efface uniquement l'état en mémoire lors d'un changement de session.
   /// Ne supprime aucune notification côté serveur ni dans le stockage utilisateur.
-  void clearSessionState() {
+  void onAuthenticationChanged({required bool authenticated, int? userId}) {
+    final nextUserId = authenticated ? userId : null;
+    if (_authenticated == authenticated && _activeUserId == nextUserId) return;
+    _authenticated = authenticated;
+    _activeUserId = nextUserId;
+    clearSessionState(notify: false);
+  }
+
+  void clearSessionState({bool notify = true}) {
     _sessionRevision++;
     _notifications = [];
     _serverUnreadCount = 0;
     _errorMessage = null;
     _updatingNotificationId = -1;
     _status = NotificationStatus.initial;
-    notifyListeners();
+    if (notify) notifyListeners();
   }
 
   /// Tout effacer
