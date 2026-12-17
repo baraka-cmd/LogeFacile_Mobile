@@ -19,7 +19,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Rechercher un logement...'), findsOneWidget);
+    expect(find.text('Toute la RDC · Ville, quartier ou logement...'), findsOneWidget);
     expect(find.byTooltip('Mes favoris'), findsOneWidget);
     expect(find.byTooltip('Panier'), findsNothing);
     expect(find.byTooltip('Notifications'), findsOneWidget);
