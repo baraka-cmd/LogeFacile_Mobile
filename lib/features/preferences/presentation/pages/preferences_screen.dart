@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:provider/provider.dart';
-
 import '../../../../routes/app_routes.dart';
-import '../../../auth/presentation/providers/auth_provider.dart';
-import '../providers/preferences_provider.dart';
 import 'appearance_settings_screen.dart';
 import 'notification_settings_screen.dart';
 
