@@ -150,7 +150,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Archiver cette annonce ?'),
+        title: Text('Archiver cette annonce ?'),
         content: Text(
           '« ${listing.title} » sera retirée de votre liste active. '
           'Ses visites, favoris et avis seront conservés.',
@@ -158,11 +158,11 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Annuler'),
+            child: Text('Annuler'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Archiver'),
+            child: Text('Archiver'),
           ),
         ],
       ),
@@ -205,11 +205,11 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Annuler'),
+            child: Text('Annuler'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Confirmer'),
+            child: Text('Confirmer'),
           ),
         ],
       ),
@@ -282,8 +282,8 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openForm(),
-        icon: const Icon(Icons.add),
-        label: const Text('Ajouter un logement'),
+        icon: Icon(Icons.add),
+        label: Text('Ajouter un logement'),
       ),
       body: Column(
         children: [
@@ -331,7 +331,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                     itemBuilder: (context, index) {
                       if (index >= provider.listings.length) {
                         if (provider.loadingMore) {
-                          return const Padding(
+                          return Padding(
                             padding: EdgeInsets.all(18),
                             child: Center(child: CircularProgressIndicator()),
                           );
@@ -476,7 +476,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'Votre parc immobilier',
                 style: TextStyle(
                   fontFamily: 'Poppins',
@@ -499,7 +499,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
                   hintText: 'Titre, quartier, description ou type',
-                  prefixIcon: const Icon(Icons.search_rounded),
+                  prefixIcon: Icon(Icons.search_rounded),
                   suffixIcon: _searchController.text.isEmpty
                       ? null
                       : IconButton(
@@ -508,7 +508,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                             _searchController.clear();
                             _load();
                           },
-                          icon: const Icon(Icons.close),
+                          icon: Icon(Icons.close),
                         ),
                   filled: true,
                   fillColor: Theme.of(context).colorScheme.surfaceContainerHigh,
@@ -730,7 +730,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                   IconButton(
                     tooltip: 'Réinitialiser les filtres',
                     onPressed: _resetFilters,
-                    icon: const Icon(Icons.filter_alt_off_outlined),
+                    icon: Icon(Icons.filter_alt_off_outlined),
                   ),
                 ],
               ),
@@ -827,7 +827,7 @@ class _OwnerListingCard extends StatelessWidget {
                   const SizedBox(height: 7),
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.location_on_outlined,
                         size: 16,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -902,7 +902,7 @@ class _OwnerListingCard extends StatelessWidget {
                         ),
                     ],
                   ),
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.symmetric(vertical: 13),
                     child: Divider(height: 1),
                   ),
@@ -956,11 +956,11 @@ class _OwnerListingCard extends StatelessWidget {
                           Expanded(
                             child: OutlinedButton.icon(
                               onPressed: onPreview,
-                              icon: const Icon(
+                              icon: Icon(
                                 Icons.visibility_outlined,
                                 size: 18,
                               ),
-                              label: const Text('Aperçu'),
+                              label: Text('Aperçu'),
                             ),
                           ),
                         if (listing.isPublished &&
@@ -969,8 +969,8 @@ class _OwnerListingCard extends StatelessWidget {
                         Expanded(
                           child: FilledButton.icon(
                             onPressed: onEdit,
-                            icon: const Icon(Icons.tune_rounded, size: 18),
-                            label: const Text('Gérer l’annonce'),
+                            icon: Icon(Icons.tune_rounded, size: 18),
+                            label: Text('Gérer l’annonce'),
                           ),
                         ),
                       ],
@@ -988,7 +988,7 @@ class _OwnerListingCard extends StatelessWidget {
   Widget _actionsMenu() => PopupMenuButton<String>(
     tooltip: 'Actions de l’annonce',
     padding: EdgeInsets.zero,
-    icon: const Icon(Icons.more_horiz_rounded),
+    icon: Icon(Icons.more_horiz_rounded),
     onSelected: (action) {
       switch (action) {
         case 'restore':
@@ -1174,7 +1174,7 @@ class _OwnerListingCard extends StatelessWidget {
         const SizedBox(width: 5),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             color: Colors.white,
             fontSize: 11,
             fontWeight: FontWeight.w600,
