@@ -63,15 +63,15 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
       onLogout: () {},
       floatingActionButton: FloatingActionButton(
         onPressed: _navigateToCreate,
-        backgroundColor: AppColors.warning,
+        backgroundColor: Theme.of(context).colorScheme.primary,
         tooltip: 'Ajouter une catégorie',
-        child: Icon(Icons.add, color: Colors.white),
+        child: Icon(Icons.add, color: Theme.of(context).colorScheme.onPrimary),
       ),
-      child: _buildContent(),
+      child: _buildContent(context),
     );
   }
 
-  Widget _buildContent() {
+  Widget _buildContent(BuildContext context) {
     return Consumer<AdminCategoryProvider>(
       builder: (context, provider, child) {
         if (provider.isLoading) {
@@ -111,7 +111,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
                     const SizedBox(height: 12),
                     _buildSearchField(context),
                     const SizedBox(height: 12),
-                    _buildFilters(),
+                    _buildFilters(context),
                     const SizedBox(height: 14),
                   ]),
                 ),
@@ -131,7 +131,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
               else if (categories.isEmpty)
                 SliverFillRemaining(
                   hasScrollBody: false,
-                  child: _buildNoResults(),
+                  child: _buildNoResults(context),
                 )
               else
                 SliverPadding(
@@ -139,6 +139,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
                   sliver: SliverList(
                     delegate: SliverChildBuilderDelegate(
                       (context, index) => _buildCategoryCard(
+                        context,
                         categories[index],
                         isDeleting: provider.isDeleting,
                       ),
@@ -404,7 +405,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
                 ),
               ),
               const SizedBox(width: 16),
-              _buildLegendDot(Theme.of(context).colorScheme.outlineVariantDark),
+              _buildLegendDot(Theme.of(context).colorScheme.outlineVariant),
               const SizedBox(width: 6),
               Text(
                 '${total - active} inactives',
@@ -500,21 +501,21 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
         contentPadding: const EdgeInsets.symmetric(vertical: 13),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+          borderSide: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+          borderSide: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.4),
+          borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.4),
         ),
       ),
     );
   }
 
-  Widget _buildFilters() {
+  Widget _buildFilters(BuildContext context) {
     const filters = [
       (_CategoryFilter.all, 'Toutes'),
       (_CategoryFilter.active, 'Actives'),
@@ -541,7 +542,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
               fontFamily: 'Poppins',
               fontSize: 10,
               fontWeight: FontWeight.w600,
-              color: selected ? Colors.white : Theme.of(context).colorScheme.onSurfaceVariant,
+              color: selected ? Theme.of(context).colorScheme.onPrimary : Theme.of(context).colorScheme.onSurfaceVariant,
             ),
             padding: const EdgeInsets.symmetric(horizontal: 7),
             side: BorderSide(
@@ -558,7 +559,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
     );
   }
 
-  Widget _buildCategoryCard(Category category, {required bool isDeleting}) {
+  Widget _buildCategoryCard(BuildContext context, Category category, {required bool isDeleting}) {
     final productCount = category.effectiveProductsCount;
 
     return Container(
@@ -582,7 +583,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
               children: [
                 Row(
                   children: [
-                    _buildCategoryAvatar(category),
+                    _buildCategoryAvatar(context, category),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -691,8 +692,8 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
                       label: category.parentId == null
                           ? 'Principale'
                           : 'Sous-catégorie',
-                      color: const Color(0xFF6D28D9),
-                      background: const Color(0xFFF3E8FF),
+                      color: Theme.of(context).colorScheme.onPrimaryContainer,
+                      background: Theme.of(context).colorScheme.primaryContainer,
                       icon: category.parentId == null
                           ? Icons.account_tree_outlined
                           : Icons.subdirectory_arrow_right,
@@ -744,7 +745,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
     );
   }
 
-  Widget _buildCategoryAvatar(Category category) {
+  Widget _buildCategoryAvatar(BuildContext context, Category category) {
     final imageUrl = category.fullImageUrl;
     return Container(
       width: 48,
@@ -805,7 +806,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
     );
   }
 
-  Widget _buildNoResults() {
+  Widget _buildNoResults(BuildContext context) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(28),
