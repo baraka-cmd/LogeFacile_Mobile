@@ -42,16 +42,16 @@ class ApiConstants {
       return Uri(
         scheme: scheme,
         host: host,
-        port: 8001,
+        port: 8002,
         path: '/api/v1',
       ).toString();
     }
 
     if (targetPlatform == TargetPlatform.android) {
-      return 'http://127.0.0.1:8001/api/v1';
+      return 'http://127.0.0.1:8002/api/v1';
     }
 
-    return 'http://127.0.0.1:8001/api/v1';
+    return 'http://127.0.0.1:8002/api/v1';
   }
 
   // ⏱️ Timeouts
