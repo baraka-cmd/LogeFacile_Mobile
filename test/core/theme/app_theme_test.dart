@@ -3,6 +3,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:logefacile/core/constants/app_colors.dart';
 import 'package:logefacile/core/theme/app_theme.dart';
 
+double _contrastRatio(Color foreground, Color background) {
+  final first = foreground.computeLuminance();
+  final second = background.computeLuminance();
+  final lighter = first > second ? first : second;
+  final darker = first > second ? second : first;
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
 void main() {
   group('LogeFacile brand palette', () {
     test('exposes the four approved brand colors', () {
@@ -21,6 +29,21 @@ void main() {
     });
   });
 
+  group('Accessibility contrast', () {
+    test('brand action combinations meet WCAG AA for normal text', () {
+      expect(_contrastRatio(AppColors.textOnAccent, AppColors.accent), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(AppColors.textOnDanger, AppColors.danger), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(AppColors.textPrimary, AppColors.white), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(AppColors.textSecondary, AppColors.white), greaterThanOrEqualTo(4.5));
+    });
+
+    test('dark theme text remains readable on dark surfaces', () {
+      expect(_contrastRatio(AppColors.darkText, AppColors.darkSurface), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(AppColors.darkMuted, AppColors.darkSurface), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(AppColors.black, AppColors.accent), greaterThanOrEqualTo(4.5));
+    });
+  });
+
   group('AppTheme', () {
     test('light theme uses white surfaces and the shared accent', () {
       final theme = AppTheme.lightTheme;
@@ -30,6 +53,10 @@ void main() {
       expect(theme.colorScheme.primary, AppColors.accent);
       expect(theme.appBarTheme.backgroundColor, AppColors.white);
       expect(theme.elevatedButtonTheme.style?.backgroundColor?.resolve({}), AppColors.accent);
+      expect(theme.elevatedButtonTheme.style?.foregroundColor?.resolve({}), AppColors.black);
+      expect(theme.cardTheme.color, AppColors.white);
+      expect(theme.navigationBarTheme.backgroundColor, AppColors.white);
+      expect(theme.navigationBarTheme.indicatorColor, AppColors.accentSoft);
     });
 
     test('dark theme keeps the accent and uses neutral dark surfaces', () {
@@ -38,7 +65,9 @@ void main() {
       expect(theme.brightness, Brightness.dark);
       expect(theme.colorScheme.primary, AppColors.accent);
       expect(theme.scaffoldBackgroundColor, const Color(0xFF171717));
-      expect(theme.cardTheme.color, const Color(0xFF242424));
+      expect(theme.cardTheme.color, AppColors.darkSurface);
+      expect(theme.navigationBarTheme.backgroundColor, AppColors.darkSurface);
+      expect(theme.navigationBarTheme.indicatorColor, AppColors.darkAccentSoft);
     });
 
     test('destructive actions remain distinct from ordinary actions', () {
