@@ -44,9 +44,9 @@ class BestSellersSection extends StatelessWidget {
   // ============================================
 
   static const List<Color> _badgeColors = [
-    Color(0xFFF4B942), // Or
-    Color(0xFF9CA3AF), // Argent
-    Color(0xFFB45309), // Bronze
+    Color(AppColors.accent), // Or
+    Color(AppColors.textMuted), // Argent
+    Color(AppColors.textSecondary), // Bronze
   ];
 
   static const List<String> _badgeIcons = ['🥇', '🥈', '🥉'];
