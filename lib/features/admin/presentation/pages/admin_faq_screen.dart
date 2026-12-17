@@ -169,7 +169,7 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: AppColors.primaryGradient,
+        gradient: AppColors.heroGradient,
         borderRadius: BorderRadius.circular(20),
         boxShadow: AppColors.elevatedShadow,
       ),
