@@ -362,6 +362,23 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  Future<bool> resendEmailVerification() async {
+    _setLoading(true);
+    _clearError();
+
+    try {
+      await _authRepository.resendEmailVerification();
+      _setLoading(false);
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _setError(e.toString());
+      _setLoading(false);
+      notifyListeners();
+      return false;
+    }
+  }
+
   Future<bool> uploadAvatar(File image) async {
     _setLoading(true);
     _clearError();
