@@ -2,28 +2,36 @@ class UserPreferences {
   const UserPreferences({
     this.themeMode = 'system',
     this.locale = 'fr',
+    this.visitUpdates = true,
     this.listingUpdates = true,
+    this.reviewUpdates = true,
     this.favoriteAvailability = true,
     this.platformAnnouncements = true,
   });
 
   final String themeMode;
   final String locale;
+  final bool visitUpdates;
   final bool listingUpdates;
+  final bool reviewUpdates;
   final bool favoriteAvailability;
   final bool platformAnnouncements;
 
   UserPreferences copyWith({
     String? themeMode,
     String? locale,
+    bool? visitUpdates,
     bool? listingUpdates,
+    bool? reviewUpdates,
     bool? favoriteAvailability,
     bool? platformAnnouncements,
   }) {
     return UserPreferences(
       themeMode: themeMode ?? this.themeMode,
       locale: locale ?? this.locale,
+      visitUpdates: visitUpdates ?? this.visitUpdates,
       listingUpdates: listingUpdates ?? this.listingUpdates,
+      reviewUpdates: reviewUpdates ?? this.reviewUpdates,
       favoriteAvailability: favoriteAvailability ?? this.favoriteAvailability,
       platformAnnouncements:
           platformAnnouncements ?? this.platformAnnouncements,
@@ -34,7 +42,9 @@ class UserPreferences {
     'theme_mode': themeMode,
     'locale': locale,
     'notifications': {
+      'visit_updates': visitUpdates,
       'listing_updates': listingUpdates,
+      'review_updates': reviewUpdates,
       'favorite_availability': favoriteAvailability,
       'platform_announcements': platformAnnouncements,
     },
@@ -60,7 +70,9 @@ class UserPreferences {
         ? const <String, dynamic>{}
         : Map<String, dynamic>.from(notifications as Map);
     const supportedNotificationKeys = {
+      'visit_updates',
       'listing_updates',
+      'review_updates',
       'favorite_availability',
       'platform_announcements',
     };
@@ -82,7 +94,9 @@ class UserPreferences {
     return UserPreferences(
       themeMode: mode as String? ?? 'system',
       locale: locale as String? ?? 'fr',
+      visitUpdates: notificationEnabled('visit_updates'),
       listingUpdates: notificationEnabled('listing_updates'),
+      reviewUpdates: notificationEnabled('review_updates'),
       favoriteAvailability: notificationEnabled('favorite_availability'),
       platformAnnouncements: notificationEnabled('platform_announcements'),
     );
