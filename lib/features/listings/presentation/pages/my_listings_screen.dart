@@ -8,6 +8,7 @@ import '../../../../core/widgets/app_state_widgets.dart';
 import '../../../../core/widgets/app_status_badge.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../../shared/widgets/navigation/logefacile_drawer.dart';
+import '../../../../shared/widgets/navigation/logefacile_app_bar.dart';
 import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
 import '../../domain/entities/listing.dart';
 import '../providers/listing_provider.dart';
@@ -214,31 +215,12 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
     return Scaffold(
       drawer: const LogeFacileDrawer(),
       bottomNavigationBar: const LogeFacileBottomNavigation(),
-      appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              widget.availabilityStatus == 'rented'
-                  ? 'Logements loués'
-                  : widget.availabilityStatus == 'available'
-                  ? 'Logements disponibles'
-                  : 'Mes annonces',
-            ),
-            Text(
-              'Gérez vos logements en toute simplicité',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: AppColors.textSecondary,
-                fontSize: 11,
-              ),
-            ),
-          ],
-        ),
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _openForm(),
-        icon: const Icon(Icons.add),
-        label: const Text('Ajouter un logement'),
+      appBar: LogeFacileAppBar(
+        title: widget.availabilityStatus == 'rented'
+            ? 'Logements loués'
+            : widget.availabilityStatus == 'available'
+                ? 'Logements disponibles'
+                : 'Mes annonces',
       ),
       body: Column(
         children: [
