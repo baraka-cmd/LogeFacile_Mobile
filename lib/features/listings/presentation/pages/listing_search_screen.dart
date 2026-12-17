@@ -23,12 +23,14 @@ class ListingSearchScreen extends StatefulWidget {
     super.key,
     this.initialPropertyType,
     this.initialQuery,
+    this.api,
     this.initialSort = 'recent',
     this.sectionTitle,
   });
 
   final String? initialPropertyType;
   final String? initialQuery;
+  final ListingApi? api;
   final String initialSort;
   final String? sectionTitle;
 
@@ -60,11 +62,12 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   bool _loadingSuggestions = false;
   bool _loadingPopularSearches = false;
   int _popularRevision = 0;
-  final ListingApi _listingApi = ListingApi();
+  late final ListingApi _listingApi;
 
   @override
   void initState() {
     super.initState();
+    _listingApi = widget.api ?? ListingApi();
     _selectedPropertyType = widget.initialPropertyType;
     _selectedSort = widget.initialSort;
     _currencyFilterEnabled =
