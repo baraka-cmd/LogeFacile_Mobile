@@ -378,8 +378,9 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
     required String label,
     required int count,
     required String value,
-    Color color = Theme.of(context).colorScheme.primary,
+    Color? color,
   }) {
+    final chipColor = color ?? Theme.of(context).colorScheme.primary;
     final isSelected = _selectedFilter == value;
     return ChoiceChip(
       key: key,
@@ -489,7 +490,7 @@ class _FavoriteListingCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        color: Theme.of(context).colorScheme.primaryDark,
+                        color: Theme.of(context).colorScheme.primary,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xs),
@@ -595,7 +596,7 @@ class _FavoriteListingImage extends StatelessWidget {
   Widget _placeholder(BuildContext context) {
     return ColoredBox(
       color: Theme.of(context).colorScheme.surfaceContainerHigh,
-      child: Icon(Icons.home_work_outlined, color: Theme.of(context).colorScheme.primaryDark, size: 34),
+      child: Icon(Icons.home_work_outlined, color: Theme.of(context).colorScheme.primary, size: 34),
     );
   }
 }
