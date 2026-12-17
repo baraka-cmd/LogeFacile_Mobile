@@ -11,6 +11,7 @@ import '../../../../core/widgets/app_text_field.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../search/presentation/providers/search_provider.dart';
 import '../../../search/presentation/widgets/search_history.dart';
+import '../../../search/presentation/widgets/search_suggestions.dart';
 import '../../../search/presentation/widgets/search_bar.dart' as shop_search;
 import '../../../../routes/app_routes.dart';
 import '../../domain/entities/listing.dart';
@@ -56,9 +57,9 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   String? _ignoreNextSearchChange;
   Timer? _suggestionDebounce;
   int _suggestionRevision = 0;
-  List<Map<String, dynamic>> _suggestedListings = [];
-  List<Map<String, dynamic>> _suggestedNeighborhoods = [];
-  List<Map<String, dynamic>> _suggestedTypes = [];
+  List<Listing> _suggestedListings = [];
+  List<String> _suggestedNeighborhoods = [];
+  List<String> _suggestedTypes = [];
   List<Map<String, dynamic>> _popularSearches = [];
   bool _loadingSuggestions = false;
   bool _loadingPopularSearches = false;
@@ -184,15 +185,17 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
         setState(() {
           _suggestedListings = (data['listings'] as List? ?? [])
               .whereType<Map>()
-              .map((item) => Map<String, dynamic>.from(item))
+              .map((item) => Listing.fromJson(Map<String, dynamic>.from(item)))
               .toList();
           _suggestedNeighborhoods = (data['neighborhoods'] as List? ?? [])
               .whereType<Map>()
-              .map((item) => Map<String, dynamic>.from(item))
+              .map((item) => item['label']?.toString() ?? '')
+              .where((label) => label.isNotEmpty)
               .toList();
           _suggestedTypes = (data['property_types'] as List? ?? [])
               .whereType<Map>()
-              .map((item) => Map<String, dynamic>.from(item))
+              .map((item) => item['label']?.toString() ?? '')
+              .where((label) => label.isNotEmpty)
               .toList();
           _loadingSuggestions = false;
         });
@@ -946,85 +949,39 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   }
 
   Widget _buildListingSuggestions(PublicListingProvider provider) {
-    if (_loadingSuggestions) {
-      return const Padding(
-        padding: EdgeInsets.all(AppSpacing.lg),
-        child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
-      );
-    }
-    if (_suggestedListings.isEmpty &&
-        _suggestedNeighborhoods.isEmpty &&
-        _suggestedTypes.isEmpty) {
-      return const SizedBox.shrink();
-    }
+    return SearchSuggestions(
+      listings: _suggestedListings,
+      neighborhoods: _suggestedNeighborhoods,
+      propertyTypes: _suggestedTypes,
+      isLoading: _loadingSuggestions,
+      onNeighborhoodTap: (neighborhood) => _submitSearch(
+        neighborhood,
+        neighborhood: neighborhood,
+      ),
+      onPropertyTypeTap: (label) {
+        final propertyType = Listing.propertyTypes.firstWhere(
+          (type) => Listing.propertyTypeName(type) == label,
+          orElse: () => '',
+        );
+        if (propertyType.isEmpty) return;
 
-    Widget section(String title, List<Widget> children) => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, 4),
-          child: Text(title, style: const TextStyle(
-            fontFamily: 'Poppins', fontSize: 11, fontWeight: FontWeight.w600,
-            letterSpacing: 0.7, color: AppColors.textSecondary,
-          )),
-        ),
-        ...children,
-      ],
-    );
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (_suggestedNeighborhoods.isNotEmpty)
-          section('QUARTIERS', _suggestedNeighborhoods.map((item) => ListTile(
-            dense: true,
-            leading: const Icon(Icons.location_on_outlined, color: AppColors.primary),
-            title: Text(item['label']?.toString() ?? ''),
-            onTap: () => _submitSearch(
-              item['label']?.toString() ?? '',
-              neighborhood: item['label']?.toString(),
-            ),
-          )).toList()),
-        if (_suggestedTypes.isNotEmpty)
-          section('TYPES DE LOGEMENT', _suggestedTypes.map((item) => ListTile(
-            dense: true,
-            leading: const Icon(Icons.home_work_outlined, color: AppColors.primary),
-            title: Text(item['label']?.toString() ?? ''),
-            onTap: () {
-              final value = item['value']?.toString();
-              if (value != null) {
-                setState(() => _selectedPropertyType = value);
-                if (_neighborhood.text.trim().isEmpty) {
-                  setState(() => _searchSubmitted = true);
-                  _search();
-                } else {
-                  _submitSearch(_neighborhood.text);
-                }
-              }
-            },
-          )).toList()),
-        if (_suggestedListings.isNotEmpty)
-          section('LOGEMENTS SUGGÉRÉS', _suggestedListings.map((item) => ListTile(
-            dense: true,
-            leading: const CircleAvatar(
-              backgroundColor: AppColors.primarySoft,
-              child: Icon(Icons.home_work_outlined, color: AppColors.primary, size: 19),
-            ),
-            title: Text(item['title']?.toString() ?? '', maxLines: 1, overflow: TextOverflow.ellipsis),
-            subtitle: Text(
-              '${item['neighborhood'] ?? ''} · ${item['monthly_rent'] ?? ''} ${item['currency'] ?? ''}/mois',
-              maxLines: 1, overflow: TextOverflow.ellipsis,
-            ),
-            trailing: const Icon(Icons.north_west, size: 15),
-            onTap: () {
-              final id = item['id'];
-              if (id is num) {
-                Navigator.pushNamed(context, AppRoutes.listingDetail,
-                    arguments: {'listingId': id.toInt()});
-              }
-            },
-          )).toList()),
-      ],
+        setState(() {
+          _selectedPropertyType = propertyType;
+          _searchSubmitted = true;
+        });
+        final query = _neighborhood.text.trim();
+        if (query.isEmpty) {
+          context.read<SearchProvider>().commitQuery(label);
+          _search();
+        } else {
+          _submitSearch(query);
+        }
+      },
+      onListingTap: (listing) => Navigator.pushNamed(
+        context,
+        AppRoutes.listingDetail,
+        arguments: {'listingId': listing.id},
+      ),
     );
   }
 
