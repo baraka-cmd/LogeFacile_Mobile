@@ -34,7 +34,7 @@ class SupportOptionCard extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).colorScheme.surfaceContainerLow,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: AppColors.borderColor.withValues(alpha: 0.5),
@@ -71,7 +71,7 @@ class SupportOptionCard extends StatelessWidget {
                       fontFamily: 'Poppins',
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                   if (subtitle != null) ...[
@@ -83,7 +83,7 @@ class SupportOptionCard extends StatelessWidget {
                       style: const TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 11,
-                        color: AppColors.textSecondary,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
