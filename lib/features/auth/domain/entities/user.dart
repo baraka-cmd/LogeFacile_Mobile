@@ -115,7 +115,9 @@ class User {
   bool get isAdminStaff => roles.contains('admin_staff');
   bool get isSeller => roles.contains('seller');
   bool get isClient => roles.contains('client');
-  bool get isOwner => roles.contains('owner') || isSeller;
+  // Un ancien compte seller ne devient pas propriétaire par compatibilité.
+  // Les deux rôles gardent des espaces métier distincts.
+  bool get isOwner => roles.contains('owner');
   bool get isTenant => roles.contains('tenant') || isClient;
   bool get isRealEstateTenant => roles.contains('tenant');
   bool get isDeliveryDriver => roles.contains('delivery_driver');
