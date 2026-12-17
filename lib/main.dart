@@ -148,6 +148,7 @@ Future<void> main() async {
             final provider = preferences ?? preferencesProvider;
             provider.onAuthenticationChanged(
               authenticated: auth.isAuthenticated,
+              isOwner: auth.isOwner,
               userId: auth.user?.id,
             );
             return provider;
