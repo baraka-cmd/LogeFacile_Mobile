@@ -136,6 +136,7 @@ class VisitHistoryEvent {
     this.actorName,
     this.reason,
     this.proposedFor,
+    this.previousScheduledAt,
     this.oldStatus,
     this.metadata = const {},
   });
@@ -147,6 +148,7 @@ class VisitHistoryEvent {
   final String? actorName;
   final String? reason;
   final DateTime? proposedFor;
+  final DateTime? previousScheduledAt;
   final Map<String, dynamic> metadata;
 
   String get label => switch (action) {
@@ -156,6 +158,7 @@ class VisitHistoryEvent {
     'rejected' => 'Demande refusée',
     'time_proposed' => 'Nouveau créneau proposé',
     'proposal_declined' => 'Proposition refusée',
+    'proposal_expired' => 'Proposition expirée',
     'cancelled' => 'Visite annulée',
     'completed' => 'Visite terminée',
     'no_show' => 'Absence constatée',

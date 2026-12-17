@@ -99,6 +99,7 @@ class VisitModel extends Visit {
       actorName: json['actor_name']?.toString(),
       reason: json['reason']?.toString(),
       proposedFor: _asDate(metadata['proposed_for']),
+      previousScheduledAt: _asDate(metadata['previous_scheduled_at']),
       metadata: metadata,
     );
   }
