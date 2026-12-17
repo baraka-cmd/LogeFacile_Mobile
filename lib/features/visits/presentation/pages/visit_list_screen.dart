@@ -105,7 +105,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
     };
   }
 
-  Widget _buildSearchField() {
+  Widget _buildSearchField(context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
       child: TextField(
@@ -137,11 +137,11 @@ class _VisitListScreenState extends State<VisitListScreen> {
           contentPadding: const EdgeInsets.symmetric(vertical: 12),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
-            borderSide: BorderSide(color: AppColors.borderColor.withValues(alpha: 0.7)),
+            borderSide: BorderSide(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.7)),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
-            borderSide: BorderSide(color: AppColors.borderColor.withValues(alpha: 0.7)),
+            borderSide: BorderSide(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.7)),
           ),
         ),
       ),
@@ -155,7 +155,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
       bottomNavigationBar: widget.listingId == null
           ? const LogeFacileBottomNavigation()
           : null,
-      backgroundColor: AppColors.cream,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: widget.listingId == null
           ? LogeFacileAppBar(
               title: widget.ownerMode ? 'Visites reçues' : 'Mes visites',
@@ -186,7 +186,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
         builder: (context, provider, _) {
           if (provider.isLoading && provider.visits.isEmpty) {
             return const Center(
-              child: CircularProgressIndicator(color: AppColors.primary),
+              child: CircularProgressIndicator(color: Theme.of(context).colorScheme.primary),
             );
           }
           if (provider.errorMessage != null && provider.visits.isEmpty) {
@@ -199,15 +199,15 @@ class _VisitListScreenState extends State<VisitListScreen> {
           final visits = _filteredVisits(provider.visits);
           return Column(
             children: [
-              _buildSummary(provider),
+              _buildSummary(context, provider),
               _buildSearchField(),
-              _buildFilters(provider),
+              _buildFilters(context, provider),
               Expanded(
                 child: RefreshIndicator(
                   onRefresh: () async => _loadSelectedFilter(),
-                  color: AppColors.primary,
+                  color: Theme.of(context).colorScheme.primary,
                   child: visits.isEmpty
-                      ? _buildEmptyState()
+                      ? _buildEmptyState(context)
                       : NotificationListener<ScrollNotification>(
                           onNotification: (notification) {
                             if (notification.metrics.extentAfter < 320 &&
@@ -226,7 +226,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
                               if (index >= visits.length) {
                                 return const Padding(
                                   padding: EdgeInsets.all(18),
-                                  child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
+                                  child: Center(child: CircularProgressIndicator(color: Theme.of(context).colorScheme.primary)),
                                 );
                               }
                               final visit = visits[index];
@@ -256,33 +256,33 @@ class _VisitListScreenState extends State<VisitListScreen> {
     );
   }
 
-  Widget _buildSummary(VisitProvider provider) {
+  Widget _buildSummary(BuildContext context, VisitProvider provider) {
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 14, 16, 4),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 13),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.borderColor.withValues(alpha: 0.6)),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.6)),
       ),
       child: Row(
         children: [
           _SummaryItem(
             label: widget.ownerMode ? 'À traiter' : 'En attente',
             value: provider.pendingCount,
-            color: AppColors.warning,
+            color: Theme.of(context).colorScheme.primaryContainer,
             icon: Icons.hourglass_top_rounded,
           ),
           _SummaryItem(
             label: 'Confirmées',
             value: provider.confirmedCount,
-            color: AppColors.success,
+            color: Theme.of(context).colorScheme.secondary,
             icon: Icons.check_circle_outline_rounded,
           ),
           _SummaryItem(
             label: 'Aujourd’hui',
             value: provider.todayCount,
-            color: AppColors.info,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
             icon: Icons.today_outlined,
           ),
         ],
@@ -290,7 +290,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
     );
   }
 
-  Widget _buildFilters(VisitProvider provider) {
+  Widget _buildFilters(BuildContext context, VisitProvider provider) {
     return SizedBox(
       height: 54,
       child: ListView(
@@ -315,7 +315,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(BuildContext context) {
     final title = _selectedFilter == 'all'
         ? 'Aucune visite pour le moment'
         : 'Aucune visite dans cette catégorie';
@@ -331,7 +331,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
         Icon(
           Icons.event_busy_outlined,
           size: 52,
-          color: AppColors.primary.withValues(alpha: 0.55),
+          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.55),
         ),
         const SizedBox(height: 12),
         Text(
@@ -341,7 +341,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
             fontFamily: 'Poppins',
             fontSize: 16,
             fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
         const SizedBox(height: 5),
@@ -353,7 +353,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
             style: const TextStyle(
               fontFamily: 'Poppins',
               fontSize: 12,
-              color: AppColors.textSecondary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ),
@@ -398,7 +398,7 @@ class _SummaryItem extends StatelessWidget {
             style: const TextStyle(
               fontFamily: 'Poppins',
               fontSize: 9,
-              color: AppColors.textSecondary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ],
@@ -423,7 +423,7 @@ class _FilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? AppColors.primary : Colors.white,
+      color: selected ? Theme.of(context).colorScheme.primary : Colors.white,
       borderRadius: BorderRadius.circular(22),
       child: InkWell(
         borderRadius: BorderRadius.circular(22),
@@ -434,8 +434,8 @@ class _FilterChip extends StatelessWidget {
             borderRadius: BorderRadius.circular(22),
             border: Border.all(
               color: selected
-                  ? AppColors.primary
-                  : AppColors.borderColor.withValues(alpha: 0.75),
+                  ? Theme.of(context).colorScheme.primary
+                  : Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.75),
             ),
           ),
           child: Row(
@@ -446,7 +446,7 @@ class _FilterChip extends StatelessWidget {
                   fontFamily: 'Poppins',
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  color: selected ? Colors.white : AppColors.textSecondary,
+                  color: selected ? Colors.white : Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
               if (count > 0) ...[
@@ -459,7 +459,7 @@ class _FilterChip extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                     color: selected
                         ? Colors.white.withValues(alpha: 0.9)
-                        : AppColors.primary,
+                        : Theme.of(context).colorScheme.primary,
                   ),
                 ),
               ],
