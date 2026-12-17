@@ -155,13 +155,13 @@ class AdBanner extends StatelessWidget {
                     placeholder: (context, url) => Container(
                       color: backgroundColor.withValues(alpha: 0.3),
                     ),
-                    errorWidget: (context, url, error) => _buildIcon(),
+                    errorWidget: (context, url, error) => _buildIcon(context),
                   ),
                 )
               else
                 Padding(
                   padding: const EdgeInsets.only(right: 14),
-                  child: _buildIcon(),
+                  child: _buildIcon(context),
                 ),
             ],
           ),
@@ -174,7 +174,7 @@ class AdBanner extends StatelessWidget {
   // ICÔNE DÉCORATIVE
   // ============================================
 
-  Widget _buildIcon() {
+  Widget _buildIcon(BuildContext context) {
     return Container(
       width: 50,
       height: 50,
@@ -182,7 +182,7 @@ class AdBanner extends StatelessWidget {
         color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.12),
         shape: BoxShape.circle,
       ),
-      child: Icon(icon, size: 24, color: Colors.white),
+      child: Icon(icon, size: 24, color: Theme.of(context).colorScheme.onPrimary),
     );
   }
 }
