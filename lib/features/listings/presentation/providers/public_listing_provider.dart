@@ -12,6 +12,9 @@ class PublicListingProvider extends ChangeNotifier {
 
   final PublicListingRepository _repository;
   List<Listing> _listings = [];
+  Map<String, int> _categoryCounts = const {};
+  bool _categoriesLoading = false;
+  String? _categoriesError;
   bool _loading = false;
   bool _loadingMore = false;
   bool _hasMore = false;
@@ -31,6 +34,10 @@ class PublicListingProvider extends ChangeNotifier {
   bool get loadingMore => _loadingMore;
   bool get hasMore => _hasMore;
   String? get error => _error;
+  Map<String, int> get categoryCounts => Map.unmodifiable(_categoryCounts);
+  int get totalAvailableListings => _categoryCounts['__total__'] ?? 0;
+  bool get categoriesLoading => _categoriesLoading;
+  String? get categoriesError => _categoriesError;
   bool get hasActiveFilters =>
       (_queryText?.isNotEmpty ?? false) ||
       (_neighborhood?.isNotEmpty ?? false) ||
@@ -48,6 +55,20 @@ class PublicListingProvider extends ChangeNotifier {
     propertyType: _propertyType,
     sort: _sort,
   );
+
+  Future<void> loadCategoryCounts() async {
+    _categoriesLoading = true;
+    _categoriesError = null;
+    notifyListeners();
+    try {
+      _categoryCounts = await _repository.fetchCategoryCounts();
+    } catch (error) {
+      _categoriesError = error.toString();
+    } finally {
+      _categoriesLoading = false;
+      notifyListeners();
+    }
+  }
 
   Future<void> search({
     String? queryText,
