@@ -349,7 +349,7 @@ class AuthProvider extends ChangeNotifier {
       final refreshedUser = await _authRepository.getProfile();
       _user = refreshedUser;
       notifyListeners();
-    } catch (error) {
+    } catch (_) {
       // Keep the cached profile available when the network is temporarily down.
       debugPrint('Impossible d’actualiser le profil utilisateur.');
     }
