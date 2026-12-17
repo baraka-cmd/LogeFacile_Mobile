@@ -132,6 +132,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   }
 
   Future<void> _applyFilters() async {
+    _searchDebounce?.cancel();
     if (!_formKey.currentState!.validate()) return;
     if (_scrollController.hasClients) _scrollController.jumpTo(0);
     await _search();
@@ -139,6 +140,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   }
 
   Future<void> _resetFilters() async {
+    _searchDebounce?.cancel();
     _neighborhood.clear();
     _minRent.clear();
     _maxRent.clear();
@@ -633,6 +635,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   }
 
   Future<void> _selectType(String? type) async {
+    _searchDebounce?.cancel();
     setState(() => _selectedPropertyType = type);
     if (_scrollController.hasClients) _scrollController.jumpTo(0);
     await _search();
