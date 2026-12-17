@@ -226,10 +226,6 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
 
     final listing = _listing!;
     final auth = context.watch<AuthProvider>();
-    final canUseTenantReview =
-        !widget.ownerPreview &&
-        auth.isAuthenticated &&
-        (auth.isTenant || auth.isClient);
     return Scaffold(
       backgroundColor: AppColors.background,
       body: CustomScrollView(
