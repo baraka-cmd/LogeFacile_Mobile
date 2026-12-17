@@ -382,7 +382,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
                   _ => 'non déterminée',
                 }}',
                 if (visit.noShowReason?.isNotEmpty == true) visit.noShowReason!,
-              ].join('\\n'),
+              ].join('\n'),
             ),
           ],
         ],
