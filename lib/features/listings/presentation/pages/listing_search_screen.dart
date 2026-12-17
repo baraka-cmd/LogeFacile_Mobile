@@ -910,7 +910,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'RECHERCHES POPULAIRES',
+            'SUGGESTIONS DU CATALOGUE',
             style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 11,
