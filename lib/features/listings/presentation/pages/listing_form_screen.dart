@@ -1178,13 +1178,13 @@ class _PhotoTile extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
-              color: isCover ? AppColors.primary : Colors.black54,
+              color: isCover ? AppColors.accent : AppColors.black,
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
               isCover ? 'Couverture' : 'Photo',
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: isCover ? AppColors.black : AppColors.white,
                 fontSize: 10,
                 fontWeight: FontWeight.w600,
               ),
