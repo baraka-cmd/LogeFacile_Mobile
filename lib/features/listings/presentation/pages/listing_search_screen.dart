@@ -228,10 +228,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
       _selectedNeighborhood = neighborhood;
       if (_selectedSort == 'recent') _selectedSort = 'relevance';
     });
-    await SearchHistory.addToHistory(
-      normalized,
-      userScope: _currentHistoryScope,
-    );
+    await context.read<SearchProvider>().commitQuery(normalized);
     await _search();
   }
 
