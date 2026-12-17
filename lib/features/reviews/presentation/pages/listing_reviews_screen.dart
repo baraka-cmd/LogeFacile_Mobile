@@ -101,6 +101,19 @@ class _ListingReviewsScreenState extends State<ListingReviewsScreen> {
                 children: [
                   const Text('Note :'),
                   const SizedBox(width: 8),
+                  DropdownButton<String>(
+                    value: provider.sortBy,
+                    underline: const SizedBox.shrink(),
+                    items: const [
+                      DropdownMenuItem(value: 'recent', child: Text('Récents')),
+                      DropdownMenuItem(value: 'rating_desc', child: Text('Mieux notés')),
+                      DropdownMenuItem(value: 'rating_asc', child: Text('Moins bien notés')),
+                    ],
+                    onChanged: (sort) {
+                      if (sort != null) provider.setFilters(sortBy: sort);
+                    },
+                  ),
+                  const SizedBox(width: 8),
                   DropdownButton<int?>(
                     value: provider.ratingFilter,
                     hint: const Text('Toutes'),
@@ -140,6 +153,14 @@ class _ListingReviewsScreenState extends State<ListingReviewsScreen> {
                 ),
               if (provider.loadingMore)
                 const Center(child: CircularProgressIndicator()),
+              if (!provider.loadingMore && provider.error != null && provider.reviews.isNotEmpty)
+                Center(
+                  child: TextButton.icon(
+                    onPressed: provider.loadMore,
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Réessayer le chargement'),
+                  ),
+                ),
             ],
           ),
         );
