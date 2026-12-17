@@ -208,7 +208,7 @@ class AdminFilterBar extends StatelessWidget {
         color: isActive ? Theme.of(context).colorScheme.primaryContainer : Theme.of(context).colorScheme.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: isActive ? AppColors.primaryDark : Theme.of(context).colorScheme.outlineVariant,
+          color: isActive ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.outlineVariant,
         ),
       ),
       child: DropdownButtonHideUnderline(
@@ -226,10 +226,10 @@ class AdminFilterBar extends StatelessWidget {
               const SizedBox(width: 6),
               Text(
                 filter.label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 12,
-                  color: AppColors.textTertiary,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ],
@@ -257,7 +257,7 @@ class AdminFilterBar extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (option.icon != null) ...[
-                      Icon(option.icon, size: 14, color: AppColors.textTertiary),
+                      Icon(option.icon, size: 14, color: Theme.of(context).colorScheme.onSurfaceVariant),
                       const SizedBox(width: 4),
                     ],
                     Text(
@@ -325,7 +325,7 @@ class AdminFilterBar extends StatelessWidget {
                   fontFamily: 'Poppins',
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
-                  color: isActive ? Colors.white : AppColors.textTertiary,
+                  color: isActive ? Theme.of(context).colorScheme.onPrimaryContainer : Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
               if (isActive) ...[
