@@ -131,7 +131,7 @@ class AdminStatCard extends StatelessWidget {
                         icon,
                         size: 21,
                         color: iconColor == AppColors.warning
-                            ? AppColors.primaryDark
+                            ? Theme.of(context).colorScheme.onPrimaryContainer
                             : iconColor,
                       ),
                     ),
