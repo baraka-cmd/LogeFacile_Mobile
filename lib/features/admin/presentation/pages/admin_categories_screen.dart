@@ -446,7 +446,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
           ),
           child: Text(
             '$visibleCount résultat${visibleCount == 1 ? '' : 's'}',
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 10,
               fontWeight: FontWeight.w600,
