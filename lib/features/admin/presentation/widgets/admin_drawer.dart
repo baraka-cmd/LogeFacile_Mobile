@@ -553,7 +553,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
                             fontFamily: 'Poppins',
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
-                            color: Colors.white,
+                            color: AppColors.black,
                             height: 1.1,
                           ),
                         ),
@@ -575,7 +575,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
                     tooltip: 'Fermer le menu',
                     onPressed: () => Navigator.of(context).maybePop(),
                     style: IconButton.styleFrom(
-                      foregroundColor: Colors.white.withValues(alpha: 0.85),
+                      foregroundColor: AppColors.textSecondary,
                       backgroundColor: AppColors.surfaceMuted,
                       fixedSize: const Size(36, 36),
                     ),
@@ -620,7 +620,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
                             fontFamily: 'Poppins',
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
-                            color: Colors.white,
+                            color: AppColors.black,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -646,7 +646,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
                       vertical: 5,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.12),
+                      color: AppColors.accentSoft,
                       borderRadius: BorderRadius.circular(9),
                     ),
                     child: const Text(
@@ -656,7 +656,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
                         fontSize: 8,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.5,
-                        color: Colors.white,
+                        color: AppColors.black,
                       ),
                     ),
                   ),
@@ -677,7 +677,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
         fontFamily: 'Poppins',
         fontSize: 18,
         fontWeight: FontWeight.bold,
-        color: Colors.white,
+        color: AppColors.black,
       ),
     );
   }
