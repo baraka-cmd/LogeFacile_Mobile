@@ -273,6 +273,10 @@ class _OwnerDetailScreenState extends State<OwnerDetailScreen> {
             children: [
               if (owner.location.isNotEmpty)
                 _ownerMeta(Icons.location_on_outlined, owner.location),
+              if (owner.publicPhone?.trim().isNotEmpty == true) ...[
+                const SizedBox(height: AppSpacing.sm),
+                _ownerMeta(Icons.phone_outlined, owner.publicPhone!.trim()),
+              ],
               const SizedBox(height: AppSpacing.sm),
               _ownerMeta(
                 Icons.home_work_outlined,
