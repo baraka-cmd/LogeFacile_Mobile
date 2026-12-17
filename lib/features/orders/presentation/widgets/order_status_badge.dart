@@ -127,7 +127,7 @@ class OrderStatusBadge extends StatelessWidget {
       case 'delivered':
         return AppColors.success;
       case 'cancelled':
-        return AppColors.error;
+        return AppColors.textMuted;
       case 'refunded':
         return AppColors.textSecondary;
       case 'returned':
