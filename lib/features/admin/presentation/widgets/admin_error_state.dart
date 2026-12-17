@@ -90,7 +90,7 @@ class AdminErrorState extends StatelessWidget {
             child: Icon(
               icon,
               size: 36,
-              color: AppColors.error,
+              color: Theme.of(context).colorScheme.onErrorContainer,
             ),
           ),
 
