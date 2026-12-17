@@ -375,7 +375,7 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
                         icon,
                         size: 15,
                         color: _tab == index
-                            ? Colors.white
+                            ? AppColors.black
                             : AppColors.textSecondary,
                       ),
                       const SizedBox(width: 4),
@@ -389,7 +389,7 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
                             fontSize: 9,
                             fontWeight: FontWeight.w600,
                             color: _tab == index
-                                ? Colors.white
+                                ? AppColors.black
                                 : AppColors.textSecondary,
                           ),
                         ),
