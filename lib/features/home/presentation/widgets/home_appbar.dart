@@ -198,7 +198,7 @@ class HomeAppBar extends StatelessWidget {
       onPressed: () => Navigator.of(context).pushNamed(AppRoutes.profile),
       icon: CircleAvatar(
         radius: 14,
-        backgroundColor: AppColors.primary.withValues(alpha: 0.12),
+        backgroundColor: AppColors.navigationPrimary.withValues(alpha: 0.12),
         foregroundImage: user?.avatar != null && user!.avatar!.isNotEmpty
             ? NetworkImage(user!.avatar!)
             : null,
@@ -207,7 +207,7 @@ class HomeAppBar extends StatelessWidget {
                 user?.initials ?? 'U',
                 style: const TextStyle(
                   fontFamily: 'Poppins',
-                  color: AppColors.primary,
+                  color: AppColors.navigationPrimary,
                   fontWeight: FontWeight.w700,
                   fontSize: 9,
                 ),
