@@ -21,6 +21,8 @@ class SupportTicket {
   final DateTime? resolvedAt;
   final DateTime? closedAt;
   final DateTime? lastReplyAt;
+  final String? lastMessagePreview;
+  final String? lastMessageSenderLabel;
   final int? satisfactionRating;
   final DateTime? createdAt;
   final DateTime? updatedAt;
@@ -40,6 +42,8 @@ class SupportTicket {
     this.resolvedAt,
     this.closedAt,
     this.lastReplyAt,
+    this.lastMessagePreview,
+    this.lastMessageSenderLabel,
     this.satisfactionRating,
     this.createdAt,
     this.updatedAt,
@@ -233,6 +237,8 @@ class SupportTicket {
     DateTime? resolvedAt,
     DateTime? closedAt,
     DateTime? lastReplyAt,
+    String? lastMessagePreview,
+    String? lastMessageSenderLabel,
     int? satisfactionRating,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -252,6 +258,8 @@ class SupportTicket {
       resolvedAt: resolvedAt ?? this.resolvedAt,
       closedAt: closedAt ?? this.closedAt,
       lastReplyAt: lastReplyAt ?? this.lastReplyAt,
+      lastMessagePreview: lastMessagePreview ?? this.lastMessagePreview,
+      lastMessageSenderLabel: lastMessageSenderLabel ?? this.lastMessageSenderLabel,
       satisfactionRating: satisfactionRating ?? this.satisfactionRating,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -278,6 +286,10 @@ class SupportTicket {
       'resolved_at': resolvedAt?.toIso8601String(),
       'closed_at': closedAt?.toIso8601String(),
       'last_reply_at': lastReplyAt?.toIso8601String(),
+      'last_message': lastMessagePreview == null ? null : {
+        'message': lastMessagePreview,
+        'sender_label': lastMessageSenderLabel,
+      },
       'satisfaction_rating': satisfactionRating,
       'created_at': createdAt?.toIso8601String(),
       'updated_at': updatedAt?.toIso8601String(),
@@ -285,6 +297,10 @@ class SupportTicket {
   }
 
   factory SupportTicket.fromJson(Map<String, dynamic> json) {
+    final rawLastMessage = json['last_message'];
+    final lastMessage = rawLastMessage is Map
+        ? Map<String, dynamic>.from(rawLastMessage)
+        : const <String, dynamic>{};
     return SupportTicket(
       id: json['id'] as int? ?? 0,
       ticketNumber: json['ticket_number'] as String? ?? '',
@@ -300,6 +316,8 @@ class SupportTicket {
       resolvedAt: DateTime.tryParse(json['resolved_at'] as String? ?? ''),
       closedAt: DateTime.tryParse(json['closed_at'] as String? ?? ''),
       lastReplyAt: DateTime.tryParse(json['last_reply_at'] as String? ?? ''),
+      lastMessagePreview: lastMessage['message'] as String?,
+      lastMessageSenderLabel: lastMessage['sender_label'] as String?,
       satisfactionRating: json['satisfaction_rating'] as int?,
       createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),
       updatedAt: DateTime.tryParse(json['updated_at'] as String? ?? ''),
