@@ -13,13 +13,10 @@ import '../../../../routes/app_routes.dart';
 import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
 import '../../../../shared/widgets/navigation/logefacile_app_bar.dart';
 import '../../../../shared/widgets/navigation/logefacile_drawer.dart';import '../../../auth/presentation/providers/auth_provider.dart';
-import '../../../notifications/presentation/providers/notification_provider.dart';
 import '../../../listings/presentation/providers/listing_favorite_provider.dart';
 import '../../../visits/presentation/providers/visit_provider.dart';
 import '../widgets/profile_header.dart';
 import '../widgets/profile_menu_item.dart';
-import '../../../navigation/presentation/widgets/role_based_drawer.dart';
-import '../../../navigation/presentation/widgets/role_based_navigation.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -60,7 +57,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
       appBar: logeFacileMode
           ? const LogeFacileAppBar(title: 'Mon profil')
-          : AppBar(title: const Text('Mon profil')),
+          : AppBar(
+              title: const Text('Mon profil'),
+              leading: IconButton(
+                tooltip: 'Retour',
+                onPressed: () => Navigator.of(context).maybePop(),
+                icon: const Icon(Icons.arrow_back_ios),
+              ),
+            ),
 
       // ============================================
       // CONTENU
