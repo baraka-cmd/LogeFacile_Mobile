@@ -630,7 +630,7 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
               widthFactor: (percentage / 100).clamp(0, 1).toDouble(),
               child: Container(
                 decoration: BoxDecoration(
-                  gradient: AppColors.primaryGradient,
+                  gradient: AppColors.heroGradient,
                   borderRadius: BorderRadius.circular(3),
                 ),
               ),
