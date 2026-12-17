@@ -27,6 +27,7 @@ class VisitApi {
     String? status,
     String? search,
     String? period,
+    String? sort,
   }) async {
     final response = await _request(
       method: 'GET',
@@ -38,6 +39,7 @@ class VisitApi {
         if (status != null && status.isNotEmpty) 'status': status,
         if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
         if (period != null && period.isNotEmpty) 'period': period,
+        if (sort != null && sort.isNotEmpty) 'sort': sort,
       },
     );
     final body = _decode(response);
