@@ -132,7 +132,9 @@ class _SupportScreenState extends State<SupportScreen> {
       ),
       body: Consumer<SupportProvider>(
         builder: (context, provider, child) {
-          final isAuthenticated = context.watch<AuthProvider>().isAuthenticated;
+          final authProvider = context.watch<AuthProvider>();
+          final isAuthenticated = authProvider.isAuthenticated;
+          final isOwner = authProvider.user?.isOwner == true;
           if (provider.isLoading && provider.faqs.isEmpty) {
             return const Center(
               child: CircularProgressIndicator(color: AppColors.primary),
@@ -152,7 +154,9 @@ class _SupportScreenState extends State<SupportScreen> {
                   // TITRE
                   // ============================================
                   const Text(
-                    'Bienvenue dans le centre d’aide LogeFacile',
+                    isOwner
+                        ? 'Bienvenue dans votre centre d’aide propriétaire'
+                        : 'Bienvenue dans le centre d’aide LogeFacile',
                     style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 18,
@@ -163,7 +167,9 @@ class _SupportScreenState extends State<SupportScreen> {
 
                   const SizedBox(height: 8),
                   const Text(
-                    'Retrouvez rapidement les réponses à vos questions ou contactez notre équipe si vous avez besoin d’assistance.',
+                    isOwner
+                        ? 'Retrouvez les réponses sur vos annonces, les demandes de visite, les avis et la sécurité de votre compte.'
+                        : 'Retrouvez rapidement les réponses à vos questions ou contactez notre équipe si vous avez besoin d’assistance.',
                     style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 13,
@@ -422,7 +428,9 @@ class _SupportScreenState extends State<SupportScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
-                          'Conseils pour louer en toute sécurité',
+                          isOwner
+                              ? 'Conseils de sécurité pour propriétaire'
+                              : 'Conseils pour louer en toute sécurité',
                           style: TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 14,
@@ -431,9 +439,24 @@ class _SupportScreenState extends State<SupportScreen> {
                           ),
                         ),
                         const SizedBox(height: 12),
-                        _safetyTip(Icons.home_outlined, 'Visitez le logement et vérifiez son état avant tout engagement.'),
-                        _safetyTip(Icons.verified_user_outlined, 'Vérifiez l’identité et l’autorisation de votre interlocuteur.'),
-                        _safetyTip(Icons.lock_outline, 'Ne partagez jamais vos codes et ne versez pas d’argent sans vérification.'),
+                        _safetyTip(
+                          Icons.home_outlined,
+                          isOwner
+                              ? 'Publiez des photos fidèles et maintenez la disponibilité de chaque logement à jour.'
+                              : 'Visitez le logement et vérifiez son état avant tout engagement.',
+                        ),
+                        _safetyTip(
+                          Icons.verified_user_outlined,
+                          isOwner
+                              ? 'Consultez les demandes dans LogeFacile et confirmez les rendez-vous après vérification des informations utiles.'
+                              : 'Vérifiez l’identité et l’autorisation de votre interlocuteur.',
+                        ),
+                        _safetyTip(
+                          Icons.lock_outline,
+                          isOwner
+                              ? 'Ne partagez jamais vos codes et signalez les demandes de paiement ou comportements suspects.'
+                              : 'Ne partagez jamais vos codes et ne versez pas d’argent sans vérification.',
+                        ),
                       ],
                     ),
                   ),
