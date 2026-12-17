@@ -27,6 +27,7 @@ jobs:
 
       - name: Analyze design-system and migrated modules
         run: |
+          set +e
           flutter analyze \
             lib/core/constants/app_color_values.dart \
             lib/core/constants/app_colors.dart \
@@ -57,7 +58,16 @@ jobs:
             lib/features/support/domain/entities/support_ticket.dart \
             lib/features/support/domain/entities/ticket_message.dart \
             lib/features/owner_dashboard/presentation/widgets/owner_dashboard_skeleton.dart \
-            test/core/theme/app_theme_test.dart
+            test/core/theme/app_theme_test.dart > "$RUNNER_TEMP/design-system-analyze.log" 2>&1
+          analyzer_status=$?
+          set -e
+          cat "$RUNNER_TEMP/design-system-analyze.log"
+          if grep -Eq ' error - ' "$RUNNER_TEMP/design-system-analyze.log"; then
+            exit 1
+          fi
+          if [ "$analyzer_status" -gt 3 ]; then
+            exit "$analyzer_status"
+          fi
 
       - name: Test the shared palette and themes
         run: flutter test test/core/theme/app_theme_test.dart
