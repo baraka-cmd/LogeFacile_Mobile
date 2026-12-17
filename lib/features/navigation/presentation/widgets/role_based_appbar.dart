@@ -93,11 +93,11 @@ class RoleBasedAppBar extends StatelessWidget implements PreferredSizeWidget {
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: Theme.of(context).colorScheme.onSurface,
                     letterSpacing: 0.3,
                   ),
                   maxLines: 1,
@@ -145,9 +145,9 @@ class RoleBasedAppBar extends StatelessWidget implements PreferredSizeWidget {
               if (showSearch)
                 IconButton(
                   onPressed: onSearchTap,
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.search,
-                    color: AppColors.textPrimary,
+                    color: Theme.of(context).colorScheme.onSurface,
                     size: 22,
                   ),
                   tooltip: 'Rechercher',
@@ -159,9 +159,9 @@ class RoleBasedAppBar extends StatelessWidget implements PreferredSizeWidget {
                   children: [
                     IconButton(
                       onPressed: onNotificationTap,
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.notifications_none,
-                        color: AppColors.textPrimary,
+                        color: Theme.of(context).colorScheme.onSurface,
                         size: 22,
                       ),
                       tooltip: 'Notifications',
@@ -186,7 +186,7 @@ class RoleBasedAppBar extends StatelessWidget implements PreferredSizeWidget {
                                 ? '99+'
                                 : '$notificationCount',
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontFamily: 'Poppins',
                               fontSize: 8,
                               fontWeight: FontWeight.bold,
@@ -204,9 +204,9 @@ class RoleBasedAppBar extends StatelessWidget implements PreferredSizeWidget {
                   children: [
                     IconButton(
                       onPressed: onCartTap,
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.shopping_bag_outlined,
-                        color: AppColors.textPrimary,
+                        color: Theme.of(context).colorScheme.onSurface,
                         size: 21,
                       ),
                       tooltip: 'Panier',
@@ -229,7 +229,7 @@ class RoleBasedAppBar extends StatelessWidget implements PreferredSizeWidget {
                           child: Text(
                             cartCount! > 99 ? '99+' : '$cartCount',
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontFamily: 'Poppins',
                               fontSize: 8,
                               fontWeight: FontWeight.bold,
