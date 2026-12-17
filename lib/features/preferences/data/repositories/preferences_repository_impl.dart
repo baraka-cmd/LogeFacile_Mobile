@@ -12,10 +12,14 @@ class PreferencesRepositoryImpl implements PreferencesRepository {
 
   static const _deviceThemeKey = 'logefacile_device_theme';
   static const _accountCachePrefix = 'logefacile_user_preferences_';
+  static const _pendingCacheSuffix = '_pending';
 
   final PreferencesApi _api;
 
   String _accountCacheKey(int userId) => '$_accountCachePrefix$userId';
+
+  String _pendingCacheKey(int userId) =>
+      '${_accountCacheKey(userId)}$_pendingCacheSuffix';
 
   @override
   Future<UserPreferences> loadLocal({int? userId}) async {
@@ -53,6 +57,40 @@ class PreferencesRepositoryImpl implements PreferencesRepository {
       _accountCacheKey(userId),
       jsonEncode(userPreferences.toJson()),
     );
+  }
+
+  @override
+  Future<Map<String, dynamic>?> loadPendingChanges({
+    required int userId,
+  }) async {
+    final storage = await SharedPreferences.getInstance();
+    final value = storage.getString(_pendingCacheKey(userId));
+    if (value == null) return null;
+
+    final decoded = jsonDecode(value);
+    if (decoded is! Map) {
+      throw const FormatException('Modifications de préférences en attente invalides.');
+    }
+
+    return Map<String, dynamic>.from(decoded);
+  }
+
+  @override
+  Future<void> savePendingChanges({
+    required int userId,
+    required Map<String, dynamic> payload,
+  }) async {
+    final storage = await SharedPreferences.getInstance();
+    await storage.setString(
+      _pendingCacheKey(userId),
+      jsonEncode(payload),
+    );
+  }
+
+  @override
+  Future<void> clearPendingChanges({required int userId}) async {
+    final storage = await SharedPreferences.getInstance();
+    await storage.remove(_pendingCacheKey(userId));
   }
 
   @override
