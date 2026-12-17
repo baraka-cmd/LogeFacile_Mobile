@@ -16,7 +16,6 @@ void main() {
       await provider.loadListing(20);
 
       oldResponse.complete(_response(
-        listingId: 10,
         reviews: [_review(101, 10)],
       ));
       await oldLoad;
@@ -28,7 +27,6 @@ void main() {
     test('loadMore failure keeps already loaded reviews and can be retried', () async {
       final api = _FakeListingReviewsApi()
         ..firstPageResponse = _response(
-          listingId: 30,
           reviews: [_review(301, 30)],
           currentPage: 1,
           lastPage: 2,
@@ -105,7 +103,6 @@ class _FakeListingReviewsApi extends ListingReviewsApi {
       return firstPageResponse!;
     }
     return _response(
-      listingId: listingId,
       reviews: [_review(listingId * 10 + 1, listingId)],
     );
   }
@@ -124,7 +121,6 @@ class _FakeListingReviewsApi extends ListingReviewsApi {
 }
 
 Map<String, dynamic> _response({
-  required int listingId,
   required List<Map<String, dynamic>> reviews,
   int currentPage = 1,
   int lastPage = 1,
