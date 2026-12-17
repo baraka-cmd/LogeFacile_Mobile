@@ -8,6 +8,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../providers/legal_provider.dart';
 import '../widgets/legal_document_content.dart';
 
@@ -153,7 +154,28 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
                 // CONTENU
                 // ============================================
                 LegalDocumentContent(content: document.content),
-
+                if (!document.isAccepted &&
+                    context.watch<AuthProvider>().isAuthenticated) ...[
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      onPressed: provider.isLoading
+                          ? null
+                          : () async {
+                              final accepted = await provider.acceptDocument(
+                                document.id,
+                                context: 'terms_conditions_screen',
+                              );
+                              if (accepted && context.mounted) {
+                                await provider.loadTermsConditions();
+                              }
+                            },
+                      icon: const Icon(Icons.check_circle_outline),
+                      label: const Text('J’accepte les conditions de LogeFacile'),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 30),
               ],
             ),
