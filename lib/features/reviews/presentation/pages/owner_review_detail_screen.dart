@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -180,7 +182,7 @@ class _OwnerReviewDetailScreenState extends State<OwnerReviewDetailScreen> {
         title: const Text('Signaler cet avis'),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           DropdownButtonFormField<String>(
-            value: reason,
+            initialValue: reason,
             isExpanded: true,
             items: reasons.entries.map((entry) => DropdownMenuItem(value: entry.key, child: Text(entry.value))).toList(),
             onChanged: (value) { if (value != null) setState(() => reason = value); },
