@@ -21,8 +21,7 @@ class VisitCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final participantName = ownerMode ? visit.tenantName : visit.ownerName;
-    final visitTime =
-        visit.scheduledAt ?? visit.proposedFor ?? visit.requestedFor;
+    final visitTime = visit.displayDateTime;
 
     return Card(
       margin: EdgeInsets.zero,
@@ -92,7 +91,32 @@ class VisitCard extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Icon(
+                    visit.nextActionBy == (ownerMode ? 'owner' : 'tenant')
+                        ? Icons.notifications_active_outlined
+                        : Icons.hourglass_empty_rounded,
+                    size: 13,
+                    color: visit.nextActionBy == (ownerMode ? 'owner' : 'tenant')
+                        ? AppColors.warning
+                        : AppColors.textSecondary,
+                  ),
+                  const SizedBox(width: 5),
+                  Expanded(
+                    child: Text(
+                      visit.nextActionBy == 'none'
+                          ? 'Aucune action en attente'
+                          : visit.nextActionBy == (ownerMode ? 'owner' : 'tenant')
+                              ? 'Action attendue de votre part'
+                              : 'En attente de l’autre participant',
+                      style: const TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppColors.textSecondary),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
