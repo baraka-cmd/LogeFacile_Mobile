@@ -415,7 +415,7 @@ class _AdminSalesReportScreenState extends State<AdminSalesReportScreen> {
                             fontFamily: 'Poppins',
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
-                            color: Color(0xFFDCE8FF),
+                            color: AppColors.surfaceMuted,
                           ),
                         ),
                       ),
@@ -437,8 +437,8 @@ class _AdminSalesReportScreenState extends State<AdminSalesReportScreen> {
                                   : Icons.trending_down_rounded,
                               size: 14,
                               color: isUp
-                                  ? const Color(0xFFB7F7DA)
-                                  : const Color(0xFFFFD1D1),
+                                  ? AppColors.accentSoft
+                                  : AppColors.surfaceMuted,
                             ),
                             const SizedBox(width: 4),
                             Text(
@@ -448,8 +448,8 @@ class _AdminSalesReportScreenState extends State<AdminSalesReportScreen> {
                                 fontSize: 10,
                                 fontWeight: FontWeight.w700,
                                 color: isUp
-                                    ? const Color(0xFFB7F7DA)
-                                    : const Color(0xFFFFD1D1),
+                                    ? AppColors.accentSoft
+                                    : AppColors.surfaceMuted,
                               ),
                             ),
                           ],
@@ -478,7 +478,7 @@ class _AdminSalesReportScreenState extends State<AdminSalesReportScreen> {
                     style: const TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 10,
-                      color: Color(0xFFDCE8FF),
+                      color: AppColors.surfaceMuted,
                     ),
                   ),
                 ],
