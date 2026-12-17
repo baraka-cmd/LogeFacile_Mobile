@@ -120,13 +120,13 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
         elevation: 0,
         leading: IconButton(
           onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_ios,
             color: Theme.of(context).colorScheme.onSurface,
             size: 20,
           ),
         ),
-        title: const Text(
+        title: Text(
           'Changer le mot de passe',
           style: TextStyle(
             fontFamily: 'Poppins',
@@ -160,7 +160,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                       ),
                     ],
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.lock_reset,
                     size: 45,
                     color: AppColors.primaryDark,
@@ -219,7 +219,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.error_outline,
                         color: AppColors.error,
                         size: 20,
@@ -228,7 +228,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                       Expanded(
                         child: Text(
                           _errorMessage!,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
@@ -242,7 +242,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                             _errorMessage = null;
                           });
                         },
-                        child: const Icon(
+                        child: Icon(
                           Icons.close,
                           color: AppColors.error,
                           size: 18,
@@ -330,7 +330,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                           strokeWidth: 2.5,
                         ),
                       )
-                    : const Text(
+                    : Text(
                         'CHANGER LE MOT DE PASSE',
                         style: TextStyle(
                           fontFamily: 'Poppins',
@@ -406,7 +406,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
       padding: const EdgeInsets.only(bottom: 6),
       child: Row(
         children: [
-          const Icon(
+          Icon(
             Icons.check_circle_outline,
             size: 14,
             color: AppColors.success,
@@ -414,7 +414,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
           const SizedBox(width: 8),
           Text(
             text,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 12,
               fontWeight: FontWeight.w400,
@@ -463,7 +463,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                       ),
                     ],
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.check_circle,
                     size: 60,
                     color: AppColors.success,
@@ -473,7 +473,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
               const SizedBox(height: 25),
 
-              const Text(
+              Text(
                 'Mot de passe changé !',
                 style: TextStyle(
                   fontFamily: 'Poppins',
@@ -485,7 +485,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
               const SizedBox(height: 10),
 
-              const Text(
+              Text(
                 'Votre mot de passe a été modifié et vos sessions ont été fermées.\nConnectez-vous à nouveau avec votre nouveau mot de passe.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -516,7 +516,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                   elevation: 0,
                   shadowColor: AppColors.primary.withValues(alpha: 0.3),
                 ),
-                child: const Text(
+                child: Text(
                   'SE RECONNECTER',
                   style: TextStyle(
                     fontFamily: 'Poppins',
