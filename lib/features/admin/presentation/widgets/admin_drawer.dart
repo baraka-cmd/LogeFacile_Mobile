@@ -823,7 +823,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
                             ? FontWeight.w600
                             : FontWeight.w500,
                         color: isActive
-                            ? Theme.of(context).colorScheme.onSurface
+                            ? Theme.of(context).colorScheme.onPrimaryContainer
                             : Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                       maxLines: 1,
