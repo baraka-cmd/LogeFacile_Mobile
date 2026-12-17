@@ -1,5 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:logefacile/core/constants/app_color_values.dart';
+import 'package:logefacile/features/notifications/domain/entities/app_notification.dart';
+import 'package:logefacile/features/orders/domain/entities/order.dart';
+import 'package:logefacile/features/support/domain/entities/support_ticket.dart';
 import 'package:logefacile/features/seller/data/models/seller_notification_model.dart';
 import 'package:logefacile/features/seller/data/models/seller_payout_model.dart';
 import 'package:logefacile/features/stock/domain/entities/stock.dart';
@@ -50,6 +53,46 @@ void main() {
       });
 
       expect(payout.statusColorHex, AppColorValues.danger);
+    });
+  });
+
+  group('Ordinary business states stay neutral', () {
+    test('a cancelled order is not represented as a technical error', () {
+      final order = Order(
+        id: 1,
+        orderNumber: 'ORD-1',
+        items: const [],
+        total: 0,
+        status: 'cancelled',
+        createdAt: DateTime(2026, 1, 1),
+      );
+
+      expect(order.statusColorHex, AppColorValues.textMuted);
+    });
+
+    test('a reopened support ticket stays neutral', () {
+      const ticket = SupportTicket(
+        id: 1,
+        ticketNumber: 'SUP-1',
+        userId: 1,
+        subject: 'Question',
+        description: 'Besoin d’aide',
+        status: 'reopened',
+      );
+
+      expect(ticket.statusColorHex, AppColorValues.textSecondary);
+    });
+
+    test('a price alert uses the brand accent, not destructive red', () {
+      final notification = AppNotification(
+        id: 1,
+        title: 'Alerte de prix',
+        body: 'Le prix a changé.',
+        type: AppNotification.typePriceAlert,
+        createdAt: DateTime(2026, 1, 1),
+      );
+
+      expect(notification.typeColorHex, AppColorValues.accent);
     });
   });
 
