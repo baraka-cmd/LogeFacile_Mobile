@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:logefacile/core/constants/app_colors.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_colors.dart';
@@ -227,7 +228,7 @@ class _AdminNotificationCampaignsScreenState
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [AppColors.primaryDark, Color(0xFF2563EB)],
+          colors: [AppColors.primaryDark, Color(AppColors.accent)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
