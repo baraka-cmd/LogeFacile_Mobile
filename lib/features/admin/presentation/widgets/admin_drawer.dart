@@ -285,7 +285,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'VOTRE ESPACE',
                         style: TextStyle(
