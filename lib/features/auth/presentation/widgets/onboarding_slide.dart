@@ -16,7 +16,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../data/models/onboarding_model.dart';
 
 // ============================================
