@@ -90,7 +90,6 @@ class LogeFacileNavigationConfig {
             icon: Icons.home_work_outlined,
             selectedIcon: Icons.home_work,
             showInBottomBar: true,
-            activeRoutes: {AppRoutes.listingForm},
           ),
           NavigationDestinationConfig(
             label: 'Ajouter une annonce',
