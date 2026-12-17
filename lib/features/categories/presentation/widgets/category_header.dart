@@ -191,7 +191,7 @@ class CategoryHeader extends StatelessWidget {
                             fontFamily: 'Poppins',
                             fontSize: 9,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color: AppColors.black,
                             letterSpacing: 1,
                           ),
                         ),
