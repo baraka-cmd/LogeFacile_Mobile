@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/services/token_service.dart';
 import '../../domain/entities/visit_page.dart';
+import '../../domain/entities/visit_listing_option.dart';
 import '../models/visit_model.dart';
 
 class VisitApi {
@@ -66,6 +67,29 @@ class VisitApi {
           entry.key: _asInt(entry.value, 0),
       },
     );
+  }
+
+  Future<List<VisitListingOption>> getOwnerListings() async {
+    final response = await _request(
+      method: 'GET',
+      path: '/owner/listings',
+      query: const {
+        'filter': 'all',
+        'per_page': '50',
+        'sort': 'recent',
+      },
+    );
+    final data = _decode(response)['data'];
+    if (data is! List) {
+      throw const FormatException('La liste des logements du propriétaire est invalide.');
+    }
+    return data.whereType<Map>().map((item) {
+      final json = Map<String, dynamic>.from(item);
+      return VisitListingOption(
+        id: _asInt(json['id'], 0),
+        title: json['title']?.toString() ?? 'Logement sans titre',
+      );
+    }).where((listing) => listing.id > 0).toList(growable: false);
   }
 
   Future<VisitModel> getVisit({
