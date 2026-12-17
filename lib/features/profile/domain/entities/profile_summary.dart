@@ -7,7 +7,6 @@ class ProfileSummary {
     this.listingsTotal = 0,
     this.visitsReceived = 0,
     this.reviewsReceived = 0,
-    this.notificationsUnread = 0,
   });
 
   final String role;
@@ -17,7 +16,6 @@ class ProfileSummary {
   final int listingsTotal;
   final int visitsReceived;
   final int reviewsReceived;
-  final int notificationsUnread;
 
   bool get isOwner => role == 'owner';
   bool get isTenant => role == 'tenant';
