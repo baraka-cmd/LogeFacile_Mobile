@@ -290,7 +290,7 @@ class HomeAppBar extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(Icons.search, size: 20, color: AppColors.textSecondary),
+            Icon(Icons.search, size: 20, color: Theme.of(context).colorScheme.onSurfaceVariant),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
