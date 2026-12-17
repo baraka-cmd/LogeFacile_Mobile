@@ -73,6 +73,27 @@ void main() {
     expect(repository.accountPreferences[11]!.themeMode, 'dark');
   });
 
+  test('keeps offline changes pending across logout and restores them on relogin', () async {
+    provider.onAuthenticationChanged(authenticated: true, userId: 15);
+    await Future<void>.delayed(Duration.zero);
+    repository.failRemoteUpdates = true;
+
+    await expectLater(provider.setThemeMode('dark'), throwsException);
+    expect(repository.pendingChanges[15], {'theme_mode': 'dark'});
+
+    provider.onAuthenticationChanged(authenticated: false);
+    await Future<void>.delayed(Duration.zero);
+    expect(provider.hasPendingChanges, isFalse);
+
+    repository.failRemoteUpdates = false;
+    provider.onAuthenticationChanged(authenticated: true, userId: 15);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(repository.remote.themeMode, 'dark');
+    expect(repository.pendingChanges.containsKey(15), isFalse);
+    expect(provider.hasPendingChanges, isFalse);
+  });
+
   test('synchronizes tenant notification preferences for the authenticated account', () async {
     provider.onAuthenticationChanged(authenticated: true, userId: 7);
     await Future<void>.delayed(Duration.zero);
@@ -164,6 +185,7 @@ void main() {
 class _FakePreferencesRepository implements PreferencesRepository {
   UserPreferences devicePreferences = const UserPreferences();
   final Map<int, UserPreferences> accountPreferences = {};
+  final Map<int, Map<String, dynamic>> pendingChanges = {};
   UserPreferences remote = const UserPreferences();
   final List<Map<String, dynamic>> savedPayloads = [];
   bool failRemoteUpdates = false;
@@ -179,6 +201,38 @@ class _FakePreferencesRepository implements PreferencesRepository {
     return userId == null
         ? devicePreferences
         : accountPreferences[userId] ?? const UserPreferences();
+  }
+
+  @override
+  Future<Map<String, dynamic>?> loadPendingChanges({
+    required int userId,
+  }) async {
+    final payload = pendingChanges[userId];
+    if (payload == null) return null;
+    return {
+      for (final entry in payload.entries)
+        entry.key: entry.key == 'notifications' && entry.value is Map
+            ? Map<String, dynamic>.from(entry.value as Map)
+            : entry.value,
+    };
+  }
+
+  @override
+  Future<void> savePendingChanges({
+    required int userId,
+    required Map<String, dynamic> payload,
+  }) async {
+    pendingChanges[userId] = {
+      for (final entry in payload.entries)
+        entry.key: entry.key == 'notifications' && entry.value is Map
+            ? Map<String, dynamic>.from(entry.value as Map)
+            : entry.value,
+    };
+  }
+
+  @override
+  Future<void> clearPendingChanges({required int userId}) async {
+    pendingChanges.remove(userId);
   }
 
   @override
