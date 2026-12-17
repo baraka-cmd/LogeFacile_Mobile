@@ -262,11 +262,11 @@ class _AdminSalesReportScreenState extends State<AdminSalesReportScreen> {
                   height: 14,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Colors.white,
+                    color: AppColors.black,
                   ),
                 )
               else
-                Icon(icon, size: 14, color: Colors.white),
+                Icon(icon, size: 14, color: AppColors.black),
               const SizedBox(width: 4),
               Text(
                 label,
@@ -274,7 +274,7 @@ class _AdminSalesReportScreenState extends State<AdminSalesReportScreen> {
                   fontFamily: 'Poppins',
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white,
+                  color: AppColors.black,
                 ),
               ),
             ],
