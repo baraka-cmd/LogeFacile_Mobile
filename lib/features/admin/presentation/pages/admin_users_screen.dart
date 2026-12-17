@@ -99,7 +99,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
     return FloatingActionButton.extended(
       onPressed: _navigateToCreate,
       backgroundColor: AppColors.primary,
-      foregroundColor: Colors.white,
+      foregroundColor: AppColors.black,
       elevation: 4,
       icon: const Icon(Icons.person_add_alt_1, size: 20),
       label: const Text(
@@ -773,7 +773,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
           fontFamily: 'Poppins',
           fontSize: 18,
           fontWeight: FontWeight.w600,
-          color: Colors.white,
+          color: AppColors.black,
         ),
       ),
     );
