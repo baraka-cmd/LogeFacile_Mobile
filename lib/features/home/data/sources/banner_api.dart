@@ -106,9 +106,10 @@ class BannerApi {
     return _decode(response);
   }
 
-  Future<Map<String, String>> _headers() async {
+  Future<Map<String, String>> _headers({bool json = true}) async {
     final authorization = await _authorizationHeaderProvider();
     final headers = <String, String>{'Accept': 'application/json'};
+    if (json) headers['Content-Type'] = 'application/json';
     if (authorization != null) {
       headers['Authorization'] = authorization;
     }
