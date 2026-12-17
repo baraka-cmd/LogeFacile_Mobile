@@ -55,6 +55,10 @@ void main() {
         _contrast(const Color(0xFFA16207), AppColorSchemes.lightBackground),
         greaterThanOrEqualTo(3),
       );
+      expect(
+        _contrast(const Color(0xFFA16207), AppColorSchemes.darkSurface),
+        greaterThanOrEqualTo(3),
+      );
     });
 
     test('exposes semantic statuses for both brightness modes', () {
