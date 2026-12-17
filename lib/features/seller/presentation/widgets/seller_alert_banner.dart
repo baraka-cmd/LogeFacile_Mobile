@@ -11,8 +11,8 @@
 //   - Animation d'entrée fluide
 //
 // Niveaux :
-//   - info    : bleu (AppColors.info)
-//   - warning : orange (AppColors.warning)
+//   - info    : neutre (AppColors.info)
+//   - warning : accent (AppColors.warning)
 //   - danger  : rouge (AppColors.error)
 //
 // UX :
