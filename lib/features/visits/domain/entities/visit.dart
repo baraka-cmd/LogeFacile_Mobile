@@ -92,6 +92,21 @@ class Visit {
   bool get needsOwnerAction => nextActionBy == 'owner';
   bool get needsTenantAction => nextActionBy == 'tenant';
 
+  String statusLabelFor({required bool ownerMode}) => switch (status) {
+    'pending' => ownerMode ? 'Nouvelle demande' : 'En attente du propriétaire',
+    'awaiting_tenant_confirmation' => ownerMode ? 'En attente du locataire' : 'À confirmer par vous',
+    'reschedule_pending' => nextActionBy == (ownerMode ? 'owner' : 'tenant')
+        ? 'Créneau à examiner'
+        : 'En attente de réponse',
+    'confirmed' => 'Visite confirmée',
+    'rejected' => 'Demande refusée',
+    'cancelled' => 'Visite annulée',
+    'completed' => 'Visite terminée',
+    'no_show' => 'Absence constatée',
+    'expired' => 'Demande expirée',
+    _ => status,
+  };
+
   String get statusLabel => switch (status) {
     'pending' => 'En attente de réponse',
     'awaiting_tenant_confirmation' => 'En attente de confirmation',
