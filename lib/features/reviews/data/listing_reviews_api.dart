@@ -32,6 +32,8 @@ class ListingReviewsApi {
         'per_page': '10',
         'sort_by': sortBy,
         if (rating != null) 'rating': '$rating',
+        if (minRating != null) 'rating_min': '$minRating',
+        if (maxRating != null) 'rating_max': '$maxRating',
         if (withPhotos) 'with_photos': '1',
       },
     );
@@ -94,6 +96,8 @@ class ListingReviewsApi {
     int? listingId,
     int page = 1,
     int? rating,
+    int? minRating,
+    int? maxRating,
     bool? hasResponse,
     bool withPhotos = false,
     String? search,
