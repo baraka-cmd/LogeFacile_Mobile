@@ -322,7 +322,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                   disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.5),
                 ),
                 child: _isLoading
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 24,
                         height: 24,
                         child: CircularProgressIndicator(
