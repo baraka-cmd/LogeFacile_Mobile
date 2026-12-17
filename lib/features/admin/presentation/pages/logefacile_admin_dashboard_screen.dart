@@ -231,7 +231,7 @@ class _ListingsTabState extends State<_ListingsTab> {
               child: ListTile(
                 title: Text(listing.title),
                 subtitle: Text(
-                  '${listing.neighborhood} • ${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency}\n'
+                  '${listing.neighborhood} • ${listing.monthlyRent > 0 ? '${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency}' : 'Loyer à compléter'}\n'
                   '${listing.status} • modération: ${listing.moderationStatus}',
                 ),
                 isThreeLine: true,
