@@ -22,6 +22,7 @@ void main() {
     await tester.pumpWidget(
       MultiProvider(
         providers: [
+          ChangeNotifierProvider(create: (_) => AuthProvider()),
           ChangeNotifierProvider.value(value: provider),
           ChangeNotifierProvider(
             create: (_) => ListingFavoriteProvider(api: api),
@@ -51,6 +52,7 @@ void main() {
     await tester.pumpWidget(
       MultiProvider(
         providers: [
+          ChangeNotifierProvider(create: (_) => AuthProvider()),
           ChangeNotifierProvider.value(value: provider),
           ChangeNotifierProvider(
             create: (_) => ListingFavoriteProvider(api: api),
@@ -101,6 +103,7 @@ void main() {
     await tester.pumpWidget(
       MultiProvider(
         providers: [
+          ChangeNotifierProvider(create: (_) => AuthProvider()),
           ChangeNotifierProvider.value(value: provider),
           ChangeNotifierProvider(
             create: (_) =>
@@ -130,6 +133,7 @@ void main() {
     await tester.pumpWidget(
       MultiProvider(
         providers: [
+          ChangeNotifierProvider(create: (_) => AuthProvider()),
           ChangeNotifierProvider.value(value: provider),
           ChangeNotifierProvider(
             create: (_) =>
