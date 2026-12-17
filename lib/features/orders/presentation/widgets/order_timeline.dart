@@ -182,7 +182,7 @@ class OrderTimeline extends StatelessWidget {
                       fontFamily: 'Poppins',
                       fontSize: 10,
                       fontStyle: FontStyle.italic,
-                      color: AppColors.error,
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ],
@@ -211,7 +211,7 @@ class OrderTimeline extends StatelessWidget {
       case 'delivered':
         return AppColors.success;
       case 'cancelled':
-        return AppColors.error;
+        return AppColors.textMuted;
       default:
         return AppColors.textSecondary;
     }
