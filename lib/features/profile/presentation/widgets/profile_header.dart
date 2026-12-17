@@ -12,6 +12,7 @@ class ProfileHeader extends StatelessWidget {
   final String name;
   final String email;
   final String? phone;
+  final bool emailVerified;
   final String? avatarUrl;
   final String? role;
   final Color roleColor;
@@ -23,6 +24,7 @@ class ProfileHeader extends StatelessWidget {
     required this.name,
     required this.email,
     this.phone,
+    this.emailVerified = false,
     this.avatarUrl,
     this.role,
     this.roleColor = AppColors.primary,
@@ -146,6 +148,27 @@ class ProfileHeader extends StatelessWidget {
               ],
             ),
           ],
+
+          const SizedBox(height: 5),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                emailVerified ? Icons.verified_outlined : Icons.info_outline,
+                size: 13,
+                color: emailVerified ? Colors.white : Colors.amber.shade100,
+              ),
+              const SizedBox(width: 5),
+              Text(
+                emailVerified ? 'E-mail vérifié' : 'E-mail non vérifié',
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 11,
+                  color: emailVerified ? Colors.white : Colors.amber.shade100,
+                ),
+              ),
+            ],
+          ),
 
           // ============================================
           // BADGE DE RÔLE
