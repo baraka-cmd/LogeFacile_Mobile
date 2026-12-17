@@ -329,6 +329,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 10),
 
             if (user?.isOwner == true) ...[
+              ProfileMenuItem(
+                icon: Icons.star_outline,
+                title: 'Mes avis et ma réputation',
+                subtitle: 'Consulter les avis reçus par logement',
+                iconColor: AppColors.warning,
+                iconBackgroundColor: AppColors.warning.withValues(alpha: 0.1),
+                onTap: () {
+                  Navigator.of(context).pushNamed(AppRoutes.ownerReviews);
+                },
+              ),
+              const SizedBox(height: 10),
               const SizedBox(height: 15),
               const Text(
                 'IDENTITÉ PUBLIQUE',
@@ -352,17 +363,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     AppRoutes.ownerDetail,
                     arguments: {'ownerId': user!.id},
                   );
-                },
-              ),
-              const SizedBox(height: 10),
-              ProfileMenuItem(
-                icon: Icons.star_outline,
-                title: 'Mes avis et ma réputation',
-                subtitle: 'Consulter les avis reçus par logement',
-                iconColor: AppColors.warning,
-                iconBackgroundColor: AppColors.warning.withValues(alpha: 0.1),
-                onTap: () {
-                  Navigator.of(context).pushNamed(AppRoutes.ownerReviews);
                 },
               ),
               const SizedBox(height: 10),
