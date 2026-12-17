@@ -13,6 +13,8 @@ class SearchSuggestions extends StatelessWidget {
     this.neighborhoods = const [],
     this.propertyTypes = const [],
     this.onSuggestionTap,
+    this.onNeighborhoodTap,
+    this.onPropertyTypeTap,
     this.onListingTap,
     this.isLoading = false,
   });
@@ -21,6 +23,8 @@ class SearchSuggestions extends StatelessWidget {
   final List<String> neighborhoods;
   final List<String> propertyTypes;
   final ValueChanged<String>? onSuggestionTap;
+  final ValueChanged<String>? onNeighborhoodTap;
+  final ValueChanged<String>? onPropertyTypeTap;
   final ValueChanged<Listing>? onListingTap;
   final bool isLoading;
 
@@ -45,7 +49,7 @@ class SearchSuggestions extends StatelessWidget {
             dense: true,
             leading: const Icon(Icons.location_on_outlined, color: AppColors.primary),
             title: Text(name, style: const TextStyle(fontFamily: 'Poppins', fontSize: 13)),
-            onTap: () => onSuggestionTap?.call(name),
+            onTap: () => (onNeighborhoodTap ?? onSuggestionTap)?.call(name),
           )),
         ],
         if (propertyTypes.isNotEmpty) ...[
@@ -54,7 +58,7 @@ class SearchSuggestions extends StatelessWidget {
             dense: true,
             leading: const Icon(Icons.home_work_outlined, color: AppColors.primary),
             title: Text(name, style: const TextStyle(fontFamily: 'Poppins', fontSize: 13)),
-            onTap: () => onSuggestionTap?.call(name),
+            onTap: () => (onPropertyTypeTap ?? onSuggestionTap)?.call(name),
           )),
         ],
         if (listings.isNotEmpty) ...[
