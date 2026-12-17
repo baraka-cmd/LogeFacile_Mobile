@@ -23,6 +23,15 @@ class ProfileSummaryProvider extends ChangeNotifier {
   bool get isLoading => _status == ProfileSummaryStatus.loading;
   bool get hasError => _status == ProfileSummaryStatus.error;
 
+  int? _userId;
+
+  void onAuthenticationChanged({required bool authenticated, int? userId}) {
+    final nextUserId = authenticated ? userId : null;
+    if (_userId == nextUserId) return;
+    _userId = nextUserId;
+    clear();
+  }
+
   Future<void> load({bool force = false}) async {
     if (_status == ProfileSummaryStatus.loading && !force) return;
     if (!force && _status == ProfileSummaryStatus.loaded) return;
