@@ -46,7 +46,6 @@ abstract final class AppColors {
   static const Color cream = accentSoft;
   static const Color textPrimary = black;
   static const Color textTertiary = textMuted;
-  static const Color textOnPrimary = black;
   static const Color textOnSecondary = black;
   static const Color textOnAccent = black;
   static const Color textOnDanger = white;
@@ -82,15 +81,8 @@ abstract final class AppColors {
   static const Color infoDark = black;
 
   // Clés historiques encore référencées par des composants existants.
-  static const Color priceColor = black;
-  static const Color oldPriceColor = textMuted;
-  static const Color discountColor = accentPressed;
   static const Color ratingColor = accent;
   static const Color ratingEmptyColor = border;
-  static const Color badgeNewColor = accent;
-  static const Color badgeBestSellerColor = accent;
-  static const Color badgeFeaturedColor = accent;
-  static const Color badgePromoColor = accent;
 
   // États métier : neutres par défaut, rouge réservé au danger réel.
   static const Color statusPendingBg = accentSoft;
@@ -109,16 +101,6 @@ abstract final class AppColors {
   // Gradients historiques ramenés aux nuances de la palette LogeFacile.
   static const LinearGradient primaryGradient = LinearGradient(
     colors: [accent, accentPressed],
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-  );
-  static const LinearGradient welcomeGradient = LinearGradient(
-    colors: [white, surfaceMuted],
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-  );
-  static const LinearGradient successGradient = LinearGradient(
-    colors: [surfaceMuted, border],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
@@ -153,6 +135,5 @@ abstract final class AppColors {
   static const Color adminSidebarText = textMuted;
   static const Color adminSidebarTextActive = white;
   static const Color adminAccent = accent;
-  static const Color adminLogoutColor = danger;
   static const Color adminHeaderBackground = white;
 }
