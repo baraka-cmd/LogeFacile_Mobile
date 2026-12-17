@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../domain/entities/visit.dart';
+import '../../domain/entities/visit_page.dart';
 import '../../domain/repositories/visit_repository.dart';
 import '../../data/repositories/visit_repository_impl.dart';
 
@@ -11,65 +12,154 @@ class VisitProvider extends ChangeNotifier {
   final VisitRepository _repository;
   List<Visit> _visits = [];
   Visit? _currentVisit;
-  bool _isLoading = false;
+  bool _isLoadingList = false;
+  bool _isLoadingDetail = false;
+  bool _isLoadingMore = false;
   bool _isSubmitting = false;
   int? _updatingVisitId;
   String? _errorMessage;
+  int _currentPage = 0;
+  bool _hasMore = true;
+  int _listRequestVersion = 0;
+  int _detailRequestVersion = 0;
+  bool _ownerMode = false;
+  int? _listingId;
+  String? _status;
+  String? _search;
+  String? _period;
+  Map<String, int> _counts = const {};
+  Map<String, int> _statusCounts = const {};
+  int _totalCount = 0;
 
   List<Visit> get visits => List.unmodifiable(_visits);
   Visit? get currentVisit => _currentVisit;
-  bool get isLoading => _isLoading;
+  bool get isLoading => _isLoadingList || _isLoadingDetail;
+  bool get isLoadingMore => _isLoadingMore;
   bool get isSubmitting => _isSubmitting;
   int? get updatingVisitId => _updatingVisitId;
   String? get errorMessage => _errorMessage;
-  int get pendingCount => _visits
-      .where(
-        (visit) => [
-          'pending',
-          'awaiting_tenant_confirmation',
-          'reschedule_pending',
-        ].contains(visit.status),
-      )
-      .length;
-  int get confirmedCount =>
+  bool get hasMore => _hasMore;
+  int get totalCount => _totalCount;
+  Map<String, int> get statusCounts => Map.unmodifiable(_statusCounts);
+  int get pendingCount => _counts['action_required'] ??
+      _visits.where((visit) => visit.status == 'pending').length;
+  int get confirmedCount => _counts['confirmed'] ??
       _visits.where((visit) => visit.status == 'confirmed').length;
-  int get todayCount => _visits.where((visit) => visit.isToday).length;
+  int get todayCount => _counts['today'] ??
+      _visits.where((visit) => visit.isToday && visit.status == 'confirmed').length;
+  int get upcomingCount => _counts['upcoming'] ??
+      _visits.where((visit) => visit.isUpcoming).length;
+  int get completedCount => _counts['completed'] ??
+      _visits.where((visit) => ['completed', 'no_show'].contains(visit.status)).length;
 
   Future<void> loadVisits({
     required bool ownerMode,
     bool refresh = false,
     int? listingId,
+    String? status,
+    String? search,
+    String? period,
   }) async {
-    if (_isLoading) return;
-    _isLoading = true;
+    if (_isLoadingList && !refresh) return;
+    _ownerMode = ownerMode;
+    _listingId = listingId;
+    _status = status;
+    _search = search;
+    _period = period;
+    final requestVersion = ++_listRequestVersion;
+    final page = refresh || _currentPage == 0 ? 1 : _currentPage;
+    _isLoadingList = true;
     _errorMessage = null;
-    if (refresh) notifyListeners();
+    if (refresh) {
+      _currentPage = 0;
+      _hasMore = true;
+    }
+    notifyListeners();
+
     try {
-      _visits = await _repository.getVisits(
+      final result = await _repository.getVisits(
         ownerMode: ownerMode,
+        page: page,
         listingId: listingId,
+        status: status,
+        search: search,
+        period: period,
       );
+      if (requestVersion != _listRequestVersion) return;
+      _applyPage(result, append: false);
     } catch (error) {
+      if (requestVersion == _listRequestVersion) {
+        _errorMessage = error.toString().replaceFirst('Exception: ', '');
+      }
+    } finally {
+      if (requestVersion == _listRequestVersion) {
+        _isLoadingList = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  Future<void> loadMoreVisits() async {
+    if (_isLoadingMore || _isLoadingList || !_hasMore) return;
+    _isLoadingMore = true;
+    _errorMessage = null;
+    notifyListeners();
+    try {
+      final result = await _repository.getVisits(
+        ownerMode: _ownerMode,
+        page: _currentPage + 1,
+        listingId: _listingId,
+        status: _status,
+        search: _search,
+        period: _period,
+      );
+      _applyPage(result, append: true);
+    } catch (error) {
+      // Keep already displayed rows when a later page fails.
       _errorMessage = error.toString().replaceFirst('Exception: ', '');
     } finally {
-      _isLoading = false;
+      _isLoadingMore = false;
       notifyListeners();
     }
   }
 
+  void _applyPage(VisitPage page, {required bool append}) {
+    if (append) {
+      final knownIds = _visits.map((visit) => visit.id).toSet();
+      _visits = [
+        ..._visits,
+        ...page.visits.where((visit) => !knownIds.contains(visit.id)),
+      ];
+    } else {
+      _visits = page.visits;
+    }
+    _currentPage = page.currentPage;
+    _hasMore = page.hasMore;
+    _totalCount = page.total;
+    _counts = page.counts;
+    _statusCounts = page.statusCounts;
+  }
+
   Future<void> loadVisit({required int id, required bool ownerMode}) async {
-    _isLoading = true;
+    final requestVersion = ++_detailRequestVersion;
+    _isLoadingDetail = true;
     _errorMessage = null;
     _currentVisit = null;
     notifyListeners();
     try {
-      _currentVisit = await _repository.getVisit(id: id, ownerMode: ownerMode);
-      _replaceVisit(_currentVisit!);
+      final visit = await _repository.getVisit(id: id, ownerMode: ownerMode);
+      if (requestVersion != _detailRequestVersion) return;
+      _currentVisit = visit;
+      _replaceVisit(visit);
     } catch (error) {
-      _errorMessage = error.toString().replaceFirst('Exception: ', '');
+      if (requestVersion == _detailRequestVersion) {
+        _errorMessage = error.toString().replaceFirst('Exception: ', '');
+      }
     } finally {
-      _isLoading = false;
-      notifyListeners();
+      if (requestVersion == _detailRequestVersion) {
+        _isLoadingDetail = false;
+        notifyListeners();
+      }
     }
   }
 
@@ -78,6 +168,7 @@ class VisitProvider extends ChangeNotifier {
     required DateTime requestedFor,
     String? message,
   }) async {
+    if (_isSubmitting) return null;
     _isSubmitting = true;
     _errorMessage = null;
     notifyListeners();
@@ -87,7 +178,8 @@ class VisitProvider extends ChangeNotifier {
         requestedFor: requestedFor,
         message: message,
       );
-      _visits = [visit, ..._visits];
+      _replaceVisit(visit);
+      _totalCount += 1;
       return visit;
     } catch (error) {
       _errorMessage = error.toString().replaceFirst('Exception: ', '');
@@ -140,6 +232,7 @@ class VisitProvider extends ChangeNotifier {
       });
 
   void clearCurrentVisit() {
+    _detailRequestVersion++;
     _currentVisit = null;
     _errorMessage = null;
     notifyListeners();
@@ -149,6 +242,7 @@ class VisitProvider extends ChangeNotifier {
     int id,
     Future<Visit> Function(VisitRepository repository) action,
   ) async {
+    if (_updatingVisitId != null) return false;
     _updatingVisitId = id;
     _errorMessage = null;
     notifyListeners();
