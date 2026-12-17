@@ -325,7 +325,7 @@ class _AdminUserCreateScreenState extends State<AdminUserCreateScreen> {
                     child: const Icon(
                       Icons.camera_alt,
                       size: 16,
-                      color: Colors.white,
+                      color: AppColors.black,
                     ),
                   ),
                 ),
