@@ -8,7 +8,9 @@ void main() {
     final provider = PublicListingProvider(api: api);
 
     await provider.search(
+      queryText: 'maison à Goma',
       neighborhood: 'Himbi',
+      minRent: 100,
       maxRent: 200,
       bedrooms: 3,
       propertyType: 'villa',
@@ -18,7 +20,9 @@ void main() {
     expect(provider.listings, hasLength(1));
     expect(provider.listings.first.title, 'Maison Himbi');
     expect(provider.hasMore, isTrue);
+    expect(api.lastQueryText, 'maison à Goma');
     expect(api.lastNeighborhood, 'Himbi');
+    expect(api.lastMinRent, 100);
     expect(api.lastMaxRent, 200);
     expect(api.lastBedrooms, 3);
     expect(api.lastPropertyType, 'villa');
@@ -37,7 +41,9 @@ void main() {
     await provider.search();
 
     expect(api.lastPage, 1);
+    expect(api.lastQueryText, isNull);
     expect(api.lastNeighborhood, isNull);
+    expect(api.lastMinRent, isNull);
     expect(api.lastMaxRent, isNull);
     expect(api.lastBedrooms, isNull);
     expect(api.lastPropertyType, isNull);
