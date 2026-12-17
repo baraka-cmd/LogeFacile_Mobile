@@ -117,7 +117,12 @@ class _EditProfileFormState extends State<EditProfileForm> {
           keyboardType: TextInputType.phone,
           textInputAction: TextInputAction.next,
           validator: widget.contactPhoneVisible
-              ? Validators.validatePhone
+              ? (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Le numéro public est requis pour être affiché.';
+                  }
+                  return Validators.validatePhone(value);
+                }
               : null,
         ),
 
