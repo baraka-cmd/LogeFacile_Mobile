@@ -66,7 +66,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       // APP BAR
       // ============================================
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0,
 
         leading: ownerMode
@@ -81,7 +81,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 onPressed: () => Navigator.of(context).pop(),
                 icon: const Icon(
                   Icons.arrow_back_ios,
-                  color: AppColors.textPrimary,
+                  color: Theme.of(context).colorScheme.onSurface,
                   size: 20,
                 ),
               ),
@@ -92,7 +92,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             fontFamily: 'Poppins',
             fontSize: 18,
             fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
 
@@ -109,7 +109,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               children: [
                 const Icon(
                   Icons.notifications_none,
-                  color: AppColors.textPrimary,
+                  color: Theme.of(context).colorScheme.onSurface,
                   size: 22,
                 ),
 
@@ -208,7 +208,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         fontFamily: 'Poppins',
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                   ),
@@ -253,7 +253,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     user?.isOwner == true
                         ? Icons.vpn_key_outlined
                         : Icons.house_outlined,
-                    color: AppColors.primary,
+                    color: AppColors.primaryDark,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -264,7 +264,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       style: const TextStyle(
                         fontFamily: 'Poppins',
                         fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                   ),
@@ -283,7 +283,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 fontFamily: 'Poppins',
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textSecondary,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
                 letterSpacing: 1.5,
               ),
             ),
@@ -353,7 +353,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   fontFamily: 'Poppins',
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.textSecondary,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                   letterSpacing: 1.5,
                 ),
               ),
@@ -382,7 +382,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 fontFamily: 'Poppins',
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textSecondary,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
                 letterSpacing: 1.5,
               ),
             ),
@@ -409,7 +409,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 fontFamily: 'Poppins',
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textSecondary,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
                 letterSpacing: 1.5,
               ),
             ),
@@ -462,7 +462,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 fontFamily: 'Poppins',
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textSecondary,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
                 letterSpacing: 1.5,
               ),
             ),
@@ -666,7 +666,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             fontFamily: 'Poppins',
             fontSize: 60,
             fontWeight: FontWeight.bold,
-            color: AppColors.primary,
+            color: AppColors.primaryDark,
           ),
         ),
       ),
@@ -682,7 +682,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          backgroundColor: Colors.white,
+          backgroundColor: Theme.of(context).colorScheme.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
@@ -696,7 +696,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               fontFamily: 'Poppins',
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
 
@@ -709,7 +709,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               fontFamily: 'Poppins',
               fontSize: 14,
               fontWeight: FontWeight.w400,
-              color: AppColors.textSecondary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
               height: 1.5,
             ),
           ),
@@ -731,7 +731,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   fontFamily: 'Poppins',
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textSecondary,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
