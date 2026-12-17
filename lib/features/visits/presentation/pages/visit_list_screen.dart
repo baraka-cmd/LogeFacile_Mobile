@@ -213,11 +213,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
           if (provider.errorMessage != null && provider.visits.isEmpty) {
             return AppErrorState(
               message: provider.errorMessage!,
-              onRetry: () => provider.loadVisits(
-                ownerMode: widget.ownerMode,
-                refresh: true,
-                listingId: widget.listingId,
-              ),
+              onRetry: () => _loadSelectedFilter(),
             );
           }
 
@@ -326,7 +322,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
               padding: const EdgeInsets.only(right: 8),
               child: _FilterChip(
                 label: label,
-                count: _countFor(provider.visits, filter),
+                count: _countFor(provider, filter),
                 selected: _selectedFilter == filter,
                 onTap: () {
                   setState(() => _selectedFilter = filter);
