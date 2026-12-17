@@ -258,6 +258,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                 return RefreshIndicator(
                   onRefresh: _load,
                   child: ListView.separated(
+                    key: const ValueKey('owner-listings-list'),
                     controller: _scrollController,
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 112),
                     itemCount:
