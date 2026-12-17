@@ -53,6 +53,7 @@ class VisitProvider extends ChangeNotifier {
     String? category,
   }) async {
     final contextChanged = _ownerMode != ownerMode || _listingId != listingId;
+    final queryChanged = _search != search || _category != category;
     if (_isLoading && !refresh && !contextChanged) return;
     _ownerMode = ownerMode;
     _listingId = listingId;
@@ -60,7 +61,7 @@ class VisitProvider extends ChangeNotifier {
     _category = category;
     _isLoading = true;
     _errorMessage = null;
-    if (refresh || contextChanged) {
+    if (refresh || contextChanged || queryChanged) {
       _visits = [];
       _currentPage = 0;
       _hasMore = false;
