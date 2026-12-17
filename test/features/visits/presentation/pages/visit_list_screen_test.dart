@@ -33,7 +33,10 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('Patrick K.'),
       240,
-      scrollable: find.byType(Scrollable).last,
+      scrollable: find.descendant(
+        of: find.byKey(const ValueKey('owner-visits-list')),
+        matching: find.byType(Scrollable),
+      ),
     );
     await tester.pumpAndSettle();
     expect(find.text('Patrick K.'), findsOneWidget);
