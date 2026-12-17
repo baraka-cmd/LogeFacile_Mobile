@@ -47,7 +47,7 @@ class ListingReviewCard extends StatelessWidget {
                       style: const TextStyle(
                         fontFamily: 'Poppins',
                         fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                     Text(
@@ -55,7 +55,7 @@ class ListingReviewCard extends StatelessWidget {
                       style: const TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 11,
-                        color: AppColors.textTertiary,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -71,7 +71,7 @@ class ListingReviewCard extends StatelessWidget {
               style: const TextStyle(
                 fontFamily: 'Poppins',
                 fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
           ],
@@ -82,7 +82,7 @@ class ListingReviewCard extends StatelessWidget {
               fontFamily: 'Poppins',
               fontSize: 13,
               height: 1.45,
-              color: AppColors.textSecondary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
           if (review.images.isNotEmpty) ...[
@@ -134,7 +134,7 @@ class ListingReviewCard extends StatelessWidget {
                       fit: BoxFit.cover,
                       errorBuilder: (_, _, _) => Container(
                         width: 78,
-                        color: AppColors.surface,
+                        color: Theme.of(context).colorScheme.surfaceContainerHigh,
                         child: const Icon(Icons.broken_image_outlined),
                       ),
                     ),
@@ -149,7 +149,7 @@ class ListingReviewCard extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: Theme.of(context).colorScheme.surfaceContainerHigh,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Column(
@@ -161,7 +161,7 @@ class ListingReviewCard extends StatelessWidget {
                       fontFamily: 'Poppins',
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
+                      color: AppColors.primaryDark,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -171,7 +171,7 @@ class ListingReviewCard extends StatelessWidget {
                       fontFamily: 'Poppins',
                       fontSize: 12,
                       height: 1.4,
-                      color: AppColors.textSecondary,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                   if (review.responseCreatedAt != null) ...[
@@ -181,7 +181,7 @@ class ListingReviewCard extends StatelessWidget {
                       style: const TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 10,
-                        color: AppColors.textTertiary,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
