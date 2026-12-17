@@ -40,6 +40,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   final _bedrooms = TextEditingController();
   final _scrollController = ScrollController();
   String? _selectedPropertyType;
+  String _currency = 'USD';
   bool _searchSubmitted = false;
   String? _ignoreNextSearchChange;
   Timer? _suggestionDebounce;
@@ -87,6 +88,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
     return context.read<PublicListingProvider>().search(
       query: _neighborhood.text.trim(),
       maxRent: double.tryParse(_maxRent.text.trim()),
+      currency: _currency,
       bedrooms: int.tryParse(_bedrooms.text.trim()),
       propertyType: _selectedPropertyType,
       sort: widget.initialSort,
@@ -184,6 +186,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
     _bedrooms.clear();
     setState(() {
       _selectedPropertyType = null;
+      _currency = 'USD';
       _searchSubmitted = false;
     });
     if (_scrollController.hasClients) _scrollController.jumpTo(0);
@@ -241,7 +244,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                     Expanded(
                       child: AppTextField(
                         controller: _maxRent,
-                        label: 'Loyer max (USD)',
+                        label: 'Loyer max ($_currency)',
                         keyboardType: TextInputType.number,
                         prefixIcon: Icons.payments_outlined,
                         validator: (value) {
@@ -274,6 +277,21 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: AppSpacing.md),
+                DropdownButtonFormField<String>(
+                  value: _currency,
+                  decoration: const InputDecoration(
+                    labelText: 'Devise du loyer',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: const [
+                    DropdownMenuItem(value: 'USD', child: Text('USD – Dollar américain')),
+                    DropdownMenuItem(value: 'CDF', child: Text('CDF – Franc congolais')),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) setState(() => _currency = value);
+                  },
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 Row(
