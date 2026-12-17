@@ -32,6 +32,7 @@ class OwnerReviewsProvider extends ChangeNotifier {
   bool _reporting = false;
   String? _detailError;
   String? _searchQuery;
+  int? _ownerId;
   int _requestGeneration = 0;
   int _listingsGeneration = 0;
   int _detailGeneration = 0;
@@ -115,6 +116,16 @@ class OwnerReviewsProvider extends ChangeNotifier {
         notifyListeners();
       }
     }
+  }
+
+  void onAuthenticationChanged({
+    required bool authenticated,
+    int? userId,
+  }) {
+    final nextOwnerId = authenticated ? userId : null;
+    if (_ownerId == nextOwnerId) return;
+    clearForSessionChange();
+    _ownerId = nextOwnerId;
   }
 
   void clearForSessionChange() {
