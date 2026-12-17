@@ -565,10 +565,10 @@ class _AdminMarketplaceReportsScreenState
             final progress = maxSales > 0 ? sales / maxSales : 0.0;
             final colors = [
               AppColors.primary,
-              const Color(0xFF14B8A6),
+              AppColors.textMuted,
               AppColors.warning,
               AppColors.textSecondary,
-              const Color(0xFFF97316),
+              AppColors.accentPressed,
             ];
             return Padding(
               padding: EdgeInsets.only(
@@ -762,8 +762,8 @@ class _AdminMarketplaceReportsScreenState
       AppColors.successLight,
       AppColors.infoLight,
       AppColors.warningLight,
-      Color(0xFFEDE9FE),
-      Color(0xFFCCFBF1),
+      AppColors.surfaceMuted,
+      AppColors.accentSoft,
     ];
 
     return _responsiveMetricGrid([
