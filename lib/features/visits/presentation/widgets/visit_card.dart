@@ -245,14 +245,14 @@ class _ListingThumbnail extends StatelessWidget {
         width: 74,
         height: 74,
         child: photoUrl == null || photoUrl!.isEmpty
-            ? const ColoredBox(
+            ? ColoredBox(
                 color: Theme.of(context).colorScheme.surfaceContainerHigh,
                 child: Icon(Icons.home_work_outlined, color: Theme.of(context).colorScheme.primary),
               )
             : CachedNetworkImage(
                 imageUrl: photoUrl!,
                 fit: BoxFit.cover,
-                errorWidget: (context, url, error) => const ColoredBox(
+                errorWidget: (context, url, error) => ColoredBox(
                   color: Theme.of(context).colorScheme.surfaceContainerHigh,
                   child: Icon(
                     Icons.home_work_outlined,
