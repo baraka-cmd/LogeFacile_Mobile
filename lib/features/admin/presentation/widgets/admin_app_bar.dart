@@ -136,7 +136,7 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
@@ -149,7 +149,7 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
                   const SizedBox(height: 1),
                   Text(
                     subtitle!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 11,
                       fontWeight: FontWeight.w400,
@@ -215,7 +215,7 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
               child: Text(
                 notificationCount > 99 ? '99+' : '$notificationCount',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 9,
                   fontWeight: FontWeight.w600,
