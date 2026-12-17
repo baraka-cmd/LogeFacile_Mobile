@@ -32,11 +32,19 @@ class ListingSearchScreen extends StatefulWidget {
 
 class _ListingSearchScreenState extends State<ListingSearchScreen> {
   final _formKey = GlobalKey<FormState>();
+  final _searchQuery = TextEditingController();
   final _neighborhood = TextEditingController();
+  final _province = TextEditingController();
+  final _city = TextEditingController();
+  final _territory = TextEditingController();
+  final _commune = TextEditingController();
+  final _minRent = TextEditingController();
   final _maxRent = TextEditingController();
   final _bedrooms = TextEditingController();
   final _scrollController = ScrollController();
   String? _selectedPropertyType;
+  String _selectedCurrency = 'USD';
+  bool _currencyChanged = false;
   bool _searchSubmitted = false;
   String? _ignoreNextSearchChange;
 
@@ -55,7 +63,13 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
 
   @override
   void dispose() {
+    _searchQuery.dispose();
     _neighborhood.dispose();
+    _province.dispose();
+    _city.dispose();
+    _territory.dispose();
+    _commune.dispose();
+    _minRent.dispose();
     _maxRent.dispose();
     _bedrooms.dispose();
     _scrollController.dispose();
@@ -74,7 +88,14 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
 
   Future<void> _search() {
     return context.read<PublicListingProvider>().search(
+      query: _searchQuery.text.trim(),
       neighborhood: _neighborhood.text.trim(),
+      province: _province.text.trim(),
+      city: _city.text.trim(),
+      territory: _territory.text.trim(),
+      commune: _commune.text.trim(),
+      minRent: double.tryParse(_minRent.text.trim()),
+      currency: _currencyChanged ? _selectedCurrency : null,
       maxRent: double.tryParse(_maxRent.text.trim()),
       bedrooms: int.tryParse(_bedrooms.text.trim()),
       propertyType: _selectedPropertyType,
@@ -88,22 +109,15 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
       return;
     }
     setState(() => _searchSubmitted = false);
-    if (query.trim().isEmpty) {
-      _search();
-    } else {
-      context.read<PublicListingProvider>().search(
-        neighborhood: query,
-        propertyType: _selectedPropertyType,
-        sort: widget.initialSort,
-      );
-    }
+    // CustomSearchBar applique déjà un debounce de 350 ms avant ce callback.
+    _search();
   }
 
   Future<void> _submitSearch(String query) async {
     final normalized = query.trim();
     if (normalized.isEmpty) return;
     _ignoreNextSearchChange = normalized;
-    _neighborhood.value = TextEditingValue(
+    _searchQuery.value = TextEditingValue(
       text: normalized,
       selection: TextSelection.collapsed(offset: normalized.length),
     );
@@ -113,13 +127,15 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   }
 
   void _clearSearch() {
+    _ignoreNextSearchChange = '';
+    _searchQuery.clear();
     setState(() => _searchSubmitted = false);
     _search();
   }
 
   void _selectSearchHistory(String query) {
     _ignoreNextSearchChange = query;
-    _neighborhood.value = TextEditingValue(
+    _searchQuery.value = TextEditingValue(
       text: query,
       selection: TextSelection.collapsed(offset: query.length),
     );
@@ -128,17 +144,36 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
 
   Future<void> _applyFilters() async {
     if (!_formKey.currentState!.validate()) return;
+    final minimum = double.tryParse(_minRent.text.trim());
+    final maximum = double.tryParse(_maxRent.text.trim());
+    if (minimum != null && maximum != null && minimum > maximum) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Le loyer minimum ne peut pas dépasser le maximum.'),
+        ),
+      );
+      return;
+    }
     if (_scrollController.hasClients) _scrollController.jumpTo(0);
     await _search();
     if (mounted) Navigator.of(context).pop();
   }
 
   Future<void> _resetFilters() async {
+    _ignoreNextSearchChange = '';
+    _searchQuery.clear();
     _neighborhood.clear();
+    _province.clear();
+    _city.clear();
+    _territory.clear();
+    _commune.clear();
+    _minRent.clear();
     _maxRent.clear();
     _bedrooms.clear();
     setState(() {
       _selectedPropertyType = null;
+      _selectedCurrency = 'USD';
+      _currencyChanged = false;
       _searchSubmitted = false;
     });
     if (_scrollController.hasClients) _scrollController.jumpTo(0);
@@ -191,12 +226,88 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
+                AppTextField(
+                  controller: _province,
+                  label: 'Province',
+                  prefixIcon: Icons.map_outlined,
+                ),
+                const SizedBox(height: AppSpacing.sm),
                 Row(
                   children: [
                     Expanded(
                       child: AppTextField(
+                        controller: _city,
+                        label: 'Ville',
+                        prefixIcon: Icons.location_city_outlined,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: AppTextField(
+                        controller: _territory,
+                        label: 'Territoire',
+                        prefixIcon: Icons.public_outlined,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                AppTextField(
+                  controller: _commune,
+                  label: 'Commune',
+                  prefixIcon: Icons.place_outlined,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                AppTextField(
+                  controller: _neighborhood,
+                  label: 'Quartier',
+                  prefixIcon: Icons.location_on_outlined,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                DropdownButtonFormField<String>(
+                  key: ValueKey(_selectedCurrency),
+                  initialValue: _selectedCurrency,
+                  decoration: const InputDecoration(
+                    labelText: 'Devise du loyer',
+                  ),
+                  items: const [
+                    DropdownMenuItem(value: 'USD', child: Text('Dollar américain (USD)')),
+                    DropdownMenuItem(value: 'CDF', child: Text('Franc congolais (CDF)')),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) {
+                      setState(() {
+                        _selectedCurrency = value;
+                        _currencyChanged = true;
+                      });
+                    }
+                  },
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Row(
+                  children: [
+                    Expanded(
+                      child: AppTextField(
+                        controller: _minRent,
+                        label: 'Loyer minimum',
+                        keyboardType: TextInputType.number,
+                        prefixIcon: Icons.payments_outlined,
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return null;
+                          }
+                          final rent = double.tryParse(value.trim());
+                          return rent == null || rent <= 0
+                              ? 'Loyer invalide'
+                              : null;
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: AppTextField(
                         controller: _maxRent,
-                        label: 'Loyer max (USD)',
+                        label: 'Loyer maximum',
                         keyboardType: TextInputType.number,
                         prefixIcon: Icons.payments_outlined,
                         validator: (value) {
@@ -312,9 +423,9 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                   children: [
                     Expanded(
                       child: shop_search.CustomSearchBar(
-                        controller: _neighborhood,
+                        controller: _searchQuery,
                         autoFocus: false,
-                        hintText: 'Rechercher par quartier',
+                        hintText: 'Ville ou quartier partout en RDC',
                         onChanged: _onQueryChanged,
                         onSubmitted: _submitSearch,
                         onClear: _clearSearch,
@@ -382,7 +493,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                     ),
                   ),
                 ),
-              if (_neighborhood.text.trim().isEmpty)
+              if (_searchQuery.text.trim().isEmpty)
                 SearchHistory(onSearchSelected: _selectSearchHistory)
               else if (!_searchSubmitted)
                 _buildListingSuggestions(provider),
@@ -438,7 +549,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                     ? AppEmptyState(
                         title: 'Aucun logement trouvé',
                         message: provider.hasActiveFilters
-                            ? 'Aucun logement ne correspond à ces critères. Modifiez le quartier ou augmentez votre budget.'
+                            ? 'Aucun logement ne correspond à ces critères. Modifiez la localisation ou augmentez votre budget.'
                             : 'Aucun logement disponible pour le moment. Réessayez plus tard.',
                         actionLabel: provider.hasActiveFilters
                             ? 'Réinitialiser les filtres'

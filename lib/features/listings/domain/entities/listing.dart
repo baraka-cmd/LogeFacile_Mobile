@@ -6,6 +6,10 @@ class Listing {
   final String title;
   final String propertyType;
   final String neighborhood;
+  final String? province;
+  final String? city;
+  final String? territory;
+  final String? commune;
   final double monthlyRent;
   final String currency;
   final int bedrooms;
@@ -31,6 +35,10 @@ class Listing {
     required this.title,
     this.propertyType = 'apartment',
     required this.neighborhood,
+    this.province,
+    this.city,
+    this.territory,
+    this.commune,
     required this.monthlyRent,
     required this.currency,
     required this.bedrooms,
@@ -65,6 +73,13 @@ class Listing {
       : [photoUrl!];
 
   String get propertyTypeLabel => propertyTypeName(propertyType);
+  String get locationLabel => [
+    province,
+    city,
+    territory,
+    commune,
+    neighborhood,
+  ].where((part) => part != null && part.trim().isNotEmpty).join(' · ');
 
   static String propertyTypeName(String propertyType) => switch (propertyType) {
     'house' => 'Maison',
@@ -94,6 +109,10 @@ class Listing {
       title: json['title'] as String,
       propertyType: json['property_type'] as String? ?? 'apartment',
       neighborhood: json['neighborhood'] as String,
+      province: json['province'] as String?,
+      city: json['city'] as String?,
+      territory: json['territory'] as String?,
+      commune: json['commune'] as String?,
       monthlyRent: (json['monthly_rent'] as num).toDouble(),
       currency: json['currency'] as String? ?? 'USD',
       bedrooms: (json['bedrooms'] as num).toInt(),

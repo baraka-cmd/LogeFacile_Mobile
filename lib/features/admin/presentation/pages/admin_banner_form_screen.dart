@@ -79,6 +79,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
   String? _imagePath;
   File? _selectedImage;
   String _selectedPosition = 'home_top';
+  String _selectedAudience = 'all';
   String _selectedTargetType = 'none';
   String _selectedTargetKey = 'listings';
   DateTime? _startDate;
@@ -130,6 +131,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
         _descriptionController.text = banner.description ?? '';
         _externalUrlController.text = banner.externalUrl ?? '';
         _selectedPosition = banner.position;
+        _selectedAudience = banner.audience;
         _selectedTargetType = banner.targetType;
         _selectedTargetKey = banner.targetKey ?? 'listings';
         _isActive = banner.isActive;
@@ -243,6 +245,8 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
             icon: Icons.place_outlined,
             children: [
               _buildPositionSelector(),
+              const SizedBox(height: 12),
+              _buildAudienceSelector(),
               const SizedBox(height: 12),
               _buildTargetTypeSelector(),
               if (_selectedTargetType == 'internal_route') ...[
@@ -501,6 +505,29 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
           }).toList(),
         ),
       ],
+    );
+  }
+
+  // ============================================
+  // SÉLECTEUR DU PUBLIC CIBLE
+  // ============================================
+
+  Widget _buildAudienceSelector() {
+    return DropdownButtonFormField<String>(
+      key: ValueKey(_selectedAudience),
+      initialValue: _selectedAudience,
+      decoration: const InputDecoration(
+        labelText: 'Public cible',
+        helperText: 'Les bannières communes sont visibles par tous.',
+      ),
+      items: const [
+        DropdownMenuItem(value: 'all', child: Text('Tous les utilisateurs')),
+        DropdownMenuItem(value: 'tenant', child: Text('Locataires')),
+        DropdownMenuItem(value: 'owner', child: Text('Propriétaires')),
+      ],
+      onChanged: (value) {
+        if (value != null) setState(() => _selectedAudience = value);
+      },
     );
   }
 
@@ -1143,6 +1170,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
             : _descriptionController.text.trim(),
         'image': _selectedImage,
         'position': _selectedPosition,
+        'audience': _selectedAudience,
         'target_type': _selectedTargetType,
         'target_key': _selectedTargetType == 'internal_route'
             ? _selectedTargetKey

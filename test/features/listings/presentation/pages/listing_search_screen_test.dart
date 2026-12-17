@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:logefacile/features/auth/presentation/providers/auth_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:logefacile/features/listings/data/listing_api.dart';
 import 'package:logefacile/features/listings/presentation/pages/listing_search_screen.dart';
@@ -21,6 +22,7 @@ void main() {
     await tester.pumpWidget(
       MultiProvider(
         providers: [
+          ChangeNotifierProvider(create: (_) => AuthProvider()),
           ChangeNotifierProvider.value(value: provider),
           ChangeNotifierProvider(
             create: (_) => ListingFavoriteProvider(api: api),
@@ -50,6 +52,7 @@ void main() {
     await tester.pumpWidget(
       MultiProvider(
         providers: [
+          ChangeNotifierProvider(create: (_) => AuthProvider()),
           ChangeNotifierProvider.value(value: provider),
           ChangeNotifierProvider(
             create: (_) => ListingFavoriteProvider(api: api),
@@ -66,12 +69,13 @@ void main() {
     await tester.enterText(find.byType(TextField), 'Himbi');
     await tester.tap(find.byTooltip('Filtres'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField).at(0), '200');
-    await tester.enterText(find.byType(TextFormField).at(1), '3');
+    await tester.enterText(find.byType(TextFormField).at(6), '200');
+    await tester.enterText(find.byType(TextFormField).at(7), '3');
     await tester.tap(find.text('Appliquer'));
     await tester.pumpAndSettle();
 
-    expect(api.lastNeighborhood, 'Himbi');
+    expect(api.lastQuery, 'Himbi');
+    expect(api.lastNeighborhood, isNull);
     expect(api.lastMaxRent, 200);
     expect(api.lastBedrooms, 3);
 
@@ -80,6 +84,7 @@ void main() {
     await tester.tap(find.text('Réinitialiser'));
     await tester.pumpAndSettle();
 
+    expect(api.lastQuery, isNull);
     expect(api.lastNeighborhood, isNull);
     expect(api.lastMaxRent, isNull);
     expect(api.lastBedrooms, isNull);
@@ -98,6 +103,7 @@ void main() {
     await tester.pumpWidget(
       MultiProvider(
         providers: [
+          ChangeNotifierProvider(create: (_) => AuthProvider()),
           ChangeNotifierProvider.value(value: provider),
           ChangeNotifierProvider(
             create: (_) =>
@@ -127,6 +133,7 @@ void main() {
     await tester.pumpWidget(
       MultiProvider(
         providers: [
+          ChangeNotifierProvider(create: (_) => AuthProvider()),
           ChangeNotifierProvider.value(value: provider),
           ChangeNotifierProvider(
             create: (_) =>
@@ -148,6 +155,7 @@ class _FakeListingApi extends ListingApi {
 
   final bool empty;
   final bool throwError;
+  String? lastQuery;
   String? lastNeighborhood;
   double? lastMaxRent;
   int? lastBedrooms;
@@ -157,12 +165,21 @@ class _FakeListingApi extends ListingApi {
   @override
   Future<Map<String, dynamic>> publicList({
     int page = 1,
+    int perPage = 15,
+    String? query,
     String? neighborhood,
+    String? province,
+    String? city,
+    String? territory,
+    String? commune,
+    double? minRent,
     double? maxRent,
+    String? currency,
     int? bedrooms,
     String? propertyType,
     String sort = 'recent',
   }) async {
+    lastQuery = query;
     lastNeighborhood = neighborhood;
     lastMaxRent = maxRent;
     lastBedrooms = bedrooms;

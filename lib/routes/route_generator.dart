@@ -255,7 +255,8 @@ class RouteGenerator {
         final propertyType = arguments?['propertyType'] as String?;
         final sort = arguments?['sort'] as String? ?? 'recent';
         final sectionTitle = arguments?['title'] as String?;
-        return RoleRouteGuard.clientRoute(
+        // Le catalogue public est consultable par un visiteur.
+        return _buildRoute(
           settings: settings,
           page: ListingSearchScreen(
             initialPropertyType: propertyType,
@@ -793,7 +794,9 @@ class RouteGenerator {
             page: const Scaffold(body: Center(child: Text('Annonce invalide'))),
           );
         }
-        return RoleRouteGuard.clientRoute(
+        // Les détails d'une annonce publiée sont publics ; les actions
+        // personnelles (favoris/visites) gardent leurs propres contrôles.
+        return _buildRoute(
           settings: settings,
           page: ListingDetailScreen(listingId: listingId),
         );
@@ -856,7 +859,7 @@ class RouteGenerator {
             : RoleRouteGuard.clientRoute(settings: settings, page: page);
 
       case AppRoutes.owners:
-        return RoleRouteGuard.clientRoute(
+        return _buildRoute(
           settings: settings,
           page: const OwnersScreen(),
         );
@@ -871,7 +874,7 @@ class RouteGenerator {
             ),
           );
         }
-        return RoleRouteGuard.clientRoute(
+        return _buildRoute(
           settings: settings,
           page: OwnerDetailScreen(ownerId: ownerId),
         );

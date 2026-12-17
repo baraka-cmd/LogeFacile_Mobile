@@ -11,16 +11,32 @@ class PublicListingRepositoryImpl implements PublicListingRepository {
   @override
   Future<ListingPage> fetchPage({
     int page = 1,
+    int perPage = 15,
+    String? query,
     String? neighborhood,
+    String? province,
+    String? city,
+    String? territory,
+    String? commune,
+    double? minRent,
     double? maxRent,
+    String? currency,
     int? bedrooms,
     String? propertyType,
     String sort = 'recent',
   }) async {
     final response = await _api.publicList(
       page: page,
+      perPage: perPage,
+      query: query,
       neighborhood: neighborhood,
+      province: province,
+      city: city,
+      territory: territory,
+      commune: commune,
+      minRent: minRent,
       maxRent: maxRent,
+      currency: currency,
       bedrooms: bedrooms,
       propertyType: propertyType,
       sort: sort,
@@ -52,4 +68,7 @@ class PublicListingRepositoryImpl implements PublicListingRepository {
       hasMore: hasMore,
     );
   }
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchCategories() => _api.publicCategories();
 }

@@ -41,6 +41,7 @@ class NotificationProvider extends ChangeNotifier {
   int _updatingNotificationId = -1;
   String _currentFilter = 'all';
   int _serverUnreadCount = 0;
+  int _sessionRevision = 0;
 
   // ============================================
   // GETTERS DE BASE
@@ -135,63 +136,84 @@ class NotificationProvider extends ChangeNotifier {
 
   /// Charger les notifications
   Future<void> loadNotifications() async {
+    final revision = ++_sessionRevision;
     _setStatus(NotificationStatus.loading);
     _clearError();
 
     try {
-      _notifications = await _notificationRepository.getNotifications();
-      _serverUnreadCount = await _notificationRepository.getUnreadCount();
+      final notifications = await _notificationRepository.getNotifications();
+      if (revision != _sessionRevision) return;
+      final unreadCount = await _notificationRepository.getUnreadCount();
+      if (revision != _sessionRevision) return;
+      _notifications = notifications;
+      _serverUnreadCount = unreadCount;
       _setStatus(
         _notifications.isEmpty
             ? NotificationStatus.empty
             : NotificationStatus.loaded,
       );
     } catch (e) {
-      _setError(e.toString());
-      _setStatus(NotificationStatus.error);
+      if (revision == _sessionRevision) {
+        _setError(e.toString());
+        _setStatus(NotificationStatus.error);
+      }
     }
 
-    notifyListeners();
+    if (revision == _sessionRevision) notifyListeners();
   }
 
   /// Rafraîchir les notifications (silencieux)
   Future<void> refreshNotifications() async {
+    final revision = ++_sessionRevision;
     _setStatus(NotificationStatus.refreshing);
 
     try {
-      _notifications = await _notificationRepository.getNotifications();
-      _serverUnreadCount = await _notificationRepository.getUnreadCount();
+      final notifications = await _notificationRepository.getNotifications();
+      if (revision != _sessionRevision) return;
+      final unreadCount = await _notificationRepository.getUnreadCount();
+      if (revision != _sessionRevision) return;
+      _notifications = notifications;
+      _serverUnreadCount = unreadCount;
       _setStatus(
         _notifications.isEmpty
             ? NotificationStatus.empty
             : NotificationStatus.loaded,
       );
     } catch (e) {
-      _setError(e.toString());
-      _setStatus(NotificationStatus.error);
+      if (revision == _sessionRevision) {
+        _setError(e.toString());
+        _setStatus(NotificationStatus.error);
+      }
     }
 
-    notifyListeners();
+    if (revision == _sessionRevision) notifyListeners();
   }
 
   /// Synchroniser avec le backend
   Future<void> syncNotifications() async {
+    final revision = ++_sessionRevision;
     _setStatus(NotificationStatus.syncing);
 
     try {
-      _notifications = await _notificationRepository.syncWithBackend();
-      _serverUnreadCount = await _notificationRepository.getUnreadCount();
+      final notifications = await _notificationRepository.syncWithBackend();
+      if (revision != _sessionRevision) return;
+      final unreadCount = await _notificationRepository.getUnreadCount();
+      if (revision != _sessionRevision) return;
+      _notifications = notifications;
+      _serverUnreadCount = unreadCount;
       _setStatus(
         _notifications.isEmpty
             ? NotificationStatus.empty
             : NotificationStatus.loaded,
       );
     } catch (e) {
-      _setError(e.toString());
-      _setStatus(NotificationStatus.error);
+      if (revision == _sessionRevision) {
+        _setError(e.toString());
+        _setStatus(NotificationStatus.error);
+      }
     }
 
-    notifyListeners();
+    if (revision == _sessionRevision) notifyListeners();
   }
 
   // ============================================
@@ -224,60 +246,82 @@ class NotificationProvider extends ChangeNotifier {
 
   /// Marquer comme lue
   Future<bool> markAsRead(int notificationId) async {
+    final revision = _sessionRevision;
     _updatingNotificationId = notificationId;
     _setStatus(NotificationStatus.markingAsRead);
 
     try {
-      _notifications = await _notificationRepository.markAsRead(notificationId);
-      _serverUnreadCount = await _notificationRepository.getUnreadCount();
+      final notifications = await _notificationRepository.markAsRead(notificationId);
+      if (revision != _sessionRevision) return false;
+      final unreadCount = await _notificationRepository.getUnreadCount();
+      if (revision != _sessionRevision) return false;
+      _notifications = notifications;
+      _serverUnreadCount = unreadCount;
       _updatingNotificationId = -1;
       _setStatus(NotificationStatus.loaded);
       notifyListeners();
       return true;
     } catch (e) {
-      _updatingNotificationId = -1;
-      _setError(e.toString());
-      _setStatus(NotificationStatus.error);
-      notifyListeners();
+      if (revision == _sessionRevision) {
+        _updatingNotificationId = -1;
+        _setError(e.toString());
+        _setStatus(NotificationStatus.error);
+        notifyListeners();
+      }
       return false;
     }
   }
 
   /// Marquer comme non lue
   Future<bool> markAsUnread(int notificationId) async {
+    final revision = _sessionRevision;
     _updatingNotificationId = notificationId;
 
     try {
-      _notifications = await _notificationRepository.markAsUnread(
+      final notifications = await _notificationRepository.markAsUnread(
         notificationId,
       );
-      _serverUnreadCount = await _notificationRepository.getUnreadCount();
+      if (revision != _sessionRevision) return false;
+      final unreadCount = await _notificationRepository.getUnreadCount();
+      if (revision != _sessionRevision) return false;
+      _notifications = notifications;
+      _serverUnreadCount = unreadCount;
       _updatingNotificationId = -1;
       notifyListeners();
       return true;
     } catch (e) {
-      _updatingNotificationId = -1;
-      _setError(e.toString());
-      notifyListeners();
+      if (revision == _sessionRevision) {
+        _updatingNotificationId = -1;
+        _setError(e.toString());
+        notifyListeners();
+      }
       return false;
     }
   }
 
   /// Tout marquer comme lu
   Future<void> markAllAsRead() async {
+    final revision = _sessionRevision;
     _setStatus(NotificationStatus.markingAllAsRead);
 
     try {
       await _notificationRepository.markAllAsRead();
-      _notifications = await _notificationRepository.getNotifications();
-      _serverUnreadCount = await _notificationRepository.getUnreadCount();
+      if (revision != _sessionRevision) return;
+      final notifications = await _notificationRepository.getNotifications();
+      if (revision != _sessionRevision) return;
+      final unreadCount = await _notificationRepository.getUnreadCount();
+      if (revision != _sessionRevision) return;
+      _notifications = notifications;
+      _serverUnreadCount = unreadCount;
       _setStatus(NotificationStatus.loaded);
     } catch (e) {
-      _setError(e.toString());
-      _setStatus(NotificationStatus.error);
+      if (revision == _sessionRevision) {
+        _setError(e.toString());
+        _setStatus(NotificationStatus.error);
+      }
     }
 
-    notifyListeners();
+    if (revision == _sessionRevision) notifyListeners();
   }
 
   // ============================================
@@ -348,6 +392,18 @@ class NotificationProvider extends ChangeNotifier {
       notifyListeners();
       return false;
     }
+  }
+
+  /// Efface uniquement l'état en mémoire lors d'un changement de session.
+  /// Ne supprime aucune notification côté serveur ni dans le stockage utilisateur.
+  void clearSessionState() {
+    _sessionRevision++;
+    _notifications = [];
+    _serverUnreadCount = 0;
+    _errorMessage = null;
+    _updatingNotificationId = -1;
+    _status = NotificationStatus.initial;
+    notifyListeners();
   }
 
   /// Tout effacer

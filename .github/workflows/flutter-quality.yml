@@ -1,0 +1,44 @@
+name: Flutter quality gate
+
+on:
+  push:
+    branches:
+      - feature/tenant-home-foundation
+  pull_request:
+    branches:
+      - logefacile-phase-1
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flutter-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Resolve dependencies
+        run: flutter pub get
+      - name: Analyze
+        shell: bash
+        run: |
+          set +e
+          dart analyze --format machine > "$RUNNER_TEMP/dart-analysis.txt"
+          set -e
+          cat "$RUNNER_TEMP/dart-analysis.txt"
+          if grep -q '^ERROR|' "$RUNNER_TEMP/dart-analysis.txt"; then
+            echo "Dart analysis found compilation or type errors."
+            exit 1
+          fi
+          echo "No Dart errors. Existing warnings and infos are reported but do not block this feature branch."
+      - name: Run tests
+        run: flutter test --no-pub
