@@ -257,9 +257,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }) {
     final scheme = Theme.of(context).colorScheme;
     final chipColor = color ?? scheme.primary;
-    final selectedForeground = color == scheme.error
+    final selectedForeground = chipColor == scheme.error
         ? scheme.onError
-        : color == scheme.primary
+        : chipColor == scheme.primary
             ? scheme.onPrimary
             : Colors.white;
     return GestureDetector(
@@ -269,14 +269,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         curve: Curves.easeInOut,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: isSelected ? color : scheme.surfaceContainerLow,
+          color: isSelected ? chipColor : scheme.surfaceContainerLow,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? color : scheme.outlineVariant,
+            color: isSelected ? chipColor : scheme.outlineVariant,
             width: 1.5,
           ),
           boxShadow: isSelected
-              ? [BoxShadow(color: color.withValues(alpha: 0.25), blurRadius: 5)]
+              ? [BoxShadow(color: chipColor.withValues(alpha: 0.25), blurRadius: 5)]
               : null,
         ),
         child: Row(
