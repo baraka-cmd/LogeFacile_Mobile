@@ -277,12 +277,12 @@ class AdminFilterBar extends StatelessWidget {
           icon: Icon(
             Icons.keyboard_arrow_down,
             size: 16,
-            color: isActive ? Colors.white : AppColors.textTertiary,
+            color: isActive ? AppColors.black : AppColors.textTertiary,
           ),
           style: TextStyle(
             fontFamily: 'Poppins',
             fontSize: 12,
-            color: isActive ? Colors.white : AppColors.textTertiary,
+            color: isActive ? AppColors.black : AppColors.textTertiary,
           ),
         ),
       ),
@@ -316,7 +316,7 @@ class AdminFilterBar extends StatelessWidget {
               Icon(
                 filter.icon,
                 size: 14,
-                color: isActive ? Colors.white : AppColors.textTertiary,
+                color: isActive ? AppColors.black : AppColors.textTertiary,
               ),
               const SizedBox(width: 6),
               Text(
@@ -325,7 +325,7 @@ class AdminFilterBar extends StatelessWidget {
                   fontFamily: 'Poppins',
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
-                  color: isActive ? Colors.white : AppColors.textTertiary,
+                  color: isActive ? AppColors.black : AppColors.textTertiary,
                 ),
               ),
               if (isActive) ...[
@@ -333,7 +333,7 @@ class AdminFilterBar extends StatelessWidget {
                 const Icon(
                   Icons.check,
                   size: 14,
-                  color: Colors.white,
+                  color: AppColors.black,
                 ),
               ],
             ],
