@@ -15,6 +15,8 @@
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/constants/app_colors.dart';
+
 // ============================================
 // MODÈLE PRINCIPAL
 // ============================================
@@ -59,7 +61,7 @@ class OnboardingModel {
       imagePath: 'assets/images/onboarding/shopping-multiple-stores.png',
       title: 'Trouvez votre\nlogement',
       description: 'Découvrez les logements disponibles dans votre quartier.',
-      accentColor: Color(0xFF087F5B),
+      accentColor: AppColors.accent,
     ),
 
     // ============================================
@@ -70,7 +72,7 @@ class OnboardingModel {
       title: 'Affinez votre\nrecherche',
       description:
           'Filtrez selon le quartier, le loyer et le nombre de chambres.',
-      accentColor: Color(0xFF1FA67A),
+      accentColor: AppColors.accent,
     ),
 
     // ============================================
@@ -80,7 +82,7 @@ class OnboardingModel {
       imagePath: 'assets/images/onboarding/product-discovery.png',
       title: 'Gardez vos logements\nfavoris',
       description: 'Retrouvez facilement les annonces qui vous intéressent.',
-      accentColor: Color(0xFF087F5B),
+      accentColor: AppColors.accent,
     ),
 
     // ============================================
@@ -91,7 +93,7 @@ class OnboardingModel {
       title: 'Publiez votre\nlogement',
       description:
           'Présentez votre logement et gérez vos annonces depuis votre espace.',
-      accentColor: Color(0xFF087F5B),
+      accentColor: AppColors.accent,
     ),
   ];
 }
