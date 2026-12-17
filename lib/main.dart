@@ -339,8 +339,16 @@ Future<void> main() async {
             return provider;
           },
         ),
-        ChangeNotifierProvider<ListingReviewsProvider>(
+        ChangeNotifierProxyProvider<AuthProvider, ListingReviewsProvider>(
           create: (_) => ListingReviewsProvider(),
+          update: (_, auth, reviews) {
+            final provider = reviews ?? ListingReviewsProvider();
+            provider.onAuthenticationChanged(
+              authenticated: auth.isAuthenticated,
+              userId: auth.user?.id,
+            );
+            return provider;
+          },
         ),
         ChangeNotifierProxyProvider<AuthProvider, OwnerReviewsProvider>(
           create: (_) => OwnerReviewsProvider(),
