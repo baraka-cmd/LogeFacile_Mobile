@@ -25,7 +25,7 @@ void main() {
             create: (_) => ListingFavoriteProvider(api: api),
           ),
         ],
-        child: const MaterialApp(home: SearchScreen()),
+        child: const MaterialApp(home: SearchScreen(api: api)),
       ),
     );
     await tester.pumpAndSettle();
@@ -75,7 +75,7 @@ void main() {
             create: (_) => ListingFavoriteProvider(api: api),
           ),
         ],
-        child: const MaterialApp(home: SearchScreen(initialQuery: 'Himbi')),
+        child: const MaterialApp(home: SearchScreen(initialQuery: 'Himbi', api: api)),
       ),
     );
     await tester.pumpAndSettle();
