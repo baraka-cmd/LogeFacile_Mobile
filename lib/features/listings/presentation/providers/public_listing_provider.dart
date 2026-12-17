@@ -19,7 +19,6 @@ class PublicListingProvider extends ChangeNotifier {
   int _totalResults = 0;
   final Map<String, int> _categoryCounts = {};
   int _totalAvailableListings = 0;
-  String? _categoriesError;
   int _searchRevision = 0;
   int _categoryRevision = 0;
   final Map<String, int> _sectionRevisions = {
@@ -59,7 +58,6 @@ class PublicListingProvider extends ChangeNotifier {
   bool get loadingMore => _loadingMore;
   bool get hasMore => _hasMore;
   int get totalResults => _totalResults;
-  List<Listing> get listings => List.unmodifiable(_listings);
   Map<String, int> get categoryCounts => Map.unmodifiable(_categoryCounts);
   int get totalAvailableListings => _totalAvailableListings;
   String? get categoriesError => _categoriesError;
@@ -76,8 +74,6 @@ class PublicListingProvider extends ChangeNotifier {
   String? get recentError => _recentError;
   String? get popularError => _popularError;
   String? get affordableError => _affordableError;
-  String? get categoriesError => _categoriesError;
-
   /// Charge les blocs de l'accueil séparément : une erreur sur un bloc
   /// ne doit pas masquer les données déjà obtenues par les autres.
 
