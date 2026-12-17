@@ -159,8 +159,9 @@ class ListingReviewsProvider extends ChangeNotifier {
     int? rating,
     bool? withPhotos,
     String? sortBy,
+    bool resetRating = false,
   }) async {
-    _ratingFilter = rating;
+    if (rating != null || resetRating) _ratingFilter = rating;
     _withPhotosFilter = withPhotos ?? _withPhotosFilter;
     _sortBy = sortBy ?? _sortBy;
     final listingId = _listingId;
