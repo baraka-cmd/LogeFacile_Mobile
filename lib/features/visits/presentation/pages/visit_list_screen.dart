@@ -122,6 +122,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
     if (filter == 'today') return provider.todayCount;
     if (filter == 'upcoming') return provider.upcomingCount;
     if (filter == 'completed') return provider.completedCount;
+    if (filter == 'reschedule_pending') return provider.proposalsReceivedCount;
     return provider.statusCounts[filter] ?? 0;
   }
 
