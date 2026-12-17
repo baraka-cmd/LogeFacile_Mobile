@@ -50,7 +50,7 @@ class VisitProvider extends ChangeNotifier {
   int get upcomingCount => _counts['upcoming'] ??
       _visits.where((visit) => visit.isUpcoming).length;
   int get completedCount => _counts['completed'] ??
-      _visits.where((visit) => ['completed', 'no_show'].contains(visit.status)).length;
+      _visits.where((visit) => visit.status == 'completed').length;
 
   Future<void> loadVisits({
     required bool ownerMode,
