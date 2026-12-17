@@ -130,6 +130,7 @@ class OwnerReviewsProvider extends ChangeNotifier {
   }
 
   void clearForSessionChange() {
+    _ownerId = null;
     _requestGeneration++;
     _listingsGeneration++;
     _detailGeneration++;
