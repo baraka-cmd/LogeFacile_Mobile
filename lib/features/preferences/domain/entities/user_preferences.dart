@@ -2,6 +2,7 @@ class UserPreferences {
   const UserPreferences({
     this.themeMode = 'system',
     this.locale = 'fr',
+    this.allNotifications = true,
     this.visitUpdates = true,
     this.listingUpdates = true,
     this.reviewUpdates = true,
@@ -11,6 +12,7 @@ class UserPreferences {
 
   final String themeMode;
   final String locale;
+  final bool allNotifications;
   final bool visitUpdates;
   final bool listingUpdates;
   final bool reviewUpdates;
@@ -20,6 +22,7 @@ class UserPreferences {
   UserPreferences copyWith({
     String? themeMode,
     String? locale,
+    bool? allNotifications,
     bool? visitUpdates,
     bool? listingUpdates,
     bool? reviewUpdates,
@@ -29,6 +32,7 @@ class UserPreferences {
     return UserPreferences(
       themeMode: themeMode ?? this.themeMode,
       locale: locale ?? this.locale,
+      allNotifications: allNotifications ?? this.allNotifications,
       visitUpdates: visitUpdates ?? this.visitUpdates,
       listingUpdates: listingUpdates ?? this.listingUpdates,
       reviewUpdates: reviewUpdates ?? this.reviewUpdates,
@@ -42,6 +46,7 @@ class UserPreferences {
     'theme_mode': themeMode,
     'locale': locale,
     'notifications': {
+      'all_notifications': allNotifications,
       'visit_updates': visitUpdates,
       'listing_updates': listingUpdates,
       'review_updates': reviewUpdates,
@@ -70,6 +75,7 @@ class UserPreferences {
         ? const <String, dynamic>{}
         : Map<String, dynamic>.from(notifications as Map);
     const supportedNotificationKeys = {
+      'all_notifications',
       'visit_updates',
       'listing_updates',
       'review_updates',
@@ -94,6 +100,7 @@ class UserPreferences {
     return UserPreferences(
       themeMode: mode as String? ?? 'system',
       locale: locale as String? ?? 'fr',
+      allNotifications: notificationEnabled('all_notifications'),
       visitUpdates: notificationEnabled('visit_updates'),
       listingUpdates: notificationEnabled('listing_updates'),
       reviewUpdates: notificationEnabled('review_updates'),
