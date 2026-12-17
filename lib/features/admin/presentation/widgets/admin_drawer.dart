@@ -565,7 +565,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
                             fontSize: 8,
                             fontWeight: FontWeight.w600,
                             letterSpacing: 1.1,
-                            color: Color(AppColors.textMuted),
+                            color: AppColors.textMuted,
                           ),
                         ),
                       ],
@@ -631,7 +631,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
                           style: const TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 10,
-                            color: Color(AppColors.textMuted),
+                            color: AppColors.textMuted,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
