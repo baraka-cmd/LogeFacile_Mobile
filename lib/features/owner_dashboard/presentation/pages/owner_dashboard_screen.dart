@@ -290,6 +290,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                     OwnerDashboardCountChip(label: 'Brouillons', value: dashboard.statistics.draftListings),
                     OwnerDashboardCountChip(label: 'À corriger', value: dashboard.statistics.listingsNeedingAttention),
                     OwnerDashboardCountChip(label: 'À venir', value: dashboard.statistics.upcomingVisits),
+                    OwnerDashboardCountChip(label: 'Avis reçus', value: dashboard.statistics.totalReviews),
                     OwnerDashboardCountChip(label: 'Avis sans réponse', value: dashboard.statistics.unansweredReviews),
                   ],
                 ),
