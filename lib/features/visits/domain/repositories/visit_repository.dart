@@ -1,7 +1,16 @@
 import '../entities/visit.dart';
+import '../entities/visit_page.dart';
 
 abstract interface class VisitRepository {
-  Future<List<Visit>> getVisits({required bool ownerMode, int? listingId});
+  Future<VisitPage> getVisits({
+    required bool ownerMode,
+    int page = 1,
+    int perPage = 20,
+    int? listingId,
+    String? status,
+    String? search,
+    String? period,
+  });
   Future<Visit> getVisit({required int id, required bool ownerMode});
   Future<Visit> requestVisit({
     required int listingId,
