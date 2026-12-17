@@ -21,6 +21,9 @@ class OwnerReviewsProvider extends ChangeNotifier {
   int _lastPage = 1;
   bool _loading = false;
   bool _loadingMore = false;
+  bool _loadingMoreListings = false;
+  int _listingsPage = 1;
+  int _listingsLastPage = 1;
   bool _responding = false;
   String? _error;
   String? _responseError;
@@ -43,6 +46,8 @@ class OwnerReviewsProvider extends ChangeNotifier {
   bool get withPhotosFilter => _withPhotosFilter;
   bool get loading => _loading;
   bool get loadingMore => _loadingMore;
+  bool get loadingMoreListings => _loadingMoreListings;
+  bool get hasMoreListings => _listingsPage < _listingsLastPage;
   bool get responding => _responding;
   bool get hasMore => _currentPage < _lastPage;
   String? get error => _error;
@@ -66,7 +71,7 @@ class OwnerReviewsProvider extends ChangeNotifier {
     try {
       final responses = await Future.wait([
         _api.ownerSummary(),
-        _api.ownerListings(),
+        _api.ownerListings(page: 1),
         _api.ownerReviews(
           listingId: listingId,
           rating: _ratingFilter,
@@ -82,6 +87,9 @@ class OwnerReviewsProvider extends ChangeNotifier {
       _summary = OwnerReviewSummary.fromJson(
         Map<String, dynamic>.from(responses[0]['data'] as Map),
       );
+      _listingsPage = 1;
+      final listingsPagination = Map<String, dynamic>.from(responses[1]['pagination'] as Map? ?? const {});
+      _listingsLastPage = (listingsPagination['last_page'] as num?)?.toInt() ?? 1;
       _listings = (responses[1]['data'] as List? ?? const [])
           .whereType<Map>()
           .map(
@@ -98,6 +106,36 @@ class OwnerReviewsProvider extends ChangeNotifier {
     } finally {
       if (generation == _requestGeneration && listingId == _selectedListingId) {
         _loading = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  Future<void> loadMoreListings() async {
+    if (!hasMoreListings || _loadingMoreListings) return;
+    final generation = _requestGeneration;
+    final nextPage = _listingsPage + 1;
+    _loadingMoreListings = true;
+    notifyListeners();
+    try {
+      final response = await _api.ownerListings(page: nextPage);
+      if (generation != _requestGeneration) return;
+      final items = (response['data'] as List? ?? const [])
+          .whereType<Map>()
+          .map((item) => OwnerListingReviewSummary.fromJson(
+                Map<String, dynamic>.from(item),
+              ));
+      _listings = [..._listings, ...items];
+      final pagination = Map<String, dynamic>.from(
+        response['pagination'] as Map? ?? const {},
+      );
+      _listingsPage = (pagination['current_page'] as num?)?.toInt() ?? nextPage;
+      _listingsLastPage = (pagination['last_page'] as num?)?.toInt() ?? _listingsLastPage;
+    } catch (error) {
+      _error = error.toString().replaceFirst('HttpException: ', '');
+    } finally {
+      if (generation == _requestGeneration) {
+        _loadingMoreListings = false;
         notifyListeners();
       }
     }
