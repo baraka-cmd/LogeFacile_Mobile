@@ -4,6 +4,23 @@ import '../constants/app_colors.dart';
 
 /// Thèmes communs aux espaces propriétaire, locataire et administration.
 abstract final class AppTheme {
+  /// Couleurs de surface adaptatives : les widgets ne doivent pas figer le blanc
+  /// lorsqu'ils doivent suivre le mode clair/sombre.
+  static Color backgroundOf(BuildContext context) =>
+      Theme.of(context).scaffoldBackgroundColor;
+
+  static Color surfaceOf(BuildContext context) =>
+      Theme.of(context).colorScheme.surface;
+
+  static Color mutedSurfaceOf(BuildContext context) =>
+      Theme.of(context).colorScheme.surfaceContainerHighest;
+
+  static Color textPrimaryOf(BuildContext context) =>
+      Theme.of(context).colorScheme.onSurface;
+
+  static Color textSecondaryOf(BuildContext context) =>
+      Theme.of(context).colorScheme.onSurfaceVariant;
+
   static const String _fontFamily = 'Poppins';
 
   static ThemeData get lightTheme {
