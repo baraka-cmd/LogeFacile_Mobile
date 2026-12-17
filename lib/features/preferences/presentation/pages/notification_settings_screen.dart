@@ -34,10 +34,21 @@ class NotificationSettingsScreen extends StatelessWidget {
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: 12),
-              Card(
-                child: Column(
-                  children: [
-                    _NotificationSwitch(
+              if (!auth.isAuthenticated)
+                const Card(
+                  child: ListTile(
+                    leading: Icon(Icons.lock_outline_rounded),
+                    title: Text('Connexion nécessaire'),
+                    subtitle: Text(
+                      'Connectez-vous à votre compte pour gérer les notifications personnelles.',
+                    ),
+                  ),
+                )
+              else
+                Card(
+                  child: Column(
+                    children: [
+                      _NotificationSwitch(
                       title: 'Informations et annonces de LogeFacile',
                       subtitle: 'Recevoir les annonces générales et informations de la plateforme.',
                       value: preferences.platformAnnouncements,
