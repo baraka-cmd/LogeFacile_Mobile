@@ -792,7 +792,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
         const SizedBox(height: 16),
         Row(
           children: [
-            const Expanded(
+            Expanded(
               child: Text(
                 'Galerie du logement',
                 style: TextStyle(
