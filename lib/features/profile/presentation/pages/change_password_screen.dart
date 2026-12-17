@@ -173,7 +173,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
               // ============================================
               // TITRE
               // ============================================
-              const Center(
+              Center(
                 child: Text(
                   'Changer le mot de passe',
                   style: TextStyle(
