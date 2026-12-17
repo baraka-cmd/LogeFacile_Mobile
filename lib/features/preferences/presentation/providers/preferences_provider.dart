@@ -118,6 +118,22 @@ class PreferencesProvider extends ChangeNotifier {
         }
       }
 
+      Map<String, dynamic>? pendingPayload;
+      try {
+        pendingPayload = await _repository.loadPendingChanges(userId: userId);
+      } catch (error) {
+        _error = error.toString();
+        await _repository.clearPendingChanges(userId: userId);
+      }
+      if (!_authenticated || userId != _activeUserId) return;
+
+      if (pendingPayload != null && pendingPayload.isNotEmpty) {
+        _pendingUserId = userId;
+        _pendingPayload = pendingPayload;
+        await _flushPendingOnLogin(userId);
+        return;
+      }
+
       final remote = await _repository.loadRemote();
       if (!_authenticated || userId != _activeUserId) return;
       _preferences = remote;
@@ -238,7 +254,7 @@ class PreferencesProvider extends ChangeNotifier {
     try {
       await _repository.saveLocal(updated, userId: userId);
       if (userId != null) {
-        _mergePendingPayload(userId, payload);
+        await _mergePendingPayload(userId, payload);
         await _flushPendingChanges(userId);
       }
     } catch (error) {
@@ -246,6 +262,16 @@ class PreferencesProvider extends ChangeNotifier {
         _preferences = previousPreferences;
         _pendingUserId = previousPendingUserId;
         _pendingPayload = previousPendingPayload;
+        if (userId != null) {
+          if (_pendingUserId == userId && _pendingPayload != null) {
+            await _repository.savePendingChanges(
+              userId: userId,
+              payload: _pendingPayload!,
+            );
+          } else {
+            await _repository.clearPendingChanges(userId: userId);
+          }
+        }
         await _repository.saveLocal(previousPreferences, userId: userId);
       }
       _error = error.toString();
@@ -266,7 +292,10 @@ class PreferencesProvider extends ChangeNotifier {
     };
   }
 
-  void _mergePendingPayload(int userId, Map<String, dynamic> payload) {
+  Future<void> _mergePendingPayload(
+    int userId,
+    Map<String, dynamic> payload,
+  ) async {
     if (_pendingUserId != userId) {
       _pendingUserId = userId;
       _pendingPayload = {};
@@ -282,6 +311,10 @@ class PreferencesProvider extends ChangeNotifier {
         _pendingPayload![entry.key] = entry.value;
       }
     }
+    await _repository.savePendingChanges(
+      userId: userId,
+      payload: _pendingPayload!,
+    );
   }
 
   Future<void> _flushPendingChanges(int? userId) async {
@@ -304,6 +337,7 @@ class PreferencesProvider extends ChangeNotifier {
       if (_pendingPayload != null && _samePayload(_pendingPayload!, payload)) {
         _pendingPayload = null;
         _pendingUserId = null;
+        await _repository.clearPendingChanges(userId: userId);
       }
     });
 
