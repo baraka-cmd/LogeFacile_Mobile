@@ -141,7 +141,7 @@ class _DrawerHeader extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(20, 22, 18, 20),
       decoration: const BoxDecoration(
-        color: AppColors.navigationPrimary,
+        color: AppColors.black,
         borderRadius: BorderRadius.only(
           topRight: Radius.circular(22),
           bottomRight: Radius.circular(18),
@@ -365,7 +365,7 @@ class _DrawerDestination extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Material(
         color: selected
-            ? AppColors.navigationSelected
+            ? colors.primaryContainer
             : Colors.transparent,
         borderRadius: BorderRadius.circular(12),
         child: ListTile(
