@@ -82,7 +82,7 @@ class NewBadge extends StatelessWidget {
 
       case NewBadgeStyle.soft:
         return BoxDecoration(
-          color: AppColors.accent.withValues(alpha: 0.1),
+          color: AppColors.accentSoft,
           borderRadius: BorderRadius.circular(20),
         );
 
