@@ -586,7 +586,8 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                             color: AppColors.textPrimary,
                           ),
                           items: const [
-                            DropdownMenuItem(value: 'recent', child: Text('Récents')),
+                            DropdownMenuItem(value: 'relevance', child: Text('Pertinence')),
+                            DropdownMenuItem(value: 'recent', child: Text('Plus récents')),
                             DropdownMenuItem(value: 'popular', child: Text('Populaires')),
                             DropdownMenuItem(value: 'rent_asc', child: Text('Loyer croissant')),
                             DropdownMenuItem(value: 'rent_desc', child: Text('Loyer décroissant')),
@@ -785,7 +786,10 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   }
 
   Future<void> _selectType(String? type) async {
-    setState(() => _selectedPropertyType = type);
+    setState(() {
+      _selectedPropertyType = type;
+      _searchSubmitted = true;
+    });
     if (_scrollController.hasClients) _scrollController.jumpTo(0);
     await _search();
   }
