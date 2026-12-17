@@ -147,12 +147,6 @@ class VisitApi {
 
     try {
       var response = await send();
-      if (response.statusCode == 401) {
-        final refreshed = await _authClient.refreshAuthentication();
-        if (refreshed) {
-          response = await send();
-        }
-      }
       final decoded = response.body.isEmpty
           ? <String, dynamic>{}
           : jsonDecode(response.body);
