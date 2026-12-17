@@ -56,6 +56,8 @@ void main() {
       expect(theme.cardTheme.color, AppColors.white);
       expect(theme.navigationBarTheme.backgroundColor, AppColors.white);
       expect(theme.navigationBarTheme.indicatorColor, AppColors.accentSoft);
+      expect(theme.snackBarTheme.backgroundColor, AppColors.black);
+      expect(theme.snackBarTheme.contentTextStyle?.color, AppColors.white);
     });
 
     test('dark theme keeps the accent and uses neutral dark surfaces', () {
@@ -67,6 +69,8 @@ void main() {
       expect(theme.cardTheme.color, AppColors.darkSurface);
       expect(theme.navigationBarTheme.backgroundColor, AppColors.darkSurface);
       expect(theme.navigationBarTheme.indicatorColor, AppColors.darkAccentSoft);
+      expect(theme.snackBarTheme.backgroundColor, AppColors.darkSurface);
+      expect(theme.snackBarTheme.contentTextStyle?.color, AppColors.darkText);
     });
 
     test('destructive actions remain distinct from ordinary actions', () {
