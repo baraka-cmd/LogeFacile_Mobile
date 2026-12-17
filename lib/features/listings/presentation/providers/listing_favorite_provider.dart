@@ -12,6 +12,8 @@ class ListingFavoriteProvider extends ChangeNotifier {
   bool _loading = false;
   bool _updating = false;
   String? _error;
+  int _sessionGeneration = 0;
+  int _loadGeneration = 0;
 
   List<Listing> get favorites => List.unmodifiable(_favorites);
   bool get loading => _loading;
@@ -20,6 +22,8 @@ class ListingFavoriteProvider extends ChangeNotifier {
   bool isFavorite(int listingId) => _listingIds.contains(listingId);
 
   void clear() {
+    _sessionGeneration++;
+    _loadGeneration++;
     _listingIds.clear();
     _favorites = [];
     _loading = false;
@@ -29,87 +33,129 @@ class ListingFavoriteProvider extends ChangeNotifier {
   }
 
   Future<bool> loadFavorites() async {
+    final session = _sessionGeneration;
+    final request = ++_loadGeneration;
+
     _loading = true;
     _error = null;
     notifyListeners();
+
     try {
-      _favorites = await _api.favorites();
+      final favorites = await _api.favorites();
+      if (session != _sessionGeneration || request != _loadGeneration) {
+        return false;
+      }
+
+      _favorites = favorites;
       _listingIds
         ..clear()
-        ..addAll(_favorites.map((listing) => listing.id));
+        ..addAll(favorites.map((listing) => listing.id));
       return true;
     } catch (error) {
-      _error = error.toString();
+      if (session == _sessionGeneration && request == _loadGeneration) {
+        _error = error.toString();
+      }
       return false;
     } finally {
-      _loading = false;
-      notifyListeners();
+      if (session == _sessionGeneration && request == _loadGeneration) {
+        _loading = false;
+        notifyListeners();
+      }
     }
   }
 
   Future<bool> addFavorite(int listingId) async {
     if (_listingIds.contains(listingId)) return true;
+    if (_updating) return false;
+
+    final session = _sessionGeneration;
     _updating = true;
     _error = null;
     notifyListeners();
+
     try {
       await _api.addFavorite(listingId);
-      final loaded = await loadFavorites();
-      if (!loaded) {
-        _error ??= 'Impossible de synchroniser les favoris.';
-        return false;
-      }
-      return _listingIds.contains(listingId);
-    } catch (error) {
-      _error = error.toString();
+      if (session != _sessionGeneration) return false;
+
+      // The API confirms the write; update the shared heart state immediately.
+      _listingIds.add(listingId);
       notifyListeners();
+
+      // Refresh the collection so the favorites screen has the full server view.
+      final loaded = await loadFavorites();
+      return loaded && _listingIds.contains(listingId);
+    } catch (error) {
+      if (session == _sessionGeneration) {
+        _error = error.toString();
+      }
       return false;
     } finally {
-      _updating = false;
-      notifyListeners();
+      if (session == _sessionGeneration) {
+        _updating = false;
+        notifyListeners();
+      }
     }
   }
 
   Future<bool> removeFavorite(int listingId) async {
     if (!_listingIds.contains(listingId)) return true;
+    if (_updating) return false;
+
+    final session = _sessionGeneration;
     _updating = true;
     _error = null;
     notifyListeners();
+
     try {
       await _api.removeFavorite(listingId);
+      if (session != _sessionGeneration) return false;
+
       _listingIds.remove(listingId);
       _favorites.removeWhere((listing) => listing.id == listingId);
       notifyListeners();
       return true;
     } catch (error) {
-      _error = error.toString();
-      notifyListeners();
+      if (session == _sessionGeneration) {
+        _error = error.toString();
+      }
       return false;
     } finally {
-      _updating = false;
-      notifyListeners();
+      if (session == _sessionGeneration) {
+        _updating = false;
+        notifyListeners();
+      }
     }
   }
 
   Future<bool> clearFavorites() async {
     if (_updating) return false;
+    if (_favorites.isEmpty && _listingIds.isEmpty) return true;
+
+    final session = _sessionGeneration;
     _updating = true;
     _error = null;
     notifyListeners();
+
     try {
-      for (final listing in List<Listing>.of(_favorites)) {
-        await _api.removeFavorite(listing.id);
-        _listingIds.remove(listing.id);
-        _favorites.removeWhere((favorite) => favorite.id == listing.id);
-        notifyListeners();
-      }
+      // A single server-side DELETE prevents partial clearing after a network
+      // failure halfway through a sequence of per-listing requests.
+      await _api.clearFavorites();
+      if (session != _sessionGeneration) return false;
+
+      _listingIds.clear();
+      _favorites = [];
+      notifyListeners();
       return true;
     } catch (error) {
-      _error = error.toString();
+      if (session == _sessionGeneration) {
+        _error = error.toString();
+      }
       return false;
     } finally {
-      _updating = false;
-      notifyListeners();
+      if (session == _sessionGeneration) {
+        _updating = false;
+        notifyListeners();
+      }
     }
   }
 }
