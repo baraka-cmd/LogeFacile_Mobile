@@ -528,8 +528,8 @@ class _OwnerReviewCard extends StatelessWidget {
         ),
       InkWell(onTap: onTap, child: ListingReviewCard(review: review)),
       if (review.status != 'published')
-        const Padding(
-          padding: EdgeInsets.only(left: 4, bottom: 6),
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 6),
           child: Text(
             'Cet avis n’est pas visible publiquement et ne peut pas recevoir de réponse.',
             style: TextStyle(
