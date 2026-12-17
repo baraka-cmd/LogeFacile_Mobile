@@ -380,16 +380,28 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
                           physics: const AlwaysScrollableScrollPhysics(),
                           children: [
                             const SizedBox(height: 100),
-                            const AppEmptyState(
-                              title: 'Aucun logement dans ce filtre',
-                              message:
-                                  'Choisissez un autre statut pour afficher vos favoris.',
+                            AppEmptyState(
+                              title: _searchQuery.isNotEmpty
+                                  ? 'Aucun résultat'
+                                  : 'Aucun logement dans ce filtre',
+                              message: _searchQuery.isNotEmpty
+                                  ? 'Aucun logement ne correspond à votre recherche.'
+                                  : 'Choisissez un autre statut pour afficher vos favoris.',
                             ),
                             Center(
                               child: TextButton(
-                                onPressed: () =>
-                                    setState(() => _selectedFilter = 'all'),
-                                child: const Text('Effacer le filtre'),
+                                onPressed: () {
+                                  _searchController.clear();
+                                  setState(() {
+                                    _searchQuery = '';
+                                    _selectedFilter = 'all';
+                                  });
+                                },
+                                child: Text(
+                                  _searchQuery.isNotEmpty || _selectedFilter != 'all'
+                                      ? 'Effacer la recherche et le filtre'
+                                      : 'Rechercher un logement',
+                                ),
                               ),
                             ),
                           ],
@@ -409,10 +421,22 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
                             return _FavoriteListingCard(
                               key: ValueKey('favorite-${listing.id}'),
                               listing: listing,
-                              onTap: () => Navigator.of(context).pushNamed(
-                                AppRoutes.listingDetail,
-                                arguments: {'listingId': listing.id},
-                              ),
+                              onTap: () {
+                                if (!listing.isAvailable) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        'Ce logement n’est plus disponible à la location.',
+                                      ),
+                                    ),
+                                  );
+                                  return;
+                                }
+                                Navigator.of(context).pushNamed(
+                                  AppRoutes.listingDetail,
+                                  arguments: {'listingId': listing.id},
+                                );
+                              },
                               onRemove: provider.updating
                                   ? null
                                   : () => _removeFavorite(provider, listing),
