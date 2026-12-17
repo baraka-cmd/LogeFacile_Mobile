@@ -111,6 +111,10 @@ class AuthApi {
     return _sendJson(httpMethod: 'GET', path: ApiConstants.profile);
   }
 
+  Future<Map<String, dynamic>> getProfileSummary() async {
+    return _sendJson(httpMethod: 'GET', path: ApiConstants.profileSummary);
+  }
+
   Future<Map<String, dynamic>> updateProfile(Map<String, dynamic> data) async {
     return _sendJson(
       httpMethod: 'PUT',
