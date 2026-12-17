@@ -61,7 +61,9 @@ class Visit {
   final String? ownerAvatarUrl;
   final List<VisitHistoryEvent> history;
 
-  DateTime? get displayDateTime => scheduledAt ?? proposedFor ?? requestedFor;
+  DateTime? get displayDateTime => status == 'reschedule_pending'
+      ? proposedFor ?? requestedFor
+      : scheduledAt ?? proposedFor ?? requestedFor;
 
   bool get isToday {
     final date = displayDateTime?.toLocal();
