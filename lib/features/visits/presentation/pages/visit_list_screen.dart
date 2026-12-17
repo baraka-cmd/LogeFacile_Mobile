@@ -112,6 +112,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
         controller: _searchController,
         textInputAction: TextInputAction.search,
         onChanged: (value) {
+          setState(() {});
           _searchDebounce?.cancel();
           _searchDebounce = Timer(const Duration(milliseconds: 400), () {
             if (mounted) _loadSelectedFilter(search: value);
