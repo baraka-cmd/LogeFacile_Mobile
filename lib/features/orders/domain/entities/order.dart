@@ -237,7 +237,7 @@ class Order {
       case 'confirmed':
         return AppColorValues.textSecondary;
       case 'processing':
-        return 0xFF9C27B0;
+        return AppColorValues.textSecondary;
       case 'shipped':
         return AppColorValues.textSecondary;
       case 'partially_shipped':
