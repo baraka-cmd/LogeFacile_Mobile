@@ -100,7 +100,8 @@ class _AdminProductsScreenState extends State<AdminProductsScreen> {
         onPressed: () => _navigateToCreate(),
         tooltip: 'Ajouter un produit',
         backgroundColor: AppColors.primary,
-        child: const Icon(Icons.add, color: Colors.white),
+        foregroundColor: AppColors.black,
+        child: const Icon(Icons.add, color: AppColors.black),
       ),
       child: _buildContent(),
     );
