@@ -6,3 +6,13 @@ abstract interface class PreferencesRepository {
   Future<UserPreferences> loadRemote();
   Future<UserPreferences> saveRemote(Map<String, dynamic> payload);
 }
+
+
+class PreferencesRejectedException implements Exception {
+  const PreferencesRejectedException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}

@@ -70,7 +70,8 @@ class PreferencesProvider extends ChangeNotifier {
     const allowedKeys = {
       'listing_updates',
       'favorite_availability',
-      'platform_announcements',
+      'visit_requests',
+      'visit_updates',
     };
     if (!allowedKeys.contains(eventKey)) {
       throw ArgumentError.value(
@@ -84,6 +85,8 @@ class PreferencesProvider extends ChangeNotifier {
       'favorite_availability' => _preferences.copyWith(
         favoriteAvailability: enabled,
       ),
+      'visit_requests' => _preferences.copyWith(visitRequests: enabled),
+      'visit_updates' => _preferences.copyWith(visitUpdates: enabled),
       _ => _preferences.copyWith(platformAnnouncements: enabled),
     };
     await _update(updated, {
@@ -136,6 +139,10 @@ class PreferencesProvider extends ChangeNotifier {
     UserPreferences updated,
     Map<String, dynamic> payload,
   ) async {
+    final previousPreferences = _preferences;
+    final previousPendingUserId = _pendingUserId;
+    final previousPendingPayload = _copyPayload(_pendingPayload);
+
     _preferences = updated;
     _error = null;
     _saving = true;
@@ -151,12 +158,28 @@ class PreferencesProvider extends ChangeNotifier {
         }
       }
     } catch (error) {
+      if (error is PreferencesRejectedException) {
+        _preferences = previousPreferences;
+        _pendingUserId = previousPendingUserId;
+        _pendingPayload = previousPendingPayload;
+        await _repository.saveLocal(previousPreferences);
+      }
       _error = error.toString();
       rethrow;
     } finally {
       _saving = false;
       notifyListeners();
     }
+  }
+
+  Map<String, dynamic>? _copyPayload(Map<String, dynamic>? payload) {
+    if (payload == null) return null;
+    return {
+      for (final entry in payload.entries)
+        entry.key: entry.key == 'notifications' && entry.value is Map
+            ? Map<String, dynamic>.from(entry.value as Map)
+            : entry.value,
+    };
   }
 
   void _mergePendingPayload(int userId, Map<String, dynamic> payload) {

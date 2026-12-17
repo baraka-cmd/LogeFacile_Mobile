@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -22,14 +23,12 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
     'site_name',
     'site_description',
     'site_logo',
+    'about_mission',
+    'about_features',
+    'website_url',
     'contact_email',
     'contact_phone',
-    'free_shipping_threshold',
-    'default_shipping_fee',
-    'delivery_days',
     'default_currency',
-    'tax_rate',
-    'cash_on_delivery',
     'meta_title',
     'meta_description',
     'facebook_url',
@@ -125,9 +124,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
   ) {
     final editable = setting.key != 'site_logo' && canUpdate;
     final hasHistory = {
-      'default_shipping_fee',
-      'free_shipping_threshold',
-      'tax_rate',
+      'about_features',
     }.contains(setting.key);
     return Card(
       color: AppColors.surface,
@@ -174,6 +171,15 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
             : null,
       ),
     );
+  }
+
+  bool _isValidJsonContainer(String value) {
+    try {
+      final decoded = jsonDecode(value);
+      return decoded is Map || decoded is List;
+    } on FormatException {
+      return false;
+    }
   }
 
   Future<void> _showHistory(
@@ -266,9 +272,14 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                   keyboardType: setting.isNumber
                       ? const TextInputType.numberWithOptions(decimal: true)
                       : TextInputType.text,
+                  maxLines: setting.type == AdminSettingType.json ||
+                          setting.type == AdminSettingType.array
+                      ? 8
+                      : 1,
                   decoration: InputDecoration(
                     labelText: setting.type.displayName,
                     helperText: setting.description,
+                    alignLabelWithHint: true,
                   ),
                   validator: (value) {
                     if (setting.type == AdminSettingType.integer &&
@@ -278,6 +289,11 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                     if (setting.type == AdminSettingType.float &&
                         double.tryParse(value ?? '') == null) {
                       return 'Saisissez un nombre valide.';
+                    }
+                    if ((setting.type == AdminSettingType.json ||
+                            setting.type == AdminSettingType.array) &&
+                        !_isValidJsonContainer(value ?? '')) {
+                      return 'Saisissez un JSON valide (objet ou tableau).';
                     }
                     if (setting.key == 'contact_email' &&
                         !RegExp(

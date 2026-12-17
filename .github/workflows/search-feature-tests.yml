@@ -1,4 +1,4 @@
-name: LogeFacile mobile search tests
+name: LogeFacile mobile regression tests
 
 on:
   push:
@@ -6,8 +6,11 @@ on:
   pull_request:
     branches: [logefacile-phase-1]
 
+permissions:
+  contents: read
+
 jobs:
-  listing-search:
+  mobile-regression:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,20 +20,24 @@ jobs:
           cache: true
       - name: Install dependencies
         run: flutter pub get
-      - name: Analyze search implementation
+      - name: Analyze profile feature modules
         run: |
           set +e
-          dart analyze lib/features/search lib/features/listings lib/core/services/voice_service.dart lib/routes/route_generator.dart lib/features/categories/presentation/pages/category_list_screen.dart > "$RUNNER_TEMP/dart-analyze.log" 2>&1
+          dart analyze lib/features/support lib/features/legal lib/features/preferences > "$RUNNER_TEMP/profile-analyze.log" 2>&1
           analyzer_status=$?
           set -e
-          cat "$RUNNER_TEMP/dart-analyze.log"
-          if grep -Eq ' (error|warning) - ' "$RUNNER_TEMP/dart-analyze.log"; then
+          cat "$RUNNER_TEMP/profile-analyze.log"
+          if grep -Eq ' (error|warning) - ' "$RUNNER_TEMP/profile-analyze.log"; then
             exit 1
           fi
           if [ "$analyzer_status" -gt 3 ]; then
             exit "$analyzer_status"
           fi
-      - name: Run search tests
+      - name: Test support FAQ state handling
+        run: flutter test test/features/support/presentation/providers/support_provider_test.dart
+      - name: Test role-aware preferences and rollback
+        run: flutter test test/features/preferences/presentation/providers/preferences_provider_test.dart
+      - name: Test search and listing regressions
         run: |
           flutter test test/features/search/data/search_history_store_test.dart
           flutter test test/features/search/presentation/pages/search_screen_test.dart

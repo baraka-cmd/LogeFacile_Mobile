@@ -8,6 +8,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../../routes/app_routes.dart';
 import '../providers/support_provider.dart';
 import '../widgets/support_option_card.dart';
@@ -54,6 +55,7 @@ class _SupportScreenState extends State<SupportScreen> {
   // ============================================
 
   void _onSearchChanged(String query) {
+    if (mounted) setState(() {});
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 350), () {
       final provider = context.read<SupportProvider>();
@@ -66,6 +68,39 @@ class _SupportScreenState extends State<SupportScreen> {
     });
   }
 
+  IconData _iconForCategory(String? icon) => switch (icon) {
+    'search' => Icons.search,
+    'phone' => Icons.phone_outlined,
+    'home' => Icons.home_outlined,
+    'favorite' => Icons.favorite_border,
+    'user' => Icons.person_outline,
+    _ => Icons.help_outline,
+  };
+
+  Widget _safetyTip(IconData icon, String text) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 18, color: AppColors.primary),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              text,
+              style: const TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 12,
+                color: AppColors.textSecondary,
+                height: 1.45,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   // ============================================
   // BUILD
   // ============================================
@@ -73,9 +108,9 @@ class _SupportScreenState extends State<SupportScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.cream,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0,
         leading: IconButton(
           onPressed: () => Navigator.of(context).pop(),
@@ -97,6 +132,7 @@ class _SupportScreenState extends State<SupportScreen> {
       ),
       body: Consumer<SupportProvider>(
         builder: (context, provider, child) {
+          final isAuthenticated = context.watch<AuthProvider>().isAuthenticated;
           if (provider.isLoading && provider.faqs.isEmpty) {
             return const Center(
               child: CircularProgressIndicator(color: AppColors.primary),
@@ -116,7 +152,7 @@ class _SupportScreenState extends State<SupportScreen> {
                   // TITRE
                   // ============================================
                   const Text(
-                    'Comment pouvons-nous vous aider ?',
+                    'Bienvenue dans le centre d’aide LogeFacile',
                     style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 18,
@@ -125,6 +161,16 @@ class _SupportScreenState extends State<SupportScreen> {
                     ),
                   ),
 
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Retrouvez rapidement les réponses à vos questions ou contactez notre équipe si vous avez besoin d’assistance.',
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 13,
+                      color: AppColors.textSecondary,
+                      height: 1.5,
+                    ),
+                  ),
                   const SizedBox(height: 15),
 
                   // ============================================
@@ -134,7 +180,7 @@ class _SupportScreenState extends State<SupportScreen> {
                     height: 48,
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: Theme.of(context).colorScheme.surfaceContainerLow,
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(color: AppColors.borderColor),
                     ),
@@ -173,6 +219,7 @@ class _SupportScreenState extends State<SupportScreen> {
                               _searchController.clear();
                               provider.clearSearch();
                               provider.loadFaqs();
+                              setState(() {});
                             },
                             child: const Icon(
                               Icons.close,
@@ -187,10 +234,10 @@ class _SupportScreenState extends State<SupportScreen> {
                   const SizedBox(height: 25),
 
                   // ============================================
-                  // CATÉGORIES D'AIDE
+                  // CATÉGORIES D'AIDE - SOURCE DE VÉRITÉ BACKEND
                   // ============================================
                   const Text(
-                    'BESOIN D\'AIDE RAPIDEMENT ?',
+                    'BESOIN D’AIDE RAPIDEMENT ?',
                     style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 12,
@@ -199,50 +246,50 @@ class _SupportScreenState extends State<SupportScreen> {
                       letterSpacing: 1.5,
                     ),
                   ),
-
                   const SizedBox(height: 12),
-
-                  SupportOptionCard(
-                    icon: Icons.shopping_bag_outlined,
-                    title: 'Mes commandes',
-                    subtitle: 'Suivre, annuler une commande',
-                    color: AppColors.primary,
-                    onTap: () {
-                      Navigator.of(context).pushNamed(AppRoutes.orders);
-                    },
-                  ),
-
-                  SupportOptionCard(
-                    icon: Icons.credit_card_outlined,
-                    title: 'Paiements',
-                    subtitle: 'Mobile Money, remboursements',
-                    color: AppColors.warning,
-                    onTap: () {
-                      Navigator.of(context).pushNamed(AppRoutes.faq);
-                    },
-                  ),
-
-                  SupportOptionCard(
-                    icon: Icons.local_shipping_outlined,
-                    title: 'Livraison',
-                    subtitle: 'Délais, frais et zones',
-                    color: AppColors.success,
-                    onTap: () {
-                      Navigator.of(context).pushNamed(AppRoutes.faq);
-                    },
-                  ),
-
-                  SupportOptionCard(
-                    icon: Icons.person_outline,
-                    title: 'Mon compte',
-                    subtitle: 'Profil, sécurité, adresses',
-                    color: AppColors.info,
-                    onTap: () {
-                      Navigator.of(context).pushNamed(AppRoutes.profile);
-                    },
-                  ),
-
+                  if (provider.faqCategories.isEmpty)
+                    const Text('Aucune catégorie d’aide n’est disponible pour le moment.')
+                  else
+                    ...provider.faqCategories.map((category) {
+                      return SupportOptionCard(
+                        icon: _iconForCategory(category.icon),
+                        title: category.name,
+                        subtitle: category.description ?? 'Consulter les questions de cette rubrique.',
+                        color: AppColors.primary,
+                        onTap: () {
+                          provider.setFaqFilter(category.id.toString());
+                          Navigator.of(context).pushNamed(AppRoutes.faq);
+                        },
+                      );
+                    }),
+                  const SizedBox(height: 12),
+                  if (isAuthenticated) ...[
+                    SupportOptionCard(
+                      icon: Icons.support_agent,
+                      title: 'Envoyer une demande',
+                      subtitle: 'Décrire un problème ou signaler une situation.',
+                      color: AppColors.warning,
+                      onTap: () => Navigator.of(context).pushNamed(AppRoutes.contactUs),
+                    ),
+                    SupportOptionCard(
+                      icon: Icons.inbox_outlined,
+                      title: 'Mes demandes',
+                      subtitle: 'Retrouver vos tickets et les réponses de l’assistance.',
+                      color: AppColors.info,
+                      onTap: () => Navigator.of(context).pushNamed(AppRoutes.myTickets),
+                    ),
+                  ] else
+                    Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.lock_outline),
+                        title: const Text('Connectez-vous pour contacter l’assistance'),
+                        subtitle: const Text('La création et le suivi des demandes nécessitent un compte.'),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => Navigator.of(context).pushNamed(AppRoutes.login),
+                      ),
+                    ),
                   const SizedBox(height: 25),
+
 
                   // ============================================
                   // QUESTIONS FRÉQUENTES
@@ -334,13 +381,13 @@ class _SupportScreenState extends State<SupportScreen> {
                           width: double.infinity,
                           child: ElevatedButton.icon(
                             onPressed: () {
-                              Navigator.of(
-                                context,
-                              ).pushNamed(AppRoutes.contactUs);
+                              Navigator.of(context).pushNamed(
+                                isAuthenticated ? AppRoutes.contactUs : AppRoutes.login,
+                              );
                             },
                             icon: const Icon(Icons.chat_outlined, size: 18),
                             label: const Text(
-                              'CONTACTER SHOPPRO',
+                              'CONTACTER LOGEFACILE',
                               style: TextStyle(
                                 fontFamily: 'Poppins',
                                 fontSize: 14,
@@ -358,6 +405,35 @@ class _SupportScreenState extends State<SupportScreen> {
                             ),
                           ),
                         ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 15),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.surfaceContainerLow,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: AppColors.borderColor),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Conseils pour louer en toute sécurité',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        _safetyTip(Icons.home_outlined, 'Visitez le logement et vérifiez son état avant tout engagement.'),
+                        _safetyTip(Icons.verified_user_outlined, 'Vérifiez l’identité et l’autorisation de votre interlocuteur.'),
+                        _safetyTip(Icons.lock_outline, 'Ne partagez jamais vos codes et ne versez pas d’argent sans vérification.'),
                       ],
                     ),
                   ),

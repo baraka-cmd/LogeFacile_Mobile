@@ -23,7 +23,7 @@ class TicketCard extends StatelessWidget {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).colorScheme.surfaceContainerLow,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: AppColors.borderColor.withValues(alpha: 0.5),
@@ -42,11 +42,11 @@ class TicketCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     ticket.ticketNumber,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                 ),
@@ -81,7 +81,7 @@ class TicketCard extends StatelessWidget {
               ticket.subject,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
@@ -90,7 +90,31 @@ class TicketCard extends StatelessWidget {
               ),
             ),
 
-            const SizedBox(height: 10),
+            if (ticket.lastMessagePreview?.trim().isNotEmpty == true) ...[
+              const SizedBox(height: 8),
+              Text(
+                (ticket.lastMessageSenderLabel ?? 'Dernier message') + ' :',
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                ticket.lastMessagePreview!,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 11,
+                  color: AppColors.textSecondary,
+                  height: 1.4,
+                ),
+              ),
+            ] else
+              const SizedBox(height: 10),
 
             // ============================================
             // CATÉGORIE + PRIORITÉ
@@ -109,7 +133,7 @@ class TicketCard extends StatelessWidget {
                   ),
                   child: Text(
                     ticket.categoryLabel,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 9,
                       fontWeight: FontWeight.w600,
@@ -164,7 +188,7 @@ class TicketCard extends StatelessWidget {
                 const SizedBox(width: 3),
                 Text(
                   ticket.relativeTime,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 10,
                     color: AppColors.textLight,

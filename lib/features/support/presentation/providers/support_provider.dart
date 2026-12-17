@@ -286,6 +286,8 @@ class SupportProvider extends ChangeNotifier {
   /// Charger un ticket et ses messages
   Future<void> loadTicket(int ticketId) async {
     _activeTicketId = ticketId;
+    _activeTicket = null;
+    _ticketMessages = [];
     _setStatus(SupportStatus.loading);
 
     try {
@@ -307,6 +309,7 @@ class SupportProvider extends ChangeNotifier {
     required String category,
     String priority = 'medium',
     int? orderId,
+    String? attachmentPath,
   }) async {
     _setStatus(SupportStatus.creating);
     _clearError();
@@ -318,6 +321,7 @@ class SupportProvider extends ChangeNotifier {
         category: category,
         priority: priority,
         orderId: orderId,
+        attachmentPath: attachmentPath,
       );
 
       _tickets.insert(0, ticket);

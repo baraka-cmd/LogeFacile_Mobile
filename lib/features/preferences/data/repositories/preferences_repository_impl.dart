@@ -38,8 +38,19 @@ class PreferencesRepositoryImpl implements PreferencesRepository {
   Future<UserPreferences> loadRemote() => _api.getPreferences();
 
   @override
+  @override
   Future<UserPreferences> saveRemote(Map<String, dynamic> payload) async {
-    return _api.updatePreferences(payload);
+    try {
+      final remote = await _api.updatePreferences(payload);
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.setString(_cacheKey, jsonEncode(remote.toJson()));
+      return remote;
+    } on PreferencesApiException catch (error) {
+      if (error.statusCode >= 400 && error.statusCode < 500) {
+        throw PreferencesRejectedException(error.message);
+      }
+      rethrow;
+    }
   }
 
   void close() => _api.close();

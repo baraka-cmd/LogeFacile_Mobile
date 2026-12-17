@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../providers/legal_provider.dart';
+import '../widgets/legal_document_content.dart';
 
 class PrivacyPolicyScreen extends StatefulWidget {
   const PrivacyPolicyScreen({super.key});
@@ -35,24 +36,6 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
     await provider.loadPrivacyPolicy();
   }
 
-  Future<void> _acceptDocument(int documentId) async {
-    final provider = context.read<LegalProvider>();
-    final accepted = await provider.acceptDocument(
-      documentId,
-      context: 'privacy_policy_screen',
-    );
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          accepted
-              ? 'Politique acceptée.'
-              : provider.errorMessage ?? 'Erreur lors de l’acceptation.',
-        ),
-      ),
-    );
-  }
-
   // ============================================
   // BUILD
   // ============================================
@@ -60,15 +43,15 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.cream,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0,
         leading: IconButton(
           onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_ios,
-            color: AppColors.textPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
             size: 20,
           ),
         ),
@@ -112,7 +95,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(15),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: Theme.of(context).colorScheme.surfaceContainerLow,
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
                       color: AppColors.borderColor.withValues(alpha: 0.5),
@@ -128,7 +111,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                           color: AppColors.info.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.lock_outline,
                           size: 20,
                           color: AppColors.info,
@@ -141,7 +124,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                           children: [
                             Text(
                               document.title,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontFamily: 'Poppins',
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
@@ -151,12 +134,21 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                             const SizedBox(height: 2),
                             Text(
                               'Version ${document.version} • ${document.formattedPublishedAt}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontFamily: 'Poppins',
                                 fontSize: 11,
                                 color: AppColors.textSecondary,
                               ),
                             ),
+                            if (provider.lastSyncedAt != null)
+                              Text(
+                                'Synchronisé le ${provider.lastSyncedAt!.toLocal().day}/${provider.lastSyncedAt!.toLocal().month}/${provider.lastSyncedAt!.toLocal().year}',
+                                style: TextStyle(
+                                  fontFamily: 'Poppins',
+                                  fontSize: 10,
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                ),
+                              ),
                           ],
                         ),
                       ),
@@ -169,25 +161,8 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                 // ============================================
                 // CONTENU
                 // ============================================
-                Text(
-                  document.content,
-                  style: const TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 13,
-                    fontWeight: FontWeight.w400,
-                    color: AppColors.textPrimary,
-                    height: 1.7,
-                  ),
-                ),
+                LegalDocumentContent(content: document.content),
 
-                const SizedBox(height: 20),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () => _acceptDocument(document.id),
-                    child: const Text('J’ai pris connaissance'),
-                  ),
-                ),
                 const SizedBox(height: 30),
               ],
             ),
@@ -215,7 +190,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                 color: AppColors.error.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.error_outline,
                 size: 40,
                 color: AppColors.error,
@@ -225,7 +200,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
             Text(
               message ?? 'Erreur de chargement',
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 14,
                 color: AppColors.textSecondary,
@@ -275,7 +250,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
               color: AppColors.surface,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.lock_outline,
               size: 40,
               color: AppColors.textLight,

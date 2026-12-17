@@ -23,6 +23,8 @@ class SupportTicketModel extends SupportTicket {
     super.resolvedAt,
     super.closedAt,
     super.lastReplyAt,
+    super.lastMessagePreview,
+    super.lastMessageSenderLabel,
     super.satisfactionRating,
     super.createdAt,
     super.updatedAt,
@@ -45,6 +47,12 @@ class SupportTicketModel extends SupportTicket {
       resolvedAt: _parseDate(json['resolved_at']),
       closedAt: _parseDate(json['closed_at']),
       lastReplyAt: _parseDate(json['last_reply_at']),
+      lastMessagePreview: json['last_message'] is Map
+          ? (json['last_message']['message'] as String?)
+          : null,
+      lastMessageSenderLabel: json['last_message'] is Map
+          ? (json['last_message']['sender_label'] as String?)
+          : null,
       satisfactionRating: _parseNullableInt(json['satisfaction_rating']),
       createdAt: _parseDate(json['created_at']),
       updatedAt: _parseDate(json['updated_at']),
@@ -69,6 +77,10 @@ class SupportTicketModel extends SupportTicket {
       'resolved_at': resolvedAt?.toIso8601String(),
       'closed_at': closedAt?.toIso8601String(),
       'last_reply_at': lastReplyAt?.toIso8601String(),
+      'last_message': lastMessagePreview == null ? null : {
+        'message': lastMessagePreview,
+        'sender_label': lastMessageSenderLabel,
+      },
       'satisfaction_rating': satisfactionRating,
       'created_at': createdAt?.toIso8601String(),
       'updated_at': updatedAt?.toIso8601String(),
@@ -92,6 +104,8 @@ class SupportTicketModel extends SupportTicket {
       resolvedAt: ticket.resolvedAt,
       closedAt: ticket.closedAt,
       lastReplyAt: ticket.lastReplyAt,
+      lastMessagePreview: ticket.lastMessagePreview,
+      lastMessageSenderLabel: ticket.lastMessageSenderLabel,
       satisfactionRating: ticket.satisfactionRating,
       createdAt: ticket.createdAt,
       updatedAt: ticket.updatedAt,

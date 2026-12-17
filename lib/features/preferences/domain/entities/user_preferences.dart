@@ -4,6 +4,8 @@ class UserPreferences {
     this.locale = 'fr',
     this.listingUpdates = true,
     this.favoriteAvailability = true,
+    this.visitRequests = true,
+    this.visitUpdates = true,
     this.platformAnnouncements = true,
   });
 
@@ -11,6 +13,8 @@ class UserPreferences {
   final String locale;
   final bool listingUpdates;
   final bool favoriteAvailability;
+  final bool visitRequests;
+  final bool visitUpdates;
   final bool platformAnnouncements;
 
   UserPreferences copyWith({
@@ -18,6 +22,8 @@ class UserPreferences {
     String? locale,
     bool? listingUpdates,
     bool? favoriteAvailability,
+    bool? visitRequests,
+    bool? visitUpdates,
     bool? platformAnnouncements,
   }) {
     return UserPreferences(
@@ -25,6 +31,8 @@ class UserPreferences {
       locale: locale ?? this.locale,
       listingUpdates: listingUpdates ?? this.listingUpdates,
       favoriteAvailability: favoriteAvailability ?? this.favoriteAvailability,
+      visitRequests: visitRequests ?? this.visitRequests,
+      visitUpdates: visitUpdates ?? this.visitUpdates,
       platformAnnouncements:
           platformAnnouncements ?? this.platformAnnouncements,
     );
@@ -36,6 +44,8 @@ class UserPreferences {
     'notifications': {
       'listing_updates': listingUpdates,
       'favorite_availability': favoriteAvailability,
+      'visit_requests': visitRequests,
+      'visit_updates': visitUpdates,
       'platform_announcements': platformAnnouncements,
     },
   };
@@ -62,6 +72,8 @@ class UserPreferences {
     const supportedNotificationKeys = {
       'listing_updates',
       'favorite_availability',
+      'visit_requests',
+      'visit_updates',
       'platform_announcements',
     };
     if (notificationMap.keys.any(
@@ -84,6 +96,8 @@ class UserPreferences {
       locale: locale as String? ?? 'fr',
       listingUpdates: notificationEnabled('listing_updates'),
       favoriteAvailability: notificationEnabled('favorite_availability'),
+      visitRequests: notificationEnabled('visit_requests'),
+      visitUpdates: notificationEnabled('visit_updates'),
       platformAnnouncements: notificationEnabled('platform_announcements'),
     );
   }
