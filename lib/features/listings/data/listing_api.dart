@@ -2,25 +2,26 @@ import 'dart:convert';
 import 'dart:async';
 import 'dart:io';
 
-import 'package:dio/dio.dart';
 import 'package:http/http.dart' as http;
 
 import '../../../core/constants/api_constants.dart';
-import '../../../core/network/api_client.dart';
 import '../../../core/services/api_media_url_resolver.dart';
 import '../../../core/services/token_service.dart';
 import '../domain/entities/listing.dart';
 
 class ListingApi {
-  ListingApi({Dio? dio}) : _authenticatedDio = dio;
+  ListingApi({
+    http.Client? httpClient,
+    Future<String?> Function()? authorizationHeaderProvider,
+  }) : _httpClient = httpClient ?? http.Client(),
+       _authorizationHeaderProvider =
+           authorizationHeaderProvider ?? TokenService().getAuthorizationHeader;
 
-  final TokenService _tokens = TokenService();
-  final Dio? _authenticatedDio;
-
-  Dio get _authClient => _authenticatedDio ?? ApiClient().dio;
+  final http.Client _httpClient;
+  final Future<String?> Function() _authorizationHeaderProvider;
 
   Future<Map<String, String>> _headers({bool json = true}) async {
-    final authorization = await _tokens.getAuthorizationHeader();
+    final authorization = await _authorizationHeaderProvider();
     final headers = <String, String>{'Accept': 'application/json'};
     if (json) headers['Content-Type'] = 'application/json';
     if (authorization != null) headers['Authorization'] = authorization;
@@ -235,7 +236,7 @@ class ListingApi {
   }
 
   Future<List<Listing>> favorites() async {
-    final response = await http.get(
+    final response = await _httpClient.get(
       Uri.parse('${ApiConstants.baseUrl}/me/favoris'),
       headers: await _headers(),
     );
@@ -247,7 +248,7 @@ class ListingApi {
   }
 
   Future<void> addFavorite(int listingId) async {
-    final response = await http.put(
+    final response = await _httpClient.put(
       Uri.parse('${ApiConstants.baseUrl}/me/favoris/$listingId'),
       headers: await _headers(),
     );
@@ -255,7 +256,7 @@ class ListingApi {
   }
 
   Future<void> removeFavorite(int listingId) async {
-    final response = await http.delete(
+    final response = await _httpClient.delete(
       Uri.parse('${ApiConstants.baseUrl}/me/favoris/$listingId'),
       headers: await _headers(),
     );
@@ -263,7 +264,7 @@ class ListingApi {
   }
 
   Future<void> clearFavorites() async {
-    final response = await http.delete(
+    final response = await _httpClient.delete(
       Uri.parse('${ApiConstants.baseUrl}/me/favoris'),
       headers: await _headers(),
     );
