@@ -54,6 +54,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
       if (mounted) {
         context.read<VisitProvider>().loadVisits(
           ownerMode: widget.ownerMode,
+          refresh: true,
           listingId: widget.listingId,
         );
       }
@@ -93,7 +94,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
     );
   }
 
-  void _loadCurrent(VisitProvider provider) {
+  Future<void> _loadCurrent(VisitProvider provider) {
     final filter = _selectedFilter;
     final status = [
       'pending',
@@ -106,7 +107,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
       'rejected',
       'expired',
     ].contains(filter) ? filter : null;
-    provider.loadVisits(
+    return provider.loadVisits(
       ownerMode: widget.ownerMode,
       refresh: true,
       listingId: widget.listingId,
@@ -244,7 +245,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
               _buildFilters(provider),
               Expanded(
                 child: RefreshIndicator(
-                  onRefresh: () async => _loadCurrent(provider),
+                  onRefresh: () => _loadCurrent(provider),
                   color: AppColors.primary,
                   child: visits.isEmpty
                       ? _buildEmptyState()
