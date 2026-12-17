@@ -306,10 +306,28 @@ Future<void> main() async {
         ChangeNotifierProvider<PublicOwnerProvider>(
           create: (_) => PublicOwnerProvider(),
         ),
-        ChangeNotifierProvider<OwnerDashboardProvider>(
+        ChangeNotifierProxyProvider<AuthProvider, OwnerDashboardProvider>(
           create: (_) => OwnerDashboardProvider(),
+          update: (_, auth, dashboard) {
+            final provider = dashboard ?? OwnerDashboardProvider();
+            provider.onAuthenticationChanged(
+              authenticated: auth.isAuthenticated,
+              userId: auth.user?.id,
+            );
+            return provider;
+          },
         ),
-        ChangeNotifierProvider<VisitProvider>(create: (_) => VisitProvider()),
+        ChangeNotifierProxyProvider<AuthProvider, VisitProvider>(
+          create: (_) => VisitProvider(),
+          update: (_, auth, visits) {
+            final provider = visits ?? VisitProvider();
+            provider.onAuthenticationChanged(
+              authenticated: auth.isAuthenticated,
+              userId: auth.user?.id,
+            );
+            return provider;
+          },
+        ),
         ChangeNotifierProxyProvider<AuthProvider, ProfileSummaryProvider>(
           create: (_) => ProfileSummaryProvider(),
           update: (_, auth, summary) {
