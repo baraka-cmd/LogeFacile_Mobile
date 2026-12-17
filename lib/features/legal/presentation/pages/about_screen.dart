@@ -24,8 +24,14 @@ class _AboutScreenState extends State<AboutScreen> {
     _packageInfoFuture = PackageInfo.fromPlatform();
   }
 
-  void _reload() {
-    setState(() => _aboutFuture = AppAboutRepositoryImpl().getAbout());
+  Future<void> _reload() async {
+    final future = AppAboutRepositoryImpl().getAbout();
+    setState(() => _aboutFuture = future);
+    try {
+      await future;
+    } catch (_) {
+      // FutureBuilder présente l’état d’erreur avec l’action de reprise.
+    }
   }
 
   Future<void> _openExternal(String value) async {
@@ -90,7 +96,7 @@ class _AboutScreenState extends State<AboutScreen> {
 
           final data = about ?? const AppAbout();
           return RefreshIndicator(
-            onRefresh: () async => _reload(),
+            onRefresh: _reload,
             child: ListView(
               padding: const EdgeInsets.all(20),
               children: [
