@@ -64,6 +64,8 @@ class OwnerReviewsProvider extends ChangeNotifier {
   String? get searchQuery => _searchQuery;
 
   Future<void> load({int? listingId}) async {
+    _searchDebounce?.cancel();
+    _searchDebounce = null;
     final generation = ++_requestGeneration;
     _listingsGeneration++;
     _selectedListingId = listingId;
@@ -248,6 +250,8 @@ class OwnerReviewsProvider extends ChangeNotifier {
     bool? withPhotos,
     String? search,
   }) async {
+    _searchDebounce?.cancel();
+    _searchDebounce = null;
     if (rating != null) {
       _ratingFilter = rating;
       _minRatingFilter = null;
