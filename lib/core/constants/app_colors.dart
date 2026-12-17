@@ -99,8 +99,8 @@ abstract final class AppColors {
   static const Color statusInactiveText = textMuted;
 
   // Gradients historiques ramenés aux nuances de la palette LogeFacile.
-  static const LinearGradient primaryGradient = LinearGradient(
-    colors: [accent, accentPressed],
+  static const LinearGradient heroGradient = LinearGradient(
+    colors: [black, darkSurface],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
