@@ -217,7 +217,7 @@ class PublicListingProvider extends ChangeNotifier {
     _minRent = minRent;
     _maxRent = maxRent;
     _currency = currency ??
-        ((minRent != null || maxRent != null || sort == 'rent_asc')
+        ((minRent != null || maxRent != null || sort == 'rent_asc' || sort == 'rent_desc')
             ? 'USD'
             : null);
     _bedrooms = bedrooms;
