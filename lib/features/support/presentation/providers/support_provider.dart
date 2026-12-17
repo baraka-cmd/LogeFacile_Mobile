@@ -286,6 +286,8 @@ class SupportProvider extends ChangeNotifier {
   /// Charger un ticket et ses messages
   Future<void> loadTicket(int ticketId) async {
     _activeTicketId = ticketId;
+    _activeTicket = null;
+    _ticketMessages = [];
     _setStatus(SupportStatus.loading);
 
     try {
