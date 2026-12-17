@@ -200,7 +200,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
           return Column(
             children: [
               _buildSummary(context, provider),
-              _buildSearchField(),
+              _buildSearchField(context),
               _buildFilters(context, provider),
               Expanded(
                 child: RefreshIndicator(
