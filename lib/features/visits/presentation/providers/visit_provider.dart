@@ -28,6 +28,7 @@ class VisitProvider extends ChangeNotifier {
   String? _status;
   String? _search;
   String? _period;
+  String? _sort = 'newest';
   Map<String, int> _counts = const {};
   Map<String, int> _statusCounts = const {};
   int _totalCount = 0;
@@ -80,6 +81,7 @@ class VisitProvider extends ChangeNotifier {
     String? status,
     String? search,
     String? period,
+    String? sort,
   }) async {
     if (_isLoadingList && !refresh) return;
     _ownerMode = ownerMode;
@@ -87,6 +89,7 @@ class VisitProvider extends ChangeNotifier {
     _status = status;
     _search = search;
     _period = period;
+    _sort = sort ?? _sort;
     final requestVersion = ++_listRequestVersion;
     final page = refresh || _currentPage == 0 ? 1 : _currentPage;
     _isLoadingList = true;
@@ -105,6 +108,7 @@ class VisitProvider extends ChangeNotifier {
         status: status,
         search: search,
         period: period,
+        sort: _sort,
       );
       if (requestVersion != _listRequestVersion) return;
       _applyPage(result, append: false);
@@ -134,6 +138,7 @@ class VisitProvider extends ChangeNotifier {
         status: _status,
         search: _search,
         period: _period,
+        sort: _sort,
       );
       if (requestVersion != _listRequestVersion) return;
       _applyPage(result, append: true);
