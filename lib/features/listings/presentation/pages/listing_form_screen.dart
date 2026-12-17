@@ -429,7 +429,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                                 _stepDescription,
                                 style: Theme.of(context).textTheme.bodyMedium
                                     ?.copyWith(
-                                      color: AppColors.textSecondary,
+                                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                                       height: 1.5,
                                     ),
                               ),
@@ -524,7 +524,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontFamily: 'Poppins',
-                    color: AppColors.textPrimary,
+                    color: Theme.of(context).colorScheme.onSurface,
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
@@ -534,7 +534,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                 'Étape ${_step + 1}/${_steps.length}',
                 style: const TextStyle(
                   fontSize: 11,
-                  color: AppColors.textSecondary,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -547,7 +547,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
               value: (_step + 1) / _steps.length,
               minHeight: 6,
               backgroundColor: AppColors.surface,
-              color: AppColors.primary,
+              color: AppColors.primaryDark,
             ),
           ),
           const SizedBox(height: 11),
@@ -799,7 +799,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                   fontFamily: 'Poppins',
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
             ),
@@ -854,7 +854,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                 Icon(
                   Icons.add_photo_alternate_outlined,
                   size: 38,
-                  color: AppColors.primary,
+                  color: AppColors.primaryDark,
                 ),
                 SizedBox(height: 10),
                 Text(
@@ -862,7 +862,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 SizedBox(height: 5),
@@ -872,7 +872,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                   style: TextStyle(
                     fontSize: 12,
                     height: 1.4,
-                    color: AppColors.textSecondary,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -1195,7 +1195,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.4),
+          borderSide: const BorderSide(color: AppColors.primaryDark, width: 1.4),
         ),
         alignLabelWithHint: maxLines > 1,
       ),
