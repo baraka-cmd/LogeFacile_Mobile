@@ -194,7 +194,7 @@ class LogeFacileNavigationConfig {
             icon: Icons.explore_outlined,
             selectedIcon: Icons.explore,
             showInBottomBar: true,
-            activeRoutes: {AppRoutes.listingList, AppRoutes.search},
+            activeRoutes: {AppRoutes.listingList},
           ),
           NavigationDestinationConfig(
             label: 'Mes favoris',
