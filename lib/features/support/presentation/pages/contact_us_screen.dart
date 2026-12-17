@@ -81,7 +81,7 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                 // FORMULAIRE
                 // ============================================
                 ContactForm(
-                  isLoading: provider.isSending,
+                  isLoading: provider.isCreating,
                   onSubmit: (data) async {
                     final supportProvider = provider;
                     final success = await supportProvider.createTicket(
