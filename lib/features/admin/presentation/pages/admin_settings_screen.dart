@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -172,6 +173,15 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
     );
   }
 
+  bool _isValidJsonContainer(String value) {
+    try {
+      final decoded = jsonDecode(value);
+      return decoded is Map || decoded is List;
+    } on FormatException {
+      return false;
+    }
+  }
+
   Future<void> _showHistory(
     AdminSetting setting,
     AdminSettingProvider provider,
@@ -262,9 +272,14 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                   keyboardType: setting.isNumber
                       ? const TextInputType.numberWithOptions(decimal: true)
                       : TextInputType.text,
+                  maxLines: setting.type == AdminSettingType.json ||
+                          setting.type == AdminSettingType.array
+                      ? 8
+                      : 1,
                   decoration: InputDecoration(
                     labelText: setting.type.displayName,
                     helperText: setting.description,
+                    alignLabelWithHint: true,
                   ),
                   validator: (value) {
                     if (setting.type == AdminSettingType.integer &&
@@ -274,6 +289,11 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                     if (setting.type == AdminSettingType.float &&
                         double.tryParse(value ?? '') == null) {
                       return 'Saisissez un nombre valide.';
+                    }
+                    if ((setting.type == AdminSettingType.json ||
+                            setting.type == AdminSettingType.array) &&
+                        !_isValidJsonContainer(value ?? '')) {
+                      return 'Saisissez un JSON valide (objet ou tableau).';
                     }
                     if (setting.key == 'contact_email' &&
                         !RegExp(
