@@ -129,7 +129,7 @@ void main() {
 
     expect(find.text('Explorer les logements'), findsOneWidget);
     expect(find.text('Aucun logement trouvé'), findsOneWidget);
-    expect(api.lastQueryText, isEmpty);
+    expect(api.lastQueryText, isNull);
   });
 
   testWidgets('empty catalog is distinct from an API error', (tester) async {
