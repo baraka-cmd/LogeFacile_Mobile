@@ -101,6 +101,7 @@ class VisitProvider extends ChangeNotifier {
 
   Future<void> loadMoreVisits() async {
     if (_isLoadingMore || _isLoadingList || !_hasMore) return;
+    final requestVersion = _listRequestVersion;
     _isLoadingMore = true;
     _errorMessage = null;
     notifyListeners();
@@ -113,10 +114,13 @@ class VisitProvider extends ChangeNotifier {
         search: _search,
         period: _period,
       );
+      if (requestVersion != _listRequestVersion) return;
       _applyPage(result, append: true);
     } catch (error) {
       // Keep already displayed rows when a later page fails.
-      _errorMessage = error.toString().replaceFirst('Exception: ', '');
+      if (requestVersion == _listRequestVersion) {
+        _errorMessage = error.toString().replaceFirst('Exception: ', '');
+      }
     } finally {
       _isLoadingMore = false;
       notifyListeners();
