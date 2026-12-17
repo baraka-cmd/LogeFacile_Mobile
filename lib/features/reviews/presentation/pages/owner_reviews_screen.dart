@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../../shared/widgets/navigation/logefacile_drawer.dart';
+import '../../../../shared/widgets/navigation/logefacile_app_bar.dart';
 import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
 import '../../domain/entities/listing_review.dart';
 import '../providers/owner_reviews_provider.dart';
@@ -54,20 +55,18 @@ class _OwnerReviewsScreenState extends State<OwnerReviewsScreen> {
         ? const LogeFacileBottomNavigation()
         : null,
     backgroundColor: AppColors.background,
-    appBar: AppBar(
-      title: Text(
-        widget.listingId == null ? 'Avis de mes logements' : 'Avis du logement',
-      ),
-      backgroundColor: AppColors.background,
-      foregroundColor: AppColors.textPrimary,
-      elevation: 0,
-      leading: widget.listingId == null
-          ? null
-          : IconButton(
+    appBar: widget.listingId == null
+        ? const LogeFacileAppBar(title: 'Avis de mes logements')
+        : AppBar(
+            title: const Text('Avis du logement'),
+            backgroundColor: AppColors.background,
+            foregroundColor: AppColors.textPrimary,
+            elevation: 0,
+            leading: IconButton(
               icon: const Icon(Icons.arrow_back),
               onPressed: () => Navigator.of(context).pop(),
             ),
-    ),
+          ),
     body: Consumer<OwnerReviewsProvider>(
       builder: (context, provider, _) {
         if (provider.loading &&
