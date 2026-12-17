@@ -163,6 +163,7 @@ class VisitProvider extends ChangeNotifier {
         message: message,
       );
       _replaceVisit(visit, addIfMissing: true);
+      await _refreshSummary();
       return visit;
     } catch (error) {
       _errorMessage = _cleanError(error);
@@ -195,6 +196,7 @@ class VisitProvider extends ChangeNotifier {
       _performAction(id, (repository) => repository.completeVisit(id, noShow: noShow));
 
   void clearCurrentVisit() {
+    _detailRequestToken++;
     _currentVisit = null;
     _errorMessage = null;
     notifyListeners();
@@ -212,6 +214,7 @@ class VisitProvider extends ChangeNotifier {
       final visit = await action(_repository);
       _currentVisit = visit;
       _replaceVisit(visit);
+      await _refreshSummary();
       return true;
     } catch (error) {
       _errorMessage = _cleanError(error);
@@ -219,6 +222,25 @@ class VisitProvider extends ChangeNotifier {
     } finally {
       _updatingVisitId = null;
       notifyListeners();
+    }
+  }
+
+  Future<void> _refreshSummary() async {
+    if (_ownerMode == null) return;
+    try {
+      final page = await _repository.getVisits(
+        ownerMode: _ownerMode!,
+        listingId: _listingId,
+        page: 1,
+        perPage: 1,
+        search: _search,
+        category: _category,
+      );
+      _summary = page.summary;
+      _total = page.total;
+    } catch (_) {
+      // The primary action already succeeded; a summary refresh must not
+      // turn that success into a visible action failure.
     }
   }
 
