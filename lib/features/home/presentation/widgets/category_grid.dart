@@ -62,7 +62,7 @@ class CategoryGrid extends StatelessWidget {
     }
 
     return Container(
-      height: 95,
+      height: 108,
       margin: const EdgeInsets.symmetric(vertical: 5),
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
@@ -89,7 +89,7 @@ class CategoryGrid extends StatelessWidget {
     return GestureDetector(
       onTap: () => onCategoryTap?.call(category),
       child: Container(
-        width: 68,
+        width: 76,
         margin: const EdgeInsets.only(right: 10),
         child: Column(
           children: [
@@ -134,6 +134,16 @@ class CategoryGrid extends StatelessWidget {
                 fontSize: 10,
                 fontWeight: FontWeight.w500,
                 color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              '${category.productsCount}',
+              maxLines: 1,
+              style: const TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 9,
+                color: AppColors.textLight,
               ),
             ),
           ],

@@ -6,8 +6,9 @@
 // Design ShopPro.
 // ============================================
 
-import 'package:flutter/material.dart';
 import 'dart:async';
+
+import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/voice_service.dart';
 
@@ -31,7 +32,7 @@ class CustomSearchBar extends StatefulWidget {
     this.onBack,
     this.autoFocus = true,
     this.debounceDuration = const Duration(milliseconds: 350),
-    this.hintText = 'Rechercher un logement, un quartier…',
+    this.hintText = 'Rechercher un produit...',
     this.enableVoice = true, // 👈 NOUVEAU
   });
 
@@ -50,6 +51,7 @@ class _CustomSearchBarState extends State<CustomSearchBar>
   // ─────────────────────────────────────────────
   final VoiceService _voice = VoiceService();
   bool _isListening = false;
+  bool _voiceAvailable = true;
   late AnimationController _pulseController;
   late Animation<double> _pulseAnimation;
 
@@ -69,6 +71,15 @@ class _CustomSearchBarState extends State<CustomSearchBar>
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
     );
 
+    // Préparer le service vocal
+    _initVoice();
+  }
+
+  Future<void> _initVoice() async {
+    final ok = await _voice.initialize();
+    if (mounted) {
+      setState(() => _voiceAvailable = ok);
+    }
   }
 
   @override
@@ -115,14 +126,13 @@ class _CustomSearchBarState extends State<CustomSearchBar>
       return;
     }
 
-    // L'initialisation et la demande d'autorisation ne commencent
-    // qu'après une action explicite sur le microphone.
-    final available = await _voice.initialize();
-    if (!available) {
-      if (mounted) {
-        _showSnack('Reconnaissance vocale non disponible ou autorisation refusée');
+    // Vérifier la disponibilité
+    if (!_voiceAvailable) {
+      final ok = await _voice.initialize();
+      if (!ok) {
+        _showSnack('Reconnaissance vocale non disponible');
+        return;
       }
-      return;
     }
 
     // Brancher les callbacks
@@ -137,11 +147,16 @@ class _CustomSearchBarState extends State<CustomSearchBar>
 
     _voice.onDone = () {
       if (mounted) {
+        _debounce?.cancel();
         _pulseController
           ..stop()
           ..value = 0;
         setState(() => _isListening = false);
-        // Le texte reste modifiable : l'utilisateur valide la recherche lui-même.
+        // Lancer la recherche avec le texte final
+        final finalText = widget.controller.text.trim();
+        if (finalText.isNotEmpty) {
+          widget.onSubmitted?.call(finalText);
+        }
       }
     };
 
@@ -156,7 +171,7 @@ class _CustomSearchBarState extends State<CustomSearchBar>
     };
 
     final started = await _voice.startListening(
-      localeId: await _voice.preferredLocaleId(),
+      localeId: 'fr_FR',
       listenFor: const Duration(seconds: 15),
       pauseFor: const Duration(seconds: 3),
     );
@@ -265,7 +280,10 @@ class _CustomSearchBarState extends State<CustomSearchBar>
                 controller: widget.controller,
                 autofocus: widget.autoFocus,
                 textInputAction: TextInputAction.search,
-                onSubmitted: widget.onSubmitted,
+                onSubmitted: (value) {
+                  _debounce?.cancel();
+                  widget.onSubmitted?.call(value);
+                },
                 style: const TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 14,
@@ -294,7 +312,7 @@ class _CustomSearchBarState extends State<CustomSearchBar>
           // ============================================
           // BOUTON MICRO (NOUVEAU)
           // ============================================
-          if (widget.enableVoice) ...[
+          if (widget.enableVoice && _voiceAvailable) ...[
             const SizedBox(width: 4),
             GestureDetector(
               onTap: _toggleVoice,
@@ -337,6 +355,7 @@ class _CustomSearchBarState extends State<CustomSearchBar>
                 ? GestureDetector(
                     onTap: () {
                       widget.controller.clear();
+                      _debounce?.cancel();
                       widget.onClear?.call();
                     },
                     child: Container(

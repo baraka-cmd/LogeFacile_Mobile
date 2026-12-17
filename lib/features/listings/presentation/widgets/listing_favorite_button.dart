@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../routes/app_routes.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../providers/listing_favorite_provider.dart';
 
 class ListingFavoriteButton extends StatelessWidget {
@@ -13,14 +15,21 @@ class ListingFavoriteButton extends StatelessWidget {
     return Consumer<ListingFavoriteProvider>(
       builder: (context, provider, _) {
         final isFavorite = provider.isFavorite(listingId);
+        final isAuthenticated = context.watch<AuthProvider>().isAuthenticated;
         return IconButton(
-          tooltip: isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris',
+          tooltip: isAuthenticated
+              ? (isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris')
+              : 'Se connecter pour ajouter aux favoris',
           visualDensity: VisualDensity.compact,
           padding: EdgeInsets.zero,
           constraints: const BoxConstraints.tightFor(width: 36, height: 36),
           onPressed: provider.updating
               ? null
               : () async {
+                  if (!isAuthenticated) {
+                    Navigator.of(context).pushNamed(AppRoutes.login);
+                    return;
+                  }
                   final success = isFavorite
                       ? await provider.removeFavorite(listingId)
                       : await provider.addFavorite(listingId);

@@ -11,6 +11,8 @@ import '../../../../core/constants/app_colors.dart';
 class ProfileHeader extends StatelessWidget {
   final String name;
   final String email;
+  final String? phone;
+  final bool emailVerified;
   final String? avatarUrl;
   final String? role;
   final Color roleColor;
@@ -21,6 +23,8 @@ class ProfileHeader extends StatelessWidget {
     super.key,
     required this.name,
     required this.email,
+    this.phone,
+    this.emailVerified = false,
     this.avatarUrl,
     this.role,
     this.roleColor = AppColors.primary,
@@ -118,6 +122,52 @@ class ProfileHeader extends StatelessWidget {
               fontWeight: FontWeight.w400,
               color: Colors.white.withValues(alpha: 0.8),
             ),
+          ),
+
+          if (phone != null && phone!.trim().isNotEmpty) ...[
+            const SizedBox(height: 5),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.phone_outlined,
+                  size: 13,
+                  color: Colors.white70,
+                ),
+                const SizedBox(width: 5),
+                Text(
+                  phone!.trim(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 12,
+                    color: Colors.white.withValues(alpha: 0.85),
+                  ),
+                ),
+              ],
+            ),
+          ],
+
+          const SizedBox(height: 5),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                emailVerified ? Icons.verified_outlined : Icons.info_outline,
+                size: 13,
+                color: emailVerified ? Colors.white : Colors.amber.shade100,
+              ),
+              const SizedBox(width: 5),
+              Text(
+                emailVerified ? 'E-mail vérifié' : 'E-mail non vérifié',
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 11,
+                  color: emailVerified ? Colors.white : Colors.amber.shade100,
+                ),
+              ),
+            ],
           ),
 
           // ============================================
@@ -268,6 +318,7 @@ class ProfileHeader extends StatelessWidget {
         return Icons.storefront_outlined;
       case 'owner':
       case 'proprietaire':
+      case 'propriétaire':
         return Icons.home_work_outlined;
       case 'tenant':
       case 'locataire':

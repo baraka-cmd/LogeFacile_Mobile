@@ -20,6 +20,8 @@ class BannerProvider extends ChangeNotifier {
   List<BannerModel> _homeBottomBanners = [];
   List<BannerModel> _adminBanners = [];
   String? _errorMessage;
+  String _loadedAudience = 'all';
+  int _requestRevision = 0;
 
   // Getters
   BannerStatus get status => _status;
@@ -34,17 +36,35 @@ class BannerProvider extends ChangeNotifier {
   bool get isEmpty => _banners.isEmpty;
 
   /// Charger toutes les bannières
-  Future<void> loadBanners() async {
+  Future<void> loadBanners({
+    String audience = 'all',
+    String? position = 'home',
+  }) async {
+    final revision = ++_requestRevision;
+    if (audience != _loadedAudience) {
+      _loadedAudience = audience;
+      _banners = [];
+      _homeTopBanners = [];
+      _homeMiddleBanners = [];
+      _homeBottomBanners = [];
+    }
     _setStatus(BannerStatus.loading);
     _clearError();
 
     try {
       try {
-        _banners = await _bannerApi.getBanners();
+        final result = await _bannerApi.getBanners(position: position, audience: audience);
+        if (revision != _requestRevision) return;
+        _banners = result;
       } catch (_) {
         await Future<void>.delayed(const Duration(milliseconds: 500));
-        _banners = await _bannerApi.getBanners();
+        if (revision != _requestRevision) return;
+        final result = await _bannerApi.getBanners(position: position, audience: audience);
+        if (revision != _requestRevision) return;
+        _banners = result;
       }
+
+      if (revision != _requestRevision) return;
 
       // Filtrer par position
       _homeTopBanners = _banners
@@ -59,40 +79,62 @@ class BannerProvider extends ChangeNotifier {
 
       _setStatus(BannerStatus.loaded);
     } catch (e) {
-      _setError(e.toString());
-      _setStatus(BannerStatus.error);
+      if (revision == _requestRevision) {
+        _setError(e.toString());
+        _setStatus(BannerStatus.error);
+      }
     }
 
-    notifyListeners();
+    if (revision == _requestRevision) notifyListeners();
   }
 
   /// Charger les bannières du haut
-  Future<void> loadHomeTopBanners() async {
+  Future<void> loadHomeTopBanners({String audience = 'all'}) async {
+    final revision = ++_requestRevision;
+    if (audience != _loadedAudience) {
+      _loadedAudience = audience;
+      _banners = [];
+      _homeTopBanners = [];
+      _homeMiddleBanners = [];
+      _homeBottomBanners = [];
+    }
     _setStatus(BannerStatus.loading);
 
     try {
-      _homeTopBanners = await _bannerApi.getBannersByPosition('home_top');
+      final result = await _bannerApi.getBannersByPosition(
+        'home_top',
+        audience: audience,
+      );
+      if (revision != _requestRevision) return;
+      _homeTopBanners = result;
       _setStatus(BannerStatus.loaded);
     } catch (e) {
-      _setError(e.toString());
-      _setStatus(BannerStatus.error);
+      if (revision == _requestRevision) {
+        _setError(e.toString());
+        _setStatus(BannerStatus.error);
+      }
     }
 
-    notifyListeners();
+    if (revision == _requestRevision) notifyListeners();
   }
 
   Future<void> loadAdminBanners() async {
+    final revision = ++_requestRevision;
     _setStatus(BannerStatus.loading);
     _clearError();
     try {
-      _adminBanners = await _bannerApi.getAdminBanners();
+      final result = await _bannerApi.getAdminBanners();
+      if (revision != _requestRevision) return;
+      _adminBanners = result;
       _banners = _adminBanners;
       _setStatus(BannerStatus.loaded);
     } catch (e) {
-      _setError(e.toString());
-      _setStatus(BannerStatus.error);
+      if (revision == _requestRevision) {
+        _setError(e.toString());
+        _setStatus(BannerStatus.error);
+      }
     }
-    notifyListeners();
+    if (revision == _requestRevision) notifyListeners();
   }
 
   /// Rafraîchir les bannières

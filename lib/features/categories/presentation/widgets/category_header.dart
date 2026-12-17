@@ -191,7 +191,7 @@ class CategoryHeader extends StatelessWidget {
                             fontFamily: 'Poppins',
                             fontSize: 9,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color: AppColors.black,
                             letterSpacing: 1,
                           ),
                         ),
@@ -212,21 +212,12 @@ class CategoryHeader extends StatelessWidget {
 
   Widget _buildFallback(Category category) {
     return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            _getCategoryColor(category),
-            _getCategoryColor(category).withValues(alpha: 0.7),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      ),
+      decoration: const BoxDecoration(color: AppColors.accentSoft),
       child: Center(
         child: Icon(
           _getCategoryIcon(category),
           size: 60,
-          color: Colors.white.withValues(alpha: 0.9),
+          color: AppColors.black,
         ),
       ),
     );
@@ -254,17 +245,5 @@ class CategoryHeader extends StatelessWidget {
   // COULEUR SELON LA CATÉGORIE
   // ============================================
 
-  Color _getCategoryColor(Category category) {
-    final slug = category.slug.toLowerCase();
-
-    if (slug.contains('electro')) return AppColors.primary;
-    if (slug.contains('mode') || slug.contains('vetement')) return AppColors.warning;
-    if (slug.contains('maison') || slug.contains('jardin')) return AppColors.success;
-    if (slug.contains('beaute') || slug.contains('sante')) return const Color(0xFFE91E63);
-    if (slug.contains('sport')) return AppColors.info;
-    if (slug.contains('aliment')) return const Color(0xFFFF9800);
-    if (slug.contains('jouet') || slug.contains('enfant')) return const Color(0xFF9C27B0);
-    if (slug.contains('auto')) return const Color(0xFF607D8B);
-    return AppColors.textSecondary;
-  }
+  Color _getCategoryColor(Category category) => AppColors.accent;
 }

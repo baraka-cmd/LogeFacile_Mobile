@@ -3,6 +3,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
+import '../core/constants/app_colors.dart';
 import '../features/auth/domain/entities/user_role.dart';
 import '../features/auth/presentation/providers/auth_provider.dart';
 import 'app_routes.dart';
@@ -107,6 +109,14 @@ class RoleRouteGuard {
 
     final user = authProvider.user;
     if (user?.isAdmin == true) return true;
+
+    // Les rôles owner et seller ont le même niveau hiérarchique, mais
+    // leurs espaces métier ne sont pas interchangeables.
+    if (requiredRole == UserRole.owner) return user?.isOwner == true;
+    if (requiredRole == UserRole.seller) {
+      return user?.isSeller == true && user?.isOwner != true;
+    }
+
     if (user?.isAdminStaff == true) {
       if (requiredRole == UserRole.admin) return true;
       final otherRoles = user!.roles
@@ -356,9 +366,7 @@ class RoleRouteGuard {
   /// Vérifier si l'utilisateur est vendeur
   static bool isSeller(BuildContext context) {
     final role = getCurrentRole(context);
-    return role == UserRole.seller ||
-        role == UserRole.owner ||
-        role == UserRole.admin;
+    return role == UserRole.seller || role == UserRole.admin;
   }
 
   /// Vérifier si l'utilisateur est client
@@ -414,7 +422,7 @@ class RoleRouteGuard {
           'Accès refusé. Vous n\'avez pas les droits nécessaires.',
           style: TextStyle(fontFamily: 'Poppins', fontSize: 13),
         ),
-        backgroundColor: Colors.red,
+        backgroundColor: AppColors.danger,
         behavior: SnackBarBehavior.floating,
         margin: EdgeInsets.all(20),
         duration: Duration(seconds: 3),

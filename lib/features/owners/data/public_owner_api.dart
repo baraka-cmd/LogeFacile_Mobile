@@ -1,6 +1,8 @@
-import 'package:dio/dio.dart';
+import 'dart:convert';
 
-import '../../../core/network/api_client.dart';
+import 'package:http/http.dart' as http;
+
+import '../../../core/constants/api_constants.dart';
 import '../../../core/services/api_media_url_resolver.dart';
 import '../../listings/domain/entities/listing.dart';
 import '../domain/entities/public_owner.dart';
@@ -32,21 +34,24 @@ class PublicOwnerDetails {
 }
 
 class PublicOwnerApi {
-  PublicOwnerApi({Dio? dio}) : _dio = dio ?? ApiClient().dio;
+  PublicOwnerApi({http.Client? client}) : _client = client ?? http.Client();
 
-  final Dio _dio;
+  final http.Client _client;
 
   Future<PublicOwnerPage> list({int page = 1, String? query}) async {
-    final response = await _dio.get(
-      '/proprietaires',
+    final uri = Uri.parse(
+      '${ApiConstants.baseUrl}/proprietaires',
+    ).replace(
       queryParameters: {
-        'page': page,
-        'per_page': 15,
+        'page': '$page',
+        'per_page': '15',
         if (query != null && query.trim().isNotEmpty) 'q': query.trim(),
       },
     );
-    final data = _map(response.data)['data'];
-    final pagination = _map(response.data)['pagination'];
+    final response = await _client.get(uri, headers: _headers());
+    final body = _decode(response);
+    final data = body['data'];
+    final pagination = _map(body['pagination']);
     if (data is! List) {
       throw const FormatException('Liste des propriétaires invalide.');
     }
@@ -54,17 +59,19 @@ class PublicOwnerApi {
       owners: data
           .map((item) => _ownerFromJson(_map(item)))
           .toList(growable: false),
-      currentPage: (_map(pagination)['current_page'] as num? ?? page).toInt(),
-      hasMore: _map(pagination)['has_more'] as bool? ?? false,
+      currentPage: (pagination['current_page'] as num? ?? page).toInt(),
+      hasMore: pagination['has_more'] as bool? ?? false,
     );
   }
 
   Future<PublicOwnerDetails> getById(int ownerId, {int page = 1}) async {
-    final response = await _dio.get(
-      '/proprietaires/$ownerId',
-      queryParameters: {'page': page, 'per_page': 15},
+    final uri = Uri.parse(
+      '${ApiConstants.baseUrl}/proprietaires/$ownerId',
+    ).replace(
+      queryParameters: {'page': '$page', 'per_page': '15'},
     );
-    final body = _map(response.data);
+    final response = await _client.get(uri, headers: _headers());
+    final body = _decode(response);
     final data = _map(body['data']);
     final listings = data['annonces'];
     final pagination = _map(body['pagination']);
@@ -79,6 +86,23 @@ class PublicOwnerApi {
       currentPage: (pagination['current_page'] as num? ?? page).toInt(),
       hasMore: pagination['has_more'] as bool? ?? false,
     );
+  }
+
+  Map<String, String> _headers() => const {'Accept': 'application/json'};
+
+  Map<String, dynamic> _decode(http.Response response) {
+    final decoded = jsonDecode(response.body);
+    if (decoded is! Map) {
+      throw const FormatException('Réponse des propriétaires invalide.');
+    }
+    final body = Map<String, dynamic>.from(decoded);
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw Exception(
+        body['message']?.toString() ??
+            'Impossible de récupérer les propriétaires.',
+      );
+    }
+    return body;
   }
 
   Map<String, dynamic> _map(dynamic value) {

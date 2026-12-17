@@ -17,8 +17,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
-import '../../../listings/presentation/providers/listing_favorite_provider.dart';
 import '../../../cart/presentation/providers/cart_provider.dart';
+import '../../../listings/presentation/providers/listing_favorite_provider.dart';
 import '../../../notifications/presentation/providers/notification_provider.dart';
 
 // ============================================
@@ -32,6 +32,7 @@ class HomeAppBar extends StatelessWidget {
 
   final String userName;
   final bool isTenant;
+  final bool isAuthenticated;
   final VoidCallback? onSearchTap;
   final VoidCallback? onNotificationsTap;
 
@@ -43,6 +44,7 @@ class HomeAppBar extends StatelessWidget {
     super.key,
     this.userName = 'Client',
     this.isTenant = false,
+    this.isAuthenticated = false,
     this.onSearchTap,
     this.onNotificationsTap,
   });
@@ -56,7 +58,7 @@ class HomeAppBar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
+        color: AppColors.background,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -79,12 +81,12 @@ class HomeAppBar extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Bonjour 👋',
-                      style: TextStyle(
+                      isAuthenticated ? 'Bonjour 👋' : 'Bienvenue sur LogeFacile',
+                      style: const TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 13,
                         fontWeight: FontWeight.w400,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -92,11 +94,11 @@ class HomeAppBar extends StatelessWidget {
                       userName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.onSurface,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ],
@@ -106,15 +108,39 @@ class HomeAppBar extends StatelessWidget {
               // ============================================
               // NOTIFICATIONS
               // ============================================
-              if (isTenant)
-                _buildTenantFavoritesButton(context)
-              else ...[
+              if (isTenant) ...[
+                _buildTenantFavoritesButton(context),
+                const SizedBox(width: 4),
+                _buildNotificationButton(context),
+              ] else ...[
                 _buildNotificationButton(context),
                 const SizedBox(width: 6),
                 _buildCartButton(context),
               ],
             ],
           ),
+
+          if (isTenant) ...[
+            const SizedBox(height: 12),
+            const Text(
+              'Trouvez votre prochain logement',
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 17,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 3),
+            const Text(
+              'Des logements disponibles partout en RDC.',
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 11,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
 
           const SizedBox(height: 12),
 
@@ -132,19 +158,22 @@ class HomeAppBar extends StatelessWidget {
   // ============================================
 
   Widget _buildNotificationButton(BuildContext context) {
-    final notificationProvider = context.watch<NotificationProvider>();
-    final unreadCount = notificationProvider.unreadCount;
+    final unreadCount = isAuthenticated
+        ? context.watch<NotificationProvider>().unreadCount
+        : 0;
 
     return Stack(
       children: [
         IconButton(
-          onPressed:
-              onNotificationsTap ??
-              () => Navigator.of(context).pushNamed(AppRoutes.notifications),
-          icon: Icon(
+          onPressed: onNotificationsTap ?? () {
+            Navigator.of(context).pushNamed(
+              isAuthenticated ? AppRoutes.notifications : AppRoutes.login,
+            );
+          },
+          icon: const Icon(
             Icons.notifications_outlined,
             size: 22,
-            color: Theme.of(context).colorScheme.onSurface,
+            color: AppColors.textPrimary,
           ),
           tooltip: 'Notifications',
           visualDensity: VisualDensity.compact,
@@ -158,13 +187,13 @@ class HomeAppBar extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppColors.promo,
                 shape: BoxShape.circle,
-                border: Border.all(color: Theme.of(context).colorScheme.surface, width: 1.5),
+                border: Border.all(color: AppColors.background, width: 1.5),
               ),
               constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
               child: Text(
                 unreadCount > 99 ? '99+' : '$unreadCount',
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 8,
                   fontWeight: FontWeight.bold,
@@ -178,7 +207,7 @@ class HomeAppBar extends StatelessWidget {
   }
 
   // ============================================
-  // BOUTON PANIER
+  // BOUTON PANIER (ESPACE PROPRIÉTAIRE / COMMERCE HISTORIQUE)
   // ============================================
 
   Widget _buildCartButton(BuildContext context) {
@@ -189,10 +218,10 @@ class HomeAppBar extends StatelessWidget {
       children: [
         IconButton(
           onPressed: () => Navigator.of(context).pushNamed(AppRoutes.cart),
-          icon: Icon(
+          icon: const Icon(
             Icons.shopping_bag_outlined,
             size: 22,
-            color: Theme.of(context).colorScheme.onSurface,
+            color: AppColors.textPrimary,
           ),
           tooltip: 'Panier',
           visualDensity: VisualDensity.compact,
@@ -204,19 +233,19 @@ class HomeAppBar extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(3),
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primaryContainer,
+                color: AppColors.primary,
                 shape: BoxShape.circle,
-                border: Border.all(color: Theme.of(context).colorScheme.surface, width: 1.5),
+                border: Border.all(color: AppColors.background, width: 1.5),
               ),
               constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
               child: Text(
                 cartCount > 99 ? '99+' : '$cartCount',
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 8,
                   fontWeight: FontWeight.bold,
-                  color: Theme.of(context).colorScheme.onPrimaryContainer,
+                  color: Colors.white,
                 ),
               ),
             ),
@@ -226,18 +255,20 @@ class HomeAppBar extends StatelessWidget {
   }
 
   Widget _buildTenantFavoritesButton(BuildContext context) {
-    final favorites = context.watch<ListingFavoriteProvider>();
-    final count = favorites.favorites.length;
+    final count = isAuthenticated
+        ? context.watch<ListingFavoriteProvider>().favorites.length
+        : 0;
 
     return Stack(
       children: [
         IconButton(
-          onPressed: () =>
-              Navigator.of(context).pushNamed(AppRoutes.listingFavorites),
-          icon: Icon(
+          onPressed: () => Navigator.of(context).pushNamed(
+            isAuthenticated ? AppRoutes.listingFavorites : AppRoutes.login,
+          ),
+          icon: const Icon(
             Icons.favorite_border,
             size: 22,
-            color: Theme.of(context).colorScheme.onSurface,
+            color: AppColors.textPrimary,
           ),
           tooltip: 'Mes favoris',
           visualDensity: VisualDensity.compact,
@@ -256,7 +287,7 @@ class HomeAppBar extends StatelessWidget {
               child: Text(
                 count > 99 ? '99+' : '$count',
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 8,
                   fontWeight: FontWeight.bold,
@@ -284,24 +315,24 @@ class HomeAppBar extends StatelessWidget {
         height: 45,
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surfaceContainerHigh,
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Theme.of(context).colorScheme.outlineVariant, width: 1),
+          border: Border.all(color: AppColors.borderColor, width: 1),
         ),
         child: Row(
           children: [
-            Icon(Icons.search, size: 20, color: Theme.of(context).colorScheme.onSurfaceVariant),
+            const Icon(Icons.search, size: 20, color: AppColors.textSecondary),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 isTenant
-                    ? 'Rechercher un logement...'
+                    ? 'Toute la RDC · Ville, quartier ou logement...'
                     : 'Rechercher un produit...',
                 style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 13,
                   fontWeight: FontWeight.w400,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  color: AppColors.textLight.withValues(alpha: 0.7),
                 ),
               ),
             ),
@@ -309,10 +340,10 @@ class HomeAppBar extends StatelessWidget {
               width: 28,
               height: 28,
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primaryContainer,
+                color: AppColors.primarySoft,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Icon(Icons.tune, size: 14, color: Theme.of(context).colorScheme.onPrimaryContainer),
+              child: const Icon(Icons.tune, size: 14, color: AppColors.primary),
             ),
           ],
         ),

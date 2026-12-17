@@ -8,8 +8,21 @@ class VisitRepositoryImpl implements VisitRepository {
   final VisitApi _api;
 
   @override
-  Future<List<Visit>> getVisits({required bool ownerMode, int? listingId}) =>
-      _api.getVisits(ownerMode: ownerMode, listingId: listingId);
+  Future<VisitPage> getVisits({
+    required bool ownerMode,
+    int? listingId,
+    int page = 1,
+    int perPage = 20,
+    String? search,
+    String? category,
+  }) => _api.getVisits(
+    ownerMode: ownerMode,
+    listingId: listingId,
+    page: page,
+    perPage: perPage,
+    search: search,
+    category: category,
+  );
 
   @override
   Future<Visit> getVisit({required int id, required bool ownerMode}) =>
@@ -20,22 +33,21 @@ class VisitRepositoryImpl implements VisitRepository {
     required int listingId,
     required DateTime requestedFor,
     String? message,
-  }) => _api.requestVisit(
-    listingId: listingId,
-    requestedFor: requestedFor,
-    message: message,
-  );
+  }) => _api.requestVisit(listingId: listingId, requestedFor: requestedFor, message: message);
 
   @override
   Future<Visit> acceptVisit(int id) => _api.acceptVisit(id);
 
   @override
-  Future<Visit> rejectVisit(int id, {String? reason}) =>
-      _api.rejectVisit(id, reason: reason);
+  Future<Visit> rejectVisit(int id, {String? reason}) => _api.rejectVisit(id, reason: reason);
 
   @override
   Future<Visit> confirmVisit({required int id, required bool ownerMode}) =>
       _api.confirmVisit(id: id, ownerMode: ownerMode);
+
+  @override
+  Future<Visit> declineProposal({required int id, required bool ownerMode, String? reason}) =>
+      _api.declineProposal(id: id, ownerMode: ownerMode, reason: reason);
 
   @override
   Future<Visit> proposeTime({
@@ -43,12 +55,7 @@ class VisitRepositoryImpl implements VisitRepository {
     required bool ownerMode,
     required DateTime proposedFor,
     String? reason,
-  }) => _api.proposeTime(
-    id: id,
-    ownerMode: ownerMode,
-    proposedFor: proposedFor,
-    reason: reason,
-  );
+  }) => _api.proposeTime(id: id, ownerMode: ownerMode, proposedFor: proposedFor, reason: reason);
 
   @override
   Future<Visit> cancelVisit({

@@ -12,6 +12,7 @@ class ListingFavoriteProvider extends ChangeNotifier {
   bool _loading = false;
   bool _updating = false;
   String? _error;
+  int _requestRevision = 0;
 
   List<Listing> get favorites => List.unmodifiable(_favorites);
   bool get loading => _loading;
@@ -20,6 +21,7 @@ class ListingFavoriteProvider extends ChangeNotifier {
   bool isFavorite(int listingId) => _listingIds.contains(listingId);
 
   void clear() {
+    _requestRevision++;
     _listingIds.clear();
     _favorites = [];
     _loading = false;
@@ -29,31 +31,38 @@ class ListingFavoriteProvider extends ChangeNotifier {
   }
 
   Future<bool> loadFavorites() async {
+    final revision = ++_requestRevision;
     _loading = true;
     _error = null;
     notifyListeners();
     try {
-      _favorites = await _api.favorites();
+      final result = await _api.favorites();
+      if (revision != _requestRevision) return false;
+      _favorites = result;
       _listingIds
         ..clear()
         ..addAll(_favorites.map((listing) => listing.id));
       return true;
     } catch (error) {
-      _error = error.toString();
+      if (revision == _requestRevision) _error = error.toString();
       return false;
     } finally {
-      _loading = false;
-      notifyListeners();
+      if (revision == _requestRevision) {
+        _loading = false;
+        notifyListeners();
+      }
     }
   }
 
   Future<bool> addFavorite(int listingId) async {
     if (_listingIds.contains(listingId)) return true;
+    final revision = _requestRevision;
     _updating = true;
     _error = null;
     notifyListeners();
     try {
       await _api.addFavorite(listingId);
+      if (revision != _requestRevision) return false;
       final loaded = await loadFavorites();
       if (!loaded) {
         _error ??= 'Impossible de synchroniser les favoris.';
@@ -61,8 +70,10 @@ class ListingFavoriteProvider extends ChangeNotifier {
       }
       return _listingIds.contains(listingId);
     } catch (error) {
-      _error = error.toString();
-      notifyListeners();
+      if (revision == _requestRevision) {
+        _error = error.toString();
+        notifyListeners();
+      }
       return false;
     } finally {
       _updating = false;
@@ -72,18 +83,22 @@ class ListingFavoriteProvider extends ChangeNotifier {
 
   Future<bool> removeFavorite(int listingId) async {
     if (!_listingIds.contains(listingId)) return true;
+    final revision = _requestRevision;
     _updating = true;
     _error = null;
     notifyListeners();
     try {
       await _api.removeFavorite(listingId);
+      if (revision != _requestRevision) return false;
       _listingIds.remove(listingId);
       _favorites.removeWhere((listing) => listing.id == listingId);
       notifyListeners();
       return true;
     } catch (error) {
-      _error = error.toString();
-      notifyListeners();
+      if (revision == _requestRevision) {
+        _error = error.toString();
+        notifyListeners();
+      }
       return false;
     } finally {
       _updating = false;

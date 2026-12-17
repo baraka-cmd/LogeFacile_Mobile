@@ -1,24 +1,17 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_theme_extensions.dart';
+import '../../../../core/constants/app_colors.dart';
 import '../../domain/entities/visit.dart';
 
 class VisitStatusBadge extends StatelessWidget {
-  const VisitStatusBadge({super.key, required this.visit});
+  const VisitStatusBadge({super.key, required this.visit, required this.ownerMode});
 
   final Visit visit;
+  final bool ownerMode;
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.semanticColors;
-    final color = switch (visit.status) {
-      'pending' || 'awaiting_tenant_confirmation' => colors.warning,
-      'reschedule_pending' => colors.info,
-      'confirmed' => colors.success,
-      'rejected' || 'cancelled' => colors.danger,
-      'completed' => colors.success,
-      _ => Theme.of(context).colorScheme.onSurfaceVariant,
-    };
+    final color = _colorFor(visit.status);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
@@ -27,7 +20,7 @@ class VisitStatusBadge extends StatelessWidget {
         border: Border.all(color: color.withValues(alpha: 0.24)),
       ),
       child: Text(
-        visit.statusLabel,
+        visit.statusLabelFor(ownerMode: ownerMode),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
@@ -40,4 +33,12 @@ class VisitStatusBadge extends StatelessWidget {
     );
   }
 
+  Color _colorFor(String status) => switch (status) {
+    'pending' || 'awaiting_tenant_confirmation' => AppColors.warning,
+    'reschedule_pending' => AppColors.info,
+    'confirmed' => AppColors.success,
+    'rejected' || 'cancelled' => AppColors.error,
+    'completed' => AppColors.primary,
+    _ => AppColors.textSecondary,
+  };
 }

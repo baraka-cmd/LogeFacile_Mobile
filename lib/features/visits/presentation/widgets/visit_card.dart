@@ -21,16 +21,15 @@ class VisitCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final participantName = ownerMode ? visit.tenantName : visit.ownerName;
-    final visitTime =
-        visit.scheduledAt ?? visit.proposedFor ?? visit.requestedFor;
+    final visitTime = visit.displayDateTime;
 
     return Card(
       margin: EdgeInsets.zero,
-      color: Theme.of(context).colorScheme.surface,
+      color: Colors.white,
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+        side: BorderSide(color: AppColors.borderColor.withValues(alpha: 0.65)),
       ),
       child: InkWell(
         onTap: onTap,
@@ -46,12 +45,12 @@ class VisitCard extends StatelessWidget {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.primaryContainer,
+                      color: AppColors.primary.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Icon(
+                    child: const Icon(
                       Icons.event_available_outlined,
-                      color: Theme.of(context).colorScheme.onPrimaryContainer,
+                      color: AppColors.primary,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -63,36 +62,61 @@ class VisitCard extends StatelessWidget {
                           visit.reference,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: Theme.of(context).colorScheme.onSurface,
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         Text(
                           visit.requestedAt == null
                               ? ''
                               : 'Demandée ${formatVisitShortDate(visit.requestedAt)}',
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 10,
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            color: AppColors.textSecondary,
                           ),
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(width: 6),
-                  VisitStatusBadge(visit: visit),
+                  VisitStatusBadge(visit: visit, ownerMode: ownerMode),
                   const SizedBox(width: 2),
-                  Icon(
+                  const Icon(
                     Icons.chevron_right_rounded,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    color: AppColors.textTertiary,
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Icon(
+                    visit.nextActionBy == (ownerMode ? 'owner' : 'tenant')
+                        ? Icons.notifications_active_outlined
+                        : Icons.hourglass_empty_rounded,
+                    size: 13,
+                    color: visit.nextActionBy == (ownerMode ? 'owner' : 'tenant')
+                        ? AppColors.warning
+                        : AppColors.textSecondary,
+                  ),
+                  const SizedBox(width: 5),
+                  Expanded(
+                    child: Text(
+                      visit.nextActionBy == 'none'
+                          ? 'Aucune action en attente'
+                          : visit.nextActionBy == (ownerMode ? 'owner' : 'tenant')
+                              ? 'Action attendue de votre part'
+                              : 'En attente de l’autre participant',
+                      style: const TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppColors.textSecondary),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -106,11 +130,11 @@ class VisitCard extends StatelessWidget {
                           visit.listingTitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            color: Theme.of(context).colorScheme.onSurface,
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 3),
@@ -118,10 +142,10 @@ class VisitCard extends StatelessWidget {
                           '${visit.neighborhood} · ${visit.propertyTypeLabel}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 11,
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            color: AppColors.textSecondary,
                           ),
                         ),
                         if (participantName.isNotEmpty) ...[
@@ -133,7 +157,7 @@ class VisitCard extends StatelessWidget {
                                     ? Icons.person_outline
                                     : Icons.home_work_outlined,
                                 size: 14,
-                                color: AppColors.primaryDark,
+                                color: AppColors.primary,
                               ),
                               const SizedBox(width: 5),
                               Expanded(
@@ -141,11 +165,11 @@ class VisitCard extends StatelessWidget {
                                   participantName,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
+                                  style: const TextStyle(
                                     fontFamily: 'Poppins',
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
-                                    color: Theme.of(context).colorScheme.onSurface,
+                                    color: AppColors.textPrimary,
                                   ),
                                 ),
                               ),
@@ -165,36 +189,36 @@ class VisitCard extends StatelessWidget {
                   vertical: 9,
                 ),
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceContainerHigh,
+                  color: AppColors.surface,
                   borderRadius: BorderRadius.circular(11),
                 ),
                 child: Row(
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.calendar_month_outlined,
                       size: 16,
-                      color: AppColors.primaryDark,
+                      color: AppColors.primary,
                     ),
                     const SizedBox(width: 7),
                     Expanded(
                       child: Text(
                         formatVisitDateTime(visitTime),
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontFamily: 'Poppins',
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: Theme.of(context).colorScheme.onSurface,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ),
                     if (visit.monthlyRent != null)
                       Text(
                         formatVisitMoney(visit.monthlyRent, visit.currency),
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontFamily: 'Poppins',
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.primaryDark,
+                          color: AppColors.primary,
                         ),
                       ),
                   ],
@@ -221,18 +245,18 @@ class _ListingThumbnail extends StatelessWidget {
         width: 74,
         height: 74,
         child: photoUrl == null || photoUrl!.isEmpty
-            ? ColoredBox(
-                color: Theme.of(context).colorScheme.surfaceContainerHigh,
+            ? const ColoredBox(
+                color: AppColors.surface,
                 child: Icon(Icons.home_work_outlined, color: AppColors.primary),
               )
             : CachedNetworkImage(
                 imageUrl: photoUrl!,
                 fit: BoxFit.cover,
-                errorWidget: (context, url, error) => ColoredBox(
-                  color: Theme.of(context).colorScheme.surfaceContainerHigh,
+                errorWidget: (context, url, error) => const ColoredBox(
+                  color: AppColors.surface,
                   child: Icon(
                     Icons.home_work_outlined,
-                    color: AppColors.primaryDark,
+                    color: AppColors.primary,
                   ),
                 ),
               ),
