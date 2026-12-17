@@ -890,7 +890,7 @@ class _AdminUserCreateScreenState extends State<AdminUserCreateScreen> {
                             height: 16,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Colors.white,
+                              color: AppColors.black,
                             ),
                           )
                         : const Icon(Icons.check_circle_outline, size: 18),
@@ -904,7 +904,7 @@ class _AdminUserCreateScreenState extends State<AdminUserCreateScreen> {
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
+                      foregroundColor: AppColors.black,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
