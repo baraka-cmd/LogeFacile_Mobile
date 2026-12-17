@@ -10,8 +10,8 @@ import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
-import '../../../auth/domain/entities/user_role.dart';
-import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
+import '../../../../shared/widgets/navigation/logefacile_drawer.dart';import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../notifications/presentation/providers/notification_provider.dart';
 import '../../../listings/presentation/providers/listing_favorite_provider.dart';
 import '../../../visits/presentation/providers/visit_provider.dart';
@@ -52,11 +52,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.cream,
-      drawer: ownerMode ? const RoleBasedDrawer() : null,
+      drawer: ownerMode ? const LogeFacileDrawer() : null,
       bottomNavigationBar: ownerMode
-          ? RoleBasedNavigation(
-              roleItems: {UserRole.owner: RoleNavigationItems.ownerItems},
-            )
+          ? const LogeFacileBottomNavigation()
           : null,
 
       // ============================================
