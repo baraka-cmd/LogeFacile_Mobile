@@ -70,7 +70,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
         elevation: 0,
         leading: IconButton(
           onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_ios,
             color: AppColors.textPrimary,
             size: 20,
@@ -90,7 +90,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
             onPressed: () {
               Navigator.of(context).pushNamed(AppRoutes.contactUs);
             },
-            icon: const Icon(Icons.add, color: AppColors.primary, size: 24),
+            icon: Icon(Icons.add, color: AppColors.primary, size: 24),
             tooltip: 'Nouvelle demande',
           ),
         ],
@@ -308,7 +308,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
                 color: AppColors.primary.withValues(alpha: 0.08),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.support_agent_outlined,
                 size: 45,
                 color: AppColors.textLight,
