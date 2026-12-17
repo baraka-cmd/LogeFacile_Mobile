@@ -855,6 +855,9 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
     required VoidCallback? onTap,
   }) {
     final enabled = onTap != null;
+    final foregroundColor = color == AppColors.warning
+        ? AppColors.black
+        : AppColors.white;
 
     return Material(
       color: enabled ? color : AppColors.surfaceAlt,
@@ -870,7 +873,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
               Icon(
                 icon,
                 size: 17,
-                color: enabled ? Colors.white : AppColors.textLight,
+                color: enabled ? foregroundColor : AppColors.textLight,
               ),
               const SizedBox(width: 6),
               Flexible(
@@ -880,7 +883,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
                     fontFamily: 'Poppins',
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: enabled ? Colors.white : AppColors.textLight,
+                    color: enabled ? foregroundColor : AppColors.textLight,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
