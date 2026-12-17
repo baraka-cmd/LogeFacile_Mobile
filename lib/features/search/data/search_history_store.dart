@@ -1,38 +1,58 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Local search history partitioned by the authenticated account.
+///
+/// The scope must be the stable application user ID, never an email or token.
+/// Guest history is intentionally isolated from every authenticated account.
 class SearchHistoryStore {
   const SearchHistoryStore._();
 
-  static const String _historyKey = 'search_history';
+  static const int maxEntries = 10;
 
-  static Future<List<String>> load() async {
-    final preferences = await SharedPreferences.getInstance();
-    return preferences.getStringList(_historyKey) ?? [];
+  static String _key(String userScope) {
+    final scope = userScope.trim().isEmpty ? 'guest' : userScope.trim();
+    return 'search_history_$scope';
   }
 
-  static Future<void> add(String query) async {
-    final normalized = query.trim();
-    if (normalized.isEmpty) return;
+  static Future<List<String>> load({String userScope = 'guest'}) async {
     final preferences = await SharedPreferences.getInstance();
-    final history = preferences.getStringList(_historyKey) ?? [];
+    return List.unmodifiable(preferences.getStringList(_key(userScope)) ?? []);
+  }
+
+  static Future<void> add(
+    String query, {
+    String userScope = 'guest',
+  }) async {
+    final normalized = query.trim().replaceAll(RegExp(r'\\s+'), ' ');
+    if (normalized.isEmpty) return;
+
+    final preferences = await SharedPreferences.getInstance();
+    final key = _key(userScope);
+    final history = preferences.getStringList(key) ?? [];
     history.removeWhere(
-      (item) => item.toLowerCase() == normalized.toLowerCase(),
+      (item) => item.trim().toLowerCase() == normalized.toLowerCase(),
     );
     history.insert(0, normalized);
-    if (history.length > 10) history.removeRange(10, history.length);
-    await preferences.setStringList(_historyKey, history);
+    if (history.length > maxEntries) {
+      history.removeRange(maxEntries, history.length);
+    }
+    await preferences.setStringList(key, history);
   }
 
-  static Future<List<String>> remove(String query) async {
+  static Future<List<String>> remove(
+    String query, {
+    String userScope = 'guest',
+  }) async {
     final preferences = await SharedPreferences.getInstance();
-    final history = preferences.getStringList(_historyKey) ?? [];
+    final key = _key(userScope);
+    final history = preferences.getStringList(key) ?? [];
     history.removeWhere((item) => item == query);
-    await preferences.setStringList(_historyKey, history);
-    return history;
+    await preferences.setStringList(key, history);
+    return List.unmodifiable(history);
   }
 
-  static Future<void> clear() async {
+  static Future<void> clear({String userScope = 'guest'}) async {
     final preferences = await SharedPreferences.getInstance();
-    await preferences.remove(_historyKey);
+    await preferences.remove(_key(userScope));
   }
 }
