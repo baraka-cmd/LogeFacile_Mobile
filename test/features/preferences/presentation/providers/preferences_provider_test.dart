@@ -129,6 +129,13 @@ void main() {
     expect(provider.error, contains('non autorisée'));
   });
 
+  test('requires an authenticated account to change notification preferences', () async {
+    await expectLater(
+      provider.setNotificationPreference('platform_announcements', false),
+      throwsStateError,
+    );
+  });
+
   test('rejects unsupported preference keys and theme values', () {
     expect(() => provider.setThemeMode('sepia'), throwsArgumentError);
     expect(
