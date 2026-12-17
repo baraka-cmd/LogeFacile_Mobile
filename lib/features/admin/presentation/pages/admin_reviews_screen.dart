@@ -153,7 +153,7 @@ class _AdminReviewsScreenState extends State<AdminReviewsScreen> {
           _buildStatTile(
             label: 'Avec photos',
             value: '${provider.withPhotosCount}',
-            color: const Color(AppColors.textSecondary),
+            color: const AppColors.textSecondary,
           ),
           _buildStatTile(
             label: 'Moyenne',
@@ -533,7 +533,7 @@ class _AdminReviewsScreenState extends State<AdminReviewsScreen> {
                 if (withPhotos > 0)
                   _buildMiniBadge(
                     '$withPhotos photos',
-                    const Color(AppColors.textSecondary),
+                    const AppColors.textSecondary,
                     Icons.photo_camera_outlined,
                   ),
               ],
