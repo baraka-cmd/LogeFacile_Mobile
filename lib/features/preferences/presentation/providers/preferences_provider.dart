@@ -57,7 +57,7 @@ class PreferencesProvider extends ChangeNotifier {
     }
 
     if (authenticated && userId != null) {
-      _preferences = const UserPreferences();
+      _preferences = UserPreferences(themeMode: _deviceThemeMode);
       _loading = true;
       notifyListeners();
       if (_pendingUserId == userId && _pendingPayload != null) {
@@ -68,7 +68,7 @@ class PreferencesProvider extends ChangeNotifier {
       return;
     }
 
-    _preferences = const UserPreferences();
+    _preferences = UserPreferences(themeMode: _deviceThemeMode);
     _loading = true;
     notifyListeners();
     unawaited(_restoreDevicePreferences());
