@@ -57,6 +57,29 @@ void main() {
       expect(light.dangerContainer, isNot(dark.dangerContainer));
     });
 
+    testWidgets('system mode follows the operating system brightness', (tester) async {
+      tester.binding.platformDispatcher.platformBrightnessTestValue =
+          Brightness.dark;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: ThemeMode.system,
+          home: const Scaffold(body: Text('System theme')),
+        ),
+      );
+
+      final context = tester.element(find.text('System theme'));
+      expect(Theme.of(context).brightness, Brightness.dark);
+      expect(
+        Theme.of(context).scaffoldBackgroundColor,
+        const Color(0xFF121212),
+      );
+
+      tester.binding.platformDispatcher.clearPlatformBrightnessTestValue();
+    });
+
     testWidgets('dark theme styles common form and dialog surfaces', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
