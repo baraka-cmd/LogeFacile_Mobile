@@ -38,6 +38,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   final _bedrooms = TextEditingController();
   final _scrollController = ScrollController();
   String? _selectedPropertyType;
+  String? _selectedCurrency;
   late String _sort;
   bool _isGridView = true;
   bool _searchSubmitted = false;
@@ -82,6 +83,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
       queryText: _neighborhood.text.trim(),
       minRent: double.tryParse(_minRent.text.trim()),
       maxRent: double.tryParse(_maxRent.text.trim()),
+      currency: _selectedCurrency,
       bedrooms: int.tryParse(_bedrooms.text.trim()),
       propertyType: _selectedPropertyType,
       sort: _sort,
@@ -140,6 +142,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
     _bedrooms.clear();
     setState(() {
       _selectedPropertyType = null;
+      _selectedCurrency = null;
       _sort = widget.initialSort;
       _searchSubmitted = false;
     });
@@ -196,8 +199,8 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                     Expanded(
                       child: AppTextField(
                         controller: _minRent,
-                        label: 'Loyer min. (USD)',
-                        keyboardType: TextInputType.number,
+                        label: 'Loyer minimum',
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
                         prefixIcon: Icons.payments_outlined,
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) return null;
@@ -212,7 +215,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                     Expanded(
                       child: AppTextField(
                         controller: _maxRent,
-                        label: 'Loyer max. (USD)',
+                        label: 'Loyer maximum',
                         keyboardType: TextInputType.number,
                         prefixIcon: Icons.payments_outlined,
                         validator: (value) {
@@ -227,6 +230,34 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: AppSpacing.md),
+                DropdownButtonFormField<String>(
+                  key: const ValueKey('listing-currency-filter'),
+                  value: _selectedCurrency,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Devise du loyer',
+                    prefixIcon: Icon(Icons.currency_exchange_outlined),
+                    border: OutlineInputBorder(),
+                  ),
+                  items: const [
+                    DropdownMenuItem<String>(
+                      value: null,
+                      child: Text('Toutes les devises'),
+                    ),
+                    DropdownMenuItem<String>(value: 'USD', child: Text('USD')),
+                    DropdownMenuItem<String>(value: 'CDF', child: Text('CDF')),
+                  ],
+                  validator: (value) {
+                    final hasRentRange = _minRent.text.trim().isNotEmpty ||
+                        _maxRent.text.trim().isNotEmpty;
+                    final sortsByRent = _sort == 'rent_asc' || _sort == 'rent_desc';
+                    return (hasRentRange || sortsByRent) && value == null
+                        ? 'Choisissez USD ou CDF pour comparer les loyers'
+                        : null;
+                  },
+                  onChanged: (value) => setState(() => _selectedCurrency = value),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 AppTextField(
@@ -349,7 +380,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                       child: shop_search.CustomSearchBar(
                         controller: _neighborhood,
                         autoFocus: false,
-                        hintText: 'Ville, quartier ou type de logement...',
+                        hintText: 'Titre, quartier ou type de logement...',
                         onChanged: _onQueryChanged,
                         onSubmitted: _submitSearch,
                         onClear: _clearSearch,
@@ -617,6 +648,15 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                 onTap: () {
                   Navigator.of(sheetContext).pop();
                   if (_sort == option.$1) return;
+                  final sortsByRent = option.$1 == 'rent_asc' || option.$1 == 'rent_desc';
+                  if (sortsByRent && _selectedCurrency == null) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Choisissez USD ou CDF dans les filtres avant de trier par loyer.'),
+                      ),
+                    );
+                    return;
+                  }
                   setState(() => _sort = option.$1);
                   _search();
                 },
@@ -639,14 +679,25 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
       }));
     }
     if (_minRent.text.trim().isNotEmpty) {
-      chips.add(_activeChip('Min. ${_minRent.text} USD', () {
+      chips.add(_activeChip('Min. ${_minRent.text} ${_selectedCurrency ?? ''}', () {
         _minRent.clear();
         _search();
       }));
     }
     if (_maxRent.text.trim().isNotEmpty) {
-      chips.add(_activeChip('Max. ${_maxRent.text} USD', () {
+      chips.add(_activeChip('Max. ${_maxRent.text} ${_selectedCurrency ?? ''}', () {
         _maxRent.clear();
+        _search();
+      }));
+    }
+    if (_selectedCurrency != null) {
+      chips.add(_activeChip('Devise : $_selectedCurrency', () {
+        setState(() {
+          _selectedCurrency = null;
+          _minRent.clear();
+          _maxRent.clear();
+          if (_sort == 'rent_asc' || _sort == 'rent_desc') _sort = 'recent';
+        });
         _search();
       }));
     }
