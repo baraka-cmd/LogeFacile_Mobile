@@ -64,6 +64,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   bool _loadingSuggestions = false;
   bool _loadingPopularSearches = false;
   int _popularRevision = 0;
+  String? _historyScope;
   late final ListingApi _listingApi;
 
   @override
