@@ -43,6 +43,8 @@ void main() {
       expect(_contrastRatio(AppColors.darkText, AppColors.darkSurface), greaterThanOrEqualTo(4.5));
       expect(_contrastRatio(AppColors.darkMuted, AppColors.darkSurface), greaterThanOrEqualTo(4.5));
       expect(_contrastRatio(AppColors.black, AppColors.accent), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(AppColors.black, AppColors.accentPressed), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(AppColors.white, AppColors.darkSurface), greaterThanOrEqualTo(4.5));
     });
   });
 
