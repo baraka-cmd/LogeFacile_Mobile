@@ -560,7 +560,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
                     Icon(
                       type['icon'] as IconData,
                       size: 13,
-                      color: isSelected ? Colors.white : AppColors.textTertiary,
+                      color: isSelected ? AppColors.black : AppColors.textTertiary,
                     ),
                     const SizedBox(width: 4),
                     Text(
@@ -740,7 +740,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
                             fontFamily: 'Poppins',
                             fontSize: 12,
                             fontWeight: FontWeight.w400,
-                            color: Colors.white70,
+                            color: AppColors.white.withValues(alpha: 0.86),
                           ),
                           textAlign: TextAlign.center,
                           maxLines: 1,
@@ -1020,7 +1020,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
                   ),
                 )
               else
-                const Icon(Icons.save_outlined, size: 16, color: Colors.white),
+                const Icon(Icons.save_outlined, size: 16, color: AppColors.black),
               const SizedBox(width: 6),
               Text(
                 _isSaving ? 'Enregistrement...' : 'Enregistrer',
@@ -1072,7 +1072,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
           data: ThemeData.light().copyWith(
             colorScheme: const ColorScheme.light(
               primary: AppColors.primary,
-              onPrimary: Colors.white,
+              onPrimary: AppColors.black,
               surface: AppColors.surface,
               onSurface: AppColors.textPrimary,
             ),
