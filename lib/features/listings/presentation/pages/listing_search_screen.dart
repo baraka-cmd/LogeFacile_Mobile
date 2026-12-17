@@ -41,6 +41,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   final _scrollController = ScrollController();
   String? _selectedPropertyType;
   String _currency = 'USD';
+  String _selectedSort = 'recent';
   bool _searchSubmitted = false;
   String? _ignoreNextSearchChange;
   Timer? _suggestionDebounce;
@@ -55,11 +56,12 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   void initState() {
     super.initState();
     _selectedPropertyType = widget.initialPropertyType;
+    _selectedSort = widget.initialSort;
     _scrollController.addListener(_onScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<PublicListingProvider>().search(
         propertyType: _selectedPropertyType,
-        sort: widget.initialSort,
+        sort: _selectedSort,
       );
     });
   }
@@ -488,6 +490,29 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                         ),
                       ),
                       const Spacer(),
+                      DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          value: _selectedSort,
+                          isDense: true,
+                          style: const TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 11,
+                            color: AppColors.textPrimary,
+                          ),
+                          items: const [
+                            DropdownMenuItem(value: 'recent', child: Text('Récents')),
+                            DropdownMenuItem(value: 'popular', child: Text('Populaires')),
+                            DropdownMenuItem(value: 'rent_asc', child: Text('Loyer croissant')),
+                            DropdownMenuItem(value: 'rent_desc', child: Text('Loyer décroissant')),
+                            DropdownMenuItem(value: 'bedrooms_desc', child: Text('Plus de chambres')),
+                          ],
+                          onChanged: (value) {
+                            if (value == null) return;
+                            setState(() => _selectedSort = value);
+                            _search();
+                          },
+                        ),
+                      ),
                       if (provider.hasActiveFilters)
                         TextButton(
                           onPressed: _resetFilters,
