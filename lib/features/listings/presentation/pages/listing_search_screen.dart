@@ -234,7 +234,8 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
     _maxRent.clear();
     _bedrooms.clear();
     setState(() {
-      _selectedPropertyType = null;
+      _selectedPropertyType = widget.initialPropertyType;
+      _selectedSort = widget.initialSort;
       _currency = 'USD';
       _currencyFilterEnabled = false;
       _bedroomsMode = 'exact';
@@ -242,6 +243,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
     });
     if (_scrollController.hasClients) _scrollController.jumpTo(0);
     await context.read<PublicListingProvider>().search(
+      propertyType: _selectedPropertyType,
       sort: _selectedSort,
     );
     if (mounted && sheetContext != null && sheetContext.mounted) {
