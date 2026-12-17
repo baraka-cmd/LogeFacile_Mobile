@@ -38,7 +38,7 @@ class ListingReviewsSection extends StatelessWidget {
                   fontFamily: 'Poppins',
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.textSecondary,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                   letterSpacing: 1.2,
                 ),
               ),
@@ -77,7 +77,7 @@ class ListingReviewsSection extends StatelessWidget {
                       fontFamily: 'Poppins',
                       fontSize: 32,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                   const Text(
@@ -89,7 +89,7 @@ class ListingReviewsSection extends StatelessWidget {
                     style: const TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 11,
-                      color: AppColors.textSecondary,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -111,7 +111,7 @@ class ListingReviewsSection extends StatelessWidget {
                             '$stars',
                             style: const TextStyle(
                               fontSize: 11,
-                              color: AppColors.textSecondary,
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
                             ),
                           ),
                           const Icon(
@@ -126,7 +126,7 @@ class ListingReviewsSection extends StatelessWidget {
                               minHeight: 5,
                               borderRadius: BorderRadius.circular(5),
                               color: AppColors.ratingColor,
-                              backgroundColor: AppColors.surface,
+                              backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
                             ),
                           ),
                           SizedBox(
@@ -136,7 +136,7 @@ class ListingReviewsSection extends StatelessWidget {
                               textAlign: TextAlign.end,
                               style: const TextStyle(
                                 fontSize: 10,
-                                color: AppColors.textTertiary,
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
                               ),
                             ),
                           ),
@@ -181,7 +181,7 @@ class ListingReviewsSection extends StatelessWidget {
             style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 11,
-              color: AppColors.textSecondary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ] else if (!canReviewRole) ...[
@@ -191,7 +191,7 @@ class ListingReviewsSection extends StatelessWidget {
             style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 11,
-              color: AppColors.textSecondary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ] else if (provider.eligibilityError != null) ...[
@@ -213,7 +213,7 @@ class ListingReviewsSection extends StatelessWidget {
     width: double.infinity,
     padding: const EdgeInsets.all(18),
     decoration: BoxDecoration(
-      color: AppColors.surface,
+      color: Theme.of(context).colorScheme.surfaceContainerHigh,
       borderRadius: BorderRadius.circular(14),
     ),
     child: const Column(
@@ -225,7 +225,7 @@ class ListingReviewsSection extends StatelessWidget {
           style: TextStyle(
             fontFamily: 'Poppins',
             fontWeight: FontWeight.w600,
-            color: AppColors.textSecondary,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
         Text(
@@ -234,7 +234,7 @@ class ListingReviewsSection extends StatelessWidget {
           style: TextStyle(
             fontFamily: 'Poppins',
             fontSize: 11,
-            color: AppColors.textTertiary,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
       ],
@@ -248,7 +248,7 @@ class ListingReviewsSection extends StatelessWidget {
         style: TextStyle(
           fontFamily: 'Poppins',
           fontSize: 11,
-          color: AppColors.textSecondary,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
       );
     }
@@ -258,7 +258,7 @@ class ListingReviewsSection extends StatelessWidget {
         style: TextStyle(
           fontFamily: 'Poppins',
           fontSize: 11,
-          color: AppColors.textSecondary,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
       );
     }
