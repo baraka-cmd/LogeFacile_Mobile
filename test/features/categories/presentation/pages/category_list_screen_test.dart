@@ -68,7 +68,7 @@ class _FakeListingApi extends ListingApi {
         _listing(1, 'apartment', 'Appartement Himbi'),
         _listing(2, 'villa', 'Villa Katindo'),
       ],
-      'pagination': {'current_page': page, 'has_more': false},
+      'pagination': {'total': 1, 'current_page': page, 'has_more': false},
     };
   }
 
