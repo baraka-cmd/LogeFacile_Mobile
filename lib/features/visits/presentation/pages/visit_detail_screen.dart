@@ -362,7 +362,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
             ),
           ),
           body: provider.isLoading && visit == null
-              ? const Center(
+              ? Center(
                   child: CircularProgressIndicator(color: Theme.of(context).colorScheme.primary),
                 )
               : provider.errorMessage != null && visit == null
@@ -936,7 +936,7 @@ class _ListingCard extends StatelessWidget {
                   : Image.network(
                       visit.photoUrl!,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => const ColoredBox(
+                      errorBuilder: (_, _, _) => ColoredBox(
                         color: Theme.of(context).colorScheme.surfaceContainerHigh,
                         child: Icon(
                           Icons.home_work_outlined,
