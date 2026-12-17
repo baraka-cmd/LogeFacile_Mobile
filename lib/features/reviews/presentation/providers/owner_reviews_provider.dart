@@ -359,7 +359,7 @@ class OwnerReviewsProvider extends ChangeNotifier {
     notifyListeners();
     try {
       await _api.respond(reviewId, content);
-      await load(listingId: _selectedListingId);
+      await _loadReviewsOnly();
       return true;
     } catch (error) {
       _responseError = error.toString().replaceFirst('HttpException: ', '');
