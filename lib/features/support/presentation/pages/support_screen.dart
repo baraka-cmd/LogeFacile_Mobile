@@ -153,7 +153,7 @@ class _SupportScreenState extends State<SupportScreen> {
                   // ============================================
                   // TITRE
                   // ============================================
-                  const Text(
+                  Text(
                     isOwner
                         ? 'Bienvenue dans votre centre d’aide propriétaire'
                         : 'Bienvenue dans le centre d’aide LogeFacile',
@@ -166,7 +166,7 @@ class _SupportScreenState extends State<SupportScreen> {
                   ),
 
                   const SizedBox(height: 8),
-                  const Text(
+                  Text(
                     isOwner
                         ? 'Retrouvez les réponses sur vos annonces, les demandes de visite, les avis et la sécurité de votre compte.'
                         : 'Retrouvez rapidement les réponses à vos questions ou contactez notre équipe si vous avez besoin d’assistance.',
@@ -427,7 +427,7 @@ class _SupportScreenState extends State<SupportScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           isOwner
                               ? 'Conseils de sécurité pour propriétaire'
                               : 'Conseils pour louer en toute sécurité',
