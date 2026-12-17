@@ -114,8 +114,8 @@ void main() {
         ),
       );
 
-      final field = tester.widget<TextFormField>(find.byType(TextFormField));
-      final context = tester.element(find.byType(TextFormField));
+      final field = tester.widget<TextField>(find.byType(TextField));
+      final context = tester.element(find.byType(TextField));
       expect(field.style?.color, AppColorSchemes.dark.onSurface);
       expect(field.decoration?.fillColor, AppColorSchemes.dark.surfaceContainerHigh);
       expect(
