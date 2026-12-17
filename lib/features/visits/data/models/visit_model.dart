@@ -21,6 +21,9 @@ class VisitModel extends Visit {
     super.cancellationReason,
     super.completedAt,
     super.cancelledAt,
+    super.noShowBy,
+    super.noShowReason,
+    super.noShowReportedBy,
     super.listingTitle,
     super.propertyType,
     super.neighborhood,
@@ -70,6 +73,11 @@ class VisitModel extends Visit {
       cancellationReason: json['cancellation_reason']?.toString(),
       completedAt: _asDate(json['completed_at']),
       cancelledAt: _asDate(json['cancelled_at']),
+      noShowBy: json['no_show_by']?.toString(),
+      noShowReason: json['no_show_reason']?.toString(),
+      noShowReportedBy: json['no_show_reported_by'] == null
+          ? null
+          : _asInt(json['no_show_reported_by']),
       listingTitle: listing['title']?.toString() ?? 'Logement',
       propertyType: listing['property_type']?.toString() ?? 'apartment',
       neighborhood: listing['neighborhood']?.toString() ?? '',
