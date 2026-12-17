@@ -29,21 +29,28 @@ class VisitListScreen extends StatefulWidget {
 
 class _VisitListScreenState extends State<VisitListScreen> {
   String _selectedFilter = 'all';
+  final ScrollController _scrollController = ScrollController();
+  final TextEditingController _searchController = TextEditingController();
 
-  static const _filters = [
+  List<(String, String)> get _filters => [
     ('all', 'Toutes'),
-    ('pending', 'En attente'),
+    ('pending', widget.ownerMode ? 'Nouvelles demandes' : 'En attente'),
+    ('awaiting_tenant_confirmation', widget.ownerMode ? 'À confirmer par le locataire' : 'À confirmer'),
+    ('reschedule_pending', 'Proposition reçue'),
     ('confirmed', 'Confirmées'),
-    ('upcoming', 'À venir'),
     ('today', 'Aujourd’hui'),
+    ('upcoming', 'À venir'),
     ('completed', 'Terminées'),
+    ('no_show', 'Non honorées'),
     ('cancelled', 'Annulées'),
     ('rejected', 'Refusées'),
+    ('expired', 'Expirées'),
   ];
 
   @override
   void initState() {
     super.initState();
+    _scrollController.addListener(_handleScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         context.read<VisitProvider>().loadVisits(
@@ -54,52 +61,54 @@ class _VisitListScreenState extends State<VisitListScreen> {
     });
   }
 
-  List<Visit> _filteredVisits(List<Visit> visits, {String? filter}) {
-    return switch (filter ?? _selectedFilter) {
-      'pending' =>
-        visits
-            .where(
-              (visit) => [
-                'pending',
-                'awaiting_tenant_confirmation',
-                'reschedule_pending',
-              ].contains(visit.status),
-            )
-            .toList(),
-      'confirmed' =>
-        visits.where((visit) => visit.status == 'confirmed').toList(),
-      'upcoming' => visits.where((visit) => visit.isUpcoming).toList(),
-      'today' =>
-        visits
-            .where(
-              (visit) =>
-                  visit.isToday &&
-                  ![
-                    'cancelled',
-                    'rejected',
-                    'completed',
-                    'no_show',
-                    'expired',
-                  ].contains(visit.status),
-            )
-            .toList(),
-      'completed' =>
-        visits
-            .where((visit) => ['completed', 'no_show'].contains(visit.status))
-            .toList(),
-      'cancelled' =>
-        visits.where((visit) => visit.status == 'cancelled').toList(),
-      'rejected' =>
-        visits
-            .where((visit) => ['rejected', 'expired'].contains(visit.status))
-            .toList(),
-      _ => visits,
-    };
+  void _handleScroll() {
+    if (!_scrollController.hasClients) return;
+    if (_scrollController.position.extentAfter < 320) {
+      context.read<VisitProvider>().loadMoreVisits();
+    }
   }
 
-  int _countFor(List<Visit> visits, String filter) {
-    if (filter == 'all') return visits.length;
-    return _filteredVisits(visits, filter: filter).length;
+  void _selectFilter(String filter) {
+    setState(() => _selectedFilter = filter);
+    final status = [
+      'pending',
+      'awaiting_tenant_confirmation',
+      'reschedule_pending',
+      'confirmed',
+      'completed',
+      'no_show',
+      'cancelled',
+      'rejected',
+      'expired',
+    ].contains(filter) ? filter : null;
+    final period = filter == 'today' || filter == 'upcoming'
+        ? filter
+        : null;
+    context.read<VisitProvider>().loadVisits(
+      ownerMode: widget.ownerMode,
+      refresh: true,
+      listingId: widget.listingId,
+      status: status,
+      period: period,
+      search: _searchController.text,
+    );
+  }
+
+  int _countFor(VisitProvider provider, String filter) {
+    if (filter == 'all') return provider.totalCount;
+    if (filter == 'today') return provider.todayCount;
+    if (filter == 'upcoming') return provider.upcomingCount;
+    if (filter == 'completed') return provider.completedCount;
+    return provider.statusCounts[filter] ?? 0;
+  }
+
+  @override
+  void dispose() {
+    _scrollController
+      ..removeListener(_handleScroll)
+      ..dispose();
+    _searchController.dispose();
+    super.dispose();
   }
 
   @override
@@ -179,9 +188,60 @@ class _VisitListScreenState extends State<VisitListScreen> {
             );
           }
 
-          final visits = _filteredVisits(provider.visits);
+          final visits = provider.visits;
           return Column(
             children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                child: TextField(
+                  controller: _searchController,
+                  textInputAction: TextInputAction.search,
+                  onSubmitted: (_) => provider.loadVisits(
+                    ownerMode: widget.ownerMode,
+                    refresh: true,
+                    listingId: widget.listingId,
+                    status: _selectedFilter == 'all' ||
+                            ['today', 'upcoming'].contains(_selectedFilter)
+                        ? null
+                        : _selectedFilter,
+                    period: ['today', 'upcoming'].contains(_selectedFilter)
+                        ? _selectedFilter
+                        : null,
+                    search: _searchController.text,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: widget.ownerMode
+                        ? 'Rechercher une référence ou un locataire'
+                        : 'Rechercher une référence ou un logement',
+                    prefixIcon: const Icon(Icons.search_rounded),
+                    suffixIcon: _searchController.text.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: 'Effacer',
+                            onPressed: () {
+                              _searchController.clear();
+                              provider.loadVisits(
+                                ownerMode: widget.ownerMode,
+                                refresh: true,
+                                listingId: widget.listingId,
+                              );
+                            },
+                            icon: const Icon(Icons.close_rounded),
+                          ),
+                    filled: true,
+                    fillColor: Colors.white,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide(color: AppColors.borderColor),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide(color: AppColors.borderColor),
+                    ),
+                  ),
+                ),
+              ),
               _buildSummary(provider),
               _buildFilters(provider),
               Expanded(
@@ -201,6 +261,21 @@ class _VisitListScreenState extends State<VisitListScreen> {
                           separatorBuilder: (_, _) =>
                               const SizedBox(height: 12),
                           itemBuilder: (context, index) {
+                            if (index >= visits.length) {
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 18),
+                                child: Center(
+                                  child: provider.isLoadingMore
+                                      ? const CircularProgressIndicator(
+                                          color: AppColors.primary,
+                                        )
+                                      : TextButton(
+                                          onPressed: provider.loadMoreVisits,
+                                          child: const Text('Charger plus'),
+                                        ),
+                                ),
+                              );
+                            }
                             final visit = visits[index];
                             return VisitCard(
                               visit: visit,
@@ -270,9 +345,9 @@ class _VisitListScreenState extends State<VisitListScreen> {
               padding: const EdgeInsets.only(right: 8),
               child: _FilterChip(
                 label: label,
-                count: _countFor(provider.visits, filter),
+                count: _countFor(provider, filter),
                 selected: _selectedFilter == filter,
-                onTap: () => setState(() => _selectedFilter = filter),
+                onTap: () => _selectFilter(filter),
               ),
             ),
         ],
