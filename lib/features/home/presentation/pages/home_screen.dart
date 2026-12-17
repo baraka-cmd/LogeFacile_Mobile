@@ -124,30 +124,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // ============================================
-  // NAVIGATION PRINCIPALE
-  // ============================================
-
-  void _onNavItemSelected(int index) {
-    switch (index) {
-      case 0: // Accueil
-        // Déjà sur l'accueil, ne rien faire
-        break;
-      case 1: // Explorer
-        Navigator.of(context).pushNamed(AppRoutes.categoryList);
-        break;
-      case 2: // Favoris
-        Navigator.of(context).pushNamed(AppRoutes.favorites);
-        break;
-      case 3: // Panier
-        Navigator.of(context).pushNamed(AppRoutes.cart);
-        break;
-      case 4: // Profil
-        Navigator.of(context).pushNamed(AppRoutes.profile);
-        break;
-    }
-  }
-
-  // ============================================
   // BUILD
   // ============================================
 
