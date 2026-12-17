@@ -19,6 +19,7 @@ import 'package:flutter/material.dart';
 
 // Core
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 
 // ============================================
 // WIDGET PRINCIPAL
@@ -89,10 +90,10 @@ class AdminHeader extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.surfaceOf(context),
         border: Border(
           bottom: BorderSide(
-            color: AppColors.border,
+            color: AppTheme.borderOf(context),
             width: 1,
           ),
         ),
@@ -109,22 +110,22 @@ class AdminHeader extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.black,
+                    color: AppTheme.textPrimaryOf(context),
                   ),
                 ),
                 if (subtitle != null) ...[
                   const SizedBox(height: 4),
                   Text(
                     subtitle!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 13,
                       fontWeight: FontWeight.w400,
-                      color: AppColors.textSecondary,
+                      color: AppTheme.textSecondaryOf(context),
                     ),
                   ),
                 ],
@@ -139,7 +140,7 @@ class AdminHeader extends StatelessWidget {
           // ============================================
           Expanded(
             flex: 2,
-            child: _buildSearchBar(),
+            child: _buildSearchBar(context),
           ),
 
           const SizedBox(width: 16),
@@ -147,14 +148,14 @@ class AdminHeader extends StatelessWidget {
           // ============================================
           // NOTIFICATIONS
           // ============================================
-          _buildNotificationButton(),
+          _buildNotificationButton(context),
 
           const SizedBox(width: 8),
 
           // ============================================
           // AVATAR ADMIN
           // ============================================
-          _buildAdminProfile(),
+          _buildAdminProfile(context),
         ],
       ),
     );
@@ -165,34 +166,34 @@ class AdminHeader extends StatelessWidget {
   // ============================================
 
   /// Construit la barre de recherche.
-  Widget _buildSearchBar() {
+  Widget _buildSearchBar(BuildContext context) {
     return Container(
       height: 40,
       decoration: BoxDecoration(
-        color: AppColors.surfaceMuted,
+        color: AppTheme.mutedSurfaceOf(context),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: AppColors.border,
+          color: AppTheme.borderOf(context),
         ),
       ),
       child: TextField(
         onChanged: onSearch,
-        style: const TextStyle(
+        style: TextStyle(
           fontFamily: 'Poppins',
           fontSize: 13,
-          color: AppColors.black,
+          color: AppTheme.textPrimaryOf(context),
         ),
         decoration: InputDecoration(
           hintText: searchPlaceholder,
-          hintStyle: const TextStyle(
+          hintStyle: TextStyle(
             fontFamily: 'Poppins',
             fontSize: 13,
-            color: AppColors.textMuted,
+            color: AppTheme.textSecondaryOf(context),
           ),
           prefixIcon: const Icon(
             Icons.search,
             size: 18,
-            color: AppColors.textSecondary,
+            color: AppTheme.textSecondaryOf(context),
           ),
           border: InputBorder.none,
           contentPadding: const EdgeInsets.symmetric(vertical: 10),
@@ -202,7 +203,7 @@ class AdminHeader extends StatelessWidget {
   }
 
   /// Construit le bouton de notifications.
-  Widget _buildNotificationButton() {
+  Widget _buildNotificationButton(BuildContext context) {
     return Stack(
       children: [
         IconButton(
@@ -210,7 +211,7 @@ class AdminHeader extends StatelessWidget {
           icon: const Icon(
             Icons.notifications_outlined,
             size: 22,
-            color: AppColors.textSecondary,
+            color: AppTheme.textSecondaryOf(context),
           ),
           tooltip: 'Notifications',
         ),
@@ -224,7 +225,7 @@ class AdminHeader extends StatelessWidget {
                 color: AppColors.adminAccent,
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: Colors.white,
+                  color: AppTheme.surfaceOf(context),
                   width: 2,
                 ),
               ),
@@ -235,11 +236,11 @@ class AdminHeader extends StatelessWidget {
               child: Text(
                 notificationCount > 99 ? '99+' : '$notificationCount',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.black,
+                  color: AppTheme.textPrimaryOf(context),
                 ),
               ),
             ),
@@ -249,7 +250,7 @@ class AdminHeader extends StatelessWidget {
   }
 
   /// Construit le profil admin.
-  Widget _buildAdminProfile() {
+  Widget _buildAdminProfile(BuildContext context) {
     return InkWell(
       onTap: onProfileTap,
       borderRadius: BorderRadius.circular(8),
@@ -262,7 +263,7 @@ class AdminHeader extends StatelessWidget {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: AppColors.accentSoft,
+                color: AppTheme.accentSurfaceOf(context),
                 shape: BoxShape.circle,
               ),
               child: Center(
@@ -274,7 +275,7 @@ class AdminHeader extends StatelessWidget {
                           height: 36,
                           fit: BoxFit.cover,
                           errorBuilder: (context, error, stackTrace) {
-                            return _buildInitials();
+                            return _buildInitials(context);
                           },
                         ),
                       )
@@ -286,7 +287,7 @@ class AdminHeader extends StatelessWidget {
             const Icon(
               Icons.keyboard_arrow_down,
               size: 18,
-              color: AppColors.textSecondary,
+              color: AppTheme.textSecondaryOf(context),
             ),
           ],
         ),
@@ -295,15 +296,15 @@ class AdminHeader extends StatelessWidget {
   }
 
   /// Construit les initiales pour l'avatar.
-  Widget _buildInitials() {
+  Widget _buildInitials(BuildContext context) {
     final initials = _getInitials(adminName);
     return Text(
       initials,
-      style: const TextStyle(
+      style: TextStyle(
         fontFamily: 'Poppins',
         fontSize: 14,
         fontWeight: FontWeight.w600,
-        color: AppColors.black,
+        color: AppTheme.textPrimaryOf(context),
       ),
     );
   }
