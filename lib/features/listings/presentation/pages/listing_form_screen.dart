@@ -99,15 +99,24 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
 
   bool _validateCurrentStep() => _formKey.currentState?.validate() ?? false;
 
-  Map<String, dynamic> _payload() => {
-    'title': _title.text.trim(),
-    'property_type': _propertyType,
-    'neighborhood': _neighborhood.text.trim(),
-    'monthly_rent': double.parse(_rent.text.trim().replaceAll(',', '.')),
-    'currency': _currency,
-    'bedrooms': int.parse(_bedrooms.text.trim()),
-    'description': _description.text.trim(),
-  };
+  Map<String, dynamic> _payload() {
+    final rent = double.tryParse(_rent.text.trim().replaceAll(',', '.'));
+    final bedrooms = int.tryParse(_bedrooms.text.trim());
+
+    return {
+      'title': _title.text.trim().isEmpty ? null : _title.text.trim(),
+      'property_type': _propertyType,
+      'neighborhood': _neighborhood.text.trim().isEmpty
+          ? null
+          : _neighborhood.text.trim(),
+      'monthly_rent': rent != null && rent > 0 ? rent : null,
+      'currency': _currency,
+      'bedrooms': bedrooms != null && bedrooms >= 0 ? bedrooms : null,
+      'description': _description.text.trim().isEmpty
+          ? null
+          : _description.text.trim(),
+    };
+  }
 
   Future<Listing?> _persistDraft() async {
     final provider = context.read<ListingProvider>();
@@ -143,28 +152,21 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
   }
 
   Future<void> _pickGalleryPhotos() async {
-    final room = 8 - _existingPhotos.length - _newPhotos.length;
-    if (room <= 0) {
-      setState(() => _photoError = 'Maximum 8 photos par annonce.');
-      return;
-    }
-    final photos = await _picker.pickMultiImage(
+    final photo = await _picker.pickImage(
+      source: ImageSource.gallery,
       imageQuality: 82,
       maxWidth: 1600,
-      limit: room,
     );
-    if (!mounted || photos.isEmpty) return;
+    if (!mounted || photo == null) return;
     setState(() {
-      _newPhotos.addAll(photos.take(room).map((photo) => File(photo.path)));
+      _newPhotos
+        ..clear()
+        ..add(File(photo.path));
       _photoError = null;
     });
   }
 
   Future<void> _takePhoto() async {
-    if (_existingPhotos.length + _newPhotos.length >= 8) {
-      setState(() => _photoError = 'Maximum 8 photos par annonce.');
-      return;
-    }
     final photo = await _picker.pickImage(
       source: ImageSource.camera,
       imageQuality: 82,
@@ -172,7 +174,9 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
     );
     if (!mounted || photo == null) return;
     setState(() {
-      _newPhotos.add(File(photo.path));
+      _newPhotos
+        ..clear()
+        ..add(File(photo.path));
       _photoError = null;
     });
   }
@@ -221,11 +225,12 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
   }
 
   Future<void> _saveDraft() async {
-    if (!_validateAllFields()) {
-      setState(() => _step = _firstInvalidStep());
-      return;
-    }
     if (!await _confirmRentChange() || !mounted) return;
+    final current = _savedListing;
+    if (current?.isPublished == true) {
+      final unpublished = await context.read<ListingProvider>().unpublish(current!.id);
+      if (!unpublished || !mounted) return;
+    }
     final listing = await _persistDraft();
     if (!mounted || listing == null) return;
     await _uploadSelectedPhotos();
@@ -270,7 +275,8 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
     if (widget.listing?.isPublished != true || _originalRent == null) {
       return true;
     }
-    final nextRent = double.parse(_rent.text.trim().replaceAll(',', '.'));
+    final nextRent = double.tryParse(_rent.text.trim().replaceAll(',', '.'));
+    if (nextRent == null) return true;
     if (nextRent == _originalRent && _currency == _originalCurrency) {
       return true;
     }
@@ -494,7 +500,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
       'Indiquez le quartier. L’adresse exacte ne sera pas exposée par cette annonce.',
     2 => 'Renseignez le loyer mensuel, la devise et le nombre de chambres.',
     3 =>
-      'Ajoutez jusqu’à 8 photos récentes. La première photo est la couverture.',
+      'Ajoutez une photo principale nette et récente du logement. Vous pourrez étendre la galerie dans une prochaine version.',
     _ => 'Relisez les informations avant d’enregistrer ou de publier.',
   };
 
@@ -773,7 +779,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
               child: OutlinedButton.icon(
                 onPressed: _pickGalleryPhotos,
                 icon: const Icon(Icons.photo_library_outlined),
-                label: const Text('Choisir des photos'),
+                label: const Text('Choisir une photo'),
               ),
             ),
             const SizedBox(width: 10),
