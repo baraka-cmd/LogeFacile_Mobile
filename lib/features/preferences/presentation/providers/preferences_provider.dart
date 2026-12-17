@@ -166,6 +166,7 @@ class PreferencesProvider extends ChangeNotifier {
     _deviceThemeMode = mode;
     _preferences = _preferences.copyWith(themeMode: mode);
     _error = null;
+    _saving = true;
     notifyListeners();
 
     try {
@@ -173,9 +174,9 @@ class PreferencesProvider extends ChangeNotifier {
     } catch (error) {
       _deviceThemeMode = previousMode;
       _preferences = _preferences.copyWith(themeMode: previousMode);
-      _error = error.toString();
       rethrow;
     } finally {
+      _saving = false;
       notifyListeners();
     }
   }
