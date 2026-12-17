@@ -5,6 +5,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_state_widgets.dart';
 import '../../../../routes/app_routes.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../../shared/widgets/navigation/logefacile_drawer.dart';
 import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
 import '../../domain/entities/listing.dart';
@@ -142,21 +143,36 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    var useLogeFacileNavigation = false;
+    try {
+      final auth = context.watch<AuthProvider>();
+      useLogeFacileNavigation = auth.isOwner || auth.isTenant;
+    } on ProviderNotFoundException {
+      // Tests de présentation isolés : la navigation globale n'est pas montée.
+    }
     return Scaffold(
       backgroundColor: AppColors.cream,
-      drawer: const LogeFacileDrawer(),
-      bottomNavigationBar: const LogeFacileBottomNavigation(),
+      drawer: useLogeFacileNavigation ? const LogeFacileDrawer() : null,
+      bottomNavigationBar: useLogeFacileNavigation
+          ? const LogeFacileBottomNavigation()
+          : null,
       appBar: AppBar(
         backgroundColor: Colors.white,
         surfaceTintColor: Colors.white,
         elevation: 0,
-        leading: Builder(
-          builder: (drawerContext) => IconButton(
-            tooltip: 'Ouvrir le menu',
-            onPressed: () => Scaffold.of(drawerContext).openDrawer(),
-            icon: const Icon(Icons.menu_rounded, size: 23),
-          ),
-        ),
+        leading: useLogeFacileNavigation
+            ? Builder(
+                builder: (drawerContext) => IconButton(
+                  tooltip: 'Ouvrir le menu',
+                  onPressed: () => Scaffold.of(drawerContext).openDrawer(),
+                  icon: const Icon(Icons.menu_rounded, size: 23),
+                ),
+              )
+            : IconButton(
+                tooltip: 'Retour',
+                onPressed: () => Navigator.of(context).maybePop(),
+                icon: const Icon(Icons.arrow_back_ios_new, size: 20),
+              ),
         title: Consumer<ListingFavoriteProvider>(
           builder: (context, provider, _) => Text(
             provider.allCount == 0
