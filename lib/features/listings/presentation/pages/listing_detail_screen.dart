@@ -855,7 +855,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                 label: const Text('Demander une visite'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
+                  foregroundColor: AppColors.black,
                   minimumSize: const Size.fromHeight(50),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
