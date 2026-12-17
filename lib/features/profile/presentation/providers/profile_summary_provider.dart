@@ -29,7 +29,7 @@ class ProfileSummaryProvider extends ChangeNotifier {
     final nextUserId = authenticated ? userId : null;
     if (_userId == nextUserId) return;
     _userId = nextUserId;
-    clear();
+    clear(notify: false);
   }
 
   Future<void> load({bool force = false}) async {
@@ -55,11 +55,11 @@ class ProfileSummaryProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void clear() {
+  void clear({bool notify = true}) {
     _requestVersion++;
     _summary = null;
     _errorMessage = null;
     _status = ProfileSummaryStatus.initial;
-    notifyListeners();
+    if (notify) notifyListeners();
   }
 }
