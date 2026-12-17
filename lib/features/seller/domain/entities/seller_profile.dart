@@ -24,7 +24,7 @@ import 'package:logefacile/core/constants/app_color_values.dart';
 // ============================================
 
 enum SellerKycStatus {
-  pending('pending', 'En attente', 0xFFF59E0B),  // warning
+  pending('pending', 'En attente', AppColorValues.accent),  // warning
   verified('verified', 'Vérifié', AppColorValues.textSecondary),    // success
   rejected('rejected', 'Refusé', AppColorValues.danger);     // error
 
