@@ -9,7 +9,7 @@ class RegistrationTypeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -17,29 +17,29 @@ class RegistrationTypeScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Icon(
+                Icon(
                   Icons.home_work_outlined,
                   size: 56,
-                  color: AppColors.primary,
+                  color: AppColors.primaryDark,
                 ),
                 const SizedBox(height: 20),
-                const Text(
+                Text(
                   'Bienvenue sur LogeFacile',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   'Quel est votre rôle ?',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: 'Poppins',
-                    color: AppColors.textSecondary,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: 28),
@@ -49,7 +49,7 @@ class RegistrationTypeScreen extends StatelessWidget {
                   description:
                       'Recherchez un logement et contactez son propriétaire.',
                   action: 'Créer mon compte locataire',
-                  color: AppColors.primary,
+                  color: AppColors.primaryDark,
                   onTap: () =>
                       Navigator.of(context).pushNamed(AppRoutes.registerTenant),
                 ),
@@ -69,18 +69,18 @@ class RegistrationTypeScreen extends StatelessWidget {
                     alignment: WrapAlignment.center,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      const Text(
+                      Text(
                         'Vous avez déjà un compte ? ',
                         style: TextStyle(
                           fontFamily: 'Poppins',
-                          color: AppColors.textSecondary,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                       TextButton(
                         onPressed: () => Navigator.of(
                           context,
                         ).pushReplacementNamed(AppRoutes.login),
-                        child: const Text('Se connecter'),
+                        child: Text('Se connecter'),
                       ),
                     ],
                   ),
@@ -144,20 +144,20 @@ class _AccountTypeCard extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       description,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 12,
-                        color: AppColors.textSecondary,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                     const SizedBox(height: 8),

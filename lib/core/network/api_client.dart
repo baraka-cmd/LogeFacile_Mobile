@@ -2,6 +2,7 @@
 // Ajoute automatiquement le token, gère les erreurs 401 et le refresh token
 
 import 'package:dio/dio.dart';
+import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart';
 import '../constants/api_constants.dart';
 import '../services/token_service.dart';
@@ -13,6 +14,43 @@ class ApiClient {
 
   late final Dio dio;
   final TokenService _tokenService = TokenService();
+  final http.Client _httpClient = http.Client();
+
+  /// Envoie une requête HTTP authentifiée avec le même cycle de refresh token
+  /// que le client Dio historique. La requête est reconstruite après refresh.
+  Future<http.Response> sendAuthenticatedHttp({
+    required String method,
+    required Uri uri,
+    Map<String, String> headers = const {},
+  }) async {
+    Future<http.Response> sendOnce() async {
+      final request = http.Request(method, uri);
+      request.headers.addAll(headers);
+      request.headers.putIfAbsent('Accept', () => 'application/json');
+
+      final authorization = await _tokenService.getAuthorizationHeader();
+      if (authorization != null) {
+        request.headers['Authorization'] = authorization;
+      }
+
+      final streamed = await _httpClient.send(request);
+      return http.Response.fromStream(streamed);
+    }
+
+    final response = await sendOnce();
+    if (response.statusCode != 401) return response;
+
+    if (!await _refreshToken()) {
+      await _handleUnauthorized();
+      return response;
+    }
+
+    final retriedResponse = await sendOnce();
+    if (retriedResponse.statusCode == 401) {
+      await _handleUnauthorized();
+    }
+    return retriedResponse;
+  }
 
   // Callback pour gérer la déconnexion automatique
   VoidCallback? onUnauthorized;

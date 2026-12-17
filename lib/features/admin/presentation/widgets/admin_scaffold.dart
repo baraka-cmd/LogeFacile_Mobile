@@ -15,7 +15,6 @@
 import 'package:flutter/material.dart';
 
 // Core
-import '../../../../core/constants/app_colors.dart';
 
 // Widgets (même feature admin)
 import 'admin_app_bar.dart';
@@ -120,7 +119,7 @@ class AdminScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: AppColors.surfaceAlt,
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
 
       // ============================================
       // APP BAR (dans SafeArea pour respecter la barre de statut)

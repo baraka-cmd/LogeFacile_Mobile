@@ -73,7 +73,7 @@ class AdminStatCard extends StatelessWidget {
     required this.label,
     required this.value,
     required this.icon,
-    this.iconBackgroundColor = AppColors.accentSoft,
+    this.iconBackgroundColor = const Color(0xFFFEF3C7),
     this.iconColor = AppColors.warning,
     this.variation,
     this.isPositiveVariation = true,
@@ -107,9 +107,9 @@ class AdminStatCard extends StatelessWidget {
             duration: const Duration(milliseconds: 180),
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppColors.background,
+              color: Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: AppColors.borderColor),
+              border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
               boxShadow: AppColors.cardShadow,
             ),
             child: Column(
@@ -122,10 +122,18 @@ class AdminStatCard extends StatelessWidget {
                       width: 40,
                       height: 40,
                       decoration: BoxDecoration(
-                        color: iconBackgroundColor,
+                        color: iconBackgroundColor == const Color(0xFFFEF3C7)
+                            ? Theme.of(context).colorScheme.primaryContainer
+                            : iconBackgroundColor,
                         borderRadius: BorderRadius.circular(13),
                       ),
-                      child: Icon(icon, size: 21, color: iconColor),
+                      child: Icon(
+                        icon,
+                        size: 21,
+                        color: iconColor == AppColors.warning
+                            ? Theme.of(context).colorScheme.onPrimaryContainer
+                            : iconColor,
+                      ),
                     ),
                     if (variation != null) _buildVariationBadge(),
                   ],
@@ -138,11 +146,11 @@ class AdminStatCard extends StatelessWidget {
                     alignment: Alignment.centerLeft,
                     child: Text(
                       value,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                        color: Theme.of(context).colorScheme.onSurface,
                         height: 1.15,
                       ),
                     ),
@@ -151,11 +159,11 @@ class AdminStatCard extends StatelessWidget {
                 const SizedBox(height: 5),
                 Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
-                    color: AppColors.textSecondary,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -164,10 +172,10 @@ class AdminStatCard extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     variationLabel!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 10,
-                      color: AppColors.textTertiary,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

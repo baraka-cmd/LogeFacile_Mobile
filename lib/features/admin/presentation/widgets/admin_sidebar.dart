@@ -2,10 +2,10 @@
 // WIDGET : AdminSidebar
 // ============================================
 // Sidebar de navigation du backoffice admin.
-// Design moderne avec fond noir profond et accent LogeFacile.
+// Design moderne avec couleur primaire bleu profond.
 //
 // Structure :
-// - Identité LogeFacile en haut
+// - Logo ShopPro en haut
 // - Menu de navigation avec icônes
 // - Élément actif mis en évidence
 // - Déconnexion en bas
@@ -20,7 +20,6 @@ import 'package:flutter/material.dart';
 
 // Core
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/theme/app_theme.dart';
 
 // ============================================
 // MODÈLE D'ÉLÉMENT DE MENU
@@ -46,7 +45,7 @@ class AdminMenuItem {
 /// Sidebar de navigation de l'administration.
 ///
 /// Affiche :
-/// - Le logo LogeFacile
+/// - Le logo ShopPro
 /// - Les liens de navigation
 /// - L'élément actif en surbrillance
 /// - Le bouton de déconnexion
@@ -150,7 +149,7 @@ class AdminSidebar extends StatelessWidget {
     return Container(
       width: width,
       decoration: BoxDecoration(
-        color: AppTheme.surfaceOf(context),
+        color: Theme.of(context).colorScheme.surface,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.05),
@@ -184,7 +183,7 @@ class AdminSidebar extends StatelessWidget {
           ),
 
           // Séparateur
-          _buildSeparator(),
+          _buildSeparator(context),
 
           // ============================================
           // DÉCONNEXION
@@ -199,7 +198,7 @@ class AdminSidebar extends StatelessWidget {
   // WIDGETS INTERNES
   // ============================================
 
-  /// Construit le logo LogeFacile.
+  /// Construit le logo ShopPro.
   Widget _buildLogo(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
@@ -210,27 +209,27 @@ class AdminSidebar extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: AppTheme.textPrimaryOf(context),
+              color: AppColors.adminAccent,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(
-              Icons.home_work_outlined,
-              color: AppTheme.textPrimaryOf(context),
+            child: Icon(
+              Icons.shopping_bag_outlined,
+              color: Theme.of(context).colorScheme.onPrimary,
               size: 22,
             ),
           ),
           const SizedBox(width: 12),
           // Texte logo
-          const Column(
+          Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'LogeFacile',
+                'ShopPro',
                 style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
-                  color: AppTheme.textPrimaryOf(context),
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
               Text(
@@ -239,7 +238,7 @@ class AdminSidebar extends StatelessWidget {
                   fontFamily: 'Poppins',
                   fontSize: 11,
                   fontWeight: FontWeight.w400,
-                  color: AppTheme.textSecondaryOf(context),
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ],
@@ -254,7 +253,7 @@ class AdminSidebar extends StatelessWidget {
     return Container(
       height: 1,
       margin: const EdgeInsets.symmetric(horizontal: 16),
-      color: AppTheme.borderOf(context),
+      color: Theme.of(context).colorScheme.outlineVariant,
     );
   }
 
@@ -272,7 +271,7 @@ class AdminSidebar extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             decoration: BoxDecoration(
-              color: isActive ? AppTheme.accentSurfaceOf(context) : Colors.transparent,
+              color: isActive ? Theme.of(context).colorScheme.primaryContainer : Colors.transparent,
               borderRadius: BorderRadius.circular(8),
             ),
             child: Row(
@@ -282,8 +281,8 @@ class AdminSidebar extends StatelessWidget {
                   item.icon,
                   size: 20,
                   color: isActive
-                      ? AppTheme.textPrimaryOf(context)
-                      : AppTheme.textSecondaryOf(context),
+                      ? AppColors.primaryDark
+                      : Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
                 const SizedBox(width: 12),
                 // Label
@@ -293,7 +292,7 @@ class AdminSidebar extends StatelessWidget {
                     fontFamily: 'Poppins',
                     fontSize: 14,
                     fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
-                    color: isActive ? AppTheme.textPrimaryOf(context) : AppTheme.textSecondaryOf(context),
+                    color: isActive ? Theme.of(context).colorScheme.onPrimaryContainer : Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
                 // Indicateur actif
@@ -303,7 +302,7 @@ class AdminSidebar extends StatelessWidget {
                     height: 20,
                     margin: const EdgeInsets.only(left: 8),
                     decoration: BoxDecoration(
-                      color: AppColors.accent,
+                      color: AppColors.adminAccent,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -327,7 +326,7 @@ class AdminSidebar extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             decoration: BoxDecoration(
-              color: AppTheme.accentSurfaceOf(context).withValues(alpha: 0.5),
+              color: const Color(0xFF2D4A6E).withOpacity(0.5),
               borderRadius: BorderRadius.circular(8),
             ),
             child: const Row(
@@ -335,7 +334,7 @@ class AdminSidebar extends StatelessWidget {
                 Icon(
                   Icons.logout,
                   size: 20,
-                  color: AppColors.danger,
+                  color: Color(0xFFF87171),
                 ),
                 SizedBox(width: 12),
                 Text(
@@ -344,7 +343,7 @@ class AdminSidebar extends StatelessWidget {
                     fontFamily: 'Poppins',
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
-                    color: AppColors.danger,
+                    color: Color(0xFFF87171),
                   ),
                 ),
               ],

@@ -95,7 +95,9 @@ class AdminEmptyState extends StatelessWidget {
             width: 80,
             height: 80,
             decoration: BoxDecoration(
-              color: circleColor,
+              color: circleColor == AppColors.surfaceAlt
+                  ? Theme.of(context).colorScheme.surfaceContainerHigh
+                  : circleColor,
               shape: BoxShape.circle,
               boxShadow: AppColors.softShadow,
             ),
@@ -114,11 +116,11 @@ class AdminEmptyState extends StatelessWidget {
           Text(
             title,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 18,
               fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
 
@@ -130,11 +132,11 @@ class AdminEmptyState extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 14,
               fontWeight: FontWeight.w400,
-              color: AppColors.textTertiary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
               height: 1.5,
             ),
           ),
@@ -144,7 +146,7 @@ class AdminEmptyState extends StatelessWidget {
           // ============================================
           if (actionLabel != null && onAction != null) ...[
             const SizedBox(height: 24),
-            _buildActionButton(),
+            _buildActionButton(context),
           ],
         ],
       ),
@@ -156,7 +158,7 @@ class AdminEmptyState extends StatelessWidget {
   // ============================================
 
   /// Construit le bouton d'action.
-  Widget _buildActionButton() {
+  Widget _buildActionButton(BuildContext context) {
     return Material(
       color: AppColors.primary,
       borderRadius: BorderRadius.circular(8),
@@ -168,19 +170,19 @@ class AdminEmptyState extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
+              Icon(
                 Icons.add,
                 size: 18,
-                color: AppColors.black,
+                color: Theme.of(context).colorScheme.onPrimary,
               ),
               const SizedBox(width: 8),
               Text(
                 actionLabel!,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.black,
+                  color: Theme.of(context).colorScheme.onPrimary,
                 ),
               ),
             ],

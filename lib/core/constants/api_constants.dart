@@ -75,7 +75,7 @@ class ApiConstants {
   static const String uploadAvatar = '/auth/upload-avatar';
   static const String checkToken = '/auth/check-token';
   static const String verifyEmail = '/auth/verify-email';
-  static const String resendVerification = '/auth/resend-verification';
+  static const String resendVerification = '/auth/email/verification-notification';
   static const String refreshToken = '/auth/refresh-token';
 
   // ============================================

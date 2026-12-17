@@ -1,226 +1,229 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import '../../../auth/presentation/providers/auth_provider.dart';
-
-import '../../../../core/theme/app_spacing.dart';
-import '../providers/preferences_provider.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import '../../../../routes/app_routes.dart';
+import 'appearance_settings_screen.dart';
+import 'data_storage_settings_screen.dart';
+import 'notification_settings_screen.dart';
 
 class PreferencesScreen extends StatelessWidget {
   const PreferencesScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Préférences')),
-      body: Consumer<PreferencesProvider>(
-        builder: (context, provider, _) {
-          final preferences = provider.preferences;
-          final auth = context.watch<AuthProvider>();
-          final isOwner = auth.isOwner || auth.isSeller;
-          final isTenant = auth.isTenant || auth.isClient;
-          return ListView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+      appBar: AppBar(title: const Text('Paramètres')),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          Text(
+            'Personnalisez votre expérience LogeFacile.',
+            style: theme.textTheme.bodyLarge,
+          ),
+          const SizedBox(height: 20),
+          _SettingsGroup(
+            title: 'Préférences générales',
             children: [
-              Text('Apparence', style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: AppSpacing.sm),
-              Card(
-                child: ListTile(
-                  leading: const Icon(Icons.palette_outlined),
-                  title: const Text('Thème'),
-                  subtitle: const Text('Choisissez l’apparence de LogeFacile'),
-                  trailing: DropdownButton<String>(
-                    value: preferences.themeMode,
-                    onChanged: provider.saving || provider.loading
-                        ? null
-                        : (value) {
-                            if (value != null) {
-                              _save(context, provider.setThemeMode(value));
-                            }
-                          },
-                    items: const [
-                      DropdownMenuItem(value: 'system', child: Text('Système')),
-                      DropdownMenuItem(value: 'light', child: Text('Clair')),
-                      DropdownMenuItem(value: 'dark', child: Text('Sombre')),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              Text('Langue', style: Theme.of(context).textTheme.titleMedium),
-              const Card(
-                child: ListTile(
-                  leading: Icon(Icons.language),
-                  title: Text('Français'),
-                  subtitle: Text(
-                    'Seule langue actuellement disponible dans l’application.',
-                  ),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              Text(
-                'Notifications dans l’application',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Card(
-                child: Column(
-                  children: [
-                    if (isOwner)
-                      _NotificationSetting(
-                        title: 'Nouvelles demandes de visite',
-                        subtitle: 'Être averti lorsqu’un locataire demande une visite de l’un de vos logements.',
-                        value: preferences.visitRequests,
-                        enabled: !provider.saving && !provider.loading,
-                        onChanged: (value) => _save(
-                          context,
-                          provider.setNotificationPreference('visit_requests', value),
-                        ),
-                      ),
-                    if (isOwner)
-                      _NotificationSetting(
-                        title: 'Mises à jour des visites',
-                        subtitle: 'Être averti des changements concernant les rendez-vous.',
-                        value: preferences.visitUpdates,
-                        enabled: !provider.saving && !provider.loading,
-                        onChanged: (value) => _save(
-                          context,
-                          provider.setNotificationPreference('visit_updates', value),
-                        ),
-                      ),
-                    if (isOwner)
-                      _NotificationSetting(
-                        title: 'Mises à jour de mes annonces',
-                        subtitle: 'Publication et changements de statut de vos logements.',
-                        value: preferences.listingUpdates,
-                        enabled: !provider.saving && !provider.loading,
-                        onChanged: (value) => _save(
-                          context,
-                          provider.setNotificationPreference('listing_updates', value),
-                        ),
-                      ),
-                    if (isOwner && isTenant) const Divider(height: 1),
-                    if (isTenant)
-                      _NotificationSetting(
-                        title: 'Mises à jour de mes visites',
-                        subtitle: 'Réponses, confirmations, propositions et annulations de rendez-vous.',
-                        value: preferences.visitUpdates,
-                        enabled: !provider.saving && !provider.loading,
-                        onChanged: (value) => _save(
-                          context,
-                          provider.setNotificationPreference('visit_updates', value),
-                        ),
-                      ),
-                    if (isTenant)
-                      _NotificationSetting(
-                        title: 'Disponibilité de mes favoris',
-                        subtitle: 'Lorsqu’un logement favori devient loué ou redevient disponible.',
-                        value: preferences.favoriteAvailability,
-                        enabled: !provider.saving && !provider.loading,
-                        onChanged: (value) => _save(
-                          context,
-                          provider.setNotificationPreference('favorite_availability', value),
-                        ),
-                      ),
-                    if (!isOwner && !isTenant)
-                      const Padding(
-                        padding: EdgeInsets.all(16),
-                        child: Text(
-                          'Aucune préférence de notification métier n’est disponible pour ce rôle.',
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              if (provider.loading) ...[
-                const SizedBox(height: AppSpacing.md),
-                const LinearProgressIndicator(),
-              ],
-              if (provider.error != null) ...[
-                const SizedBox(height: AppSpacing.md),
-                Material(
-                  color: Theme.of(context).colorScheme.errorContainer,
-                  borderRadius: BorderRadius.circular(12),
-                  child: ListTile(
-                    title: Text(
-                      provider.error!,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.onErrorContainer,
-                      ),
-                    ),
-                    trailing: provider.authenticated
-                        ? IconButton(
-                            tooltip: 'Réessayer la synchronisation',
-                            onPressed: provider.loading || provider.saving
-                                ? null
-                                : provider.retrySync,
-                            icon: const Icon(Icons.refresh),
-                          )
-                        : null,
-                  ),
-                ),
-              ],
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                'Les alertes de sécurité et les informations nécessaires au '
-                'suivi de votre compte restent activées.',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                provider.authenticated
-                    ? 'Vos préférences sont synchronisées avec votre compte.'
-                    : 'Le thème est enregistré sur cet appareil. Connectez-vous '
-                          'pour synchroniser vos préférences de compte.',
-                style: Theme.of(context).textTheme.bodySmall,
+              _SettingsTile(
+                icon: Icons.palette_outlined,
+                title: 'Apparence et langue',
+                subtitle: 'Thème de l’application et langue disponible',
+                onTap: () => _open(context, const AppearanceSettingsScreen()),
               ),
             ],
-          );
-        },
+          ),
+          const SizedBox(height: 16),
+          _SettingsGroup(
+            title: 'Notifications',
+            children: [
+              _SettingsTile(
+                icon: Icons.notifications_none_rounded,
+                title: 'Préférences de notifications',
+                subtitle: 'Visites, annonces et disponibilité des favoris',
+                onTap: () => _open(context, const NotificationSettingsScreen()),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          _SettingsGroup(
+            title: 'Confidentialité',
+            children: [
+              _SettingsTile(
+                icon: Icons.privacy_tip_outlined,
+                title: 'Politique de confidentialité',
+                subtitle: 'Comprendre le traitement de vos données',
+                onTap: () => Navigator.pushNamed(
+                  context,
+                  AppRoutes.privacyPolicy,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          _SettingsGroup(
+            title: 'Accessibilité',
+            children: [
+              _SettingsTile(
+                icon: Icons.accessibility_new_rounded,
+                title: 'Confort de lecture',
+                subtitle: 'LogeFacile respecte les réglages d’accessibilité du téléphone',
+                onTap: () => _showAccessibilityInfo(context),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          _SettingsGroup(
+            title: 'Sécurité du compte',
+            children: [
+              _SettingsTile(
+                icon: Icons.lock_outline_rounded,
+                title: 'Modifier le mot de passe',
+                subtitle: 'Mettre à jour le mot de passe de votre compte',
+                onTap: () => Navigator.pushNamed(
+                  context,
+                  AppRoutes.changePassword,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          _SettingsGroup(
+            title: 'Données et stockage',
+            children: [
+              _SettingsTile(
+                icon: Icons.storage_outlined,
+                title: 'Synchronisation et cache',
+                subtitle: 'État des préférences et informations sur les données locales',
+                onTap: () => _open(context, const DataStorageSettingsScreen()),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          _SettingsGroup(
+            title: 'Aide et informations',
+            children: [
+              _SettingsTile(
+                icon: Icons.help_outline_rounded,
+                title: 'Centre d’aide et FAQ',
+                subtitle: 'Consulter les réponses aux questions fréquentes',
+                onTap: () => Navigator.pushNamed(context, AppRoutes.faq),
+              ),
+              const Divider(height: 1, indent: 56),
+              _SettingsTile(
+                icon: Icons.support_agent_rounded,
+                title: 'Contacter le support',
+                subtitle: 'Obtenir de l’aide ou signaler un problème',
+                onTap: () => Navigator.pushNamed(context, AppRoutes.support),
+              ),
+              const Divider(height: 1, indent: 56),
+              _SettingsTile(
+                icon: Icons.info_outline_rounded,
+                title: 'À propos de LogeFacile',
+                subtitle: 'Informations sur l’application',
+                onTap: () => Navigator.pushNamed(context, AppRoutes.about),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          FutureBuilder<PackageInfo>(
+            future: PackageInfo.fromPlatform(),
+            builder: (context, snapshot) {
+              final version = snapshot.data?.version;
+              return Center(
+                child: Text(
+                  version == null
+                      ? 'LogeFacile'
+                      : 'LogeFacile · Version $version',
+                  style: theme.textTheme.bodySmall,
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 12),
+        ],
       ),
     );
   }
 
-  static Future<void> _save(
-    BuildContext context,
-    Future<void> operation,
-  ) async {
-    try {
-      await operation;
-    } catch (_) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Impossible d’enregistrer ou de synchroniser ce choix.',
-          ),
+  static void _open(BuildContext context, Widget page) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => page),
+    );
+  }
+
+  static void _showAccessibilityInfo(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Accessibilité'),
+        content: const Text(
+          'LogeFacile s’appuie sur les réglages d’accessibilité de votre téléphone, '
+          'notamment la taille du texte, le contraste et les préférences de réduction '
+          'des animations. Aucune option personnalisée non prise en charge n’est '
+          'proposée ici.',
         ),
-      );
-    }
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Compris'),
+          ),
+        ],
+      ),
+    );
   }
 }
 
-class _NotificationSetting extends StatelessWidget {
-  const _NotificationSetting({
-    required this.title,
-    required this.subtitle,
-    required this.value,
-    required this.enabled,
-    required this.onChanged,
-  });
+class _SettingsGroup extends StatelessWidget {
+  const _SettingsGroup({required this.title, required this.children});
 
   final String title;
-  final String subtitle;
-  final bool value;
-  final bool enabled;
-  final ValueChanged<bool> onChanged;
+  final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
-    return SwitchListTile(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 8),
+          child: Text(
+            title,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
+        Card(
+          margin: EdgeInsets.zero,
+          clipBehavior: Clip.antiAlias,
+          child: Column(children: children),
+        ),
+      ],
+    );
+  }
+}
+
+class _SettingsTile extends StatelessWidget {
+  const _SettingsTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: Icon(icon),
       title: Text(title),
       subtitle: Text(subtitle),
-      value: value,
-      onChanged: enabled ? onChanged : null,
+      trailing: const Icon(Icons.chevron_right_rounded),
+      onTap: onTap,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
     );
   }
 }

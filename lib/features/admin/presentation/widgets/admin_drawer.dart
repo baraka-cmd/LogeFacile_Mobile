@@ -21,7 +21,6 @@ import 'package:provider/provider.dart';
 
 // Core
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/theme/app_theme.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 
@@ -264,7 +263,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
     );
 
     return Drawer(
-      backgroundColor: AppTheme.backgroundOf(context),
+      backgroundColor: Theme.of(context).colorScheme.surface,
       width: MediaQuery.sizeOf(context).width < 360
           ? MediaQuery.sizeOf(context).width * 0.88
           : 300,
@@ -286,7 +285,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'VOTRE ESPACE',
                         style: TextStyle(
@@ -294,7 +293,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
                           fontSize: 9,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 1.1,
-                          color: AppColors.textTertiary,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ),
@@ -302,7 +301,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
                       _searchQuery.isEmpty
                           ? '$itemCount liens'
                           : '$itemCount résultat${itemCount == 1 ? '' : 's'}',
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 10,
                         fontWeight: FontWeight.w600,
@@ -332,7 +331,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
           // ============================================
           // SÉPARATEUR
           // ============================================
-          Container(height: 1, color: AppTheme.borderOf(context)),
+          Container(height: 1, color: Theme.of(context).colorScheme.outlineVariant),
 
           // ============================================
           // DÉCONNEXION
@@ -412,14 +411,14 @@ class _AdminDrawerState extends State<AdminDrawer> {
       style: TextStyle(
         fontFamily: 'Poppins',
         fontSize: 12,
-        color: AppTheme.textPrimaryOf(context),
+        color: Theme.of(context).colorScheme.onSurface,
       ),
       decoration: InputDecoration(
         hintText: 'Rechercher une page',
         hintStyle: TextStyle(
           fontFamily: 'Poppins',
           fontSize: 11,
-          color: AppColors.textTertiary,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
         prefixIcon: const Icon(Icons.search_rounded, size: 19),
         suffixIcon: _searchQuery.isEmpty
@@ -434,7 +433,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
               ),
         isDense: true,
         filled: true,
-        fillColor: AppTheme.mutedSurfaceOf(context),
+        fillColor: Theme.of(context).colorScheme.surfaceContainerHigh,
         contentPadding: const EdgeInsets.symmetric(vertical: 12),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(13),
@@ -446,7 +445,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(13),
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.2),
+          borderSide: BorderSide(color: AppColors.primaryDark, width: 1.2),
         ),
       ),
     );
@@ -463,7 +462,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
               width: 54,
               height: 54,
               decoration: BoxDecoration(
-                color: AppTheme.mutedSurfaceOf(context),
+                color: Theme.of(context).colorScheme.surfaceContainerHigh,
                 borderRadius: BorderRadius.circular(18),
               ),
               child: const Icon(
@@ -481,7 +480,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
                 fontFamily: 'Poppins',
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
-                color: AppTheme.textSecondaryOf(context),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
           ],
@@ -498,7 +497,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(19, 20, 19, 18),
-      decoration: BoxDecoration(color: AppTheme.surfaceOf(context)),
+      decoration: const BoxDecoration(gradient: AppColors.sidebarGradient),
       child: Stack(
         children: [
           Positioned(
@@ -509,7 +508,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
               height: 140,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppTheme.accentSurfaceOf(context).withValues(alpha: 0.25),
+                color: Colors.white.withValues(alpha: 0.045),
               ),
             ),
           ),
@@ -521,7 +520,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
               height: 140,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppTheme.accentSurfaceOf(context).withValues(alpha: 0.18),
+                color: Colors.white.withValues(alpha: 0.035),
               ),
             ),
           ),
@@ -534,17 +533,17 @@ class _AdminDrawerState extends State<AdminDrawer> {
                     width: 34,
                     height: 34,
                     decoration: BoxDecoration(
-                      color: AppColors.accent,
+                      color: AppColors.adminAccent,
                       borderRadius: BorderRadius.circular(11),
                     ),
-                    child: Icon(
+                    child: const Icon(
                       Icons.home_work_outlined,
-                      color: AppTheme.textPrimaryOf(context),
+                      color: Colors.white,
                       size: 19,
                     ),
                   ),
                   const SizedBox(width: 10),
-                  Expanded(
+                  const Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -554,19 +553,19 @@ class _AdminDrawerState extends State<AdminDrawer> {
                             fontFamily: 'Poppins',
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
-                            color: AppTheme.textPrimaryOf(context),
+                            color: Colors.white,
                             height: 1.1,
                           ),
                         ),
                         SizedBox(height: 2),
                         Text(
-                          'ESPACE ADMIN',
+                          'ADMINISTRATION',
                           style: TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 8,
                             fontWeight: FontWeight.w600,
                             letterSpacing: 1.1,
-                            color: AppTheme.textSecondaryOf(context),
+                            color: Color(0xFFB8C6D9),
                           ),
                         ),
                       ],
@@ -576,8 +575,8 @@ class _AdminDrawerState extends State<AdminDrawer> {
                     tooltip: 'Fermer le menu',
                     onPressed: () => Navigator.of(context).maybePop(),
                     style: IconButton.styleFrom(
-                      foregroundColor: AppTheme.textSecondaryOf(context),
-                      backgroundColor: AppTheme.mutedSurfaceOf(context),
+                      foregroundColor: Colors.white.withValues(alpha: 0.85),
+                      backgroundColor: Colors.white.withValues(alpha: 0.1),
                       fixedSize: const Size(36, 36),
                     ),
                     icon: const Icon(Icons.close_rounded, size: 19),
@@ -591,10 +590,10 @@ class _AdminDrawerState extends State<AdminDrawer> {
                     width: 46,
                     height: 46,
                     decoration: BoxDecoration(
-                      color: AppTheme.mutedSurfaceOf(context),
+                      color: Colors.white.withValues(alpha: 0.13),
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: AppTheme.borderOf(context),
+                        color: Colors.white.withValues(alpha: 0.45),
                         width: 1.5,
                       ),
                     ),
@@ -606,9 +605,9 @@ class _AdminDrawerState extends State<AdminDrawer> {
                             widget.adminAvatar!,
                             fit: BoxFit.cover,
                             errorBuilder: (context, error, stackTrace) =>
-                                _buildInitials(context),
+                                _buildInitials(),
                           )
-                        : _buildInitials(context),
+                        : _buildInitials(),
                   ),
                   const SizedBox(width: 11),
                   Expanded(
@@ -617,11 +616,11 @@ class _AdminDrawerState extends State<AdminDrawer> {
                       children: [
                         Text(
                           widget.adminName,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
-                            color: AppTheme.textPrimaryOf(context),
+                            color: Colors.white,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -629,10 +628,10 @@ class _AdminDrawerState extends State<AdminDrawer> {
                         const SizedBox(height: 3),
                         Text(
                           widget.adminEmail,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 10,
-                            color: AppTheme.textSecondaryOf(context),
+                            color: Color(0xFFB8C6D9),
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -647,17 +646,17 @@ class _AdminDrawerState extends State<AdminDrawer> {
                       vertical: 5,
                     ),
                     decoration: BoxDecoration(
-                      color: AppTheme.accentSurfaceOf(context),
+                      color: Colors.white.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(9),
                     ),
-                    child: Text(
+                    child: const Text(
                       'ADMIN',
                       style: TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 8,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.5,
-                        color: AppTheme.textPrimaryOf(context),
+                        color: Colors.white,
                       ),
                     ),
                   ),
@@ -671,14 +670,14 @@ class _AdminDrawerState extends State<AdminDrawer> {
   }
 
   /// Construit les initiales pour l'avatar.
-  Widget _buildInitials(BuildContext context) {
+  Widget _buildInitials() {
     return Text(
       _getInitials(widget.adminName),
-      style: TextStyle(
+      style: const TextStyle(
         fontFamily: 'Poppins',
         fontSize: 18,
         fontWeight: FontWeight.bold,
-        color: AppTheme.textPrimaryOf(context),
+        color: Colors.white,
       ),
     );
   }
@@ -721,7 +720,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
               Expanded(
                 child: Text(
                   title.toUpperCase(),
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 9,
                     fontWeight: FontWeight.w700,
@@ -732,7 +731,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
               ),
               Text(
                 '${items.length}',
-                style: TextStyle(
+                style: const TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 9,
                   fontWeight: FontWeight.w600,
@@ -803,14 +802,14 @@ class _AdminDrawerState extends State<AdminDrawer> {
                     height: 36,
                     decoration: BoxDecoration(
                       color: isActive
-                          ? AppTheme.accentSurfaceOf(context)
-                          : AppTheme.mutedSurfaceOf(context),
+                          ? itemColor.withValues(alpha: 0.12)
+                          : Theme.of(context).colorScheme.surfaceContainerHigh,
                       borderRadius: BorderRadius.circular(11),
                     ),
                     child: Icon(
                       item.icon,
                       size: 18,
-                      color: isActive ? AppTheme.textPrimaryOf(context) : AppTheme.textSecondaryOf(context),
+                      color: isActive ? itemColor : Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                   const SizedBox(width: 11),
@@ -824,8 +823,8 @@ class _AdminDrawerState extends State<AdminDrawer> {
                             ? FontWeight.w600
                             : FontWeight.w500,
                         color: isActive
-                            ? AppTheme.textPrimaryOf(context)
-                            : AppTheme.textSecondaryOf(context),
+                            ? Theme.of(context).colorScheme.onPrimaryContainer
+                            : Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -863,7 +862,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
       child: Material(
-        color: AppColors.errorLight.withValues(alpha: 0.65),
+        color: Theme.of(context).colorScheme.errorContainer,
         borderRadius: BorderRadius.circular(13),
         child: InkWell(
           onTap: widget.onLogout,

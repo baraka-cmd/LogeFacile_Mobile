@@ -63,15 +63,15 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
       onLogout: () {},
       floatingActionButton: FloatingActionButton(
         onPressed: _navigateToCreate,
-        backgroundColor: AppColors.warning,
+        backgroundColor: Theme.of(context).colorScheme.primary,
         tooltip: 'Ajouter une catégorie',
-        child: const Icon(Icons.add, color: AppColors.black),
+        child: Icon(Icons.add, color: Theme.of(context).colorScheme.onPrimary),
       ),
-      child: _buildContent(),
+      child: _buildContent(context),
     );
   }
 
-  Widget _buildContent() {
+  Widget _buildContent(BuildContext context) {
     return Consumer<AdminCategoryProvider>(
       builder: (context, provider, child) {
         if (provider.isLoading) {
@@ -103,15 +103,15 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
                   delegate: SliverChildListDelegate([
                     _buildWelcomeCard(provider.totalCategories),
                     const SizedBox(height: 16),
-                    _buildMetrics(provider),
+                    _buildMetrics(context, provider),
                     const SizedBox(height: 16),
-                    _buildActivityCard(provider),
+                    _buildActivityCard(context, provider),
                     const SizedBox(height: 24),
-                    _buildSectionHeading(categories.length),
+                    _buildSectionHeading(context, categories.length),
                     const SizedBox(height: 12),
-                    _buildSearchField(),
+                    _buildSearchField(context),
                     const SizedBox(height: 12),
-                    _buildFilters(),
+                    _buildFilters(context),
                     const SizedBox(height: 14),
                   ]),
                 ),
@@ -131,7 +131,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
               else if (categories.isEmpty)
                 SliverFillRemaining(
                   hasScrollBody: false,
-                  child: _buildNoResults(),
+                  child: _buildNoResults(context),
                 )
               else
                 SliverPadding(
@@ -139,6 +139,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
                   sliver: SliverList(
                     delegate: SliverChildBuilderDelegate(
                       (context, index) => _buildCategoryCard(
+                        context,
                         categories[index],
                         isDeleting: provider.isDeleting,
                       ),
@@ -157,7 +158,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        gradient: AppColors.heroGradient,
+        gradient: AppColors.sidebarGradient,
         borderRadius: BorderRadius.circular(20),
         boxShadow: AppColors.elevatedShadow,
       ),
@@ -167,7 +168,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Votre catalogue, bien organisé',
                   style: TextStyle(
                     fontFamily: 'Poppins',
@@ -198,7 +199,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
               color: Colors.white.withValues(alpha: 0.16),
               borderRadius: BorderRadius.circular(16),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.account_tree_outlined,
               size: 27,
               color: Colors.white,
@@ -209,23 +210,25 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
     );
   }
 
-  Widget _buildMetrics(AdminCategoryProvider provider) {
+  Widget _buildMetrics(BuildContext context, AdminCategoryProvider provider) {
     return Column(
       children: [
         Row(
           children: [
             Expanded(
               child: _buildMetricCard(
+                context: context,
                 label: 'Toutes',
                 value: provider.totalCategories,
                 icon: Icons.category_outlined,
-                color: AppColors.primary,
-                background: AppColors.primarySoft,
+                color: Theme.of(context).colorScheme.primary,
+                background: Theme.of(context).colorScheme.primaryContainer,
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: _buildMetricCard(
+                context: context,
                 label: 'Actives',
                 value: provider.activeCategories,
                 icon: Icons.check_circle_outline,
@@ -240,16 +243,18 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
           children: [
             Expanded(
               child: _buildMetricCard(
+                context: context,
                 label: 'Sous-catégories',
                 value: provider.subCategories,
                 icon: Icons.subdirectory_arrow_right,
-                color: AppColors.textSecondary,
-                background: AppColors.surfaceMuted,
+                color: Theme.of(context).colorScheme.onPrimaryContainer,
+                background: Theme.of(context).colorScheme.primaryContainer,
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: _buildMetricCard(
+                context: context,
                 label: 'En vedette',
                 value: provider.featuredCategories,
                 icon: Icons.star_outline_rounded,
@@ -264,6 +269,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
   }
 
   Widget _buildMetricCard({
+    required BuildContext context,
     required String label,
     required int value,
     required IconData icon,
@@ -273,9 +279,9 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.borderColor),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
         boxShadow: AppColors.softShadow,
       ),
       child: Row(
@@ -296,12 +302,12 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
               children: [
                 Text(
                   '$value',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
                     height: 1.1,
-                    color: AppColors.textPrimary,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -309,11 +315,11 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 10,
                     fontWeight: FontWeight.w500,
-                    color: AppColors.textSecondary,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -324,7 +330,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
     );
   }
 
-  Widget _buildActivityCard(AdminCategoryProvider provider) {
+  Widget _buildActivityCard(BuildContext context, AdminCategoryProvider provider) {
     final total = provider.totalCategories;
     final active = provider.activeCategories;
     final ratio = total == 0 ? 0.0 : active / total;
@@ -332,9 +338,9 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.borderColor),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
         boxShadow: AppColors.softShadow,
       ),
       child: Column(
@@ -342,35 +348,35 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Visibilité du catalogue',
                   style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
               ),
               Text(
                 '${(ratio * 100).round()}%',
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.primary,
+                  color: Theme.of(context).colorScheme.primary,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 5),
-          const Text(
+          Text(
             'Part des catégories actuellement actives',
             style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 10,
-              color: AppColors.textTertiary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: 13),
@@ -379,7 +385,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
             child: LinearProgressIndicator(
               value: ratio,
               minHeight: 8,
-              backgroundColor: AppColors.surface,
+              backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
               valueColor: const AlwaysStoppedAnimation<Color>(
                 AppColors.primary,
               ),
@@ -392,21 +398,21 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
               const SizedBox(width: 6),
               Text(
                 '$active actives',
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 10,
-                  color: AppColors.textSecondary,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
               const SizedBox(width: 16),
-              _buildLegendDot(AppColors.borderColorDark),
+              _buildLegendDot(Theme.of(context).colorScheme.outlineVariant),
               const SizedBox(width: 6),
               Text(
                 '${total - active} inactives',
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 10,
-                  color: AppColors.textSecondary,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ],
@@ -424,33 +430,33 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
     );
   }
 
-  Widget _buildSectionHeading(int visibleCount) {
+  Widget _buildSectionHeading(BuildContext context, int visibleCount) {
     return Row(
       children: [
-        const Expanded(
+        Expanded(
           child: Text(
             'Liste des catégories',
             style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 15,
               fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
         ),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
           decoration: BoxDecoration(
-            color: AppColors.primarySoft,
+            color: Theme.of(context).colorScheme.primaryContainer,
             borderRadius: BorderRadius.circular(20),
           ),
           child: Text(
             '$visibleCount résultat${visibleCount == 1 ? '' : 's'}',
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 10,
               fontWeight: FontWeight.w600,
-              color: AppColors.primaryDark,
+              color: Theme.of(context).colorScheme.onPrimaryContainer,
             ),
           ),
         ),
@@ -458,26 +464,26 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
     );
   }
 
-  Widget _buildSearchField() {
+  Widget _buildSearchField(BuildContext context) {
     return TextField(
       controller: _searchController,
       onChanged: (_) => setState(() {}),
       textInputAction: TextInputAction.search,
-      style: const TextStyle(
+      style: TextStyle(
         fontFamily: 'Poppins',
         fontSize: 12,
-        color: AppColors.textPrimary,
+        color: Theme.of(context).colorScheme.onSurface,
       ),
       decoration: InputDecoration(
         hintText: 'Rechercher une catégorie...',
-        hintStyle: const TextStyle(
+        hintStyle: TextStyle(
           fontFamily: 'Poppins',
           fontSize: 12,
-          color: AppColors.textTertiary,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
-        prefixIcon: const Icon(
+        prefixIcon: Icon(
           Icons.search_rounded,
-          color: AppColors.textTertiary,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
           size: 21,
         ),
         suffixIcon: _searchController.text.isEmpty
@@ -488,28 +494,28 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
                   _searchController.clear();
                   setState(() {});
                 },
-                icon: const Icon(Icons.close, size: 18),
+                icon: Icon(Icons.close, size: 18),
               ),
         filled: true,
-        fillColor: AppColors.background,
+        fillColor: Theme.of(context).colorScheme.surface,
         contentPadding: const EdgeInsets.symmetric(vertical: 13),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.borderColor),
+          borderSide: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.borderColor),
+          borderSide: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.4),
+          borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.4),
         ),
       ),
     );
   }
 
-  Widget _buildFilters() {
+  Widget _buildFilters(BuildContext context) {
     const filters = [
       (_CategoryFilter.all, 'Toutes'),
       (_CategoryFilter.active, 'Actives'),
@@ -536,13 +542,13 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
               fontFamily: 'Poppins',
               fontSize: 10,
               fontWeight: FontWeight.w600,
-              color: selected ? AppColors.black : AppColors.textSecondary,
+              color: selected ? Theme.of(context).colorScheme.onPrimary : Theme.of(context).colorScheme.onSurfaceVariant,
             ),
             padding: const EdgeInsets.symmetric(horizontal: 7),
             side: BorderSide(
-              color: selected ? AppColors.primary : AppColors.borderColor,
+              color: selected ? AppColors.primary : Theme.of(context).colorScheme.outlineVariant,
             ),
-            backgroundColor: AppColors.background,
+            backgroundColor: Theme.of(context).colorScheme.surface,
             selectedColor: AppColors.primary,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(22),
@@ -553,15 +559,15 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
     );
   }
 
-  Widget _buildCategoryCard(Category category, {required bool isDeleting}) {
+  Widget _buildCategoryCard(BuildContext context, Category category, {required bool isDeleting}) {
     final productCount = category.effectiveProductsCount;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(17),
-        border: Border.all(color: AppColors.borderColor),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
         boxShadow: AppColors.softShadow,
       ),
       child: Material(
@@ -577,7 +583,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
               children: [
                 Row(
                   children: [
-                    _buildCategoryAvatar(category),
+                    _buildCategoryAvatar(context, category),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -587,11 +593,11 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
                             category.name.isEmpty ? 'Catégorie' : category.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontFamily: 'Poppins',
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -599,10 +605,10 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
                             category.slug,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontFamily: 'Poppins',
                               fontSize: 10,
-                              color: AppColors.textTertiary,
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
                             ),
                           ),
                         ],
@@ -640,9 +646,9 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
                           ),
                         ),
                       ],
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.more_horiz,
-                        color: AppColors.textTertiary,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -653,11 +659,11 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
                     category.description!,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 10,
                       height: 1.4,
-                      color: AppColors.textSecondary,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -686,8 +692,8 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
                       label: category.parentId == null
                           ? 'Principale'
                           : 'Sous-catégorie',
-                      color: AppColors.textSecondary,
-                      background: AppColors.surfaceMuted,
+                      color: Theme.of(context).colorScheme.onPrimaryContainer,
+                      background: Theme.of(context).colorScheme.primaryContainer,
                       icon: category.parentId == null
                           ? Icons.account_tree_outlined
                           : Icons.subdirectory_arrow_right,
@@ -695,39 +701,39 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                Container(height: 1, color: AppColors.borderColor),
+                Container(height: 1, color: Theme.of(context).colorScheme.outlineVariant),
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.inventory_2_outlined,
                       size: 15,
-                      color: AppColors.textTertiary,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                     const SizedBox(width: 6),
                     Text(
                       '$productCount produit${productCount == 1 ? '' : 's'}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 10,
                         fontWeight: FontWeight.w500,
-                        color: AppColors.textSecondary,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                     const Spacer(),
                     Text(
                       'Position ${category.position}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 10,
-                        color: AppColors.textTertiary,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                     const SizedBox(width: 4),
-                    const Icon(
+                    Icon(
                       Icons.chevron_right_rounded,
                       size: 17,
-                      color: AppColors.textTertiary,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ],
                 ),
@@ -739,29 +745,29 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
     );
   }
 
-  Widget _buildCategoryAvatar(Category category) {
+  Widget _buildCategoryAvatar(BuildContext context, Category category) {
     final imageUrl = category.fullImageUrl;
     return Container(
       width: 48,
       height: 48,
       decoration: BoxDecoration(
-        color: AppColors.primarySoft,
+        color: Theme.of(context).colorScheme.primaryContainer,
         borderRadius: BorderRadius.circular(14),
       ),
       clipBehavior: Clip.antiAlias,
       child: imageUrl.isEmpty
-          ? const Icon(
+          ? Icon(
               Icons.category_outlined,
               size: 23,
-              color: AppColors.primary,
+              color: Theme.of(context).colorScheme.primary,
             )
           : Image.network(
               imageUrl,
               fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) => const Icon(
+              errorBuilder: (context, error, stackTrace) => Icon(
                 Icons.category_outlined,
                 size: 23,
-                color: AppColors.primary,
+                color: Theme.of(context).colorScheme.primary,
               ),
             ),
     );
@@ -800,7 +806,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
     );
   }
 
-  Widget _buildNoResults() {
+  Widget _buildNoResults(BuildContext context) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(28),
@@ -810,39 +816,39 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
             Container(
               width: 58,
               height: 58,
-              decoration: const BoxDecoration(
-                color: AppColors.primarySoft,
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primaryContainer,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.search_off_rounded,
-                color: AppColors.primary,
+                color: Theme.of(context).colorScheme.primary,
                 size: 27,
               ),
             ),
             const SizedBox(height: 14),
-            const Text(
+            Text(
               'Aucun résultat',
               style: TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: 5),
-            const Text(
+            Text(
               'Essayez un autre mot-clé ou filtre.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 11,
-                color: AppColors.textSecondary,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
             TextButton(
               onPressed: _clearFilters,
-              child: const Text('Effacer les filtres'),
+              child: Text('Effacer les filtres'),
             ),
           ],
         ),

@@ -342,6 +342,19 @@ class AuthProvider extends ChangeNotifier {
   // MISE À JOUR DU PROFIL
   // ============================================
 
+  Future<void> refreshProfile() async {
+    if (_user == null) return;
+
+    try {
+      final refreshedUser = await _authRepository.getProfile();
+      _user = refreshedUser;
+      notifyListeners();
+    } catch (_) {
+      // Keep the cached profile available when the network is temporarily down.
+      debugPrint('Impossible d’actualiser le profil utilisateur.');
+    }
+  }
+
   Future<bool> updateProfile(Map<String, dynamic> data) async {
     _setLoading(true);
     _clearError();
@@ -358,6 +371,23 @@ class AuthProvider extends ChangeNotifier {
       _setLoading(false);
       notifyListeners();
       debugPrint('❌ AuthProvider: Erreur updateProfile: $e');
+      return false;
+    }
+  }
+
+  Future<bool> resendEmailVerification() async {
+    _setLoading(true);
+    _clearError();
+
+    try {
+      await _authRepository.resendEmailVerification();
+      _setLoading(false);
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _setError(e.toString());
+      _setLoading(false);
+      notifyListeners();
       return false;
     }
   }

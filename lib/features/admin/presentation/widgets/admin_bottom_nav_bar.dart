@@ -125,7 +125,7 @@ class AdminBottomNavBar extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(25),
         boxShadow: [
           BoxShadow(
@@ -143,7 +143,7 @@ class AdminBottomNavBar extends StatelessWidget {
       child: Row(
         children: navItems.asMap().entries.map((entry) {
           final item = entry.value;
-          return Expanded(child: _buildNavItem(item));
+          return Expanded(child: _buildNavItem(context, item));
         }).toList(),
       ),
     );
@@ -169,7 +169,7 @@ class AdminBottomNavBar extends StatelessWidget {
   // ÉLÉMENT D'ONGLET
   // ============================================
 
-  Widget _buildNavItem(AdminNavItem item) {
+  Widget _buildNavItem(BuildContext context, AdminNavItem item) {
     final isActive = item.route.isEmpty
         ? !_navItems.any(
             (navItem) =>
@@ -211,7 +211,7 @@ class AdminBottomNavBar extends StatelessWidget {
                     height: 34,
                     decoration: BoxDecoration(
                       color: isActive
-                          ? AppColors.primary.withValues(alpha: 0.1)
+                          ? Theme.of(context).colorScheme.primaryContainer
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(18),
                     ),
@@ -219,8 +219,10 @@ class AdminBottomNavBar extends StatelessWidget {
                       isActive ? item.activeIcon : item.icon,
                       size: 21,
                       color: isActive
-                          ? AppColors.primary
-                          : AppColors.textSecondary,
+                          ? (Theme.of(context).brightness == Brightness.dark
+                              ? const Color(0xFFFFD477)
+                              : const Color(0xFF79520A))
+                          : Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                   // Badge notifications sur l'onglet Plus
@@ -234,7 +236,7 @@ class AdminBottomNavBar extends StatelessWidget {
                           color: AppColors.error,
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: AppColors.background,
+                            color: Theme.of(context).colorScheme.surface,
                             width: 2,
                           ),
                         ),
@@ -268,7 +270,11 @@ class AdminBottomNavBar extends StatelessWidget {
                   fontFamily: 'Poppins',
                   fontSize: 9,
                   fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
-                  color: isActive ? AppColors.primary : AppColors.textSecondary,
+                  color: isActive
+                      ? (Theme.of(context).brightness == Brightness.dark
+                          ? const Color(0xFFFFD477)
+                          : const Color(0xFF79520A))
+                      : Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
 

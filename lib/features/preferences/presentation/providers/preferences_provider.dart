@@ -16,6 +16,7 @@ class PreferencesProvider extends ChangeNotifier {
   bool _saving = false;
   bool _authenticated = false;
   int? _activeUserId;
+  String _deviceThemeMode = 'system';
   String? _error;
   Future<void> _saveQueue = Future<void>.value();
   int? _pendingUserId;
@@ -30,11 +31,13 @@ class PreferencesProvider extends ChangeNotifier {
   bool get loading => _loading;
   bool get saving => _saving;
   bool get authenticated => _authenticated;
+  bool get hasPendingChanges => _pendingPayload != null;
   String? get error => _error;
 
   Future<void> initializeLocal() async {
     try {
       _preferences = await _repository.loadLocal();
+      _deviceThemeMode = _preferences.themeMode;
     } catch (error) {
       _error = error.toString();
     }
@@ -43,27 +46,139 @@ class PreferencesProvider extends ChangeNotifier {
 
   void onAuthenticationChanged({required bool authenticated, int? userId}) {
     if (_authenticated == authenticated && _activeUserId == userId) return;
+
     _authenticated = authenticated;
     _activeUserId = authenticated ? userId : null;
+    _error = null;
+
     if (_pendingUserId != null && _pendingUserId != userId) {
       _pendingUserId = null;
       _pendingPayload = null;
     }
-    if (authenticated) {
+
+    if (authenticated && userId != null) {
+      _preferences = UserPreferences(themeMode: _deviceThemeMode);
+      _loading = true;
+      notifyListeners();
       if (_pendingUserId == userId && _pendingPayload != null) {
-        unawaited(_flushPendingChanges(userId));
+        unawaited(_flushPendingOnLogin(userId));
       } else {
-        unawaited(_loadRemote(userId));
+        unawaited(_restoreAccountPreferences(userId));
       }
+      return;
     }
+
+    _preferences = UserPreferences(themeMode: _deviceThemeMode);
+    _loading = true;
     notifyListeners();
+    unawaited(_restoreDevicePreferences());
   }
 
+  Future<void> _restoreDevicePreferences() async {
+    try {
+      final local = await _repository.loadLocal();
+      if (_authenticated) return;
+      _deviceThemeMode = local.themeMode;
+      _preferences = local;
+      _error = null;
+    } catch (error) {
+      _error = error.toString();
+    } finally {
+      if (!_authenticated) {
+        _loading = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  Future<void> _flushPendingOnLogin(int userId) async {
+    try {
+      await _flushPendingChanges(userId);
+      _error = null;
+    } catch (error) {
+      if (_authenticated && userId == _activeUserId) {
+        _error = error.toString();
+      }
+    } finally {
+      if (_authenticated && userId == _activeUserId) {
+        _loading = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  Future<void> _restoreAccountPreferences(int userId) async {
+    try {
+      // Un cache corrompu ne doit jamais empêcher la récupération serveur.
+      try {
+        final local = await _repository.loadLocal(userId: userId);
+        if (!_authenticated || userId != _activeUserId) return;
+        _preferences = local.copyWith(themeMode: _deviceThemeMode);
+        notifyListeners();
+      } catch (error) {
+        if (_authenticated && userId == _activeUserId) {
+          _error = error.toString();
+        }
+      }
+
+      Map<String, dynamic>? pendingPayload;
+      try {
+        pendingPayload = await _repository.loadPendingChanges(userId: userId);
+      } catch (error) {
+        _error = error.toString();
+        await _repository.clearPendingChanges(userId: userId);
+      }
+      if (!_authenticated || userId != _activeUserId) return;
+
+      if (pendingPayload != null && pendingPayload.isNotEmpty) {
+        _pendingUserId = userId;
+        _pendingPayload = pendingPayload;
+        await _flushPendingOnLogin(userId);
+        return;
+      }
+
+      final remote = await _repository.loadRemote();
+      if (!_authenticated || userId != _activeUserId) return;
+      _preferences = remote.copyWith(themeMode: _deviceThemeMode);
+      await _repository.saveLocal(_preferences, userId: userId);
+      _error = null;
+    } catch (error) {
+      if (_authenticated && userId == _activeUserId) {
+        _error = error.toString();
+      }
+    } finally {
+      if (_authenticated && userId == _activeUserId) {
+        _loading = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  /// Le thème est une préférence de l'appareil, indépendante du compte.
+  /// Il ne doit ni être envoyé à l'API ni être remplacé par une autre session.
   Future<void> setThemeMode(String mode) async {
     if (!const {'system', 'light', 'dark'}.contains(mode)) {
       throw ArgumentError.value(mode, 'mode', 'Mode de thème invalide.');
     }
-    await _update(_preferences.copyWith(themeMode: mode), {'theme_mode': mode});
+    if (_deviceThemeMode == mode) return;
+
+    final previousMode = _deviceThemeMode;
+    _deviceThemeMode = mode;
+    _preferences = _preferences.copyWith(themeMode: mode);
+    _error = null;
+    _saving = true;
+    notifyListeners();
+
+    try {
+      await _repository.saveLocal(UserPreferences(themeMode: mode));
+    } catch (error) {
+      _deviceThemeMode = previousMode;
+      _preferences = _preferences.copyWith(themeMode: previousMode);
+      rethrow;
+    } finally {
+      _saving = false;
+      notifyListeners();
+    }
   }
 
   Future<void> setNotificationPreference(String eventKey, bool enabled) async {
@@ -72,6 +187,7 @@ class PreferencesProvider extends ChangeNotifier {
       'favorite_availability',
       'visit_requests',
       'visit_updates',
+      'platform_announcements',
     };
     if (!allowedKeys.contains(eventKey)) {
       throw ArgumentError.value(
@@ -80,15 +196,23 @@ class PreferencesProvider extends ChangeNotifier {
         'Préférence de notification inconnue.',
       );
     }
+    if (!_authenticated || _activeUserId == null) {
+      throw StateError('Connectez-vous pour modifier les préférences de notifications.');
+    }
+
     final updated = switch (eventKey) {
       'listing_updates' => _preferences.copyWith(listingUpdates: enabled),
       'favorite_availability' => _preferences.copyWith(
-        favoriteAvailability: enabled,
-      ),
+          favoriteAvailability: enabled,
+        ),
       'visit_requests' => _preferences.copyWith(visitRequests: enabled),
       'visit_updates' => _preferences.copyWith(visitUpdates: enabled),
-      _ => _preferences.copyWith(platformAnnouncements: enabled),
+      'platform_announcements' => _preferences.copyWith(
+          platformAnnouncements: enabled,
+        ),
+      _ => _preferences,
     };
+
     await _update(updated, {
       'notifications': {eventKey: enabled},
     });
@@ -117,14 +241,15 @@ class PreferencesProvider extends ChangeNotifier {
   }
 
   Future<void> _loadRemote(int? userId) async {
+    if (userId == null) return;
     _loading = true;
     _error = null;
     notifyListeners();
     try {
       final remote = await _repository.loadRemote();
       if (!_authenticated || userId != _activeUserId) return;
-      _preferences = remote;
-      await _repository.saveLocal(remote);
+      _preferences = remote.copyWith(themeMode: _deviceThemeMode);
+      await _repository.saveLocal(_preferences, userId: userId);
     } catch (error) {
       if (userId == _activeUserId) _error = error.toString();
     } finally {
@@ -142,6 +267,7 @@ class PreferencesProvider extends ChangeNotifier {
     final previousPreferences = _preferences;
     final previousPendingUserId = _pendingUserId;
     final previousPendingPayload = _copyPayload(_pendingPayload);
+    final userId = _authenticated ? _activeUserId : null;
 
     _preferences = updated;
     _error = null;
@@ -149,20 +275,27 @@ class PreferencesProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      await _repository.saveLocal(updated);
-      if (_authenticated) {
-        final userId = _activeUserId;
-        if (userId != null) {
-          _mergePendingPayload(userId, payload);
-          await _flushPendingChanges(userId);
-        }
+      await _repository.saveLocal(updated, userId: userId);
+      if (userId != null) {
+        await _mergePendingPayload(userId, payload);
+        await _flushPendingChanges(userId);
       }
     } catch (error) {
       if (error is PreferencesRejectedException) {
         _preferences = previousPreferences;
         _pendingUserId = previousPendingUserId;
         _pendingPayload = previousPendingPayload;
-        await _repository.saveLocal(previousPreferences);
+        if (userId != null) {
+          if (_pendingUserId == userId && _pendingPayload != null) {
+            await _repository.savePendingChanges(
+              userId: userId,
+              payload: _pendingPayload!,
+            );
+          } else {
+            await _repository.clearPendingChanges(userId: userId);
+          }
+        }
+        await _repository.saveLocal(previousPreferences, userId: userId);
       }
       _error = error.toString();
       rethrow;
@@ -182,7 +315,10 @@ class PreferencesProvider extends ChangeNotifier {
     };
   }
 
-  void _mergePendingPayload(int userId, Map<String, dynamic> payload) {
+  Future<void> _mergePendingPayload(
+    int userId,
+    Map<String, dynamic> payload,
+  ) async {
     if (_pendingUserId != userId) {
       _pendingUserId = userId;
       _pendingPayload = {};
@@ -198,10 +334,15 @@ class PreferencesProvider extends ChangeNotifier {
         _pendingPayload![entry.key] = entry.value;
       }
     }
+    await _repository.savePendingChanges(
+      userId: userId,
+      payload: _pendingPayload!,
+    );
   }
 
   Future<void> _flushPendingChanges(int? userId) async {
     if (userId == null || !_authenticated || _pendingPayload == null) return;
+
     _saveQueue = _saveQueue.catchError((Object _) {}).then((_) async {
       if (!_authenticated ||
           userId != _activeUserId ||
@@ -209,16 +350,20 @@ class PreferencesProvider extends ChangeNotifier {
           _pendingPayload == null) {
         return;
       }
+
       final payload = Map<String, dynamic>.from(_pendingPayload!);
       final saved = await _repository.saveRemote(payload);
       if (!_authenticated || userId != _activeUserId) return;
-      _preferences = saved;
-      await _repository.saveLocal(saved);
+
+      _preferences = saved.copyWith(themeMode: _deviceThemeMode);
+      await _repository.saveLocal(_preferences, userId: userId);
       if (_pendingPayload != null && _samePayload(_pendingPayload!, payload)) {
+        await _repository.clearPendingChanges(userId: userId);
         _pendingPayload = null;
         _pendingUserId = null;
       }
     });
+
     await _saveQueue;
   }
 

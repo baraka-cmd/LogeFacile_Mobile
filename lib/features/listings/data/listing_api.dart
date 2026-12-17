@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:async';
 import 'dart:io';
 
-import 'package:dio/dio.dart';
 import 'package:http/http.dart' as http;
 
 import '../../../core/constants/api_constants.dart';
@@ -11,13 +10,17 @@ import '../../../core/services/api_media_url_resolver.dart';
 import '../../../core/services/token_service.dart';
 import '../domain/entities/listing.dart';
 
+typedef ListingAuthenticatedHttpRequest = Future<http.Response> Function(
+  String method,
+  Uri uri,
+);
+
 class ListingApi {
-  ListingApi({Dio? dio}) : _authenticatedDio = dio;
+  ListingApi({ListingAuthenticatedHttpRequest? authenticatedHttpRequest})
+      : _authenticatedHttpRequest = authenticatedHttpRequest;
 
   final TokenService _tokens = TokenService();
-  final Dio? _authenticatedDio;
-
-  Dio get _authClient => _authenticatedDio ?? ApiClient().dio;
+  final ListingAuthenticatedHttpRequest? _authenticatedHttpRequest;
 
   Future<Map<String, String>> _headers({bool json = true}) async {
     final authorization = await _tokens.getAuthorizationHeader();
@@ -34,6 +37,9 @@ class ListingApi {
     String? filter,
     String? search,
     String? propertyType,
+    String? currency,
+    String? createdFrom,
+    String? createdTo,
     String sort = 'recent',
     int perPage = 15,
   }) async {
@@ -46,6 +52,9 @@ class ListingApi {
       'filter': ?filter,
       'search': ?(search?.trim().isNotEmpty == true ? search!.trim() : null),
       'property_type': ?propertyType,
+      'currency': ?currency,
+      'created_from': ?createdFrom,
+      'created_to': ?createdTo,
     };
     final uri = Uri.parse(
       '${ApiConstants.baseUrl}/owner/listings',
@@ -131,7 +140,7 @@ class ListingApi {
   }) async {
     final request = http.MultipartRequest(
       'POST',
-      Uri.parse('${ApiConstants.baseUrl}/owner/listings/$listingId/photos'),
+      Uri.parse('${ApiConstants.baseUrl}/owner/listings/$listingId/photo'),
     );
     request.headers.addAll(await _headers(json: false));
     final length = await photo.length();
@@ -263,9 +272,7 @@ class ListingApi {
   }
 
   Future<List<Listing>> favorites() async {
-    final decoded = await _sendAuthenticatedRequest(
-      (client) => client.get('/me/favoris'),
-    );
+    final decoded = await _sendAuthenticatedRequest('GET', '/me/favoris');
     final data = decoded['data'] as List<dynamic>? ?? [];
     return data
         .map((item) => Listing.fromJson(Map<String, dynamic>.from(item as Map)))
@@ -273,41 +280,25 @@ class ListingApi {
   }
 
   Future<void> addFavorite(int listingId) async {
-    await _sendAuthenticatedRequest(
-      (client) => client.put('/me/favoris/$listingId'),
-    );
+    await _sendAuthenticatedRequest('PUT', '/me/favoris/$listingId');
   }
 
   Future<void> removeFavorite(int listingId) async {
-    await _sendAuthenticatedRequest(
-      (client) => client.delete('/me/favoris/$listingId'),
-    );
+    await _sendAuthenticatedRequest('DELETE', '/me/favoris/$listingId');
   }
 
   Future<Map<String, dynamic>> _sendAuthenticatedRequest(
-    Future<Response<dynamic>> Function(Dio client) request,
+    String method,
+    String path,
   ) async {
-    try {
-      final response = await request(_authClient);
-      return _decodeResponse(
-        http.Response(
-          response.data is String
-              ? response.data as String
-              : jsonEncode(response.data),
-          response.statusCode ?? 200,
-        ),
-      );
-    } on DioException catch (error) {
-      final data = error.response?.data;
-      if (data is Map) {
-        final response = http.Response(
-          jsonEncode(Map<String, dynamic>.from(data)),
-          error.response?.statusCode ?? 500,
-        );
-        _decodeResponse(response);
-      }
-      rethrow;
-    }
+    final uri = Uri.parse('${ApiConstants.baseUrl}$path');
+    final response = _authenticatedHttpRequest != null
+        ? await _authenticatedHttpRequest(method, uri)
+        : await ApiClient().sendAuthenticatedHttp(
+            method: method,
+            uri: uri,
+          );
+    return _decodeResponse(response);
   }
 
   Map<String, dynamic> _decodeResponse(http.Response response) {
@@ -395,6 +386,9 @@ extension ListingCopyWith on Listing {
       updatedAt: updatedAt,
       favoritesCount: favoritesCount,
       visitsCount: visitsCount,
+      visitRequestsCount: visitRequestsCount,
+      confirmedVisitsCount: confirmedVisitsCount,
+      completedVisitsCount: completedVisitsCount,
       photoUrls: photoUrls,
       propertyType: propertyType,
     );

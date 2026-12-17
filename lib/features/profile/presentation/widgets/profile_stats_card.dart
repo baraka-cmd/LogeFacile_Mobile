@@ -14,7 +14,7 @@ class ProfileStatsCard extends StatelessWidget {
   final String label;
   final Color iconColor;
   final Color iconBackgroundColor;
-  final Color valueColor;
+  final Color? valueColor;
   final VoidCallback? onTap;
 
   const ProfileStatsCard({
@@ -24,7 +24,7 @@ class ProfileStatsCard extends StatelessWidget {
     required this.label,
     required this.iconColor,
     required this.iconBackgroundColor,
-    this.valueColor = AppColors.textPrimary,
+    this.valueColor,
     this.onTap,
   });
 
@@ -40,13 +40,15 @@ class ProfileStatsCard extends StatelessWidget {
           curve: Curves.easeInOut,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: AppColors.borderColor.withValues(alpha: 0.5),
+              color: Theme.of(context).colorScheme.outlineVariant,
               width: 1,
             ),
-            boxShadow: AppColors.softShadow,
+            boxShadow: Theme.of(context).brightness == Brightness.dark
+                ? const []
+                : AppColors.softShadow,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -81,7 +83,7 @@ class ProfileStatsCard extends StatelessWidget {
                   fontFamily: 'Poppins',
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
-                  color: valueColor,
+                  color: valueColor ?? Theme.of(context).colorScheme.onSurface,
                 ),
               ),
 
@@ -94,11 +96,11 @@ class ProfileStatsCard extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
-                  color: AppColors.textSecondary,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ],

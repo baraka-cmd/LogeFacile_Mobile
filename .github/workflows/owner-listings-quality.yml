@@ -1,0 +1,53 @@
+name: Flutter owner listings quality
+
+on:
+  pull_request:
+    branches: [logefacile-phase-1]
+  push:
+    branches: [feature/owner-listings-management]
+
+permissions:
+  contents: read
+
+jobs:
+  analyze-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze owner listings and shared HTTP client
+        run: >
+          flutter analyze --no-fatal-infos
+          lib/core/network/api_client.dart
+          lib/features/listings/data/listing_api.dart
+          lib/features/listings/data/models/owner_listings_page_model.dart
+          lib/features/listings/domain/entities/listing.dart
+          lib/features/listings/domain/entities/owner_listings_page.dart
+          lib/features/listings/presentation/pages/listing_form_screen.dart
+          lib/features/listings/presentation/pages/my_listings_screen.dart
+          lib/features/listings/presentation/providers/listing_provider.dart
+          test/features/listings/data/listing_api_favorites_test.dart
+          test/features/listings/presentation/pages/my_listings_screen_test.dart
+          test/features/listings/presentation/providers/listing_provider_test.dart
+          lib/features/preferences
+          test/features/preferences/presentation/providers/preferences_provider_test.dart
+
+      - name: Run owner listings tests
+        run: >
+          flutter test
+          test/features/listings/data/listing_api_favorites_test.dart
+          test/features/listings/presentation/pages/my_listings_screen_test.dart
+          test/features/listings/presentation/providers/listing_provider_test.dart
+
+      - name: Run full Flutter test suite
+        run: flutter test

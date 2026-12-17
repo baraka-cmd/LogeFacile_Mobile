@@ -17,10 +17,12 @@ class ListingReviewCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.borderColor.withValues(alpha: .5)),
-        boxShadow: AppColors.softShadow,
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+        boxShadow: Theme.of(context).brightness == Brightness.dark
+            ? const []
+            : AppColors.softShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -28,8 +30,8 @@ class ListingReviewCard extends StatelessWidget {
           Row(
             children: [
               CircleAvatar(
-                backgroundColor: AppColors.primary.withValues(alpha: .1),
-                foregroundColor: AppColors.primary,
+                backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                foregroundColor: Theme.of(context).colorScheme.onPrimaryContainer,
                 backgroundImage: review.avatarUrl?.isNotEmpty == true
                     ? NetworkImage(review.avatarUrl!)
                     : null,
@@ -44,18 +46,18 @@ class ListingReviewCard extends StatelessWidget {
                   children: [
                     Text(
                       review.tenantName,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Poppins',
                         fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                     Text(
                       '${review.experienceType == 'rental' ? 'Location vérifiée' : 'Visite vérifiée'}${date.isEmpty ? '' : ' · $date'}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 11,
-                        color: AppColors.textTertiary,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -68,21 +70,21 @@ class ListingReviewCard extends StatelessWidget {
             const SizedBox(height: 14),
             Text(
               review.title!,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Poppins',
                 fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
           ],
           const SizedBox(height: 6),
           Text(
             review.content,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 13,
               height: 1.45,
-              color: AppColors.textSecondary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
           if (review.images.isNotEmpty) ...[
@@ -119,7 +121,7 @@ class ListingReviewCard extends StatelessWidget {
                           ),
                           IconButton(
                             onPressed: () => Navigator.of(dialogContext).pop(),
-                            icon: const Icon(Icons.close, color: Colors.white),
+                            icon: Icon(Icons.close, color: Colors.white),
                           ),
                         ],
                       ),
@@ -134,8 +136,8 @@ class ListingReviewCard extends StatelessWidget {
                       fit: BoxFit.cover,
                       errorBuilder: (_, _, _) => Container(
                         width: 78,
-                        color: AppColors.surface,
-                        child: const Icon(Icons.broken_image_outlined),
+                        color: Theme.of(context).colorScheme.surfaceContainerHigh,
+                        child: Icon(Icons.broken_image_outlined),
                       ),
                     ),
                   ),
@@ -149,39 +151,39 @@ class ListingReviewCard extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: Theme.of(context).colorScheme.surfaceContainerHigh,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Réponse du propriétaire',
                     style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.black,
+                      color: AppColors.primaryDark,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     review.response!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 12,
                       height: 1.4,
-                      color: AppColors.textSecondary,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                   if (review.responseCreatedAt != null) ...[
                     const SizedBox(height: 5),
                     Text(
                       'Réponse publiée le ${review.responseCreatedAt!.day.toString().padLeft(2, '0')}/${review.responseCreatedAt!.month.toString().padLeft(2, '0')}/${review.responseCreatedAt!.year}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 10,
-                        color: AppColors.textTertiary,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
