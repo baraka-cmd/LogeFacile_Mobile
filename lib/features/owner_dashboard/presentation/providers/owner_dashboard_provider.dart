@@ -51,8 +51,10 @@ class OwnerDashboardProvider extends ChangeNotifier {
       if (generation != _requestGeneration) return;
       _error = error.toString();
       if (error is OwnerDashboardFailure && error.statusCode == 401) {
+        _dashboard = null;
         _status = OwnerDashboardStatus.unauthorized;
       } else if (error is OwnerDashboardFailure && error.statusCode == 403) {
+        _dashboard = null;
         _status = OwnerDashboardStatus.forbidden;
       } else {
         _status = OwnerDashboardStatus.error;
@@ -87,8 +89,10 @@ class OwnerDashboardProvider extends ChangeNotifier {
   void _setFailure(Object error) {
     _error = error.toString();
     if (error is OwnerDashboardFailure && error.statusCode == 401) {
+      _dashboard = null;
       _status = OwnerDashboardStatus.unauthorized;
     } else if (error is OwnerDashboardFailure && error.statusCode == 403) {
+      _dashboard = null;
       _status = OwnerDashboardStatus.forbidden;
     } else {
       _status = OwnerDashboardStatus.error;
