@@ -4,6 +4,30 @@ import 'package:logefacile/features/preferences/domain/repositories/preferences_
 import 'package:logefacile/features/preferences/presentation/providers/preferences_provider.dart';
 
 void main() {
+  test('round-trips visit and review notification preferences', () {
+    final preferences = UserPreferences.fromJson({
+      'theme_mode': 'dark',
+      'locale': 'fr',
+      'notifications': {
+        'visit_updates': false,
+        'listing_updates': true,
+        'review_updates': false,
+        'favorite_availability': true,
+        'platform_announcements': true,
+      },
+    });
+
+    expect(preferences.visitUpdates, isFalse);
+    expect(preferences.reviewUpdates, isFalse);
+    expect(preferences.toJson()['notifications'], {
+      'visit_updates': false,
+      'listing_updates': true,
+      'review_updates': false,
+      'favorite_availability': true,
+      'platform_announcements': true,
+    });
+  });
+
   test('rejects invalid preference data instead of silently defaulting', () {
     expect(
       () => UserPreferences.fromJson({'theme_mode': 'sepia'}),
