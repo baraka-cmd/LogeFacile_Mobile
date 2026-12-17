@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/widgets/app_state_widgets.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../auth/domain/entities/user_role.dart';
 import '../../../listings/presentation/pages/listing_detail_screen.dart';
@@ -33,30 +32,9 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      drawer: const RoleBasedDrawer(),
-      appBar: AppBar(
-        title: const Text('Mon espace'),
-        titleSpacing: 4,
-        titleTextStyle: Theme.of(
-          context,
-        ).appBarTheme.titleTextStyle?.copyWith(fontSize: 16, letterSpacing: 0),
-        actions: [
-          IconButton(
-            tooltip: 'Notifications',
-            onPressed: () =>
-                Navigator.pushNamed(context, AppRoutes.notifications),
-            icon: const Icon(Icons.notifications_none),
-          ),
-          IconButton(
-            tooltip: 'Mon profil',
-            onPressed: () => Navigator.pushNamed(context, AppRoutes.profile),
-            icon: const Icon(Icons.person_outline),
-          ),
-        ],
-      ),
-      bottomNavigationBar: RoleBasedNavigation(
-        roleItems: {UserRole.owner: RoleNavigationItems.ownerItems},
-      ),
+      drawer: const LogeFacileDrawer(),
+      appBar: const LogeFacileAppBar(title: 'Tableau de bord'),
+      bottomNavigationBar: const LogeFacileBottomNavigation(),
       body: Consumer<OwnerDashboardProvider>(
         builder: (context, provider, _) {
           if (provider.loading && provider.dashboard == null) {
@@ -156,14 +134,14 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [AppColors.primary, AppColors.successDark],
+                      colors: [Theme.of(context).colorScheme.primary, Theme.of(context).colorScheme.secondary],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
                     borderRadius: BorderRadius.circular(18),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.primary.withValues(alpha: 0.18),
+                        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.18),
                         blurRadius: 16,
                         offset: const Offset(0, 7),
                       ),
@@ -252,19 +230,19 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                       label: 'Demandes en attente',
                       value: dashboard.statistics.pendingVisits,
                       icon: Icons.pending_actions_outlined,
-                      color: AppColors.warning,
+                      color: Theme.of(context).colorScheme.primaryContainer,
                     ),
                     OwnerDashboardStatCard(
                       label: 'Visites aujourd’hui',
                       value: dashboard.statistics.todayVisits,
                       icon: Icons.event_available_outlined,
-                      color: AppColors.primary,
+                      color: Theme.of(context).colorScheme.primary,
                     ),
                     OwnerDashboardStatCard(
                       label: 'Logements disponibles',
                       value: dashboard.statistics.availableListings,
                       icon: Icons.home_outlined,
-                      color: AppColors.success,
+                      color: Theme.of(context).colorScheme.secondary,
                     ),
                     OwnerDashboardStatCard(
                       label: dashboard.statistics.publishedReviews == 0
@@ -272,7 +250,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                           : 'Note moyenne · ${dashboard.statistics.publishedReviews} avis',
                       value: dashboard.statistics.averageRating,
                       icon: Icons.star_outline,
-                      color: AppColors.warning,
+                      color: Theme.of(context).colorScheme.primaryContainer,
                       suffix: dashboard.statistics.publishedReviews == 0 ? null : '/5',
                       emptyValueLabel: dashboard.statistics.publishedReviews == 0
                           ? 'Pas encore d’avis'
