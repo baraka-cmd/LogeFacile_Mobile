@@ -236,11 +236,16 @@ class ListingApi {
 
   Future<Map<String, dynamic>> publicSuggestions(String query) async {
     final normalized = query.trim();
-    if (normalized.length < 2) {
-      return const {'neighborhoods': [], 'property_types': [], 'listings': []};
+    if (normalized.length == 1) {
+      return const {
+        'neighborhoods': [],
+        'property_types': [],
+        'listings': [],
+        'popular_searches': [],
+      };
     }
     final uri = Uri.parse('${ApiConstants.baseUrl}/annonces/suggestions')
-        .replace(queryParameters: {'q': normalized});
+        .replace(queryParameters: normalized.isEmpty ? null : {'q': normalized});
     final response = await http.get(uri, headers: await _headers());
     final decoded = _decodeResponse(response);
     final data = decoded['data'];
