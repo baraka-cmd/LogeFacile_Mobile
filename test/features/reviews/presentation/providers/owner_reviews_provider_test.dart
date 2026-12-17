@@ -35,6 +35,22 @@ void main() {
       expect(api.summaryCalls, 1);
     });
 
+    test('changing authenticated owner clears private review data', () async {
+      final api = _FakeOwnerReviewsApi();
+      final provider = OwnerReviewsProvider(api: api);
+
+      provider.onAuthenticationChanged(authenticated: true, userId: 10);
+      await provider.load(listingId: 20);
+      expect(provider.reviews, isNotEmpty);
+
+      provider.onAuthenticationChanged(authenticated: true, userId: 11);
+
+      expect(provider.reviews, isEmpty);
+      expect(provider.listings, isEmpty);
+      expect(provider.summary, isNull);
+      expect(provider.selectedReview, isNull);
+    });
+
     test('detail data is decoded and reporting does not mutate the review', () async {
       final api = _FakeOwnerReviewsApi();
       final provider = OwnerReviewsProvider(api: api);
