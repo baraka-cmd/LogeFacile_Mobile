@@ -125,7 +125,7 @@ class AdminBottomNavBar extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(25),
         boxShadow: [
           BoxShadow(
@@ -234,7 +234,7 @@ class AdminBottomNavBar extends StatelessWidget {
                           color: AppColors.error,
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: AppColors.background,
+                            color: Theme.of(context).colorScheme.surface,
                             width: 2,
                           ),
                         ),
