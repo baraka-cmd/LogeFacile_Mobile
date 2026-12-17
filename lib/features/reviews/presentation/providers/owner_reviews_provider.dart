@@ -63,7 +63,11 @@ class OwnerReviewsProvider extends ChangeNotifier {
     _selectedListingId = listingId;
     _loading = true;
     _loadingMore = false;
+    _loadingMoreListings = false;
     _error = null;
+    _summary = null;
+    _listings = [];
+    _selectedReview = null;
     _reviews = [];
     _currentPage = 1;
     _lastPage = 1;
@@ -109,6 +113,36 @@ class OwnerReviewsProvider extends ChangeNotifier {
         notifyListeners();
       }
     }
+  }
+
+  void clearForSessionChange() {
+    _requestGeneration++;
+    _detailGeneration++;
+    _summary = null;
+    _listings = [];
+    _reviews = [];
+    _selectedReview = null;
+    _selectedListingId = null;
+    _ratingFilter = null;
+    _minRatingFilter = null;
+    _maxRatingFilter = null;
+    _hasResponseFilter = null;
+    _withPhotosFilter = false;
+    _searchQuery = null;
+    _currentPage = 1;
+    _lastPage = 1;
+    _listingsPage = 1;
+    _listingsLastPage = 1;
+    _loading = false;
+    _loadingMore = false;
+    _loadingMoreListings = false;
+    _detailLoading = false;
+    _responding = false;
+    _reporting = false;
+    _error = null;
+    _detailError = null;
+    _responseError = null;
+    notifyListeners();
   }
 
   Future<void> loadMoreListings() async {
