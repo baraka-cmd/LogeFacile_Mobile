@@ -30,5 +30,10 @@ abstract interface class VisitRepository {
     required bool ownerMode,
     String? reason,
   });
-  Future<Visit> completeVisit(int id, {required bool noShow});
+  Future<Visit> completeVisit(
+    int id, {
+    required bool noShow,
+    String? noShowBy,
+    String? reason,
+  });
 }
