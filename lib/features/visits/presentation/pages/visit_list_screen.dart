@@ -129,7 +129,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
                     : 'Mes visites',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
@@ -140,7 +140,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
                 widget.ownerMode
                     ? '${provider.pendingCount} demande(s) à traiter'
                     : '${provider.visits.length} demande(s) envoyée(s)',
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 10,
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -157,7 +157,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
               refresh: true,
               listingId: widget.listingId,
             ),
-            icon: const Icon(Icons.refresh_rounded),
+            icon: Icon(Icons.refresh_rounded),
           ),
         ],
       ),
@@ -302,7 +302,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
         Text(
           title,
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: 'Poppins',
             fontSize: 16,
             fontWeight: FontWeight.w700,
@@ -315,7 +315,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
           child: Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 12,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -360,7 +360,7 @@ class _SummaryItem extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 9,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
