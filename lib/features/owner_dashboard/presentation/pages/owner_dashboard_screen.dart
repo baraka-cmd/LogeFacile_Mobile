@@ -168,7 +168,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                       label: 'Visites à venir',
                       value: dashboard.statistics.upcomingVisits,
                       icon: Icons.event_available_outlined,
-                      color: AppColors.primary,
+                      color: Theme.of(context).colorScheme.onPrimaryContainer,
                     ),
                     _StatCard(
                       label: 'Note moyenne',
@@ -580,6 +580,14 @@ class _StatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final accentColor = color == AppColors.success
+        ? (isDark ? const Color(0xFF75D5A7) : AppColors.success)
+        : color == AppColors.warning
+            ? (isDark ? const Color(0xFFFFD477) : AppColors.warning)
+            : color == AppColors.primary
+                ? colors.onPrimaryContainer
+                : color;
     final displayValue = value is double
         ? value.toStringAsFixed(value == 0 ? 0 : 1)
         : value.toString();
@@ -606,10 +614,10 @@ class _StatCard extends StatelessWidget {
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.10),
+              color: accentColor.withValues(alpha: 0.10),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(icon, color: color, size: 20),
+            child: Icon(icon, color: accentColor, size: 20),
           ),
           const SizedBox(height: 8),
           Text(
@@ -785,7 +793,7 @@ class _OwnerVisitTile extends StatelessWidget {
             color: AppColors.primary.withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: const Icon(Icons.event_outlined, color: AppColors.primary),
+          child: Icon(Icons.event_outlined, color: Theme.of(context).colorScheme.onPrimaryContainer),
         ),
         title: Text(
           visit.listingTitle,
