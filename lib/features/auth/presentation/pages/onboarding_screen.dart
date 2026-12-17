@@ -137,7 +137,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 horizontal: 8,
                               ),
                             ),
-                            child: const Text(
+                            child: Text(
                               'Passer',
                               style: TextStyle(
                                 fontFamily: 'Poppins',
