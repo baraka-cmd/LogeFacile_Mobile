@@ -1,0 +1,63 @@
+name: LogeFacile design system quality
+
+on:
+  pull_request:
+    branches: [logefacile-phase-1]
+  push:
+    branches: [feature/logefacile-four-color-design-system]
+
+permissions:
+  contents: read
+
+jobs:
+  design-system:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze design-system and migrated modules
+        run: |
+          flutter analyze \
+            lib/core/constants/app_color_values.dart \
+            lib/core/constants/app_colors.dart \
+            lib/core/theme/app_theme.dart \
+            lib/core/services/navigation_service.dart \
+            lib/features/addresses/domain/entities/address.dart \
+            lib/features/addresses/presentation/widgets/address_type_badge.dart \
+            lib/features/admin/presentation \
+            lib/features/auth/data/models/onboarding_model.dart \
+            lib/features/auth/presentation/pages/splash_screen.dart \
+            lib/features/auth/presentation/widgets/social_button.dart \
+            lib/features/categories/presentation/widgets/category_header.dart \
+            lib/features/categories/presentation/widgets/category_list_item.dart \
+            lib/features/home/presentation/widgets/best_sellers_section.dart \
+            lib/features/home/presentation/widgets/category_grid.dart \
+            lib/features/navigation/presentation/widgets/role_based_navigation.dart \
+            lib/features/notifications/domain/entities/app_notification.dart \
+            lib/features/orders/domain/entities/order.dart \
+            lib/features/orders/domain/entities/order_item.dart \
+            lib/features/orders/presentation/widgets/order_status_badge.dart \
+            lib/features/orders/presentation/widgets/order_timeline.dart \
+            lib/features/payment/domain/entities/payment.dart \
+            lib/features/products/domain/entities/product.dart \
+            lib/features/seller/domain/entities/seller_payout.dart \
+            lib/features/seller/domain/entities/seller_profile.dart \
+            lib/features/seller/presentation \
+            lib/features/stock/domain/entities/stock_movement.dart \
+            lib/features/support/domain/entities/support_ticket.dart \
+            lib/features/support/domain/entities/ticket_message.dart \
+            lib/features/owner_dashboard/presentation/widgets/owner_dashboard_skeleton.dart \
+            test/core/theme/app_theme_test.dart
+
+      - name: Test the shared palette and themes
+        run: flutter test test/core/theme/app_theme_test.dart
