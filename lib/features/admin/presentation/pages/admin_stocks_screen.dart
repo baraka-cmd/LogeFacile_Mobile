@@ -505,7 +505,7 @@ class _AdminStocksScreenState extends State<AdminStocksScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFFBEB),
+        color: const Color(AppColors.accentSoft),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.warning.withValues(alpha: 0.35)),
       ),
