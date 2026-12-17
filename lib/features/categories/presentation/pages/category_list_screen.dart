@@ -250,6 +250,7 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
     BuildContext context,
     PublicListingProvider provider,
   ) {
+    final listings = provider.listings;
     final categories = <Category>[
       Category(
         id: 0,
