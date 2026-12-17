@@ -10,6 +10,7 @@
 // ============================================
 
 import 'package:flutter/material.dart';
+import 'package:logefacile/core/constants/app_colors.dart';
 import 'package:provider/provider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
@@ -287,7 +288,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
         value:
             (provider.roleCounts['admin'] ?? 0) +
             (provider.roleCounts['admin_staff'] ?? 0),
-        color: const Color(0xFF8B5CF6),
+        color: const Color(AppColors.textSecondary),
       ),
       (
         label: 'Vendeurs',
@@ -842,7 +843,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       label = roles.map((item) => item.displayName).join(' · ');
       if (role == AdminUserRole.admin || role == AdminUserRole.adminStaff) {
         color = const Color(0xFF6B21A8);
-        bgColor = const Color(0xFFF3E8FF);
+        bgColor = const Color(AppColors.surfaceMuted);
       } else if (role == AdminUserRole.seller) {
         color = AppColors.warningDark;
         bgColor = AppColors.warningLight;
