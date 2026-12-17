@@ -247,8 +247,8 @@ class PreferencesProvider extends ChangeNotifier {
     try {
       final remote = await _repository.loadRemote();
       if (!_authenticated || userId != _activeUserId) return;
-      _preferences = remote;
-      await _repository.saveLocal(remote, userId: userId);
+      _preferences = remote.copyWith(themeMode: _deviceThemeMode);
+      await _repository.saveLocal(_preferences, userId: userId);
     } catch (error) {
       if (userId == _activeUserId) _error = error.toString();
     } finally {
