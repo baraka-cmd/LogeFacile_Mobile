@@ -277,7 +277,7 @@ class VisitProvider extends ChangeNotifier {
 
     if (!matchesCategory) {
       _visits = [..._visits]..removeAt(index);
-      _total = (_total - 1).clamp(0, 1 << 31);
+      if (_total > 0) _total -= 1;
       return;
     }
 
