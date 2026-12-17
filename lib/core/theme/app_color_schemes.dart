@@ -33,7 +33,7 @@ abstract final class AppColorSchemes {
     primary: AppColors.primary,
     onPrimary: const Color(0xFF171717),
     primaryContainer: const Color(0xFFFFF4D8),
-    onPrimaryContainer: const Color(0xFF493300),
+    onPrimaryContainer: AppColors.black,
     secondary: const Color(0xFF333333),
     onSecondary: Colors.white,
     secondaryContainer: const Color(0xFFEDEDED),
