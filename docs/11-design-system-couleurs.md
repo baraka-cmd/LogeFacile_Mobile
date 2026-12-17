@@ -34,3 +34,23 @@ Les pages et widgets doivent privilégier `Theme.of(context)` et `AppColors`. Le
 Les anciens tokens sémantiques encore utilisés (`primary`, `success`, `warning`, `info`, etc.) sont temporairement conservés comme points de compatibilité, mais leurs valeurs sont désormais dérivées de la palette LogeFacile. Les nouveaux composants doivent utiliser les noms explicites (`accent`, `danger`, `textSecondary`, `surfaceMuted`, etc.).
 
 Toute suppression de ces points de compatibilité doit être précédée d'une migration exhaustive des références, avec analyse et tests.
+
+## Contraste et accessibilité
+
+Les combinaisons destinées au texte courant respectent le seuil WCAG AA de 4,5:1 :
+- Noir profond sur accent : environ 9,98:1.
+- Blanc sur rouge destructif : environ 4,83:1.
+- Texte secondaire sur blanc : environ 5,74:1.
+- Texte clair du mode sombre sur surface sombre : environ 14,24:1.
+
+Le texte muted reste réservé aux informations secondaires, aux icônes non essentielles et aux états désactivés. Il ne doit pas porter seul une information indispensable.
+
+Les tests `test/core/theme/app_theme_test.dart` vérifient ces contrastes et les couleurs de composants partagés.
+
+## Dégradés et graphiques
+
+Un dégradé n'est autorisé que s'il utilise exclusivement les tokens `AppColors` de la palette (accent, variantes tonales, blanc, noir et neutres). Il ne doit jamais réintroduire du bleu, du vert, du violet ou du corail. Les graphiques utilisent l'accent et des neutres ; les couleurs ne doivent pas devenir le seul moyen de distinguer les séries.
+
+## Règle de migration des entités
+
+Les entités domaine ne doivent pas importer Flutter ni créer de `Color`. Lorsqu'une entité expose encore une valeur hexadécimale pour compatibilité, elle doit référencer `AppColorValues`, qui reste indépendant de Flutter.
