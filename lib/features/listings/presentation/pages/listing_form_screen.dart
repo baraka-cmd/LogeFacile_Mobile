@@ -511,7 +511,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                 child: Text(
                   '${_step + 1}',
                   style: TextStyle(
-                    color: AppColors.primaryDark,
+                    color: Theme.of(context).colorScheme.onPrimaryContainer,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -547,7 +547,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
               value: (_step + 1) / _steps.length,
               minHeight: 6,
               backgroundColor: AppColors.surface,
-              color: AppColors.primaryDark,
+              color: Theme.of(context).colorScheme.onPrimaryContainer,
             ),
           ),
           const SizedBox(height: 11),
@@ -783,7 +783,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                 onPressed: _takePhoto,
                 icon: Icon(
                   Icons.camera_alt_outlined,
-                  color: AppColors.primaryDark,
+                  color: Theme.of(context).colorScheme.onPrimaryContainer,
                 ),
               ),
             ),
@@ -854,7 +854,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                 Icon(
                   Icons.add_photo_alternate_outlined,
                   size: 38,
-                  color: AppColors.primaryDark,
+                  color: Theme.of(context).colorScheme.onPrimaryContainer,
                 ),
                 SizedBox(height: 10),
                 Text(
@@ -1195,7 +1195,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.primaryDark, width: 1.4),
+          borderSide: const BorderSide(color: Theme.of(context).colorScheme.onPrimaryContainer, width: 1.4),
         ),
         alignLabelWithHint: maxLines > 1,
       ),
