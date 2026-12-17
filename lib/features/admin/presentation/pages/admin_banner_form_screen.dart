@@ -709,7 +709,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
             height: 100,
             width: double.infinity,
             decoration: BoxDecoration(
-              gradient: AppColors.primaryGradient,
+              gradient: AppColors.heroGradient,
               borderRadius: BorderRadius.circular(8),
             ),
             child: Stack(
