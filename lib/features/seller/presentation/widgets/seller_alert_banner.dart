@@ -314,23 +314,23 @@ class _AlertTheme {
         return const _AlertTheme(
           accentColor: AppColors.error,
           backgroundColor: AppColors.errorLight,
-          borderColor: Color(AppColors.dangerSoft),
-          iconBackgroundColor: Color(AppColors.dangerSoft),
+          borderColor: AppColors.dangerSoft,
+          iconBackgroundColor: AppColors.dangerSoft,
         );
       case 'warning':
         return const _AlertTheme(
           accentColor: AppColors.warning,
           backgroundColor: AppColors.warningLight,
-          borderColor: Color(AppColors.accentSoft),
-          iconBackgroundColor: Color(AppColors.accentSoft),
+          borderColor: AppColors.accentSoft,
+          iconBackgroundColor: AppColors.accentSoft,
         );
       case 'info':
       default:
         return const _AlertTheme(
           accentColor: AppColors.info,
           backgroundColor: AppColors.infoLight,
-          borderColor: Color(AppColors.surfaceMuted),
-          iconBackgroundColor: Color(AppColors.surfaceMuted),
+          borderColor: AppColors.surfaceMuted,
+          iconBackgroundColor: AppColors.surfaceMuted,
         );
     }
   }
