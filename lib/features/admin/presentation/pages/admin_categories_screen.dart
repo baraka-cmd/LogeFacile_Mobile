@@ -243,8 +243,8 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
                 label: 'Sous-catégories',
                 value: provider.subCategories,
                 icon: Icons.subdirectory_arrow_right,
-                color: const AppColors.textSecondary,
-                background: const AppColors.surfaceMuted,
+                color: AppColors.textSecondary,
+                background: AppColors.surfaceMuted,
               ),
             ),
             const SizedBox(width: 12),
@@ -686,8 +686,8 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
                       label: category.parentId == null
                           ? 'Principale'
                           : 'Sous-catégorie',
-                      color: const AppColors.textSecondary,
-                      background: const AppColors.surfaceMuted,
+                      color: AppColors.textSecondary,
+                      background: AppColors.surfaceMuted,
                       icon: category.parentId == null
                           ? Icons.account_tree_outlined
                           : Icons.subdirectory_arrow_right,
