@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../../data/listing_reviews_api.dart';
@@ -33,6 +35,7 @@ class OwnerReviewsProvider extends ChangeNotifier {
   String? _detailError;
   String? _searchQuery;
   int? _ownerId;
+  Timer? _searchDebounce;
   int _requestGeneration = 0;
   int _listingsGeneration = 0;
   int _detailGeneration = 0;
@@ -130,6 +133,8 @@ class OwnerReviewsProvider extends ChangeNotifier {
   }
 
   void clearForSessionChange() {
+    _searchDebounce?.cancel();
+    _searchDebounce = null;
     _ownerId = null;
     _requestGeneration++;
     _listingsGeneration++;
@@ -222,6 +227,14 @@ class OwnerReviewsProvider extends ChangeNotifier {
         notifyListeners();
       }
     }
+  }
+
+  void setSearch(String value) {
+    _searchQuery = value;
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 350), () {
+      _loadReviewsOnly();
+    });
   }
 
   Future<void> setFilters({
@@ -354,6 +367,12 @@ class OwnerReviewsProvider extends ChangeNotifier {
   void _applyReviewsResponse(Map<String, dynamic> response) {
     _reviews = [];
     _appendReviewsResponse(response);
+  }
+
+  @override
+  void dispose() {
+    _searchDebounce?.cancel();
+    super.dispose();
   }
 
   void _appendReviewsResponse(Map<String, dynamic> response) {
