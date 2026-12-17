@@ -49,83 +49,106 @@ class NotificationSettingsScreen extends StatelessWidget {
                   child: Column(
                     children: [
                       _NotificationSwitch(
-                      title: 'Informations et annonces de LogeFacile',
-                      subtitle: 'Recevoir les annonces générales et informations de la plateforme.',
-                      value: preferences.platformAnnouncements,
-                      enabled: enabled,
-                      onChanged: (value) => _save(
-                        context,
-                        provider.setNotificationPreference('platform_announcements', value),
-                      ),
-                    ),
-                    if (isOwner)
-                      const Divider(height: 1),
-                    if (isOwner)
-                      _NotificationSwitch(
-                        title: 'Nouvelles demandes de visite',
-                        subtitle: 'Lorsqu’un locataire demande à visiter un logement.',
-                        value: preferences.visitRequests,
+                        title: 'Informations et annonces de LogeFacile',
+                        subtitle:
+                            'Recevoir les annonces générales et informations de la plateforme.',
+                        value: preferences.platformAnnouncements,
                         enabled: enabled,
                         onChanged: (value) => _save(
                           context,
-                          provider.setNotificationPreference('visit_requests', value),
+                          provider.setNotificationPreference(
+                            'platform_announcements',
+                            value,
+                          ),
                         ),
                       ),
-                    if (isOwner)
-                      _NotificationSwitch(
-                        title: 'Mises à jour des visites',
-                        subtitle: 'Confirmations, propositions de date et annulations.',
-                        value: preferences.visitUpdates,
-                        enabled: enabled,
-                        onChanged: (value) => _save(
-                          context,
-                          provider.setNotificationPreference('visit_updates', value),
+                      if (isOwner) const Divider(height: 1),
+                      if (isOwner)
+                        _NotificationSwitch(
+                          title: 'Nouvelles demandes de visite',
+                          subtitle:
+                              'Lorsqu’un locataire demande à visiter un logement.',
+                          value: preferences.visitRequests,
+                          enabled: enabled,
+                          onChanged: (value) => _save(
+                            context,
+                            provider.setNotificationPreference(
+                              'visit_requests',
+                              value,
+                            ),
+                          ),
                         ),
-                      ),
-                    if (isOwner)
-                      _NotificationSwitch(
-                        title: 'Mises à jour des annonces',
-                        subtitle: 'Publication, masquage et restauration de vos logements.',
-                        value: preferences.listingUpdates,
-                        enabled: enabled,
-                        onChanged: (value) => _save(
-                          context,
-                          provider.setNotificationPreference('listing_updates', value),
+                      if (isOwner)
+                        _NotificationSwitch(
+                          title: 'Mises à jour des visites',
+                          subtitle:
+                              'Confirmations, propositions de date et annulations.',
+                          value: preferences.visitUpdates,
+                          enabled: enabled,
+                          onChanged: (value) => _save(
+                            context,
+                            provider.setNotificationPreference(
+                              'visit_updates',
+                              value,
+                            ),
+                          ),
                         ),
-                      ),
-                    if (isOwner && isTenant) const Divider(height: 1),
-                    if (isTenant)
-                      _NotificationSwitch(
-                        title: 'Mises à jour de mes visites',
-                        subtitle: 'Réponses du propriétaire, confirmations et changements.',
-                        value: preferences.visitUpdates,
-                        enabled: enabled,
-                        onChanged: (value) => _save(
-                          context,
-                          provider.setNotificationPreference('visit_updates', value),
+                      if (isOwner)
+                        _NotificationSwitch(
+                          title: 'Mises à jour des annonces',
+                          subtitle:
+                              'Publication, masquage et restauration de vos logements.',
+                          value: preferences.listingUpdates,
+                          enabled: enabled,
+                          onChanged: (value) => _save(
+                            context,
+                            provider.setNotificationPreference(
+                              'listing_updates',
+                              value,
+                            ),
+                          ),
                         ),
-                      ),
-                    if (isTenant)
-                      _NotificationSwitch(
-                        title: 'Disponibilité de mes favoris',
-                        subtitle: 'Lorsqu’un logement favori devient loué ou redevient disponible.',
-                        value: preferences.favoriteAvailability,
-                        enabled: enabled,
-                        onChanged: (value) => _save(
-                          context,
-                          provider.setNotificationPreference('favorite_availability', value),
+                      if (isOwner && isTenant) const Divider(height: 1),
+                      if (isTenant)
+                        _NotificationSwitch(
+                          title: 'Mises à jour de mes visites',
+                          subtitle:
+                              'Réponses du propriétaire, confirmations et changements.',
+                          value: preferences.visitUpdates,
+                          enabled: enabled,
+                          onChanged: (value) => _save(
+                            context,
+                            provider.setNotificationPreference(
+                              'visit_updates',
+                              value,
+                            ),
+                          ),
                         ),
-                      ),
-                    if (!isOwner && !isTenant)
-                      const Padding(
-                        padding: EdgeInsets.all(16),
-                        child: Text(
-                          'Aucune préférence de notification métier n’est disponible pour ce rôle.',
+                      if (isTenant)
+                        _NotificationSwitch(
+                          title: 'Disponibilité de mes favoris',
+                          subtitle:
+                              'Lorsqu’un logement favori devient loué ou redevient disponible.',
+                          value: preferences.favoriteAvailability,
+                          enabled: enabled,
+                          onChanged: (value) => _save(
+                            context,
+                            provider.setNotificationPreference(
+                              'favorite_availability',
+                              value,
+                            ),
+                          ),
                         ),
-                      ),
-                  ],
+                      if (!isOwner && !isTenant)
+                        const Padding(
+                          padding: EdgeInsets.all(16),
+                          child: Text(
+                            'Aucune préférence de notification métier n’est disponible pour ce rôle.',
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
               if (provider.loading) ...[
                 const SizedBox(height: 16),
                 const LinearProgressIndicator(),
@@ -174,7 +197,9 @@ class NotificationSettingsScreen extends StatelessWidget {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Impossible d’enregistrer ce réglage. Vérifiez la connexion puis réessayez.'),
+          content: Text(
+            'Impossible d’enregistrer ce réglage. Vérifiez la connexion puis réessayez.',
+          ),
         ),
       );
     }
