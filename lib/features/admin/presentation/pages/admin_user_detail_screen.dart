@@ -366,7 +366,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
 
     if (user.isAdmin) {
       label = 'Administrateur';
-      color = const Color(0xFF6B21A8);
+      color = AppColors.textSecondary;
       bgColor = AppColors.surfaceMuted;
       icon = Icons.admin_panel_settings_outlined;
     } else if (user.isSeller) {
@@ -539,7 +539,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
               icon: Icons.favorite_outline,
               label: 'Favoris',
               value: '${user.favoritesCount}',
-              color: const Color(0xFFEC4899),
+              color: AppColors.accent,
               bgColor: AppColors.surfaceMuted,
             ),
             _buildStatItem(
