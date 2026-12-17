@@ -639,7 +639,7 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
               icon: Icons.rate_review_outlined,
               value: '${profile.reviewsCount}',
               label: 'Avis',
-              color: const Color(AppColors.textSecondary),
+              color: const AppColors.textSecondary,
             ),
           ],
         ),
