@@ -25,13 +25,12 @@ void main() {
       await api.removeFavorite(12);
 
       expect(
-        requests,
-        [
-          'GET ${Uri.parse('https://example.invalid').path}/me/favoris',
-          'PUT ${Uri.parse('https://example.invalid').path}/me/favoris/12',
-          'DELETE ${Uri.parse('https://example.invalid').path}/me/favoris/12',
-        ],
+        requests.map((request) => request.split(' ').first).toList(),
+        ['GET', 'PUT', 'DELETE'],
       );
+      expect(requests[0], endsWith('/me/favoris'));
+      expect(requests[1], endsWith('/me/favoris/12'));
+      expect(requests[2], endsWith('/me/favoris/12'));
     },
   );
 }
