@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../core/constants/app_colors.dart';
+
 import '../providers/listing_favorite_provider.dart';
 
 class ListingFavoriteButton extends StatelessWidget {
@@ -32,7 +34,7 @@ class ListingFavoriteButton extends StatelessWidget {
                 },
           icon: Icon(
             isFavorite ? Icons.favorite : Icons.favorite_border,
-            color: isFavorite ? Colors.red : null,
+            color: isFavorite ? AppColors.accent : null,
           ),
         );
       },
