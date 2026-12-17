@@ -12,21 +12,19 @@ void main() {
       expect(items.map((item) => item.label), [
         'Accueil',
         'Explorer',
-        'Favoris',
         'Visites',
         'Profil',
       ]);
       expect(items.map((item) => item.routeName), [
         AppRoutes.home,
-        AppRoutes.categoryList,
-        AppRoutes.listingFavorites,
+        AppRoutes.listingList,
         AppRoutes.visits,
         AppRoutes.profile,
       ]);
     },
   );
 
-  test('client navigation uses LogeFacile search and listing favorites', () {
+  test('client navigation uses LogeFacile exploration and visits', () {
     final clientItems = RoleNavigationItems.getItemsForRole(UserRole.client);
 
     expect(clientItems.map((item) => item.label), [
@@ -75,13 +73,11 @@ void main() {
       expect(guestItems.map((item) => item.label), [
         'Accueil',
         'Explorer',
-        'Favoris',
         'Connexion',
       ]);
       expect(guestItems.map((item) => item.routeName), [
         AppRoutes.home,
-        AppRoutes.categoryList,
-        AppRoutes.listingFavorites,
+        AppRoutes.listingList,
         AppRoutes.login,
       ]);
     },
