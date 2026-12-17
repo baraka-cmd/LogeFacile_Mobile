@@ -10,6 +10,32 @@ import 'package:logefacile/features/owner_dashboard/presentation/providers/owner
 import 'package:provider/provider.dart';
 
 void main() {
+
+  testWidgets('expired owner session offers a clear sign-in action', (tester) async {
+    final dashboardProvider = OwnerDashboardProvider(
+      repository: _FailingOwnerDashboardRepository(401),
+    );
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<AuthProvider>.value(
+            value: _AuthenticatedOwnerProvider(),
+          ),
+          ChangeNotifierProvider<OwnerDashboardProvider>.value(
+            value: dashboardProvider,
+          ),
+        ],
+        child: MaterialApp(home: const OwnerDashboardScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Votre session a expiré.'), findsOneWidget);
+    expect(find.text('Se connecter'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   for (final theme in [ThemeData.light(), AppTheme.darkTheme]) {
     testWidgets(
       'owner dashboard remains readable in ${theme.brightness.name} mode',
@@ -93,4 +119,19 @@ class _AuthenticatedOwnerProvider extends AuthProvider {
     email: 'owner@example.test',
     roles: ['owner'],
   );
+}
+
+class _FailingOwnerDashboardRepository implements OwnerDashboardRepository {
+  final int statusCode;
+  _FailingOwnerDashboardRepository(this.statusCode);
+
+  @override
+  Future<OwnerDashboard> getDashboard() async =>
+      throw OwnerDashboardFailure('HTTP $statusCode', statusCode: statusCode);
+
+  @override
+  Future<void> dismissOnboarding() async {}
+
+  @override
+  Future<void> reopenOnboarding() async {}
 }
