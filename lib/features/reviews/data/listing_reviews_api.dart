@@ -83,9 +83,11 @@ class ListingReviewsApi {
     ),
   );
 
-  Future<Map<String, dynamic>> ownerListings() async => _decode(
+  Future<Map<String, dynamic>> ownerListings({int page = 1}) async => _decode(
     await _client.get(
-      Uri.parse('$_baseUrl/owner/reviews/listings'),
+      Uri.parse('$_baseUrl/owner/reviews/listings').replace(
+        queryParameters: {'page': '$page', 'per_page': '20'},
+      ),
       headers: await _headers(),
     ),
   );
