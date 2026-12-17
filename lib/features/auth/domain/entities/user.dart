@@ -113,11 +113,12 @@ class User {
 
   bool get isAdmin => roles.contains('admin');
   bool get isAdminStaff => roles.contains('admin_staff');
-  bool get isSeller => roles.contains('seller');
-  bool get isClient => roles.contains('client');
-  // Un ancien compte seller ne devient pas propriétaire par compatibilité.
-  // Les deux rôles gardent des espaces métier distincts.
+  // Les rôles owner et seller sont mutuellement exclusifs dans l'application.
+  // Un ancien rôle seller conservé sur un compte owner ne doit pas ouvrir
+  // l'espace commercial.
   bool get isOwner => roles.contains('owner');
+  bool get isSeller => roles.contains('seller') && !isOwner;
+  bool get isClient => roles.contains('client');
   bool get isTenant => roles.contains('tenant') || isClient;
   bool get isRealEstateTenant => roles.contains('tenant');
   bool get isDeliveryDriver => roles.contains('delivery_driver');
