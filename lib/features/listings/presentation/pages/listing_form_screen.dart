@@ -849,7 +849,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
               borderRadius: BorderRadius.circular(18),
               border: Border.all(color: AppColors.borderColor),
             ),
-            child: const Column(
+            child: Column(
               children: [
                 Icon(
                   Icons.add_photo_alternate_outlined,
