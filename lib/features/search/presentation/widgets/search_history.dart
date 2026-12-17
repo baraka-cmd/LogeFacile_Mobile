@@ -13,11 +13,19 @@ import '../../data/search_history_store.dart';
 class SearchHistory extends StatefulWidget {
   final ValueChanged<String>? onSearchSelected;
   final VoidCallback? onClearAll;
+  final String userScope;
 
-  const SearchHistory({super.key, this.onSearchSelected, this.onClearAll});
+  const SearchHistory({
+    super.key,
+    this.onSearchSelected,
+    this.onClearAll,
+    this.userScope = 'guest',
+  });
 
-  static Future<void> addToHistory(String query) =>
-      SearchHistoryStore.add(query);
+  static Future<void> addToHistory(
+    String query, {
+    String userScope = 'guest',
+  }) => SearchHistoryStore.add(query, userScope: userScope);
 
   @override
   State<SearchHistory> createState() => _SearchHistoryState();
@@ -36,7 +44,7 @@ class _SearchHistoryState extends State<SearchHistory> {
   // ============================================
 
   Future<void> _loadHistory() async {
-    final history = await SearchHistoryStore.load();
+    final history = await SearchHistoryStore.load(userScope: widget.userScope);
     if (mounted) {
       setState(() {
         _history = history;
@@ -49,7 +57,7 @@ class _SearchHistoryState extends State<SearchHistory> {
   // ============================================
 
   Future<void> _removeFromHistory(String query) async {
-    final history = await SearchHistoryStore.remove(query);
+    final history = await SearchHistoryStore.remove(query, userScope: widget.userScope);
 
     if (mounted) {
       setState(() {
@@ -63,7 +71,7 @@ class _SearchHistoryState extends State<SearchHistory> {
   // ============================================
 
   Future<void> _clearAllHistory() async {
-    await SearchHistoryStore.clear();
+    await SearchHistoryStore.clear(userScope: widget.userScope);
 
     if (mounted) {
       setState(() {
