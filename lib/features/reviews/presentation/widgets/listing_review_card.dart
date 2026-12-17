@@ -17,10 +17,12 @@ class ListingReviewCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.borderColor.withValues(alpha: .5)),
-        boxShadow: AppColors.softShadow,
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+        boxShadow: Theme.of(context).brightness == Brightness.dark
+            ? const []
+            : AppColors.softShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -28,8 +30,8 @@ class ListingReviewCard extends StatelessWidget {
           Row(
             children: [
               CircleAvatar(
-                backgroundColor: AppColors.primary.withValues(alpha: .1),
-                foregroundColor: AppColors.primary,
+                backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                foregroundColor: Theme.of(context).colorScheme.onPrimaryContainer,
                 backgroundImage: review.avatarUrl?.isNotEmpty == true
                     ? NetworkImage(review.avatarUrl!)
                     : null,
