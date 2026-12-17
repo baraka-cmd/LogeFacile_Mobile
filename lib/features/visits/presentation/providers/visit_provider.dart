@@ -6,53 +6,113 @@ import '../../data/repositories/visit_repository_impl.dart';
 
 class VisitProvider extends ChangeNotifier {
   VisitProvider({VisitRepository? repository})
-    : _repository = repository ?? VisitRepositoryImpl();
+      : _repository = repository ?? VisitRepositoryImpl();
 
   final VisitRepository _repository;
   List<Visit> _visits = [];
   Visit? _currentVisit;
   bool _isLoading = false;
+  bool _isLoadingMore = false;
   bool _isSubmitting = false;
   int? _updatingVisitId;
   String? _errorMessage;
+  int _currentPage = 0;
+  int _lastPage = 1;
+  int _total = 0;
+  int _perPage = 20;
+  bool _hasMore = false;
+  bool? _ownerMode;
+  int? _listingId;
+  String? _search;
+  String? _category;
+  Map<String, int> _summary = const {};
 
   List<Visit> get visits => List.unmodifiable(_visits);
   Visit? get currentVisit => _currentVisit;
   bool get isLoading => _isLoading;
+  bool get isLoadingMore => _isLoadingMore;
   bool get isSubmitting => _isSubmitting;
   int? get updatingVisitId => _updatingVisitId;
   String? get errorMessage => _errorMessage;
-  int get pendingCount => _visits
-      .where(
-        (visit) => [
-          'pending',
-          'awaiting_tenant_confirmation',
-          'reschedule_pending',
-        ].contains(visit.status),
-      )
-      .length;
-  int get confirmedCount =>
-      _visits.where((visit) => visit.status == 'confirmed').length;
-  int get todayCount => _visits.where((visit) => visit.isToday).length;
+  int get total => _total;
+  bool get hasMore => _hasMore;
+  Map<String, int> get summary => Map.unmodifiable(_summary);
+
+  int get pendingCount => _ownerMode == true
+      ? (_summary['pending_action'] ?? 0) + (_summary['reschedule_action'] ?? 0)
+      : (_summary['tenant_confirmation'] ?? 0) + (_summary['reschedule_action'] ?? 0);
+  int get confirmedCount => _summary['confirmed'] ?? 0;
+  int get todayCount => _summary['today'] ?? 0;
+  int get completedCount => _summary['completed'] ?? 0;
 
   Future<void> loadVisits({
     required bool ownerMode,
     bool refresh = false,
     int? listingId,
+    String? search,
+    String? category,
   }) async {
-    if (_isLoading) return;
+    final contextChanged = _ownerMode != ownerMode || _listingId != listingId;
+    if (_isLoading && !refresh && !contextChanged) return;
+    _ownerMode = ownerMode;
+    _listingId = listingId;
+    _search = search;
+    _category = category;
     _isLoading = true;
     _errorMessage = null;
-    if (refresh) notifyListeners();
+    if (refresh || contextChanged) {
+      _visits = [];
+      _currentPage = 0;
+      _hasMore = false;
+    }
+    notifyListeners();
     try {
-      _visits = await _repository.getVisits(
+      final page = await _repository.getVisits(
         ownerMode: ownerMode,
         listingId: listingId,
+        page: 1,
+        perPage: _perPage,
+        search: _search,
+        category: _category,
       );
+      _visits = page.visits;
+      _currentPage = page.currentPage;
+      _lastPage = page.lastPage;
+      _total = page.total;
+      _hasMore = page.hasMore;
+      _summary = page.summary;
     } catch (error) {
-      _errorMessage = error.toString().replaceFirst('Exception: ', '');
+      _errorMessage = _cleanError(error);
     } finally {
       _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> loadMore() async {
+    if (_isLoading || _isLoadingMore || !_hasMore || _ownerMode == null) return;
+    _isLoadingMore = true;
+    notifyListeners();
+    try {
+      final page = await _repository.getVisits(
+        ownerMode: _ownerMode!,
+        listingId: _listingId,
+        page: _currentPage + 1,
+        perPage: _perPage,
+        search: _search,
+        category: _category,
+      );
+      final knownIds = _visits.map((visit) => visit.id).toSet();
+      _visits = [..._visits, ...page.visits.where((visit) => !knownIds.contains(visit.id))];
+      _currentPage = page.currentPage;
+      _lastPage = page.lastPage;
+      _total = page.total;
+      _hasMore = page.hasMore;
+      _summary = page.summary;
+    } catch (error) {
+      _errorMessage = _cleanError(error);
+    } finally {
+      _isLoadingMore = false;
       notifyListeners();
     }
   }
@@ -66,7 +126,7 @@ class VisitProvider extends ChangeNotifier {
       _currentVisit = await _repository.getVisit(id: id, ownerMode: ownerMode);
       _replaceVisit(_currentVisit!);
     } catch (error) {
-      _errorMessage = error.toString().replaceFirst('Exception: ', '');
+      _errorMessage = _cleanError(error);
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -78,6 +138,7 @@ class VisitProvider extends ChangeNotifier {
     required DateTime requestedFor,
     String? message,
   }) async {
+    if (_isSubmitting) return null;
     _isSubmitting = true;
     _errorMessage = null;
     notifyListeners();
@@ -87,10 +148,10 @@ class VisitProvider extends ChangeNotifier {
         requestedFor: requestedFor,
         message: message,
       );
-      _visits = [visit, ..._visits];
+      _replaceVisit(visit);
       return visit;
     } catch (error) {
-      _errorMessage = error.toString().replaceFirst('Exception: ', '');
+      _errorMessage = _cleanError(error);
       return null;
     } finally {
       _isSubmitting = false;
@@ -98,46 +159,25 @@ class VisitProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> acceptVisit(int id) => _performAction(id, (repository) {
-    return repository.acceptVisit(id);
-  });
-
+  Future<bool> acceptVisit(int id) => _performAction(id, _repository.acceptVisit);
   Future<bool> rejectVisit(int id, {String? reason}) =>
-      _performAction(id, (repository) {
-        return repository.rejectVisit(id, reason: reason);
-      });
-
+      _performAction(id, (repository) => repository.rejectVisit(id, reason: reason));
   Future<bool> confirmVisit({required int id, required bool ownerMode}) =>
-      _performAction(id, (repository) {
-        return repository.confirmVisit(id: id, ownerMode: ownerMode);
-      });
-
+      _performAction(id, (repository) => repository.confirmVisit(id: id, ownerMode: ownerMode));
   Future<bool> proposeTime({
     required int id,
     required bool ownerMode,
     required DateTime proposedFor,
     String? reason,
-  }) => _performAction(id, (repository) {
-    return repository.proposeTime(
-      id: id,
-      ownerMode: ownerMode,
-      proposedFor: proposedFor,
-      reason: reason,
-    );
-  });
-
-  Future<bool> cancelVisit({
-    required int id,
-    required bool ownerMode,
-    String? reason,
-  }) => _performAction(id, (repository) {
-    return repository.cancelVisit(id: id, ownerMode: ownerMode, reason: reason);
-  });
-
+  }) => _performAction(id, (repository) => repository.proposeTime(
+    id: id, ownerMode: ownerMode, proposedFor: proposedFor, reason: reason,
+  ));
+  Future<bool> cancelVisit({required int id, required bool ownerMode, String? reason}) =>
+      _performAction(id, (repository) => repository.cancelVisit(
+        id: id, ownerMode: ownerMode, reason: reason,
+      ));
   Future<bool> completeVisit(int id, {required bool noShow}) =>
-      _performAction(id, (repository) {
-        return repository.completeVisit(id, noShow: noShow);
-      });
+      _performAction(id, (repository) => repository.completeVisit(id, noShow: noShow));
 
   void clearCurrentVisit() {
     _currentVisit = null;
@@ -149,6 +189,7 @@ class VisitProvider extends ChangeNotifier {
     int id,
     Future<Visit> Function(VisitRepository repository) action,
   ) async {
+    if (_updatingVisitId != null) return false;
     _updatingVisitId = id;
     _errorMessage = null;
     notifyListeners();
@@ -158,7 +199,7 @@ class VisitProvider extends ChangeNotifier {
       _replaceVisit(visit);
       return true;
     } catch (error) {
-      _errorMessage = error.toString().replaceFirst('Exception: ', '');
+      _errorMessage = _cleanError(error);
       return false;
     } finally {
       _updatingVisitId = null;
@@ -170,6 +211,7 @@ class VisitProvider extends ChangeNotifier {
     final index = _visits.indexWhere((item) => item.id == visit.id);
     if (index == -1) {
       _visits = [visit, ..._visits];
+      _total += 1;
     } else {
       _visits = [
         for (var i = 0; i < _visits.length; i++)
@@ -177,4 +219,7 @@ class VisitProvider extends ChangeNotifier {
       ];
     }
   }
+
+  String _cleanError(Object error) =>
+      error.toString().replaceFirst('Exception: ', '');
 }
