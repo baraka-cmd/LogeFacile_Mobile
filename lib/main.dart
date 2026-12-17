@@ -194,8 +194,16 @@ Future<void> main() async {
         // ============================================
         // NOTIFICATIONS
         // ============================================
-        ChangeNotifierProvider<NotificationProvider>(
+        ChangeNotifierProxyProvider<AuthProvider, NotificationProvider>(
           create: (_) => NotificationProvider(),
+          update: (_, auth, notifications) {
+            final provider = notifications ?? NotificationProvider();
+            provider.onAuthenticationChanged(
+              authenticated: auth.isAuthenticated,
+              userId: auth.user?.id,
+            );
+            return provider;
+          },
         ),
 
         // ============================================
@@ -331,8 +339,12 @@ Future<void> main() async {
         ChangeNotifierProxyProvider<AuthProvider, ListingFavoriteProvider>(
           create: (_) => ListingFavoriteProvider(),
           update: (_, auth, favorites) {
-            if (!auth.isAuthenticated) favorites?.clear();
-            return favorites ?? ListingFavoriteProvider();
+            final provider = favorites ?? ListingFavoriteProvider();
+            provider.onAuthenticationChanged(
+              authenticated: auth.isAuthenticated,
+              userId: auth.user?.id,
+            );
+            return provider;
           },
         ),
       ],
