@@ -26,8 +26,9 @@ void main() {
             create: (_) => ListingFavoriteProvider(api: api),
           ),
         ],
-        child: const MaterialApp(
+        child: MaterialApp(
           home: ListingSearchScreen(
+            api: api,
             initialPropertyType: 'villa',
             initialSort: 'popular',
             sectionTitle: 'Les plus populaires',
@@ -55,7 +56,7 @@ void main() {
             create: (_) => ListingFavoriteProvider(api: api),
           ),
         ],
-        child: const MaterialApp(home: ListingSearchScreen()),
+        child: MaterialApp(home: ListingSearchScreen(api: api)),
       ),
     );
     await tester.pumpAndSettle();
@@ -165,15 +166,15 @@ void main() {
   });
 
   testWidgets('empty catalog is distinct from an API error', (tester) async {
-    final provider = PublicListingProvider(api: _FakeListingApi(empty: true));
+    final api = _FakeListingApi(empty: true);
+    final provider = PublicListingProvider(api: api);
 
     await tester.pumpWidget(
       MultiProvider(
         providers: [
           ChangeNotifierProvider.value(value: provider),
           ChangeNotifierProvider(
-            create: (_) =>
-                ListingFavoriteProvider(api: _FakeListingApi(empty: true)),
+            create: (_) => ListingFavoriteProvider(api: api),
           ),
         ],
         child: const MaterialApp(home: ListingSearchScreen()),
@@ -192,17 +193,15 @@ void main() {
   });
 
   testWidgets('catalog API errors offer a retry action', (tester) async {
-    final provider = PublicListingProvider(
-      api: _FakeListingApi(throwError: true),
-    );
+    final api = _FakeListingApi(throwError: true);
+    final provider = PublicListingProvider(api: api);
 
     await tester.pumpWidget(
       MultiProvider(
         providers: [
           ChangeNotifierProvider.value(value: provider),
           ChangeNotifierProvider(
-            create: (_) =>
-                ListingFavoriteProvider(api: _FakeListingApi(throwError: true)),
+            create: (_) => ListingFavoriteProvider(api: api),
           ),
         ],
         child: const MaterialApp(home: ListingSearchScreen()),
