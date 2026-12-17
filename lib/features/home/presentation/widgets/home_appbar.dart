@@ -81,7 +81,7 @@ class HomeAppBar extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Bonjour 👋',
+                      isAuthenticated ? 'Bonjour 👋' : 'Bienvenue sur LogeFacile',
                       style: const TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 13,
