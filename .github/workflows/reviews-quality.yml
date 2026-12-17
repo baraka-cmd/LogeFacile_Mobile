@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [logefacile-phase-1]
   push:
-    branches: [feature/listing-reviews-hardening]
+    branches: [feature/listing-reviews-hardening, feature/owner-dashboard-consolidation, feature/owner-dashboard-visits-trend, feature/owner-reviews-complete]
 
 permissions:
   contents: read
@@ -32,8 +32,25 @@ jobs:
           lib/features/reviews/domain/entities/listing_review.dart
           lib/features/reviews/presentation/providers/listing_reviews_provider.dart
           lib/features/reviews/presentation/providers/owner_reviews_provider.dart
+          lib/features/reviews/presentation/pages/owner_reviews_screen.dart
+          lib/features/reviews/presentation/pages/owner_review_detail_screen.dart
+          lib/routes/app_routes.dart
+          lib/routes/route_generator.dart
+          lib/main.dart
           test/features/reviews/presentation/providers/listing_reviews_provider_test.dart
           test/features/reviews/presentation/providers/owner_reviews_provider_test.dart
+
+      - name: Analyze owner dashboard data and state layer
+        run: >
+          flutter analyze
+          lib/features/owner_dashboard/domain/entities/owner_dashboard.dart
+          lib/features/owner_dashboard/domain/repositories/owner_dashboard_repository.dart
+          lib/features/owner_dashboard/data/models/owner_dashboard_model.dart
+          lib/features/owner_dashboard/data/sources/owner_dashboard_api.dart
+          lib/features/owner_dashboard/data/repositories/owner_dashboard_repository_impl.dart
+          lib/features/owner_dashboard/presentation/providers/owner_dashboard_provider.dart
+          test/features/owner_dashboard/data/models/owner_dashboard_model_test.dart
+          test/features/owner_dashboard/presentation/providers/owner_dashboard_provider_test.dart
 
       - name: Run Flutter tests
         run: flutter test

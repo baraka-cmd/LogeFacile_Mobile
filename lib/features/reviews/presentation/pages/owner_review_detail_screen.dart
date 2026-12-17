@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../core/constants/app_colors.dart';
 import '../../domain/entities/listing_review.dart';
 import '../providers/owner_reviews_provider.dart';
 
@@ -25,7 +26,7 @@ class _OwnerReviewDetailScreenState extends State<OwnerReviewDetailScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: Theme.of(context).colorScheme.surface,
+    backgroundColor: AppColors.background,
     appBar: AppBar(title: const Text('Détail de l’avis')),
     body: Consumer<OwnerReviewsProvider>(
       builder: (context, provider, _) {
@@ -57,7 +58,7 @@ class _OwnerReviewDetailScreenState extends State<OwnerReviewDetailScreen> {
             const SizedBox(height: 12),
             _panel([
               const Text('Vérification de la visite', style: TextStyle(fontWeight: FontWeight.bold)),
-              Text('✓ Visite vérifiée', style: TextStyle(color: Theme.of(context).colorScheme.secondary)),
+              const Text('✓ Visite vérifiée', style: TextStyle(color: AppColors.success)),
               if (review.visitReference != null) Text('Référence : ${review.visitReference}'),
               if (review.visitScheduledAt != null) Text('Rendez-vous : ${_date(review.visitScheduledAt!)}'),
               if (review.visitCompletedAt != null) Text('Visite terminée : ${_date(review.visitCompletedAt!)}'),

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
-import '../../../../core/constants/app_colors.dart';
 
 class OwnerDashboardSkeleton extends StatelessWidget {
   const OwnerDashboardSkeleton();
@@ -9,10 +8,10 @@ class OwnerDashboardSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Shimmer.fromColors(
-      baseColor: isDark ? AppColors.darkSurface : AppColors.border,
+      baseColor: isDark ? const Color(0xFF1D2621) : const Color(0xFFE5E7EB),
       highlightColor: isDark
-          ? AppColors.darkBorder
-          : AppColors.surfaceMuted,
+          ? const Color(0xFF35423A)
+          : const Color(0xFFF9FAFB),
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: List.generate(

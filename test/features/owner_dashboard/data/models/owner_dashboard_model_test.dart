@@ -39,11 +39,11 @@ void main() {
       ],
       'visites_recentes': [],
       'prochaines_visites': [],
+      'avis_recents': [],
       'evolution_visites': [
         {'date': '2026-12-11', 'label': '11/12', 'count': 0},
-        {'date': '2026-12-17', 'label': '17/12', 'count': 3},
+        {'date': '2026-12-12', 'label': '12/12', 'count': 3},
       ],
-      'avis_recents': [],
       'alerts': [],
       'onboarding': {
         'steps': [
@@ -69,7 +69,8 @@ void main() {
     expect(dashboard.todayVisits.single.listingTitle, 'Appartement Katindo');
     expect(dashboard.onboarding.steps.single.listingId, 27);
     expect(dashboard.visitTrend, hasLength(2));
-    expect(dashboard.visitTrend.last.count, 3);
+    expect(dashboard.visitTrend[1].date, '2026-12-12');
+    expect(dashboard.visitTrend[1].count, 3);
   });
 
   test('tolerates optional collections missing from older API responses', () {

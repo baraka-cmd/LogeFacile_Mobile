@@ -130,11 +130,11 @@ class OwnerReviewsProvider extends ChangeNotifier {
   }) {
     final nextOwnerId = authenticated && isOwner ? userId : null;
     if (_ownerId == nextOwnerId) return;
-    clearForSessionChange(notify: false);
+    clearForSessionChange();
     _ownerId = nextOwnerId;
   }
 
-  void clearForSessionChange({bool notify = true}) {
+  void clearForSessionChange() {
     _searchDebounce?.cancel();
     _searchDebounce = null;
     _ownerId = null;
@@ -165,7 +165,7 @@ class OwnerReviewsProvider extends ChangeNotifier {
     _error = null;
     _detailError = null;
     _responseError = null;
-    if (notify) notifyListeners();
+    notifyListeners();
   }
 
   Future<void> loadMoreListings() async {

@@ -15,6 +15,7 @@ import '../../../driver/presentation/pages/driver_dashboard_screen.dart';
 import '../../../admin/presentation/pages/admin_kyc_screen.dart';
 import '../../../admin/presentation/pages/admin_sellers_screen.dart';
 import '../../../admin/presentation/pages/admin_users_screen.dart';
+import '../../../owner_dashboard/presentation/pages/owner_dashboard_screen.dart';
 
 class RoleDashboard extends StatelessWidget {
   final Widget? clientDashboard;
@@ -53,7 +54,7 @@ class RoleDashboard extends StatelessWidget {
       case UserRole.seller:
         return sellerDashboard ?? const SellerDashboard();
       case UserRole.owner:
-        return sellerDashboard ?? const SellerDashboard();
+        return const OwnerDashboardScreen();
       case UserRole.tenant:
         return clientDashboard ?? const ClientDashboard();
       case UserRole.deliveryDriver:

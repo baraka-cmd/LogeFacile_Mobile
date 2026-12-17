@@ -39,9 +39,6 @@ class OwnerDashboardStatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final isAccent = color == AppColors.primary || color == AppColors.warning;
-    final iconColor = isAccent ? colors.onPrimaryContainer : colors.onSurfaceVariant;
-    final iconBackground = isAccent ? colors.primaryContainer : colors.surfaceContainerLow;
     final displayValue = emptyValueLabel ?? (value is double
         ? value.toStringAsFixed(value == 0 ? 0 : 1)
         : value.toString());
@@ -68,10 +65,10 @@ class OwnerDashboardStatCard extends StatelessWidget {
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              color: iconBackground,
+              color: color.withValues(alpha: 0.10),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(icon, color: iconColor, size: 20),
+            child: Icon(icon, color: color, size: 20),
           ),
           const SizedBox(height: 8),
           Text(
