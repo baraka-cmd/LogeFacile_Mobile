@@ -1,16 +1,10 @@
-// ============================================
-// ÉCRAN À PROPOS - VERSION PREMIUM
-// ============================================
-// Affiche les informations de ShopPro avec
-// logo, mission, fonctionnalités et contact.
-// Design ShopPro.
-// ============================================
-
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import '../../../../core/constants/app_colors.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
+
 import '../../../../routes/app_routes.dart';
-import '../providers/legal_provider.dart';
+import '../../data/repositories/app_about_repository_impl.dart';
+import '../../domain/entities/app_about.dart';
 
 class AboutScreen extends StatefulWidget {
   const AboutScreen({super.key});
@@ -20,477 +14,338 @@ class AboutScreen extends StatefulWidget {
 }
 
 class _AboutScreenState extends State<AboutScreen> {
+  late Future<AppAbout> _aboutFuture;
+  late final Future<PackageInfo> _packageInfoFuture;
+
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _loadAbout();
-    });
+    _aboutFuture = AppAboutRepositoryImpl().getAbout();
+    _packageInfoFuture = PackageInfo.fromPlatform();
   }
 
-  // ============================================
-  // CHARGEMENT
-  // ============================================
-
-  Future<void> _loadAbout() async {
-    final provider = context.read<LegalProvider>();
-    await provider.loadAbout();
+  Future<void> _reload() async {
+    final future = AppAboutRepositoryImpl().getAbout();
+    setState(() => _aboutFuture = future);
+    try {
+      await future;
+    } catch (_) {
+      // FutureBuilder présente l’état d’erreur avec l’action de reprise.
+    }
   }
 
-  // ============================================
-  // BUILD
-  // ============================================
+  Future<void> _openExternal(String value) async {
+    final uri = Uri.tryParse(value);
+    if (uri == null || !await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Impossible d’ouvrir ce lien.')),
+      );
+    }
+  }
+
+  IconData _featureIcon(String? name) => switch (name) {
+    'search' => Icons.search,
+    'home' => Icons.home_outlined,
+    'favorite' => Icons.favorite_border,
+    'calendar' => Icons.calendar_month_outlined,
+    'star' => Icons.star_outline,
+    'shield' => Icons.shield_outlined,
+    _ => Icons.check_circle_outline,
+  };
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Scaffold(
-      backgroundColor: AppColors.cream,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(
-            Icons.arrow_back_ios,
-            color: AppColors.textPrimary,
-            size: 20,
-          ),
-        ),
-        title: const Text(
-          'À propos de ShopPro',
-          style: TextStyle(
-            fontFamily: 'Poppins',
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
-          ),
-        ),
+      backgroundColor: colors.surface,
+      appBar: AppBar(title: const Text('À propos de LogeFacile')),
+      body: FutureBuilder<AppAbout>(
+        future: _aboutFuture,
+        builder: (context, snapshot) {
+          final about = snapshot.data;
+          if (snapshot.connectionState == ConnectionState.waiting && about == null) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError && about == null) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.cloud_off_outlined, size: 42),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Les informations de LogeFacile ne peuvent pas être chargées.',
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: _reload,
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Réessayer'),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
+
+          final data = about ?? const AppAbout();
+          return RefreshIndicator(
+            onRefresh: _reload,
+            child: ListView(
+              padding: const EdgeInsets.all(20),
+              children: [
+                if (data.isStale)
+                  MaterialBanner(
+                    content: Text(
+                      data.cachedAt == null
+                          ? 'Hors ligne : affichage des dernières informations enregistrées.'
+                          : 'Hors ligne : informations synchronisées le ' + data.cachedAt!.toLocal().toString().split('.').first + '.',
+                    ),
+                    leading: const Icon(Icons.cloud_off_outlined),
+                    actions: [
+                      TextButton(onPressed: _reload, child: const Text('Réessayer')),
+                    ],
+                  ),
+                Center(
+                  child: Column(
+                    children: [
+                      Container(
+                        width: 88,
+                        height: 88,
+                        decoration: BoxDecoration(
+                          color: colors.primaryContainer,
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                        child: data.logoUrl != null && data.logoUrl!.startsWith('https://')
+                            ? ClipRRect(
+                                borderRadius: BorderRadius.circular(24),
+                                child: Image.network(
+                                  data.logoUrl!,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => Icon(
+                                    Icons.home_work_outlined,
+                                    size: 42,
+                                    color: colors.onPrimaryContainer,
+                                  ),
+                                ),
+                              )
+                            : Icon(
+                                Icons.home_work_outlined,
+                                size: 42,
+                                color: colors.onPrimaryContainer,
+                              ),
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        data.name,
+                        style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        data.description,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+                      ),
+                      const SizedBox(height: 10),
+                      FutureBuilder<PackageInfo>(
+                        future: _packageInfoFuture,
+                        builder: (context, info) {
+                          if (!info.hasData) return const SizedBox.shrink();
+                          return Chip(
+                            label: Text('Version ' + info.data!.version + ' (' + info.data!.buildNumber + ')'),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+                _sectionCard(
+                  context,
+                  title: 'Notre mission',
+                  child: Text(
+                    data.mission.isNotEmpty
+                        ? data.mission
+                        : 'Faciliter la recherche de logements et la mise en relation entre locataires et propriétaires.',
+                    style: theme.textTheme.bodyMedium?.copyWith(height: 1.6),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                _sectionCard(
+                  context,
+                  title: 'Comment ça marche ?',
+                  child: const Column(
+                    children: [
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(Icons.search),
+                        title: Text('1. Découvrez les logements'),
+                        subtitle: Text('Consultez les annonces, les photos, les quartiers et les loyers.'),
+                      ),
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(Icons.phone_outlined),
+                        title: Text('2. Contactez les propriétaires'),
+                        subtitle: Text('Demandez des informations complémentaires sur un logement.'),
+                      ),
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(Icons.calendar_month_outlined),
+                        title: Text('3. Organisez une visite'),
+                        subtitle: Text('Convenez d’un rendez-vous avec le propriétaire.'),
+                      ),
+                    ],
+                  ),
+                ),
+                if (data.features.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  _sectionCard(
+                    context,
+                    title: 'Comment fonctionne LogeFacile ?',
+                    child: Column(
+                      children: data.features.map((feature) {
+                        return ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: Icon(_featureIcon(feature.icon), color: colors.primary),
+                          title: Text(feature.title),
+                          subtitle: Text(feature.description),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 16),
+                _sectionCard(
+                  context,
+                  title: 'Nos engagements',
+                  child: const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('• Faciliter l’accès aux annonces immobilières.'),
+                      SizedBox(height: 8),
+                      Text('• Encourager des informations transparentes.'),
+                      SizedBox(height: 8),
+                      Text('• Simplifier la mise en relation.'),
+                      SizedBox(height: 8),
+                      Text('• Favoriser une utilisation responsable.'),
+                      SizedBox(height: 8),
+                      Text('• Améliorer continuellement le service.'),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                _sectionCard(
+                  context,
+                  title: 'Informations légales',
+                  child: Column(
+                    children: [
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.description_outlined),
+                        title: const Text('Conditions d’utilisation'),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => Navigator.of(context).pushNamed(AppRoutes.termsConditions),
+                      ),
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.privacy_tip_outlined),
+                        title: const Text('Politique de confidentialité'),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => Navigator.of(context).pushNamed(AppRoutes.privacyPolicy),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                _sectionCard(
+                  context,
+                  title: 'Besoin d’aide ?',
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Text('Consultez les réponses aux questions fréquentes ou envoyez une demande à notre équipe.'),
+                      const SizedBox(height: 10),
+                      OutlinedButton.icon(
+                        onPressed: () => Navigator.of(context).pushNamed(AppRoutes.support),
+                        icon: const Icon(Icons.support_agent),
+                        label: const Text('Aide & Support'),
+                      ),
+                    ],
+                  ),
+                ),
+                if (data.contactEmail != null ||
+                    data.contactPhone != null ||
+                    data.website != null ||
+                    data.socialLinks.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  _sectionCard(
+                    context,
+                    title: 'Coordonnées officielles',
+                    child: Column(
+                      children: [
+                        if (data.contactEmail != null)
+                          _contactTile(context, Icons.email_outlined, data.contactEmail!, 'mailto:' + data.contactEmail!),
+                        if (data.contactPhone != null)
+                          _contactTile(context, Icons.phone_outlined, data.contactPhone!, 'tel:' + data.contactPhone!),
+                        if (data.website != null)
+                          _contactTile(context, Icons.language, data.website!, data.website!),
+                        ...data.socialLinks.entries.map((entry) {
+                          final target = entry.value.startsWith('http') ? entry.value : 'https://' + entry.value;
+                          return _contactTile(context, Icons.link, entry.key, target);
+                        }),
+                      ],
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 24),
+                FutureBuilder<PackageInfo>(
+                  future: _packageInfoFuture,
+                  builder: (context, info) {
+                    final build = info.hasData ? '\nBuild ' + info.data!.buildNumber : '';
+                    return Text(
+                      '© ' + DateTime.now().year.toString() + ' LogeFacile. Tous droits réservés.' + build,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                    );
+                  },
+                ),
+              ],
+            ),
+          );
+        },
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+    );
+  }
+
+  Widget _sectionCard(BuildContext context, {required String title, required Widget child}) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ============================================
-            // LOGO + VERSION
-            // ============================================
-            Center(
-              child: Column(
-                children: [
-                  Container(
-                    width: 90,
-                    height: 90,
-                    decoration: BoxDecoration(
-                      gradient: AppColors.primaryGradient,
-                      borderRadius: BorderRadius.circular(25),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.primary.withValues(alpha: 0.3),
-                          blurRadius: 15,
-                          offset: const Offset(0, 5),
-                        ),
-                      ],
-                    ),
-                    child: const Icon(
-                      Icons.shopping_bag,
-                      size: 40,
-                      color: Colors.white,
-                    ),
-                  ),
-                  const SizedBox(height: 15),
-                  const Text(
-                    'ShopPro',
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 5),
-                  const Text(
-                    'L\'e-commerce pensé pour la RDC',
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 13,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 5),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Text(
-                      'v1.0.0',
-                      style: TextStyle(
-                        fontFamily: 'Poppins',
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 30),
-
-            // ============================================
-            // MISSION
-            // ============================================
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: AppColors.borderColor.withValues(alpha: 0.5),
-                ),
-                boxShadow: AppColors.softShadow,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'NOTRE MISSION',
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textSecondary,
-                      letterSpacing: 1.5,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  const Text(
-                    'Simplifier vos achats en ligne avec des produits de qualité, livrés rapidement et payés en toute sécurité partout en République Démocratique du Congo.',
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 13,
-                      color: AppColors.textPrimary,
-                      height: 1.6,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            // ============================================
-            // FONCTIONNALITÉS
-            // ============================================
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: AppColors.borderColor.withValues(alpha: 0.5),
-                ),
-                boxShadow: AppColors.softShadow,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'SHOPPRO EN QUELQUES MOTS',
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textSecondary,
-                      letterSpacing: 1.5,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  _buildFeatureItem(
-                    emoji: '🛍️',
-                    title: 'Produits variés',
-                    description: 'Des milliers de produits disponibles',
-                  ),
-                  _buildFeatureItem(
-                    emoji: '🔐',
-                    title: 'Paiements sécurisés',
-                    description: 'Mobile Money, carte bancaire, à la livraison',
-                  ),
-                  _buildFeatureItem(
-                    emoji: '🚚',
-                    title: 'Livraison rapide',
-                    description: 'À Goma et partout en RDC',
-                  ),
-                  _buildFeatureItem(
-                    emoji: '📦',
-                    title: 'Suivi des commandes',
-                    description: 'Consultez le statut en temps réel',
-                  ),
-                  _buildFeatureItem(
-                    emoji: '💬',
-                    title: 'Support réactif',
-                    description: 'Une équipe à votre écoute 7j/7',
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            // ============================================
-            // BESOIN D'AIDE
-            // ============================================
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: () {
-                  Navigator.of(context).pushNamed(AppRoutes.support);
-                },
-                icon: const Icon(Icons.help_outline, size: 18),
-                label: const Text(
-                  'CENTRE D\'AIDE',
-                  style: TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.primary,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  side: const BorderSide(color: AppColors.primary, width: 1.5),
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 15),
-
-            // ============================================
-            // LIENS LÉGAUX
-            // ============================================
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: AppColors.borderColor.withValues(alpha: 0.5),
-                ),
-                boxShadow: AppColors.softShadow,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'LÉGAL',
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textSecondary,
-                      letterSpacing: 1.5,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  _buildLegalLink(
-                    icon: Icons.description_outlined,
-                    label: 'Conditions d\'utilisation',
-                    onTap: () {
-                      Navigator.of(
-                        context,
-                      ).pushNamed(AppRoutes.termsConditions);
-                    },
-                  ),
-                  const SizedBox(height: 8),
-                  _buildLegalLink(
-                    icon: Icons.lock_outline,
-                    label: 'Politique de confidentialité',
-                    onTap: () {
-                      Navigator.of(context).pushNamed(AppRoutes.privacyPolicy);
-                    },
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            // ============================================
-            // CONTACT
-            // ============================================
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: AppColors.borderColor.withValues(alpha: 0.5),
-                ),
-                boxShadow: AppColors.softShadow,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'CONTACT',
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textSecondary,
-                      letterSpacing: 1.5,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  _buildContactRow(
-                    icon: Icons.phone_outlined,
-                    label: '+243 99 000 00 00',
-                  ),
-                  const SizedBox(height: 8),
-                  _buildContactRow(
-                    icon: Icons.email_outlined,
-                    label: 'support@shoppro.cd',
-                  ),
-                  const SizedBox(height: 8),
-                  _buildContactRow(
-                    icon: Icons.location_on_outlined,
-                    label: 'Goma, Nord-Kivu, RDC',
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 30),
-
-            // ============================================
-            // COPYRIGHT
-            // ============================================
-            const Center(
-              child: Text(
-                '© 2026 ShopPro. Tous droits réservés.',
-                style: TextStyle(
-                  fontFamily: 'Poppins',
-                  fontSize: 11,
-                  color: AppColors.textLight,
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 20),
+            Text(title, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 12),
+            child,
           ],
         ),
       ),
     );
   }
 
-  // ============================================
-  // ITEM DE FONCTIONNALITÉ
-  // ============================================
-
-  Widget _buildFeatureItem({
-    required String emoji,
-    required String title,
-    required String description,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(emoji, style: const TextStyle(fontSize: 20)),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  description,
-                  style: const TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 11,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ============================================
-  // LIEN LÉGAL
-  // ============================================
-
-  Widget _buildLegalLink({
-    required IconData icon,
-    required String label,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Row(
-        children: [
-          Icon(icon, size: 16, color: AppColors.primary),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              label,
-              style: const TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                color: AppColors.textPrimary,
-              ),
-            ),
-          ),
-          const Icon(Icons.chevron_right, size: 18, color: AppColors.textLight),
-        ],
-      ),
-    );
-  }
-
-  // ============================================
-  // LIGNE DE CONTACT
-  // ============================================
-
-  Widget _buildContactRow({required IconData icon, required String label}) {
-    return Row(
-      children: [
-        Icon(icon, size: 16, color: AppColors.textSecondary),
-        const SizedBox(width: 8),
-        Text(
-          label,
-          style: const TextStyle(
-            fontFamily: 'Poppins',
-            fontSize: 12,
-            color: AppColors.textPrimary,
-          ),
-        ),
-      ],
+  Widget _contactTile(BuildContext context, IconData icon, String label, String target) {
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
+      title: Text(label),
+      trailing: const Icon(Icons.open_in_new, size: 18),
+      onTap: () => _openExternal(target),
     );
   }
 }
