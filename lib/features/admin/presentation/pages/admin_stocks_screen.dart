@@ -256,8 +256,8 @@ class _AdminStocksScreenState extends State<AdminStocksScreen> {
                 label: 'Unités totales',
                 value: provider.totalQuantity,
                 icon: Icons.all_inbox_outlined,
-                color: const AppColors.textSecondary,
-                background: const AppColors.surfaceMuted,
+                color: AppColors.textSecondary,
+                background: AppColors.surfaceMuted,
               ),
             ),
           ],
@@ -505,7 +505,7 @@ class _AdminStocksScreenState extends State<AdminStocksScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const AppColors.accentSoft,
+        color: AppColors.accentSoft,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.warning.withValues(alpha: 0.35)),
       ),
