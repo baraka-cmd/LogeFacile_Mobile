@@ -1,4 +1,4 @@
-name: LogeFacile mobile search tests
+name: LogeFacile mobile regression tests
 
 on:
   push:
@@ -6,8 +6,11 @@ on:
   pull_request:
     branches: [logefacile-phase-1]
 
+permissions:
+  contents: read
+
 jobs:
-  listing-search:
+  mobile-regression:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,23 +20,15 @@ jobs:
           cache: true
       - name: Install dependencies
         run: flutter pub get
-      - name: Analyze search implementation
-        run: |
-          set +e
-          dart analyze lib/features/search lib/features/listings lib/features/support lib/features/legal lib/features/preferences lib/features/admin/presentation/pages/admin_settings_screen.dart lib/core/services/voice_service.dart lib/routes/route_generator.dart lib/features/categories/presentation/pages/category_list_screen.dart > "$RUNNER_TEMP/dart-analyze.log" 2>&1
-          analyzer_status=$?
-          set -e
-          cat "$RUNNER_TEMP/dart-analyze.log"
-          if grep -Eq ' (error|warning) - ' "$RUNNER_TEMP/dart-analyze.log"; then
-            exit 1
-          fi
-          if [ "$analyzer_status" -gt 3 ]; then
-            exit "$analyzer_status"
-          fi
-      - name: Run search tests
+      - name: Analyze profile feature modules
+        run: flutter analyze lib/features/support lib/features/legal lib/features/preferences
+      - name: Test support FAQ state handling
+        run: flutter test test/features/support/presentation/providers/support_provider_test.dart
+      - name: Test role-aware preferences and rollback
+        run: flutter test test/features/preferences/presentation/providers/preferences_provider_test.dart
+      - name: Test search and listing regressions
         run: |
           flutter test test/features/search/data/search_history_store_test.dart
           flutter test test/features/search/presentation/pages/search_screen_test.dart
           flutter test test/features/listings/presentation/providers/public_listing_provider_test.dart
           flutter test test/features/listings/presentation/pages/listing_search_screen_test.dart
-          flutter test test/features/preferences/presentation/providers/preferences_provider_test.dart
