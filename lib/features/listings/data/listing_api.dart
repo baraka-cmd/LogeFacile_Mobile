@@ -1,8 +1,6 @@
 import 'dart:convert';
-import 'dart:async';
 import 'dart:io';
 
-import 'package:dio/dio.dart';
 import 'package:http/http.dart' as http;
 
 import '../../../core/constants/api_constants.dart';
@@ -12,15 +10,28 @@ import '../../../core/services/token_service.dart';
 import '../domain/entities/listing.dart';
 
 class ListingApi {
-  ListingApi({Dio? dio}) : _authenticatedDio = dio;
+  static final http.Client _sharedHttpClient = http.Client();
 
-  final TokenService _tokens = TokenService();
-  final Dio? _authenticatedDio;
+  ListingApi({
+    http.Client? httpClient,
+    Future<String?> Function()? authorizationHeaderProvider,
+    Future<bool> Function()? refreshAuthentication,
+    Future<void> Function()? handleUnauthorized,
+  }) : _httpClient = httpClient ?? _sharedHttpClient,
+       _authorizationHeaderProvider =
+           authorizationHeaderProvider ?? TokenService().getAuthorizationHeader,
+       _refreshAuthentication =
+           refreshAuthentication ?? ApiClient().refreshAuthentication,
+       _handleUnauthorized =
+           handleUnauthorized ?? ApiClient().handleUnauthorizedResponse;
 
-  Dio get _authClient => _authenticatedDio ?? ApiClient().dio;
+  final http.Client _httpClient;
+  final Future<String?> Function() _authorizationHeaderProvider;
+  final Future<bool> Function() _refreshAuthentication;
+  final Future<void> Function() _handleUnauthorized;
 
   Future<Map<String, String>> _headers({bool json = true}) async {
-    final authorization = await _tokens.getAuthorizationHeader();
+    final authorization = await _authorizationHeaderProvider();
     final headers = <String, String>{'Accept': 'application/json'};
     if (json) headers['Content-Type'] = 'application/json';
     if (authorization != null) headers['Authorization'] = authorization;
@@ -50,60 +61,74 @@ class ListingApi {
     final uri = Uri.parse(
       '${ApiConstants.baseUrl}/owner/listings',
     ).replace(queryParameters: query);
-    final response = await http.get(uri, headers: await _headers());
+    final response = await _authenticatedRequest(
+      (headers) => _httpClient.get(uri, headers: headers),
+    );
     return _decodeResponse(response);
   }
 
   Future<Listing> create(Map<String, dynamic> payload) async {
-    final response = await http.post(
-      Uri.parse('${ApiConstants.baseUrl}/owner/listings'),
-      headers: await _headers(),
-      body: jsonEncode(payload),
+    final response = await _authenticatedRequest(
+      (headers) => _httpClient.post(
+        Uri.parse('${ApiConstants.baseUrl}/owner/listings'),
+        headers: headers,
+        body: jsonEncode(payload),
+      ),
     );
     final decoded = _decodeResponse(response);
     return Listing.fromJson(decoded['data'] as Map<String, dynamic>);
   }
 
   Future<Listing> update(int id, Map<String, dynamic> payload) async {
-    final response = await http.put(
-      Uri.parse('${ApiConstants.baseUrl}/owner/listings/$id'),
-      headers: await _headers(),
-      body: jsonEncode(payload),
+    final response = await _authenticatedRequest(
+      (headers) => _httpClient.put(
+        Uri.parse('${ApiConstants.baseUrl}/owner/listings/$id'),
+        headers: headers,
+        body: jsonEncode(payload),
+      ),
     );
     final decoded = _decodeResponse(response);
     return Listing.fromJson(decoded['data'] as Map<String, dynamic>);
   }
 
   Future<void> delete(int id) async {
-    final response = await http.delete(
-      Uri.parse('${ApiConstants.baseUrl}/owner/listings/$id'),
-      headers: await _headers(),
+    final response = await _authenticatedRequest(
+      (headers) => _httpClient.delete(
+        Uri.parse('${ApiConstants.baseUrl}/owner/listings/$id'),
+        headers: headers,
+      ),
     );
     _decodeResponse(response);
   }
 
   Future<Listing> restore(int id) async {
-    final response = await http.post(
-      Uri.parse('${ApiConstants.baseUrl}/owner/listings/$id/restore'),
-      headers: await _headers(),
+    final response = await _authenticatedRequest(
+      (headers) => _httpClient.post(
+        Uri.parse('${ApiConstants.baseUrl}/owner/listings/$id/restore'),
+        headers: headers,
+      ),
     );
     final decoded = _decodeResponse(response);
     return Listing.fromJson(decoded['data'] as Map<String, dynamic>);
   }
 
   Future<Listing> publish(int id) async {
-    final response = await http.post(
-      Uri.parse('${ApiConstants.baseUrl}/owner/listings/$id/publish'),
-      headers: await _headers(),
+    final response = await _authenticatedRequest(
+      (headers) => _httpClient.post(
+        Uri.parse('${ApiConstants.baseUrl}/owner/listings/$id/publish'),
+        headers: headers,
+      ),
     );
     final decoded = _decodeResponse(response);
     return Listing.fromJson(decoded['data'] as Map<String, dynamic>);
   }
 
   Future<Listing> unpublish(int id) async {
-    final response = await http.post(
-      Uri.parse('${ApiConstants.baseUrl}/owner/listings/$id/unpublish'),
-      headers: await _headers(),
+    final response = await _authenticatedRequest(
+      (headers) => _httpClient.post(
+        Uri.parse('${ApiConstants.baseUrl}/owner/listings/$id/unpublish'),
+        headers: headers,
+      ),
     );
     final decoded = _decodeResponse(response);
     return Listing.fromJson(decoded['data'] as Map<String, dynamic>);
@@ -113,12 +138,14 @@ class ListingApi {
     int listingId,
     String availabilityStatus,
   ) async {
-    final response = await http.patch(
-      Uri.parse(
-        '${ApiConstants.baseUrl}/owner/listings/$listingId/availability',
+    final response = await _authenticatedRequest(
+      (headers) => _httpClient.patch(
+        Uri.parse(
+          '${ApiConstants.baseUrl}/owner/listings/$listingId/availability',
+        ),
+        headers: headers,
+        body: jsonEncode({'availability_status': availabilityStatus}),
       ),
-      headers: await _headers(),
-      body: jsonEncode({'availability_status': availabilityStatus}),
     );
     final decoded = _decodeResponse(response);
     return Listing.fromJson(decoded['data'] as Map<String, dynamic>);
@@ -129,71 +156,80 @@ class ListingApi {
     File photo, {
     void Function(double)? onProgress,
   }) async {
-    final request = http.MultipartRequest(
-      'POST',
-      Uri.parse('${ApiConstants.baseUrl}/owner/listings/$listingId/photos'),
-    );
-    request.headers.addAll(await _headers(json: false));
-    final length = await photo.length();
-    var sentBytes = 0;
-    final fileStream = http.ByteStream(
-      photo.openRead().map((chunk) {
-        sentBytes += chunk.length;
-        if (length > 0) onProgress?.call(sentBytes / length);
-        return chunk;
-      }),
-    );
-    request.files.add(
-      http.MultipartFile(
-        'photo',
-        fileStream,
-        length,
-        filename: photo.uri.pathSegments.last,
-      ),
-    );
-
-    final streamed = await request.send();
-    final response = await http.Response.fromStream(streamed);
+    final response = await _authenticatedRequest((headers) async {
+      final request = http.MultipartRequest(
+        'POST',
+        Uri.parse('${ApiConstants.baseUrl}/owner/listings/$listingId/photos'),
+      );
+      request.headers.addAll(headers);
+      final length = await photo.length();
+      var sentBytes = 0;
+      final fileStream = http.ByteStream(
+        photo.openRead().map((chunk) {
+          sentBytes += chunk.length;
+          if (length > 0) onProgress?.call(sentBytes / length);
+          return chunk;
+        }),
+      );
+      request.files.add(
+        http.MultipartFile(
+          'photo',
+          fileStream,
+          length,
+          filename: photo.uri.pathSegments.last,
+        ),
+      );
+      final streamed = await _httpClient.send(request);
+      return http.Response.fromStream(streamed);
+    }, json: false);
     final decoded = _decodeResponse(response);
     onProgress?.call(1);
     return Listing.fromJson(decoded['data'] as Map<String, dynamic>);
   }
 
   Future<Listing> getById(int id) async {
-    final response = await http.get(
-      Uri.parse('${ApiConstants.baseUrl}/owner/listings/$id'),
-      headers: await _headers(),
+    final response = await _authenticatedRequest(
+      (headers) => _httpClient.get(
+        Uri.parse('${ApiConstants.baseUrl}/owner/listings/$id'),
+        headers: headers,
+      ),
     );
     final decoded = _decodeResponse(response);
     return Listing.fromJson(decoded['data'] as Map<String, dynamic>);
   }
 
   Future<void> deletePhoto(int listingId) async {
-    final response = await http.delete(
-      Uri.parse('${ApiConstants.baseUrl}/owner/listings/$listingId/photo'),
-      headers: await _headers(),
+    final response = await _authenticatedRequest(
+      (headers) => _httpClient.delete(
+        Uri.parse('${ApiConstants.baseUrl}/owner/listings/$listingId/photo'),
+        headers: headers,
+      ),
     );
     _decodeResponse(response);
   }
 
   Future<Listing> deleteListingPhoto(int listingId, int photoId) async {
-    final response = await http.delete(
-      Uri.parse(
-        '${ApiConstants.baseUrl}/owner/listings/$listingId/photos/$photoId',
+    final response = await _authenticatedRequest(
+      (headers) => _httpClient.delete(
+        Uri.parse(
+          '${ApiConstants.baseUrl}/owner/listings/$listingId/photos/$photoId',
+        ),
+        headers: headers,
       ),
-      headers: await _headers(),
     );
     final decoded = _decodeResponse(response);
     return Listing.fromJson(decoded['data'] as Map<String, dynamic>);
   }
 
   Future<Listing> reorderPhotos(int listingId, List<int> photoIds) async {
-    final response = await http.put(
-      Uri.parse(
-        '${ApiConstants.baseUrl}/owner/listings/$listingId/photos/order',
+    final response = await _authenticatedRequest(
+      (headers) => _httpClient.put(
+        Uri.parse(
+          '${ApiConstants.baseUrl}/owner/listings/$listingId/photos/order',
+        ),
+        headers: headers,
+        body: jsonEncode({'photo_ids': photoIds}),
       ),
-      headers: await _headers(),
-      body: jsonEncode({'photo_ids': photoIds}),
     );
     final decoded = _decodeResponse(response);
     return Listing.fromJson(decoded['data'] as Map<String, dynamic>);
@@ -230,7 +266,9 @@ class ListingApi {
     final uri = Uri.parse(
       '${ApiConstants.baseUrl}/annonces',
     ).replace(queryParameters: queryParameters);
-    final response = await http.get(uri, headers: await _headers());
+    final response = await _authenticatedRequest(
+      (headers) => _httpClient.get(uri, headers: headers),
+    );
     return _decodeResponse(response);
   }
 
@@ -246,7 +284,9 @@ class ListingApi {
     }
     final uri = Uri.parse('${ApiConstants.baseUrl}/annonces/suggestions')
         .replace(queryParameters: normalized.isEmpty ? null : {'q': normalized});
-    final response = await http.get(uri, headers: await _headers());
+    final response = await _authenticatedRequest(
+      (headers) => _httpClient.get(uri, headers: headers),
+    );
     final decoded = _decodeResponse(response);
     final data = decoded['data'];
     if (data is! Map) throw const FormatException('Suggestions invalides.');
@@ -254,60 +294,108 @@ class ListingApi {
   }
 
   Future<Listing> publicGetById(int id) async {
-    final response = await http.get(
-      Uri.parse('${ApiConstants.baseUrl}/annonces/$id'),
-      headers: await _headers(),
+    final response = await _authenticatedRequest(
+      (headers) => _httpClient.get(
+        Uri.parse('${ApiConstants.baseUrl}/annonces/$id'),
+        headers: headers,
+      ),
     );
     final decoded = _decodeResponse(response);
     return Listing.fromJson(decoded['data'] as Map<String, dynamic>);
   }
 
-  Future<List<Listing>> favorites() async {
-    final decoded = await _sendAuthenticatedRequest(
-      (client) => client.get('/me/favoris'),
+  Future<ListingFavoritesPage> favorites({
+    int page = 1,
+    int perPage = 20,
+    String sort = 'recent',
+    String? availabilityStatus,
+  }) async {
+    final query = <String, String>{
+      'page': '$page',
+      'per_page': '$perPage',
+      'sort': sort,
+      'availability_status': ?availabilityStatus,
+    };
+    final uri = Uri.parse('${ApiConstants.baseUrl}/me/favoris').replace(
+      queryParameters: query,
     );
-    final data = decoded['data'] as List<dynamic>? ?? [];
-    return data
-        .map((item) => Listing.fromJson(Map<String, dynamic>.from(item as Map)))
-        .toList();
+    final response = await _authenticatedRequest(
+      (headers) => _httpClient.get(uri, headers: headers),
+    );
+    final decoded = _decodeResponse(response);
+    final data = decoded['data'] as List<dynamic>? ?? const [];
+    final pagination = decoded['pagination'] is Map
+        ? Map<String, dynamic>.from(decoded['pagination'] as Map)
+        : <String, dynamic>{};
+    final filterCounts = pagination['filter_counts'] is Map
+        ? Map<String, dynamic>.from(pagination['filter_counts'] as Map)
+        : <String, dynamic>{};
+    return ListingFavoritesPage(
+      items: data
+          .map((item) => Listing.fromJson(Map<String, dynamic>.from(item as Map)))
+          .toList(growable: false),
+      currentPage: (pagination['current_page'] as num?)?.toInt() ?? page,
+      lastPage: (pagination['last_page'] as num?)?.toInt() ?? page,
+      total: (pagination['total'] as num?)?.toInt() ?? data.length,
+      hasMore: pagination['has_more'] as bool? ?? false,
+      availableCount: (filterCounts['available'] as num?)?.toInt() ?? 0,
+      rentedCount: (filterCounts['rented'] as num?)?.toInt() ?? 0,
+      favoriteIds: ((pagination['favorite_ids'] as List<dynamic>?) ?? data
+              .map((item) => (item as Map)['id'])
+              .toList())
+          .whereType<num>()
+          .map((id) => id.toInt())
+          .toSet(),
+      allCount: (filterCounts['all'] as num?)?.toInt() ?? (pagination['total'] as num?)?.toInt() ?? data.length,
+    );
   }
 
-  Future<void> addFavorite(int listingId) async {
-    await _sendAuthenticatedRequest(
-      (client) => client.put('/me/favoris/$listingId'),
+  Future<bool> addFavorite(int listingId) async {
+    final uri = Uri.parse('${ApiConstants.baseUrl}/me/favoris/$listingId');
+    final response = await _authenticatedRequest(
+      (headers) => _httpClient.put(uri, headers: headers),
     );
+    final decoded = _decodeResponse(response);
+    final data = decoded['data'];
+    return data is Map && data['created'] == true;
   }
 
   Future<void> removeFavorite(int listingId) async {
-    await _sendAuthenticatedRequest(
-      (client) => client.delete('/me/favoris/$listingId'),
+    final uri = Uri.parse('${ApiConstants.baseUrl}/me/favoris/$listingId');
+    final response = await _authenticatedRequest(
+      (headers) => _httpClient.delete(uri, headers: headers),
     );
+    _decodeResponse(response);
   }
 
-  Future<Map<String, dynamic>> _sendAuthenticatedRequest(
-    Future<Response<dynamic>> Function(Dio client) request,
-  ) async {
-    try {
-      final response = await request(_authClient);
-      return _decodeResponse(
-        http.Response(
-          response.data is String
-              ? response.data as String
-              : jsonEncode(response.data),
-          response.statusCode ?? 200,
-        ),
-      );
-    } on DioException catch (error) {
-      final data = error.response?.data;
-      if (data is Map) {
-        final response = http.Response(
-          jsonEncode(Map<String, dynamic>.from(data)),
-          error.response?.statusCode ?? 500,
-        );
-        _decodeResponse(response);
+  Future<int> clearFavorites() async {
+    final uri = Uri.parse('${ApiConstants.baseUrl}/me/favoris');
+    final response = await _authenticatedRequest(
+      (headers) => _httpClient.delete(uri, headers: headers),
+    );
+    final decoded = _decodeResponse(response);
+    final data = decoded['data'];
+    return data is Map ? (data['deleted_count'] as num?)?.toInt() ?? 0 : 0;
+  }
+
+  Future<http.Response> _authenticatedRequest(
+    Future<http.Response> Function(Map<String, String> headers) request, {
+    bool json = true,
+  }) async {
+    final timeout = const Duration(seconds: ApiConstants.receiveTimeout);
+    var response = await request(await _headers(json: json)).timeout(timeout);
+
+    if (response.statusCode == 401) {
+      final refreshed = await _refreshAuthentication();
+      if (refreshed) {
+        response = await request(await _headers(json: json)).timeout(timeout);
+        if (response.statusCode == 401) {
+          await _handleUnauthorized();
+        }
       }
-      rethrow;
     }
+
+    return response;
   }
 
   Map<String, dynamic> _decodeResponse(http.Response response) {
@@ -360,6 +448,30 @@ class ListingApi {
   }
 }
 
+class ListingFavoritesPage {
+  const ListingFavoritesPage({
+    required this.items,
+    required this.currentPage,
+    required this.lastPage,
+    required this.total,
+    required this.hasMore,
+    this.availableCount = 0,
+    this.rentedCount = 0,
+    this.allCount = 0,
+    this.favoriteIds = const {},
+  });
+
+  final List<Listing> items;
+  final int currentPage;
+  final int lastPage;
+  final int total;
+  final bool hasMore;
+  final int availableCount;
+  final int rentedCount;
+  final int allCount;
+  final Set<int> favoriteIds;
+}
+
 class ListingApiException implements Exception {
   final String message;
   final int statusCode;
@@ -391,6 +503,8 @@ extension ListingCopyWith on Listing {
       photos: photos,
       ownerName: ownerName,
       ownerPhone: ownerPhone,
+      favoritedAt: favoritedAt,
+      isUnavailable: isUnavailable,
       createdAt: createdAt,
       updatedAt: updatedAt,
       favoritesCount: favoritesCount,

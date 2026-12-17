@@ -36,7 +36,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('filter-available')));
     await tester.pumpAndSettle();
 
-    expect(find.text('1 logement'), findsOneWidget);
+    expect(find.textContaining('sur 1 logement'), findsOneWidget);
     expect(find.text('Appartement disponible'), findsOneWidget);
     expect(find.text('Maison louée'), findsNothing);
 
@@ -44,7 +44,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('favorites-sort')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Loyer croissant'));
+    await tester.tap(find.text('Loyer croissant (par devise)'));
     await tester.pumpAndSettle();
 
     final cheaperListingY = tester.getTopLeft(find.text('Maison louée')).dy;
@@ -58,20 +58,56 @@ void main() {
 
     expect(find.textContaining(AppRoutes.listingDetail), findsOneWidget);
     expect(find.textContaining('listingId: 1'), findsOneWidget);
+
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('favorite-2')));
+    await tester.pumpAndSettle();
+    expect(find.text('Favoris (2)'), findsOneWidget);
   });
 }
 
 class _FakeListingApi extends ListingApi {
   @override
-  Future<List<Listing>> favorites() async => [
-    _listing(
-      id: 1,
-      title: 'Appartement disponible',
-      status: 'available',
-      rent: 400,
-    ),
-    _listing(id: 2, title: 'Maison louée', status: 'rented', rent: 180),
-  ];
+  Future<ListingFavoritesPage> favorites({
+    int page = 1,
+    int perPage = 20,
+    String sort = 'recent',
+    String? availabilityStatus,
+  }) async {
+    final items = [
+      _listing(
+        id: 1,
+        title: 'Appartement disponible',
+        status: 'available',
+        rent: 400,
+      ),
+      _listing(id: 2, title: 'Maison louée', status: 'rented', rent: 180),
+    ];
+
+    if (availabilityStatus != null) {
+      items.removeWhere(
+        (listing) => listing.availabilityStatus != availabilityStatus,
+      );
+    }
+    if (sort == 'rent_asc') {
+      items.sort((a, b) => a.monthlyRent.compareTo(b.monthlyRent));
+    } else if (sort == 'rent_desc') {
+      items.sort((a, b) => b.monthlyRent.compareTo(a.monthlyRent));
+    }
+
+    return ListingFavoritesPage(
+      items: items,
+      currentPage: page,
+      lastPage: page,
+      total: items.length,
+      hasMore: false,
+      availableCount: 1,
+      rentedCount: 1,
+      allCount: 2,
+      favoriteIds: {1, 2},
+    );
+  }
 }
 
 Listing _listing({

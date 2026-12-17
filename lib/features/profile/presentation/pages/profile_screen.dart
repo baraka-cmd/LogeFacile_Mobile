@@ -34,9 +34,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final isTenant = context.read<AuthProvider>().user?.isTenant == true;
       final isOwner = context.read<AuthProvider>().user?.isOwner == true;
-      if (isTenant) {
-        context.read<ListingFavoriteProvider>().loadFavorites();
-      }
       if (isTenant || isOwner) {
         context.read<VisitProvider>().loadVisits(ownerMode: isOwner);
       }
@@ -244,7 +241,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 subtitle: 'Vos logements sauvegardés',
                 iconColor: AppColors.error,
                 iconBackgroundColor: AppColors.error.withValues(alpha: 0.1),
-                badge: '${listingFavoriteProvider.favorites.length}',
+                badge: '${listingFavoriteProvider.allCount}',
                 onTap: () {
                   Navigator.of(context).pushNamed(AppRoutes.listingFavorites);
                 },

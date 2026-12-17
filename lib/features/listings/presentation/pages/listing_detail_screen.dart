@@ -16,7 +16,6 @@ import '../../../visits/presentation/widgets/visit_request_sheet.dart';
 import '../../core/listing_contact_service.dart';
 import '../../data/listing_api.dart';
 import '../../domain/entities/listing.dart';
-import '../providers/listing_favorite_provider.dart';
 import '../providers/public_listing_provider.dart';
 import '../widgets/listing_favorite_button.dart';
 import '../widgets/listing_card.dart';
@@ -50,9 +49,6 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     _api = widget.api ?? ListingApi();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      if (!widget.ownerPreview) {
-        context.read<ListingFavoriteProvider>().loadFavorites();
-      }
       _load();
     });
   }
@@ -234,7 +230,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
       backgroundColor: AppColors.background,
       body: CustomScrollView(
         slivers: [
-          SliverToBoxAdapter(child: _buildTopBar(listing)),
+          SliverToBoxAdapter(child: _buildTopBar(listing, auth)),
           SliverToBoxAdapter(
             child: ProductGallery(
               imageUrls: listing.galleryUrls,
@@ -399,7 +395,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                       ),
                     ),
                   ),
-                if (!widget.ownerPreview) _buildSimilarListings(listing),
+                if (!widget.ownerPreview) _buildSimilarListings(listing, auth),
                 const SizedBox(height: 24),
               ]),
             ),
@@ -408,7 +404,6 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
       ),
       bottomNavigationBar:
           !widget.ownerPreview &&
-              listing.isAvailable &&
               auth.user?.isOwner != true &&
               (!auth.isAuthenticated || auth.isTenant || auth.isClient)
           ? _buildContactBar(listing)
@@ -416,7 +411,8 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     );
   }
 
-  Widget _buildTopBar(Listing listing) {
+  Widget _buildTopBar(Listing listing, AuthProvider auth) {
+    final favoriteControl = _favoriteControl(listing, auth);
     return SafeArea(
       bottom: false,
       child: Padding(
@@ -429,33 +425,58 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
               onPressed: () => Navigator.of(context).maybePop(),
               tooltip: 'Retour',
             ),
-            widget.ownerPreview
-                ? Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Text(
-                      'Aperçu locataire',
-                      style: TextStyle(
-                        fontFamily: 'Poppins',
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  )
-                : _circleAction(
-                    icon: Icons.favorite_border,
-                    child: ListingFavoriteButton(listingId: listing.id),
-                    tooltip: 'Favoris',
+            if (widget.ownerPreview)
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: const Text(
+                  'Aperçu locataire',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
                   ),
+                ),
+              )
+            else if (favoriteControl == null)
+              const SizedBox(width: 42)
+            else
+              _circleAction(
+                icon: Icons.favorite_border,
+                child: favoriteControl,
+                tooltip: 'Favoris',
+              ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget? _favoriteControl(Listing listing, AuthProvider auth) {
+    if (auth.isAuthenticated && !(auth.isTenant || auth.isClient)) {
+      return null;
+    }
+    if (!auth.isAuthenticated) {
+      return IconButton(
+        tooltip: listing.isAvailable
+            ? 'Connectez-vous pour ajouter aux favoris'
+            : 'Logement indisponible',
+        onPressed: listing.isAvailable ? _openLogin : null,
+        padding: EdgeInsets.zero,
+        visualDensity: VisualDensity.compact,
+        constraints: const BoxConstraints.tightFor(width: 36, height: 36),
+        icon: const Icon(Icons.favorite_border),
+      );
+    }
+    return ListingFavoriteButton(
+      listingId: listing.id,
+      canAdd: listing.isAvailable,
     );
   }
 
@@ -721,7 +742,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     );
   }
 
-  Widget _buildSimilarListings(Listing listing) {
+  Widget _buildSimilarListings(Listing listing, AuthProvider auth) {
     final provider = context.watch<PublicListingProvider>();
     final similar = provider.listings
         .where(
@@ -763,7 +784,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                     child: ListingCard(
                       listing: item,
                       compact: true,
-                      trailing: ListingFavoriteButton(listingId: item.id),
+                      trailing: _favoriteControl(item, auth),
                       onTap: () => Navigator.of(context).pushReplacementNamed(
                         AppRoutes.listingDetail,
                         arguments: {'listingId': item.id},
@@ -823,19 +844,49 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
             ),
             Expanded(
               flex: 2,
-              child: ElevatedButton.icon(
-                onPressed: () => _requestVisit(listing),
-                icon: const Icon(Icons.event_available_outlined),
-                label: const Text('Demander une visite'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  minimumSize: const Size.fromHeight(50),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              ),
+              child: listing.isAvailable
+                  ? ElevatedButton.icon(
+                      onPressed: () => _requestVisit(listing),
+                      icon: const Icon(Icons.event_available_outlined),
+                      label: const Text('Demander une visite'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size.fromHeight(50),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    )
+                  : Container(
+                      height: 50,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceAlt,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.borderColor),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.lock_outline,
+                            size: 17,
+                            color: AppColors.textSecondary,
+                          ),
+                          const SizedBox(width: 7),
+                          Text(
+                            listing.isRented ? 'Déjà loué' : 'Indisponible',
+                            style: const TextStyle(
+                              fontFamily: 'Poppins',
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
             ),
           ],
         ),
