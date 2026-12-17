@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:logefacile/features/listings/data/listing_api.dart';
 import 'package:logefacile/features/listings/domain/entities/listing.dart';
@@ -47,6 +49,22 @@ void main() {
     expect(provider.updating, isFalse);
   });
 
+  test('a late favorites response cannot restore data after logout', () async {
+    final api = _FakeListingApi();
+    final pending = Completer<List<Listing>>();
+    api.pendingFavorites = pending;
+    final provider = ListingFavoriteProvider(api: api);
+
+    final load = provider.loadFavorites();
+    provider.clear();
+    pending.complete([_listing(99)]);
+
+    expect(await load, isFalse);
+    expect(provider.favorites, isEmpty);
+    expect(provider.isFavorite(99), isFalse);
+    expect(provider.loading, isFalse);
+  });
+
   test('failed clear preserves the local favorite list', () async {
     final api = _FakeListingApi()..failClear = true;
     final provider = ListingFavoriteProvider(api: api);
@@ -66,9 +84,12 @@ class _FakeListingApi extends ListingApi {
   int removeCalls = 0;
   int clearCalls = 0;
   bool failClear = false;
+  Completer<List<Listing>>? pendingFavorites;
 
   @override
-  Future<List<Listing>> favorites() async => List<Listing>.of(storedFavorites);
+  Future<List<Listing>> favorites() async => pendingFavorites != null
+      ? pendingFavorites!.future
+      : List<Listing>.of(storedFavorites);
 
   @override
   Future<void> addFavorite(int listingId) async {
