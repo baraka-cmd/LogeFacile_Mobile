@@ -245,7 +245,7 @@ class OwnerDashboardVisitTrendChart extends StatelessWidget {
               )
             else
               SizedBox(
-                height: 112,
+                height: 136,
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: points.map((point) {
