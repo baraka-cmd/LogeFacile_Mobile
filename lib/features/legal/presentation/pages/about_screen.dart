@@ -178,6 +178,29 @@ class _AboutScreenState extends State<AboutScreen> {
                 const SizedBox(height: 16),
                 _sectionCard(
                   context,
+                  title: 'Informations légales',
+                  child: Column(
+                    children: [
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.description_outlined),
+                        title: const Text('Conditions d’utilisation'),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => Navigator.of(context).pushNamed(AppRoutes.termsConditions),
+                      ),
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.privacy_tip_outlined),
+                        title: const Text('Politique de confidentialité'),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => Navigator.of(context).pushNamed(AppRoutes.privacyPolicy),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                _sectionCard(
+                  context,
                   title: 'Besoin d’aide ?',
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
