@@ -508,7 +508,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
               height: 140,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white.withValues(alpha: 0.045),
+                color: AppColors.accentSoft.withValues(alpha: 0.25),
               ),
             ),
           ),
@@ -520,7 +520,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
               height: 140,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white.withValues(alpha: 0.035),
+                color: AppColors.accentSoft.withValues(alpha: 0.18),
               ),
             ),
           ),
@@ -537,8 +537,8 @@ class _AdminDrawerState extends State<AdminDrawer> {
                       borderRadius: BorderRadius.circular(11),
                     ),
                     child: const Icon(
-                      Icons.shopping_bag_outlined,
-                      color: Colors.white,
+                      Icons.home_work_outlined,
+                      color: AppColors.black,
                       size: 19,
                     ),
                   ),
@@ -548,7 +548,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'ShopPro',
+                          'LogeFacile',
                           style: TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 14,
@@ -576,7 +576,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
                     onPressed: () => Navigator.of(context).maybePop(),
                     style: IconButton.styleFrom(
                       foregroundColor: Colors.white.withValues(alpha: 0.85),
-                      backgroundColor: Colors.white.withValues(alpha: 0.1),
+                      backgroundColor: AppColors.surfaceMuted,
                       fixedSize: const Size(36, 36),
                     ),
                     icon: const Icon(Icons.close_rounded, size: 19),
@@ -590,10 +590,10 @@ class _AdminDrawerState extends State<AdminDrawer> {
                     width: 46,
                     height: 46,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.13),
+                      color: AppColors.surfaceMuted,
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.45),
+                        color: AppColors.borderStrong,
                         width: 1.5,
                       ),
                     ),
