@@ -332,7 +332,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
           // ============================================
           // SÉPARATEUR
           // ============================================
-          Container(height: 1, color: AppColors.borderColor),
+          Container(height: 1, color: AppTheme.borderOf(context)),
 
           // ============================================
           // DÉCONNEXION
@@ -498,7 +498,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(19, 20, 19, 18),
-      decoration: BoxDecoration(gradient: AppColors.sidebarGradient),
+      decoration: BoxDecoration(color: AppTheme.surfaceOf(context)),
       child: Stack(
         children: [
           Positioned(
@@ -509,7 +509,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
               height: 140,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppColors.accentSoft.withValues(alpha: 0.25),
+                color: AppTheme.accentSurfaceOf(context).withValues(alpha: 0.25),
               ),
             ),
           ),
@@ -521,7 +521,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
               height: 140,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppColors.accentSoft.withValues(alpha: 0.18),
+                color: AppTheme.accentSurfaceOf(context).withValues(alpha: 0.18),
               ),
             ),
           ),
@@ -576,8 +576,8 @@ class _AdminDrawerState extends State<AdminDrawer> {
                     tooltip: 'Fermer le menu',
                     onPressed: () => Navigator.of(context).maybePop(),
                     style: IconButton.styleFrom(
-                      foregroundColor: AppColors.textSecondary,
-                      backgroundColor: AppColors.surfaceMuted,
+                      foregroundColor: AppTheme.textSecondaryOf(context),
+                      backgroundColor: AppTheme.mutedSurfaceOf(context),
                       fixedSize: const Size(36, 36),
                     ),
                     icon: const Icon(Icons.close_rounded, size: 19),
@@ -606,7 +606,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
                             widget.adminAvatar!,
                             fit: BoxFit.cover,
                             errorBuilder: (context, error, stackTrace) =>
-                                _buildInitials(),
+                                _buildInitials(context),
                           )
                         : _buildInitials(),
                   ),
@@ -810,7 +810,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
                     child: Icon(
                       item.icon,
                       size: 18,
-                      color: isActive ? itemColor : AppColors.textSecondary,
+                      color: isActive ? AppTheme.textPrimaryOf(context) : AppTheme.textSecondaryOf(context),
                     ),
                   ),
                   const SizedBox(width: 11),
