@@ -107,7 +107,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                           color: Theme.of(context).colorScheme.primary,
                           borderRadius: BorderRadius.circular(14),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.home_work_outlined,
                           color: Theme.of(context).colorScheme.onPrimary,
                           size: 26,
