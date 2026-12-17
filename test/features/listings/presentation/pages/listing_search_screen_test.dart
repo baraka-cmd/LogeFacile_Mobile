@@ -136,6 +136,65 @@ void main() {
     expect(api.lastNeighborhood, 'Himbi');
   });
 
+  testWidgets('property suggestions render Listing models instead of product models', (
+    tester,
+  ) async {
+    final api = _FakeListingApi();
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => SearchProvider()),
+          ChangeNotifierProvider(
+            create: (_) => PublicListingProvider(api: api),
+          ),
+          ChangeNotifierProvider(
+            create: (_) => ListingFavoriteProvider(api: api),
+          ),
+        ],
+        child: MaterialApp(home: ListingSearchScreen(api: api)),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).first, 'Him');
+    await tester.pump(const Duration(milliseconds: 450));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Appartement moderne à Himbi'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('property type suggestion applies the Listing property type filter', (
+    tester,
+  ) async {
+    final api = _FakeListingApi();
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => SearchProvider()),
+          ChangeNotifierProvider(
+            create: (_) => PublicListingProvider(api: api),
+          ),
+          ChangeNotifierProvider(
+            create: (_) => ListingFavoriteProvider(api: api),
+          ),
+        ],
+        child: MaterialApp(home: ListingSearchScreen(api: api)),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).first, 'App');
+    await tester.pump(const Duration(milliseconds: 450));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(ListTile, 'Appartement'));
+    await tester.pumpAndSettle();
+
+    expect(api.lastPropertyType, 'apartment');
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('minimum bedroom filter is sent as a minimum and keeps the search screen open', (
     tester,
   ) async {
@@ -245,8 +304,25 @@ class _FakeListingApi extends ListingApi {
         : <Map<String, dynamic>>[
             {'label': 'Himbi', 'type': 'neighborhood'},
           ],
-    'property_types': <Map<String, dynamic>>[],
-    'listings': <Map<String, dynamic>>[],
+    'property_types': query.isEmpty
+        ? <Map<String, dynamic>>[]
+        : <Map<String, dynamic>>[
+            {'label': 'Appartement', 'value': 'apartment', 'type': 'property_type'},
+          ],
+    'listings': query.isEmpty
+        ? <Map<String, dynamic>>[]
+        : <Map<String, dynamic>>[
+            {
+              'id': 2,
+              'title': 'Appartement moderne à Himbi',
+              'property_type': 'apartment',
+              'neighborhood': 'Himbi',
+              'monthly_rent': 250,
+              'currency': 'USD',
+              'bedrooms': 3,
+              'photo': {'url': ''},
+            },
+          ],
     'popular_searches': <Map<String, dynamic>>[],
   };
 
