@@ -239,7 +239,7 @@ class AdminHeader extends StatelessWidget {
                   fontFamily: 'Poppins',
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white,
+                  color: AppColors.black,
                 ),
               ),
             ),
