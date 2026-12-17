@@ -490,7 +490,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                 'Retrouvez et suivez chacune de vos annonces.',
                 style: Theme.of(
                   context,
-                ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+                ).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: 14),
               TextField(
@@ -552,8 +552,8 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                       ),
                       labelStyle: TextStyle(
                         color: _filter == value
-                            ? Colors.white
-                            : AppColors.textSecondary,
+                            ? Theme.of(context).colorScheme.onPrimary
+                            : Theme.of(context).colorScheme.onSurfaceVariant,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -723,8 +723,8 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                     icon: Icon(
                       Icons.calendar_month_outlined,
                       color: _createdRange == null
-                          ? AppColors.textSecondary
-                          : AppColors.primary,
+                          ? Theme.of(context).colorScheme.onSurfaceVariant
+                          : Theme.of(context).colorScheme.primary,
                     ),
                   ),
                   IconButton(
@@ -1151,11 +1151,11 @@ class _OwnerListingCard extends StatelessWidget {
   }
 
   Widget _coverPlaceholder(BuildContext context) => ColoredBox(
-    color: AppColors.primarySoft,
+    color: Theme.of(context).colorScheme.primaryContainer,
     child: Center(
       child: Icon(
         Icons.home_work_outlined,
-        color: AppColors.primary.withValues(alpha: .75),
+        color: Theme.of(context).colorScheme.onPrimaryContainer,
         size: 54,
       ),
     ),
