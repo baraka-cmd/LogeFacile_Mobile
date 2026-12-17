@@ -64,7 +64,7 @@ class _ContactFormState extends State<ContactForm> {
       if (!mounted || files.isEmpty) return;
 
       final file = files.single;
-      if (file.size > 2 * 1024 * 1024 || file.path == null) {
+      if (await file.length() > 2 * 1024 * 1024 || file.path == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('La photo doit être lisible et ne pas dépasser 2 Mo.'),
