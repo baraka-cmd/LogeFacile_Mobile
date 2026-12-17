@@ -120,7 +120,7 @@ class _VisitRequestSheetState extends State<VisitRequestSheet> {
                 ),
               ),
               const SizedBox(height: 18),
-              const Text(
+              Text(
                 'Demander une visite',
                 style: TextStyle(
                   fontFamily: 'Poppins',
@@ -134,7 +134,7 @@ class _VisitRequestSheetState extends State<VisitRequestSheet> {
                 '${widget.listing.title} · ${widget.listing.neighborhood}',
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 12,
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -186,7 +186,7 @@ class _VisitRequestSheetState extends State<VisitRequestSheet> {
                   color: AppColors.info.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Text(
+                child: Text(
                   'La demande ne réserve pas le logement. Le propriétaire doit accepter la date, puis vous devrez confirmer le créneau.',
                   style: TextStyle(
                     fontFamily: 'Poppins',
@@ -212,12 +212,12 @@ class _VisitRequestSheetState extends State<VisitRequestSheet> {
                               color: Colors.white,
                             ),
                           )
-                        : const Icon(Icons.send_outlined),
+                        : Icon(Icons.send_outlined),
                     label: Text(
                       provider.isSubmitting
                           ? 'Envoi en cours…'
                           : 'Envoyer la demande',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Poppins',
                         fontWeight: FontWeight.w700,
                       ),
@@ -274,7 +274,7 @@ class _PickerTile extends StatelessWidget {
                       label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 9,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -286,7 +286,7 @@ class _PickerTile extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 value,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
