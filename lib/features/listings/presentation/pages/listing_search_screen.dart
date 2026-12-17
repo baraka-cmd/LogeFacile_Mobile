@@ -198,7 +198,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                const Text(
+                Text(
                   'Filtres',
                   style: TextStyle(
                     fontFamily: 'Poppins',
@@ -250,7 +250,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                   key: const ValueKey('listing-currency-filter'),
                   value: _selectedCurrency,
                   isExpanded: true,
-                  hint: const Text('Toutes les devises'),
+                  hint: Text('Toutes les devises'),
                   decoration: const InputDecoration(
                     labelText: 'Devise du loyer',
                     prefixIcon: Icon(Icons.currency_exchange_outlined),
@@ -293,7 +293,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                   key: const ValueKey('listing-property-type-filter'),
                   value: _selectedPropertyType,
                   isExpanded: true,
-                  hint: const Text('Tous les types'),
+                  hint: Text('Tous les types'),
                   decoration: const InputDecoration(
                     labelText: 'Type de logement',
                     prefixIcon: Icon(Icons.home_work_outlined),
@@ -530,7 +530,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                           style: TextButton.styleFrom(
                             visualDensity: VisualDensity.compact,
                           ),
-                          child: const Text('Effacer les filtres'),
+                          child: Text('Effacer les filtres'),
                         ),
                     ],
                   ),
@@ -789,7 +789,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                 (listing) => ListTile(
                   dense: true,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-                  leading: const CircleAvatar(
+                  leading: CircleAvatar(
                     backgroundColor: Theme.of(context).colorScheme.primaryContainer,
                     child: Icon(
                       Icons.home_work_outlined,
