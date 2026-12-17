@@ -20,6 +20,9 @@ void main() {
       expect(AppColors.danger, const Color(0xFFD92D20));
       expect(AppColors.adminSidebarBackground, AppColors.white);
       expect(AppColors.adminSidebarActive, AppColors.accentSoft);
+      expect(AppColors.navigationActive, AppColors.black);
+      expect(AppColors.sidebarGradient.colors, [AppColors.white, AppColors.surfaceMuted]);
+      expect(AppColors.promoGradient.colors, [AppColors.accent, AppColors.accentPressed]);
       expect(AppColors.heroGradient.colors, [AppColors.black, AppColors.darkSurface]);
     });
 
