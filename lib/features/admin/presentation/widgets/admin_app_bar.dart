@@ -207,7 +207,7 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
             child: Container(
               padding: const EdgeInsets.all(3),
               decoration: BoxDecoration(
-                color: AppColors.error,
+                color: AppColors.accent,
                 shape: BoxShape.circle,
                 border: Border.all(color: AppColors.background, width: 2),
               ),
@@ -219,7 +219,7 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
                   fontFamily: 'Poppins',
                   fontSize: 9,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white,
+                  color: AppColors.black,
                 ),
               ),
             ),
