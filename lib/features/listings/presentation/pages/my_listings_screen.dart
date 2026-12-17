@@ -419,7 +419,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                 ),
                 child: Row(
                   children: [
-                    Icon(icon, color: AppColors.primaryDark, size: 20),
+                    Icon(icon, color: Theme.of(context).colorScheme.onPrimaryContainer, size: 20),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Column(
@@ -524,7 +524,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
                     borderSide: const BorderSide(
-                      color: AppColors.primaryDark,
+                      color: Theme.of(context).colorScheme.onPrimaryContainer,
                       width: 1.4,
                     ),
                   ),
@@ -865,7 +865,7 @@ class _OwnerListingCard extends StatelessWidget {
                                   ? '${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency}'
                                   : 'Loyer à compléter',
                               style: theme.textTheme.titleLarge?.copyWith(
-                                color: AppColors.primaryDark,
+                                color: Theme.of(context).colorScheme.onPrimaryContainer,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
