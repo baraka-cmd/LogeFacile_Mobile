@@ -198,7 +198,7 @@ class _SplashScreenState extends State<SplashScreen>
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Colors.white, Color(AppColors.surfaceMuted), Color(AppColors.surfaceMuted)],
+            colors: [Colors.white, AppColors.surfaceMuted, AppColors.surfaceMuted],
           ),
         ),
         child: SafeArea(
