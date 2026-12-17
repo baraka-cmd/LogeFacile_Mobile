@@ -855,6 +855,9 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
           _currencyFilterEnabled = false;
           _minRent.clear();
           _maxRent.clear();
+          if (_selectedSort == 'rent_asc' || _selectedSort == 'rent_desc') {
+            _selectedSort = 'recent';
+          }
           setState(() {});
           refresh();
         },
