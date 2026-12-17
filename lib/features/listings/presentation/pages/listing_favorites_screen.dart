@@ -372,8 +372,8 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
       showCheckmark: false,
       onSelected: (_) => setState(() => _selectedFilter = value),
       selectedColor: color,
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      side: BorderSide(color: isSelected ? color : AppColors.borderColor),
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
+      side: BorderSide(color: isSelected ? color : Theme.of(context).colorScheme.outlineVariant),
       label: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -383,8 +383,8 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
             decoration: BoxDecoration(
               color: isSelected
-                  ? Colors.white.withValues(alpha: 0.25)
-                  : AppColors.surface,
+                  ? Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.16)
+                  : Theme.of(context).colorScheme.surfaceContainerHigh,
               borderRadius: BorderRadius.circular(10),
             ),
             child: Text('$count', style: TextStyle(fontSize: 10)),
@@ -392,7 +392,7 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
         ],
       ),
       labelStyle: TextStyle(
-        color: isSelected ? Colors.white : AppColors.textPrimary,
+        color: isSelected ? Theme.of(context).colorScheme.onPrimary : Theme.of(context).colorScheme.onSurface,
         fontSize: 12,
         fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
       ),
@@ -415,7 +415,7 @@ class _FavoriteListingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: Theme.of(context).colorScheme.surface,
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         onTap: onTap,
