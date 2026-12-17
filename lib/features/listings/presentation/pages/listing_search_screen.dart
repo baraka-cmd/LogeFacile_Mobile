@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -39,7 +37,6 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   final _maxRent = TextEditingController();
   final _bedrooms = TextEditingController();
   final _scrollController = ScrollController();
-  Timer? _searchDebounce;
   String? _selectedPropertyType;
   late String _sort;
   bool _isGridView = true;
@@ -62,7 +59,6 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
 
   @override
   void dispose() {
-    _searchDebounce?.cancel();
     _neighborhood.dispose();
     _minRent.dispose();
     _maxRent.dispose();
@@ -98,16 +94,11 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
       return;
     }
     setState(() => _searchSubmitted = false);
-    _searchDebounce?.cancel();
-    _searchDebounce = Timer(const Duration(milliseconds: 350), () {
-      if (!mounted) return;
-      _search();
-    });
+    _search();
   }
 
   Future<void> _submitSearch(String query) async {
     final normalized = query.trim();
-    _searchDebounce?.cancel();
     if (normalized.isEmpty) return;
     _ignoreNextSearchChange = normalized;
     _neighborhood.value = TextEditingValue(
@@ -120,7 +111,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   }
 
   void _clearSearch() {
-    _searchDebounce?.cancel();
+    _ignoreNextSearchChange = '';
     setState(() => _searchSubmitted = false);
     _search();
   }
@@ -135,15 +126,14 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   }
 
   Future<void> _applyFilters() async {
-    _searchDebounce?.cancel();
     if (!_formKey.currentState!.validate()) return;
     if (_scrollController.hasClients) _scrollController.jumpTo(0);
     await _search();
     if (mounted) Navigator.of(context).pop();
   }
 
-  Future<void> _resetFilters() async {
-    _searchDebounce?.cancel();
+  Future<void> _resetFilters({bool closeFilterSheet = false}) async {
+    _ignoreNextSearchChange = '';
     _neighborhood.clear();
     _minRent.clear();
     _maxRent.clear();
@@ -154,10 +144,8 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
       _searchSubmitted = false;
     });
     if (_scrollController.hasClients) _scrollController.jumpTo(0);
-    await context.read<PublicListingProvider>().search(
-      sort: _sort,
-    );
-    if (mounted) Navigator.of(context).pop();
+    await context.read<PublicListingProvider>().search(sort: _sort);
+    if (closeFilterSheet && mounted) Navigator.of(context).pop();
   }
 
   Future<void> _openFilters() {
@@ -254,6 +242,29 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                         : null;
                   },
                 ),
+                const SizedBox(height: AppSpacing.md),
+                DropdownButtonFormField<String>(
+                  value: _selectedPropertyType,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Type de logement',
+                    prefixIcon: Icon(Icons.home_work_outlined),
+                    border: OutlineInputBorder(),
+                  ),
+                  items: [
+                    const DropdownMenuItem<String>(
+                      value: null,
+                      child: Text('Tous les types'),
+                    ),
+                    ...Listing.propertyTypes.map(
+                      (type) => DropdownMenuItem<String>(
+                        value: type,
+                        child: Text(Listing.propertyTypeName(type)),
+                      ),
+                    ),
+                  ],
+                  onChanged: (value) => setState(() => _selectedPropertyType = value),
+                ),
                 const SizedBox(height: AppSpacing.lg),
                 Row(
                   children: [
@@ -270,7 +281,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                         label: 'Réinitialiser',
                         icon: Icons.clear,
                         isOutlined: true,
-                        onPressed: _resetFilters,
+                        onPressed: () => _resetFilters(closeFilterSheet: true),
                       ),
                     ),
                   ],
@@ -621,8 +632,9 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
     final query = _neighborhood.text.trim();
     if (query.isNotEmpty) {
       chips.add(_activeChip(query, () {
+        _ignoreNextSearchChange = '';
         _neighborhood.clear();
-        _searchSubmitted = false;
+        setState(() => _searchSubmitted = false);
         _search();
       }));
     }
@@ -788,7 +800,6 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   }
 
   Future<void> _selectType(String? type) async {
-    _searchDebounce?.cancel();
     setState(() => _selectedPropertyType = type);
     if (_scrollController.hasClients) _scrollController.jumpTo(0);
     await _search();
