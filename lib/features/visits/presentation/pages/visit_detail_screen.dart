@@ -402,7 +402,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.06),
@@ -884,10 +884,12 @@ class _CardShell extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(15),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: Theme.of(context).colorScheme.surfaceContainerLow,
       borderRadius: BorderRadius.circular(17),
-      border: Border.all(color: AppColors.borderColor.withValues(alpha: 0.6)),
-      boxShadow: AppColors.softShadow,
+      border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+      boxShadow: Theme.of(context).brightness == Brightness.dark
+          ? const []
+          : AppColors.softShadow,
     ),
     child: child,
   );
