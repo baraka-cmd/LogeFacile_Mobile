@@ -222,7 +222,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 // ============================================
                 // DESCRIPTION
                 // ============================================
-                const Center(
+                Center(
                   child: Text(
                     'Entrez votre adresse email et nous vous\nenverrons un lien de réinitialisation.',
                     textAlign: TextAlign.center,
