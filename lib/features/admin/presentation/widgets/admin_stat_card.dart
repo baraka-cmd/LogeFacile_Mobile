@@ -122,10 +122,18 @@ class AdminStatCard extends StatelessWidget {
                       width: 40,
                       height: 40,
                       decoration: BoxDecoration(
-                        color: iconBackgroundColor,
+                        color: iconBackgroundColor == const Color(0xFFFEF3C7)
+                            ? Theme.of(context).colorScheme.primaryContainer
+                            : iconBackgroundColor,
                         borderRadius: BorderRadius.circular(13),
                       ),
-                      child: Icon(icon, size: 21, color: iconColor),
+                      child: Icon(
+                        icon,
+                        size: 21,
+                        color: iconColor == AppColors.warning
+                            ? AppColors.primaryDark
+                            : iconColor,
+                      ),
                     ),
                     if (variation != null) _buildVariationBadge(),
                   ],
