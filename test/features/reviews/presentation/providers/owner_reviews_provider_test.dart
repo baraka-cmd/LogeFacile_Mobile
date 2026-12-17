@@ -67,6 +67,7 @@ class _FakeOwnerReviewsApi extends ListingReviewsApi {
     int? rating,
     bool? hasResponse,
     bool withPhotos = false,
+    String? search,
   }) async {
     lastRating = rating;
     lastHasResponse = hasResponse;
