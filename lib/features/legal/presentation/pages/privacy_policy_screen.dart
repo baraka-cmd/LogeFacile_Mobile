@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../providers/legal_provider.dart';
+import '../widgets/legal_document_content.dart';
 
 class PrivacyPolicyScreen extends StatefulWidget {
   const PrivacyPolicyScreen({super.key});
@@ -33,24 +34,6 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
   Future<void> _loadDocument() async {
     final provider = context.read<LegalProvider>();
     await provider.loadPrivacyPolicy();
-  }
-
-  Future<void> _acceptDocument(int documentId) async {
-    final provider = context.read<LegalProvider>();
-    final accepted = await provider.acceptDocument(
-      documentId,
-      context: 'privacy_policy_screen',
-    );
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          accepted
-              ? 'Politique acceptée.'
-              : provider.errorMessage ?? 'Erreur lors de l’acceptation.',
-        ),
-      ),
-    );
   }
 
   // ============================================
@@ -169,25 +152,8 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                 // ============================================
                 // CONTENU
                 // ============================================
-                Text(
-                  document.content,
-                  style: const TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 13,
-                    fontWeight: FontWeight.w400,
-                    color: AppColors.textPrimary,
-                    height: 1.7,
-                  ),
-                ),
+                LegalDocumentContent(content: document.content),
 
-                const SizedBox(height: 20),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () => _acceptDocument(document.id),
-                    child: const Text('J’ai pris connaissance'),
-                  ),
-                ),
                 const SizedBox(height: 30),
               ],
             ),
