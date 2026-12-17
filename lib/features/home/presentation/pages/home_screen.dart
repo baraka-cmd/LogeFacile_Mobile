@@ -547,7 +547,7 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(
               children: [
-                Icon(icon, size: 20, color: AppColors.primary),
+                Icon(icon, size: 20, color: Theme.of(context).colorScheme.onPrimaryContainer),
                 const SizedBox(width: 6),
                 Text(
                   title,
@@ -626,7 +626,7 @@ class _HomeScreenState extends State<HomeScreen> {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
           child: Row(
             children: [
-              Icon(icon, size: 20, color: AppColors.primary),
+              Icon(icon, size: 20, color: Theme.of(context).colorScheme.onPrimaryContainer),
               const SizedBox(width: 6),
               Text(
                 title,
