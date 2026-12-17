@@ -307,7 +307,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
       child: Row(
         children: [
           _SummaryItem(
-            label: widget.ownerMode ? 'À traiter' : 'En attente',
+            label: widget.ownerMode ? 'À traiter' : 'À confirmer',
             value: provider.pendingCount,
             color: AppColors.warning,
             icon: Icons.hourglass_top_rounded,
