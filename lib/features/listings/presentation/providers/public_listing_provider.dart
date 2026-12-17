@@ -16,6 +16,7 @@ class PublicListingProvider extends ChangeNotifier {
   bool _loadingMore = false;
   bool _hasMore = false;
   int _currentPage = 1;
+  int _totalResults = 0;
   int _searchRevision = 0;
   int _categoryRevision = 0;
   final Map<String, int> _sectionRevisions = {
@@ -54,6 +55,7 @@ class PublicListingProvider extends ChangeNotifier {
   bool get loading => _loading;
   bool get loadingMore => _loadingMore;
   bool get hasMore => _hasMore;
+  int get totalResults => _totalResults;
   String? get error => _error;
   List<Listing> get recentListings => List.unmodifiable(_recentListings);
   List<Listing> get popularListings => List.unmodifiable(_popularListings);
@@ -231,6 +233,7 @@ class PublicListingProvider extends ChangeNotifier {
     _loadingMore = false;
     _hasMore = false;
     _currentPage = 1;
+    _totalResults = 0;
     _error = null;
     notifyListeners();
 
@@ -253,6 +256,8 @@ class PublicListingProvider extends ChangeNotifier {
       _listings = result.listings;
       _currentPage = result.currentPage;
       _hasMore = result.hasMore;
+      _totalResults = result.totalResults;
+      _totalResults = result.totalResults;
     } catch (error) {
       if (revision != _searchRevision) return;
       _error = error.toString();
