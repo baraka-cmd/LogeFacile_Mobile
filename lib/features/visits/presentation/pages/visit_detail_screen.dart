@@ -792,6 +792,11 @@ class _TimelineEvent extends StatelessWidget {
                       'Créneau proposé : ${formatVisitDateTime(event.proposedFor)}',
                       style: const TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppColors.textSecondary),
                     ),
+                  if (event.previousScheduledAt != null)
+                    Text(
+                      'Ancien rendez-vous : ${formatVisitDateTime(event.previousScheduledAt)}',
+                      style: const TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppColors.textSecondary),
+                    ),
                   if (event.createdAt != null)
                     Text(
                       formatVisitDateTime(event.createdAt),
