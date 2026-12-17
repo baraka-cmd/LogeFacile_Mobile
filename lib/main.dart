@@ -110,6 +110,7 @@ import 'features/preferences/presentation/providers/preferences_provider.dart';
 import 'features/reviews/presentation/providers/listing_reviews_provider.dart';
 import 'features/reviews/presentation/providers/owner_reviews_provider.dart';
 import 'features/visits/presentation/providers/visit_provider.dart';
+import 'features/profile/presentation/providers/profile_summary_provider.dart';
 
 // ============================================
 // POINT D'ENTRÉE
@@ -300,6 +301,9 @@ Future<void> main() async {
           create: (_) => OwnerDashboardProvider(),
         ),
         ChangeNotifierProvider<VisitProvider>(create: (_) => VisitProvider()),
+        ChangeNotifierProvider<ProfileSummaryProvider>(
+          create: (_) => ProfileSummaryProvider(),
+        ),
         ChangeNotifierProvider<ListingReviewsProvider>(
           create: (_) => ListingReviewsProvider(),
         ),

@@ -13,8 +13,8 @@ import '../../../../routes/app_routes.dart';
 import '../../../auth/domain/entities/user_role.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../notifications/presentation/providers/notification_provider.dart';
-import '../../../listings/presentation/providers/listing_favorite_provider.dart';
-import '../../../visits/presentation/providers/visit_provider.dart';
+import '../providers/profile_summary_provider.dart';
+import '../widgets/profile_stats_card.dart';
 import '../widgets/profile_header.dart';
 import '../widgets/profile_menu_item.dart';
 import '../../../navigation/presentation/widgets/role_based_drawer.dart';
@@ -32,14 +32,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final isTenant = context.read<AuthProvider>().user?.isTenant == true;
-      final isOwner = context.read<AuthProvider>().user?.isOwner == true;
-      if (isTenant) {
-        context.read<ListingFavoriteProvider>().loadFavorites();
+      final user = context.read<AuthProvider>().user;
+      if (user?.isTenant == true || user?.isOwner == true) {
+        context.read<ProfileSummaryProvider>().load(force: true);
       }
-      if (isTenant || isOwner) {
-        context.read<VisitProvider>().loadVisits(ownerMode: isOwner);
-      }
+      context.read<NotificationProvider>().refreshUnreadCount();
     });
   }
 
@@ -47,11 +44,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
     final notificationProvider = context.watch<NotificationProvider>();
-    final listingFavoriteProvider = context.watch<ListingFavoriteProvider>();
-    final visitProvider = context.watch<VisitProvider>();
+    final profileSummaryProvider = context.watch<ProfileSummaryProvider>();
+    final summary = profileSummaryProvider.summary;
 
     final user = authProvider.user;
-    final ownerMode = user?.roles.contains('owner') == true;
+    final ownerMode = user?.isOwner == true;
+    final tenantMode = user?.isTenant == true;
 
     return Scaffold(
       backgroundColor: AppColors.cream,
@@ -102,7 +100,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         actions: [
           IconButton(
             onPressed: () {
-              Navigator.of(context).pushNamed(AppRoutes.notifications);
+              _navigateToActivity(AppRoutes.notifications);
             },
             icon: Stack(
               clipBehavior: Clip.none,
@@ -162,6 +160,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ProfileHeader(
               name: user?.fullName ?? 'Utilisateur',
               email: user?.email ?? 'email@example.com',
+              phone: user?.phone,
+              emailVerified: user?.emailVerified ?? false,
               avatarUrl: user?.avatar,
               role: user?.roleName ?? 'Invité',
 
@@ -186,17 +186,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: Row(
                 children: [
                   Icon(
-                    user?.isOwner == true
+                    ownerMode
                         ? Icons.vpn_key_outlined
-                        : Icons.house_outlined,
+                        : tenantMode
+                            ? Icons.house_outlined
+                            : Icons.person_outline,
                     color: AppColors.primary,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      user?.isOwner == true
+                      ownerMode
                           ? 'Espace propriétaire'
-                          : 'Espace locataire',
+                          : tenantMode
+                              ? 'Espace locataire'
+                              : 'Espace personnel',
                       style: const TextStyle(
                         fontFamily: 'Poppins',
                         fontWeight: FontWeight.w600,
@@ -207,6 +211,125 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ],
               ),
             ),
+
+            if (profileSummaryProvider.isLoading && summary == null)
+              const SizedBox(
+                height: 112,
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else if (profileSummaryProvider.hasError && summary == null)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      profileSummaryProvider.errorMessage ??
+                          'Impossible de charger votre activité.',
+                      style: const TextStyle(
+                        fontFamily: 'Poppins',
+                        color: AppColors.error,
+                      ),
+                    ),
+                    TextButton.icon(
+                      onPressed: () =>
+                          profileSummaryProvider.load(force: true),
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Réessayer'),
+                    ),
+                  ],
+                ),
+              )
+            else if (summary != null && (ownerMode || tenantMode))
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: ownerMode
+                    ? [
+                        Expanded(
+                          child: ProfileStatsCard(
+                            icon: Icons.home_work_outlined,
+                            value: '${summary.listingsTotal}',
+                            label: 'Logements',
+                            iconColor: AppColors.primary,
+                            iconBackgroundColor:
+                                AppColors.primary.withValues(alpha: 0.1),
+                            onTap: () => Navigator.of(context)
+                                _navigateToActivity(AppRoutes.myListings),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: ProfileStatsCard(
+                            icon: Icons.event_available_outlined,
+                            value: '${summary.visitsReceived}',
+                            label: 'Visites reçues',
+                            iconColor: AppColors.info,
+                            iconBackgroundColor:
+                                AppColors.info.withValues(alpha: 0.1),
+                            onTap: () => Navigator.of(context)
+                                _navigateToActivity(AppRoutes.ownerVisits),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: ProfileStatsCard(
+                            icon: Icons.star_outline,
+                            value: '${summary.reviewsReceived}',
+                            label: 'Avis reçus',
+                            iconColor: AppColors.warning,
+                            iconBackgroundColor:
+                                AppColors.warning.withValues(alpha: 0.1),
+                            onTap: () => Navigator.of(context)
+                                _navigateToActivity(AppRoutes.ownerReviews),
+                          ),
+                        ),
+                      ]
+                    : [
+                        Expanded(
+                          child: ProfileStatsCard(
+                            icon: Icons.event_note_outlined,
+                            value: '${summary.visitsTotal}',
+                            label: 'Visites',
+                            iconColor: AppColors.primary,
+                            iconBackgroundColor:
+                                AppColors.primary.withValues(alpha: 0.1),
+                            onTap: () => Navigator.of(context)
+                                _navigateToActivity(AppRoutes.visits),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: ProfileStatsCard(
+                            icon: Icons.favorite_outline,
+                            value: '${summary.favoritesTotal}',
+                            label: 'Favoris',
+                            iconColor: AppColors.error,
+                            iconBackgroundColor:
+                                AppColors.error.withValues(alpha: 0.1),
+                            onTap: () => Navigator.of(context)
+                                _navigateToActivity(AppRoutes.listingFavorites),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: ProfileStatsCard(
+                            icon: Icons.hourglass_bottom,
+                            value: '${summary.visitsPending}',
+                            label: 'En attente',
+                            iconColor: AppColors.warning,
+                            iconBackgroundColor:
+                                AppColors.warning.withValues(alpha: 0.1),
+                            onTap: () => Navigator.of(context)
+                                _navigateToActivity(AppRoutes.visits),
+                          ),
+                        ),
+                      ],
+              ),
 
             const SizedBox(height: 25),
 
@@ -229,47 +352,66 @@ class _ProfileScreenState extends State<ProfileScreen> {
             if (user?.isOwner == true)
               ProfileMenuItem(
                 icon: Icons.home_work_outlined,
-                title: 'Mes annonces',
+                title: 'Mes logements',
                 subtitle: 'Gérer vos logements',
                 iconColor: AppColors.primary,
                 iconBackgroundColor: AppColors.primary.withValues(alpha: 0.1),
+                badge: summary == null ? null : '${summary.listingsTotal}',
                 onTap: () {
-                  Navigator.of(context).pushNamed(AppRoutes.myListings);
+                  _navigateToActivity(AppRoutes.myListings);
                 },
               )
-            else
+            else if (tenantMode)
               ProfileMenuItem(
                 icon: Icons.favorite_outline,
                 title: 'Mes favoris',
                 subtitle: 'Vos logements sauvegardés',
                 iconColor: AppColors.error,
                 iconBackgroundColor: AppColors.error.withValues(alpha: 0.1),
-                badge: '${listingFavoriteProvider.favorites.length}',
+                badge: summary == null ? null : '${summary.favoritesTotal}',
                 onTap: () {
-                  Navigator.of(context).pushNamed(AppRoutes.listingFavorites);
+                  _navigateToActivity(AppRoutes.listingFavorites);
                 },
               ),
 
-            const SizedBox(height: 10),
-            ProfileMenuItem(
-              icon: Icons.event_note_outlined,
-              title: user?.isOwner == true ? 'Visites reçues' : 'Mes visites',
-              subtitle: user?.isOwner == true
-                  ? 'Consulter les demandes de vos logements'
-                  : 'Suivre vos demandes de visite',
-              iconColor: AppColors.primary,
-              iconBackgroundColor: AppColors.primary.withValues(alpha: 0.1),
-              badge: '${visitProvider.visits.length}',
-              onTap: () {
-                Navigator.of(context).pushNamed(
-                  user?.isOwner == true
-                      ? AppRoutes.ownerVisits
-                      : AppRoutes.visits,
-                );
-              },
-            ),
+            if (ownerMode || tenantMode) ...[
+              const SizedBox(height: 10),
+              ProfileMenuItem(
+                icon: Icons.event_note_outlined,
+                title: ownerMode ? 'Visites reçues' : 'Mes visites',
+                subtitle: ownerMode
+                    ? 'Consulter les demandes de vos logements'
+                    : 'Suivre vos demandes de visite',
+                iconColor: AppColors.primary,
+                iconBackgroundColor: AppColors.primary.withValues(alpha: 0.1),
+                badge: summary == null
+                    ? null
+                    : '${ownerMode ? summary.visitsReceived : summary.visitsTotal}',
+                onTap: () {
+                  Navigator.of(context).pushNamed(
+                    ownerMode ? AppRoutes.ownerVisits : AppRoutes.visits,
+                  );
+                },
+              ),
+            ],
 
-            const SizedBox(height: 10),
+            if (ownerMode) ...[
+              const SizedBox(height: 10),
+              ProfileMenuItem(
+                icon: Icons.star_outline,
+                title: 'Avis reçus',
+                subtitle: 'Consulter les avis par logement',
+                iconColor: AppColors.warning,
+                iconBackgroundColor:
+                    AppColors.warning.withValues(alpha: 0.1),
+                badge: summary == null
+                    ? null
+                    : '${summary.reviewsReceived}',
+                onTap: () {
+                  _navigateToActivity(AppRoutes.ownerReviews);
+                },
+              ),
+            ],
 
             const SizedBox(height: 25),
 
@@ -344,7 +486,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ? '${notificationProvider.unreadCount}'
                   : null,
               onTap: () {
-                Navigator.of(context).pushNamed(AppRoutes.notifications);
+                _navigateToActivity(AppRoutes.notifications);
               },
             ),
 
@@ -455,6 +597,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
   // ============================================
   // DIALOG AVATAR
   // ============================================
+
+  Future<void> _navigateToActivity(String routeName) async {
+    await Navigator.of(context).pushNamed(routeName);
+    if (!mounted) return;
+
+    final user = context.read<AuthProvider>().user;
+    if (user?.isOwner == true || user?.isTenant == true) {
+      await context.read<ProfileSummaryProvider>().load(force: true);
+    }
+    await context.read<NotificationProvider>().refreshUnreadCount();
+  }
 
   void _showAvatarDialog(BuildContext context, String? avatarUrl, String name) {
     showDialog(
@@ -643,6 +796,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 await authProvider.logout();
 
                 if (context.mounted) {
+                  context.read<ProfileSummaryProvider>().clear();
                   Navigator.of(
                     context,
                   ).pushNamedAndRemoveUntil(AppRoutes.login, (route) => false);

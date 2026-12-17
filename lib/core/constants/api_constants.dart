@@ -68,6 +68,7 @@ class ApiConstants {
   static const String logout = '/auth/logout';
   static const String logoutAll = '/auth/logout-all';
   static const String profile = '/auth/profile';
+  static const String profileSummary = '/me/profile-summary';
   static const String updateProfile = '/auth/profile';
   static const String changePassword = '/auth/change-password';
   static const String forgotPassword = '/auth/forgot-password';
