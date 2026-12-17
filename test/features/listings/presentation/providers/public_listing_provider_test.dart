@@ -85,7 +85,7 @@ class _FakeListingApi extends ListingApi {
           _listingJson(2, 'Maison suivante'),
         ],
       ],
-      'pagination': {'current_page': page, 'has_more': page == 1},
+      'pagination': {'total': 2, 'current_page': page, 'has_more': page == 1},
     };
   }
 }
