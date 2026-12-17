@@ -48,15 +48,24 @@ class _AddListingReviewSheetState extends State<AddListingReviewSheet> {
   Future<void> _pickPhotos() async {
     final remaining = 5 - _photos.length;
     if (remaining <= 0) return;
-    final selected = await _picker.pickMultiImage(
-      maxWidth: 1920,
-      maxHeight: 1920,
-      imageQuality: 82,
-    );
-    if (!mounted || selected.isEmpty) return;
-    setState(() {
-      _photos.addAll(selected.take(remaining).map((photo) => photo.path));
-    });
+
+    try {
+      final selected = await _picker.pickMultiImage(
+        maxWidth: 1920,
+        maxHeight: 1920,
+        imageQuality: 82,
+      );
+      if (!mounted || selected.isEmpty) return;
+      setState(() {
+        _photos.addAll(selected.take(remaining).map((photo) => photo.path));
+        _validationError = null;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _validationError = 'Impossible de sélectionner les photos. Réessayez.';
+      });
+    }
   }
 
   Future<void> _submit() async {
