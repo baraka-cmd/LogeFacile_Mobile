@@ -49,7 +49,7 @@ class _EditProfileFormState extends State<EditProfileForm> {
         // ============================================
         // SECTION : INFORMATIONS PERSONNELLES
         // ============================================
-        const Text(
+        Text(
           'INFORMATIONS PERSONNELLES',
           style: TextStyle(
             fontFamily: 'Poppins',
@@ -131,8 +131,8 @@ class _EditProfileFormState extends State<EditProfileForm> {
           contentPadding: EdgeInsets.zero,
           value: widget.contactPhoneVisible,
           onChanged: widget.onContactPhoneVisibleChanged,
-          title: const Text('Afficher ce numéro aux locataires'),
-          subtitle: const Text(
+          title: Text('Afficher ce numéro aux locataires'),
+          subtitle: Text(
             'Votre numéro privé reste masqué dans les réponses publiques.',
           ),
         ),
@@ -142,7 +142,7 @@ class _EditProfileFormState extends State<EditProfileForm> {
         // ============================================
         // SECTION : ADRESSE
         // ============================================
-        const Text(
+        Text(
           'ADRESSE',
           style: TextStyle(
             fontFamily: 'Poppins',
