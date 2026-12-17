@@ -17,9 +17,8 @@ void main() {
 
       final iconContainer = tester.widget<Container>(
         find.byWidgetPredicate((widget) {
-          if (widget is! Container || widget.constraints == null) return false;
-          return widget.constraints!.maxWidth == 35 &&
-              widget.constraints!.maxHeight == 35;
+          if (widget is! Container) return false;
+          return widget.width == 35 && widget.height == 35;
         }),
       );
       final decoration = iconContainer.decoration! as BoxDecoration;
