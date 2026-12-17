@@ -57,7 +57,7 @@ class _OwnerDetailScreenState extends State<OwnerDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
         title: Consumer<PublicOwnerProvider>(
           builder: (context, provider, _) => Text(
@@ -72,7 +72,7 @@ class _OwnerDetailScreenState extends State<OwnerDetailScreen> {
             ),
           ),
         ),
-        backgroundColor: AppColors.background,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
       ),
@@ -98,7 +98,7 @@ class _OwnerDetailScreenState extends State<OwnerDetailScreen> {
           }
 
           return RefreshIndicator(
-            color: AppColors.primary,
+            color: AppColors.primaryDark,
             onRefresh: () =>
                 provider.loadOwnerDetails(widget.ownerId, refresh: true),
             child: CustomScrollView(
@@ -120,7 +120,7 @@ class _OwnerDetailScreenState extends State<OwnerDetailScreen> {
                         fontFamily: 'Poppins',
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                   ),
@@ -155,7 +155,7 @@ class _OwnerDetailScreenState extends State<OwnerDetailScreen> {
                           if (index >= provider.ownerListings.length) {
                             return const Center(
                               child: CircularProgressIndicator(
-                                color: AppColors.primary,
+                                color: AppColors.primaryDark,
                               ),
                             );
                           }
@@ -262,7 +262,7 @@ class _OwnerDetailScreenState extends State<OwnerDetailScreen> {
                     fontSize: 18,
                     height: 1.25,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
               ),
@@ -310,7 +310,7 @@ class _OwnerDetailScreenState extends State<OwnerDetailScreen> {
             style: const TextStyle(
               fontFamily: 'Poppins',
               fontSize: 12,
-              color: AppColors.textSecondary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ),
@@ -327,7 +327,7 @@ class _OwnerDetailScreenState extends State<OwnerDetailScreen> {
           fontFamily: 'Poppins',
           fontSize: 28,
           fontWeight: FontWeight.w600,
-          color: AppColors.primary,
+          color: AppColors.primaryDark,
         ),
       ),
     ),
