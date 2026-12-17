@@ -111,7 +111,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
           : _neighborhood.text.trim(),
       'monthly_rent': rent != null && rent > 0 ? rent : null,
       'currency': _currency,
-      'bedrooms': bedrooms != null && bedrooms >= 0 ? bedrooms : null,
+      'bedrooms': bedrooms != null && bedrooms >= 0 ? bedrooms : 0,
       'description': _description.text.trim().isEmpty
           ? null
           : _description.text.trim(),
