@@ -21,8 +21,7 @@ class VisitCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final participantName = ownerMode ? visit.tenantName : visit.ownerName;
-    final visitTime =
-        visit.scheduledAt ?? visit.proposedFor ?? visit.requestedFor;
+    final visitTime = visit.displayDateTime;
 
     return Card(
       margin: EdgeInsets.zero,

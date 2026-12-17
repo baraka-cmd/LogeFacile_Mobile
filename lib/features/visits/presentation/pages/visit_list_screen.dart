@@ -7,7 +7,6 @@ import '../../../../routes/app_routes.dart';
 import '../../../auth/domain/entities/user_role.dart';
 import '../../../navigation/presentation/widgets/role_based_drawer.dart';
 import '../../../navigation/presentation/widgets/role_based_navigation.dart';
-import '../../domain/entities/visit.dart';
 import '../providers/visit_provider.dart';
 import '../widgets/visit_card.dart';
 
@@ -29,77 +28,121 @@ class VisitListScreen extends StatefulWidget {
 
 class _VisitListScreenState extends State<VisitListScreen> {
   String _selectedFilter = 'all';
+  int? _selectedListingId;
+  String _selectedSort = 'newest';
+  final ScrollController _scrollController = ScrollController();
+  final TextEditingController _searchController = TextEditingController();
 
-  static const _filters = [
+  List<(String, String)> get _filters => [
     ('all', 'Toutes'),
-    ('pending', 'En attente'),
+    ('pending', widget.ownerMode ? 'Nouvelles demandes' : 'En attente'),
+    ('awaiting_tenant_confirmation', widget.ownerMode ? 'À confirmer par le locataire' : 'À confirmer'),
+    ('reschedule_pending', 'Proposition reçue'),
     ('confirmed', 'Confirmées'),
-    ('upcoming', 'À venir'),
     ('today', 'Aujourd’hui'),
+    ('upcoming', 'À venir'),
     ('completed', 'Terminées'),
+    ('no_show', 'Non honorées'),
     ('cancelled', 'Annulées'),
     ('rejected', 'Refusées'),
+    ('expired', 'Expirées'),
   ];
 
   @override
   void initState() {
     super.initState();
+    _selectedListingId = widget.listingId;
+    _scrollController.addListener(_handleScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        context.read<VisitProvider>().loadVisits(
+        final provider = context.read<VisitProvider>();
+        if (widget.ownerMode && widget.listingId == null) {
+          provider.loadOwnerListings();
+        }
+        provider.loadVisits(
           ownerMode: widget.ownerMode,
-          listingId: widget.listingId,
+          refresh: true,
+          listingId: _selectedListingId,
+          sort: _selectedSort,
         );
       }
     });
   }
 
-  List<Visit> _filteredVisits(List<Visit> visits, {String? filter}) {
-    return switch (filter ?? _selectedFilter) {
-      'pending' =>
-        visits
-            .where(
-              (visit) => [
-                'pending',
-                'awaiting_tenant_confirmation',
-                'reschedule_pending',
-              ].contains(visit.status),
-            )
-            .toList(),
-      'confirmed' =>
-        visits.where((visit) => visit.status == 'confirmed').toList(),
-      'upcoming' => visits.where((visit) => visit.isUpcoming).toList(),
-      'today' =>
-        visits
-            .where(
-              (visit) =>
-                  visit.isToday &&
-                  ![
-                    'cancelled',
-                    'rejected',
-                    'completed',
-                    'no_show',
-                    'expired',
-                  ].contains(visit.status),
-            )
-            .toList(),
-      'completed' =>
-        visits
-            .where((visit) => ['completed', 'no_show'].contains(visit.status))
-            .toList(),
-      'cancelled' =>
-        visits.where((visit) => visit.status == 'cancelled').toList(),
-      'rejected' =>
-        visits
-            .where((visit) => ['rejected', 'expired'].contains(visit.status))
-            .toList(),
-      _ => visits,
-    };
+  void _handleScroll() {
+    if (!_scrollController.hasClients) return;
+    if (_scrollController.position.extentAfter < 320) {
+      context.read<VisitProvider>().loadMoreVisits();
+    }
   }
 
-  int _countFor(List<Visit> visits, String filter) {
-    if (filter == 'all') return visits.length;
-    return _filteredVisits(visits, filter: filter).length;
+  void _selectFilter(String filter) {
+    setState(() => _selectedFilter = filter);
+    final status = [
+      'pending',
+      'awaiting_tenant_confirmation',
+      'reschedule_pending',
+      'confirmed',
+      'completed',
+      'no_show',
+      'cancelled',
+      'rejected',
+      'expired',
+    ].contains(filter) ? filter : null;
+    final period = filter == 'today' || filter == 'upcoming'
+        ? filter
+        : null;
+    context.read<VisitProvider>().loadVisits(
+      ownerMode: widget.ownerMode,
+      refresh: true,
+      listingId: _selectedListingId,
+      status: status,
+      period: period,
+      search: _searchController.text,
+      sort: _selectedSort,
+    );
+  }
+
+  Future<void> _loadCurrent(VisitProvider provider) {
+    final filter = _selectedFilter;
+    final status = [
+      'pending',
+      'awaiting_tenant_confirmation',
+      'reschedule_pending',
+      'confirmed',
+      'completed',
+      'no_show',
+      'cancelled',
+      'rejected',
+      'expired',
+    ].contains(filter) ? filter : null;
+    return provider.loadVisits(
+      ownerMode: widget.ownerMode,
+      refresh: true,
+      listingId: widget.listingId,
+      status: status,
+      period: filter == 'today' || filter == 'upcoming' ? filter : null,
+      search: _searchController.text,
+      sort: _selectedSort,
+    );
+  }
+
+  int _countFor(VisitProvider provider, String filter) {
+    if (filter == 'all') return provider.totalCount;
+    if (filter == 'today') return provider.todayCount;
+    if (filter == 'upcoming') return provider.upcomingCount;
+    if (filter == 'completed') return provider.completedCount;
+    if (filter == 'reschedule_pending') return provider.proposalsReceivedCount;
+    return provider.statusCounts[filter] ?? 0;
+  }
+
+  @override
+  void dispose() {
+    _scrollController
+      ..removeListener(_handleScroll)
+      ..dispose();
+    _searchController.dispose();
+    super.dispose();
   }
 
   @override
@@ -139,7 +182,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
               Text(
                 widget.ownerMode
                     ? '${provider.pendingCount} demande(s) à traiter'
-                    : '${provider.visits.length} demande(s) envoyée(s)',
+                    : '${provider.totalCount} demande(s) envoyée(s)',
                 style: const TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 10,
@@ -152,11 +195,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
         actions: [
           IconButton(
             tooltip: 'Actualiser',
-            onPressed: () => context.read<VisitProvider>().loadVisits(
-              ownerMode: widget.ownerMode,
-              refresh: true,
-              listingId: widget.listingId,
-            ),
+            onPressed: () => _loadCurrent(context.read<VisitProvider>()),
             icon: const Icon(Icons.refresh_rounded),
           ),
         ],
@@ -171,36 +210,147 @@ class _VisitListScreenState extends State<VisitListScreen> {
           if (provider.errorMessage != null && provider.visits.isEmpty) {
             return AppErrorState(
               message: provider.errorMessage!,
-              onRetry: () => provider.loadVisits(
-                ownerMode: widget.ownerMode,
-                refresh: true,
-                listingId: widget.listingId,
-              ),
+              onRetry: () => _loadCurrent(provider),
             );
           }
 
-          final visits = _filteredVisits(provider.visits);
+          final visits = provider.visits;
           return Column(
             children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                child: TextField(
+                  controller: _searchController,
+                  textInputAction: TextInputAction.search,
+                  onSubmitted: (_) => _loadCurrent(provider),
+                  decoration: InputDecoration(
+                    hintText: widget.ownerMode
+                        ? 'Rechercher une référence ou un locataire'
+                        : 'Rechercher une référence ou un logement',
+                    prefixIcon: const Icon(Icons.search_rounded),
+                    suffixIcon: _searchController.text.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: 'Effacer',
+                            onPressed: () {
+                              _searchController.clear();
+                              _loadCurrent(provider);
+                            },
+                            icon: const Icon(Icons.close_rounded),
+                          ),
+                    filled: true,
+                    fillColor: Colors.white,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide(color: AppColors.borderColor),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide(color: AppColors.borderColor),
+                    ),
+                  ),
+                ),
+              ),
+              if (widget.ownerMode && widget.listingId == null &&
+                  (provider.ownerListings.isNotEmpty || provider.isLoadingOwnerListings))
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                  child: DropdownButtonFormField<int?>(
+                    value: _selectedListingId,
+                    isExpanded: true,
+                    decoration: InputDecoration(
+                      labelText: 'Filtrer par logement',
+                      prefixIcon: const Icon(Icons.home_work_outlined),
+                      filled: true,
+                      fillColor: Colors.white,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: BorderSide(color: AppColors.borderColor),
+                      ),
+                    ),
+                    items: [
+                      const DropdownMenuItem<int?>(
+                        value: null,
+                        child: Text('Tous mes logements'),
+                      ),
+                      for (final listing in provider.ownerListings)
+                        DropdownMenuItem<int?>(
+                          value: listing.id,
+                          child: Text(
+                            listing.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                    ],
+                    onChanged: provider.isLoadingOwnerListings
+                        ? null
+                        : (listingId) {
+                            setState(() => _selectedListingId = listingId);
+                            _loadCurrent(provider);
+                          },
+                  ),
+                ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                child: DropdownButtonFormField<String>(
+                  value: _selectedSort,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: 'Trier les visites',
+                    prefixIcon: const Icon(Icons.sort_rounded),
+                    filled: true,
+                    fillColor: Colors.white,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide(color: AppColors.borderColor),
+                    ),
+                  ),
+                  items: const [
+                    DropdownMenuItem(value: 'newest', child: Text('Demandes récentes')),
+                    DropdownMenuItem(value: 'oldest', child: Text('Demandes anciennes')),
+                    DropdownMenuItem(value: 'appointment_asc', child: Text('Rendez-vous les plus proches')),
+                    DropdownMenuItem(value: 'appointment_desc', child: Text('Rendez-vous les plus éloignés')),
+                  ],
+                  onChanged: (value) {
+                    if (value == null) return;
+                    setState(() => _selectedSort = value);
+                    _loadCurrent(provider);
+                  },
+                ),
+              ),
               _buildSummary(provider),
               _buildFilters(provider),
               Expanded(
                 child: RefreshIndicator(
-                  onRefresh: () => provider.loadVisits(
-                    ownerMode: widget.ownerMode,
-                    refresh: true,
-                    listingId: widget.listingId,
-                  ),
+                  onRefresh: () => _loadCurrent(provider),
                   color: AppColors.primary,
                   child: visits.isEmpty
                       ? _buildEmptyState()
                       : ListView.separated(
+                          controller: _scrollController,
                           physics: const AlwaysScrollableScrollPhysics(),
                           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                          itemCount: visits.length,
+                          itemCount: visits.length + (provider.hasMore ? 1 : 0),
                           separatorBuilder: (_, _) =>
                               const SizedBox(height: 12),
                           itemBuilder: (context, index) {
+                            if (index >= visits.length) {
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 18),
+                                child: Center(
+                                  child: provider.isLoadingMore
+                                      ? const CircularProgressIndicator(
+                                          color: AppColors.primary,
+                                        )
+                                      : TextButton(
+                                          onPressed: provider.loadMoreVisits,
+                                          child: const Text('Charger plus'),
+                                        ),
+                                ),
+                              );
+                            }
                             final visit = visits[index];
                             return VisitCard(
                               visit: visit,
@@ -236,7 +386,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
       child: Row(
         children: [
           _SummaryItem(
-            label: widget.ownerMode ? 'À traiter' : 'En attente',
+            label: widget.ownerMode ? 'À traiter' : 'À confirmer',
             value: provider.pendingCount,
             color: AppColors.warning,
             icon: Icons.hourglass_top_rounded,
@@ -270,9 +420,9 @@ class _VisitListScreenState extends State<VisitListScreen> {
               padding: const EdgeInsets.only(right: 8),
               child: _FilterChip(
                 label: label,
-                count: _countFor(provider.visits, filter),
+                count: _countFor(provider, filter),
                 selected: _selectedFilter == filter,
-                onTap: () => setState(() => _selectedFilter = filter),
+                onTap: () => _selectFilter(filter),
               ),
             ),
         ],

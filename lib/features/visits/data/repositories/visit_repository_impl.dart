@@ -1,4 +1,6 @@
 import '../../domain/entities/visit.dart';
+import '../../domain/entities/visit_page.dart';
+import '../../domain/entities/visit_listing_option.dart';
 import '../../domain/repositories/visit_repository.dart';
 import '../sources/visit_api.dart';
 
@@ -8,8 +10,28 @@ class VisitRepositoryImpl implements VisitRepository {
   final VisitApi _api;
 
   @override
-  Future<List<Visit>> getVisits({required bool ownerMode, int? listingId}) =>
-      _api.getVisits(ownerMode: ownerMode, listingId: listingId);
+  Future<List<VisitListingOption>> getOwnerListings() => _api.getOwnerListings();
+
+  @override
+  Future<VisitPage> getVisits({
+    required bool ownerMode,
+    int page = 1,
+    int perPage = 20,
+    int? listingId,
+    String? status,
+    String? search,
+    String? period,
+    String? sort,
+  }) => _api.getVisits(
+    ownerMode: ownerMode,
+    page: page,
+    perPage: perPage,
+    listingId: listingId,
+    status: status,
+    search: search,
+    period: period,
+    sort: sort,
+  );
 
   @override
   Future<Visit> getVisit({required int id, required bool ownerMode}) =>
@@ -58,6 +80,15 @@ class VisitRepositoryImpl implements VisitRepository {
   }) => _api.cancelVisit(id: id, ownerMode: ownerMode, reason: reason);
 
   @override
-  Future<Visit> completeVisit(int id, {required bool noShow}) =>
-      _api.completeVisit(id, noShow: noShow);
+  Future<Visit> completeVisit(
+    int id, {
+    required bool noShow,
+    String? noShowBy,
+    String? reason,
+  }) => _api.completeVisit(
+    id,
+    noShow: noShow,
+    noShowBy: noShowBy,
+    reason: reason,
+  );
 }
