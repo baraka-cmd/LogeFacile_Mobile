@@ -149,8 +149,20 @@ class _BottomDestination extends StatelessWidget {
                 child: avatar != null && avatar!.isNotEmpty
                     ? CircleAvatar(
                         radius: 11,
-                        backgroundImage: NetworkImage(avatar!),
-                        onBackgroundImageError: (_, _) {},
+                        backgroundColor: accent.withValues(alpha: 0.12),
+                        child: ClipOval(
+                          child: Image.network(
+                            avatar!,
+                            width: 22,
+                            height: 22,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => Icon(
+                              selected ? Icons.person : Icons.person_outline,
+                              size: 17,
+                              color: accent,
+                            ),
+                          ),
+                        ),
                       )
                     : Icon(
                         selected
