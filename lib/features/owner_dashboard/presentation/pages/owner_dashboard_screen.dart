@@ -294,6 +294,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                     OwnerDashboardCountChip(label: 'Avis sans réponse', value: dashboard.statistics.unansweredReviews),
                   ],
                 ),
+                OwnerDashboardVisitTrendChart(points: dashboard.visitTrend),
                 if (dashboard.alerts.isNotEmpty) ...[
                   const SizedBox(height: 20),
                   Text(
@@ -396,11 +397,6 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                       ),
                     ),
                   ),
-                ],
-                const SizedBox(height: 24),
-                if (dashboard.visitTrend.isNotEmpty) ...[
-                  const SizedBox(height: 20),
-                  OwnerDashboardVisitTrendChart(points: dashboard.visitTrend),
                 ],
                 Text(
                   'Demandes à examiner',
