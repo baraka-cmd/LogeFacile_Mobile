@@ -784,6 +784,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 await authProvider.logout();
 
                 if (context.mounted) {
+                  context.read<ProfileSummaryProvider>().clear();
                   Navigator.of(
                     context,
                   ).pushNamedAndRemoveUntil(AppRoutes.login, (route) => false);
