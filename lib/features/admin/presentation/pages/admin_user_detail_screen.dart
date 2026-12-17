@@ -367,7 +367,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
     if (user.isAdmin) {
       label = 'Administrateur';
       color = const Color(0xFF6B21A8);
-      bgColor = const Color(AppColors.surfaceMuted);
+      bgColor = const AppColors.surfaceMuted;
       icon = Icons.admin_panel_settings_outlined;
     } else if (user.isSeller) {
       label = 'Vendeur';
@@ -540,7 +540,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
               label: 'Favoris',
               value: '${user.favoritesCount}',
               color: const Color(0xFFEC4899),
-              bgColor: const Color(AppColors.surfaceMuted),
+              bgColor: const AppColors.surfaceMuted,
             ),
             _buildStatItem(
               icon: Icons.login,
@@ -553,8 +553,8 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
               icon: Icons.access_time,
               label: 'Membre depuis',
               value: user.createdAtFormatted,
-              color: const Color(AppColors.textSecondary),
-              bgColor: const Color(AppColors.surfaceMuted),
+              color: const AppColors.textSecondary,
+              bgColor: const AppColors.surfaceMuted,
             ),
           ],
         ),
