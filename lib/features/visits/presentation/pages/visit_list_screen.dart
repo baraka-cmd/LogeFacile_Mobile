@@ -28,6 +28,7 @@ class VisitListScreen extends StatefulWidget {
 
 class _VisitListScreenState extends State<VisitListScreen> {
   String _selectedFilter = 'all';
+  int? _selectedListingId;
   final ScrollController _scrollController = ScrollController();
   final TextEditingController _searchController = TextEditingController();
 
@@ -49,13 +50,18 @@ class _VisitListScreenState extends State<VisitListScreen> {
   @override
   void initState() {
     super.initState();
+    _selectedListingId = widget.listingId;
     _scrollController.addListener(_handleScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        context.read<VisitProvider>().loadVisits(
+        final provider = context.read<VisitProvider>();
+        if (widget.ownerMode && widget.listingId == null) {
+          provider.loadOwnerListings();
+        }
+        provider.loadVisits(
           ownerMode: widget.ownerMode,
           refresh: true,
-          listingId: widget.listingId,
+          listingId: _selectedListingId,
         );
       }
     });
@@ -242,6 +248,46 @@ class _VisitListScreenState extends State<VisitListScreen> {
                   ),
                 ),
               ),
+              if (widget.ownerMode && widget.listingId == null &&
+                  (provider.ownerListings.isNotEmpty || provider.isLoadingOwnerListings))
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                  child: DropdownButtonFormField<int?>(
+                    value: _selectedListingId,
+                    isExpanded: true,
+                    decoration: InputDecoration(
+                      labelText: 'Filtrer par logement',
+                      prefixIcon: const Icon(Icons.home_work_outlined),
+                      filled: true,
+                      fillColor: Colors.white,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: BorderSide(color: AppColors.borderColor),
+                      ),
+                    ),
+                    items: [
+                      const DropdownMenuItem<int?>(
+                        value: null,
+                        child: Text('Tous mes logements'),
+                      ),
+                      for (final listing in provider.ownerListings)
+                        DropdownMenuItem<int?>(
+                          value: listing.id,
+                          child: Text(
+                            listing.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                    ],
+                    onChanged: provider.isLoadingOwnerListings
+                        ? null
+                        : (listingId) {
+                            setState(() => _selectedListingId = listingId);
+                            _loadCurrent(provider);
+                          },
+                  ),
+                ),
               _buildSummary(provider),
               _buildFilters(provider),
               Expanded(
