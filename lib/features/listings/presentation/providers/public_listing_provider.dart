@@ -156,6 +156,7 @@ class PublicListingProvider extends ChangeNotifier {
         neighborhood: _neighborhood,
         minRent: _minRent,
         maxRent: _maxRent,
+        currency: _currency,
         bedrooms: _bedrooms,
         propertyType: _propertyType,
         sort: _sort,
