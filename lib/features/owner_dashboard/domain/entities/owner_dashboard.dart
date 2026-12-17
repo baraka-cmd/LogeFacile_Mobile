@@ -158,15 +158,3 @@ class OwnerDashboardAlert {
     required this.action,
   });
 }
-
-class OwnerVisitTrendPoint {
-  final String date;
-  final String label;
-  final int count;
-
-  const OwnerVisitTrendPoint({
-    required this.date,
-    required this.label,
-    required this.count,
-  });
-}
