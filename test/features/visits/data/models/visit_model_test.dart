@@ -48,7 +48,10 @@ void main() {
             'new_status': 'reschedule_pending',
             'created_at': '2026-12-11T09:00:00Z',
             'reason': 'Available uniquement le lendemain.',
-            'metadata': {'proposed_for': '2026-12-19T13:30:00Z'},
+            'metadata': {
+              'proposed_for': '2026-12-19T13:30:00Z',
+              'previous_scheduled_at': '2026-12-18T12:00:00Z',
+            },
           },
         ],
       });
@@ -71,6 +74,10 @@ void main() {
       expect(visit.history, hasLength(2));
       expect(visit.history.last.label, 'Nouveau créneau proposé');
       expect(visit.history.last.proposedFor, visit.proposedFor);
+      expect(
+        visit.history.last.previousScheduledAt,
+        DateTime.parse('2026-12-18T12:00:00Z'),
+      );
       expect(visit.statusLabel, 'Créneau proposé');
     },
   );
