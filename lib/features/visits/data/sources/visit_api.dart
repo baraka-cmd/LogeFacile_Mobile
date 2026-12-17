@@ -103,8 +103,20 @@ class VisitApi {
     String? reason,
   }) => _post('${_basePath(ownerMode)}/$id/cancel', data: {'reason': reason});
 
-  Future<VisitModel> completeVisit(int id, {required bool noShow}) =>
-      _post('/owner/visits/$id/${noShow ? 'no-show' : 'complete'}');
+  Future<VisitModel> completeVisit(
+    int id, {
+    required bool noShow,
+    String? noShowBy,
+    String? reason,
+  }) => _post(
+    '/owner/visits/$id/${noShow ? 'no-show' : 'complete'}',
+    data: noShow
+        ? {
+            'no_show_by': noShowBy ?? 'unknown',
+            if (reason?.trim().isNotEmpty == true) 'reason': reason!.trim(),
+          }
+        : null,
+  );
 
   Future<VisitModel> _post(String path, {Object? data}) async {
     final payload = await _request('POST', path, body: data);
