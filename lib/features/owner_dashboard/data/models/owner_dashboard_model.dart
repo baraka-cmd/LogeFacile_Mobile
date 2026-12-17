@@ -42,6 +42,9 @@ class OwnerDashboardModel {
       recentReviews: _list(json['avis_recents'])
           .map(_review)
           .toList(growable: false),
+      visitTrend: _list(json['evolution_visites'])
+          .map(_trendPoint)
+          .toList(growable: false),
       alerts: _list(json['alerts']).map(_alert).toList(growable: false),
       ownerName: owner['nom']?.toString() ?? '',
       ownerPhone: owner['telephone']?.toString(),
@@ -77,6 +80,14 @@ class OwnerDashboardModel {
       scheduledAt: DateTime.tryParse(json['scheduled_at']?.toString() ?? ''),
     );
   }
+
+
+  static OwnerVisitTrendPoint _trendPoint(Map<String, dynamic> json) =>
+      OwnerVisitTrendPoint(
+        date: json['date']?.toString() ?? '',
+        label: json['label']?.toString() ?? '',
+        count: _int(json['count']),
+      );
 
   static OwnerRecentReview _review(Map<String, dynamic> json) =>
       OwnerRecentReview(
