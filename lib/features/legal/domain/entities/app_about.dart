@@ -16,6 +16,12 @@ class AppAboutFeature {
       icon: json['icon']?.toString(),
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'title': title,
+    'description': description,
+    'icon': icon,
+  };
 }
 
 class AppAbout {
@@ -29,6 +35,8 @@ class AppAbout {
     this.contactPhone,
     this.socialLinks = const {},
     this.features = const [],
+    this.cachedAt,
+    this.isStale = false,
   });
 
   final String name;
@@ -40,8 +48,37 @@ class AppAbout {
   final String? contactPhone;
   final Map<String, String> socialLinks;
   final List<AppAboutFeature> features;
+  final DateTime? cachedAt;
+  final bool isStale;
 
-  factory AppAbout.fromJson(Map<String, dynamic> json) {
+  AppAbout copyWith({DateTime? cachedAt, bool? isStale}) => AppAbout(
+    name: name,
+    description: description,
+    mission: mission,
+    logoUrl: logoUrl,
+    website: website,
+    contactEmail: contactEmail,
+    contactPhone: contactPhone,
+    socialLinks: socialLinks,
+    features: features,
+    cachedAt: cachedAt ?? this.cachedAt,
+    isStale: isStale ?? this.isStale,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'name': name,
+    'description': description,
+    'mission': mission,
+    'logo_url': logoUrl,
+    'website': website,
+    'contact_email': contactEmail,
+    'contact_phone': contactPhone,
+    'social_links': socialLinks,
+    'features': features.map((feature) => feature.toJson()).toList(),
+    '_cached_at': cachedAt?.toIso8601String(),
+  };
+
+  factory AppAbout.fromJson(Map<String, dynamic> json, {bool isStale = false}) {
     final rawLinks = json['social_links'];
     final links = <String, String>{};
     if (rawLinks is Map) {
@@ -75,6 +112,8 @@ class AppAbout {
       contactPhone: optionalString('contact_phone'),
       socialLinks: Map.unmodifiable(links),
       features: features,
+      cachedAt: DateTime.tryParse(optionalString('_cached_at') ?? ''),
+      isStale: isStale,
     );
   }
 }
