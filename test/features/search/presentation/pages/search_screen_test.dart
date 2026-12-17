@@ -6,6 +6,7 @@ import 'package:logefacile/features/listings/presentation/providers/listing_favo
 import 'package:logefacile/features/listings/presentation/providers/public_listing_provider.dart';
 import 'package:logefacile/features/search/presentation/pages/search_screen.dart';
 import 'package:provider/provider.dart';
+import 'package:logefacile/features/search/presentation/providers/search_provider.dart';
 
 void main() {
   setUp(() {
@@ -18,6 +19,7 @@ void main() {
     await tester.pumpWidget(
       MultiProvider(
         providers: [
+          ChangeNotifierProvider(create: (_) => SearchProvider()),
           ChangeNotifierProvider(
             create: (_) => PublicListingProvider(api: api),
           ),
@@ -42,6 +44,7 @@ void main() {
     await tester.pumpWidget(
       MultiProvider(
         providers: [
+          ChangeNotifierProvider(create: (_) => SearchProvider()),
           ChangeNotifierProvider(
             create: (_) => PublicListingProvider(api: api),
           ),
@@ -68,6 +71,7 @@ void main() {
     await tester.pumpWidget(
       MultiProvider(
         providers: [
+          ChangeNotifierProvider(create: (_) => SearchProvider()),
           ChangeNotifierProvider(
             create: (_) => PublicListingProvider(api: api),
           ),
