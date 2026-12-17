@@ -26,6 +26,8 @@ class VisitProvider extends ChangeNotifier {
   String? _search;
   String? _category;
   Map<String, int> _summary = const {};
+  int _listRequestToken = 0;
+  int _detailRequestToken = 0;
 
   List<Visit> get visits => List.unmodifiable(_visits);
   Visit? get currentVisit => _currentVisit;
@@ -54,7 +56,8 @@ class VisitProvider extends ChangeNotifier {
   }) async {
     final contextChanged = _ownerMode != ownerMode || _listingId != listingId;
     final queryChanged = _search != search || _category != category;
-    if (_isLoading && !refresh && !contextChanged) return;
+    if (_isLoading && !refresh && !contextChanged && !queryChanged) return;
+    final requestToken = ++_listRequestToken;
     _ownerMode = ownerMode;
     _listingId = listingId;
     _search = search;
@@ -76,6 +79,7 @@ class VisitProvider extends ChangeNotifier {
         search: _search,
         category: _category,
       );
+      if (requestToken != _listRequestToken) return;
       _visits = page.visits;
       _currentPage = page.currentPage;
       _lastPage = page.lastPage;
@@ -83,15 +87,18 @@ class VisitProvider extends ChangeNotifier {
       _hasMore = page.hasMore;
       _summary = page.summary;
     } catch (error) {
-      _errorMessage = _cleanError(error);
+      if (requestToken == _listRequestToken) _errorMessage = _cleanError(error);
     } finally {
-      _isLoading = false;
-      notifyListeners();
+      if (requestToken == _listRequestToken) {
+        _isLoading = false;
+        notifyListeners();
+      }
     }
   }
 
   Future<void> loadMore() async {
     if (_isLoading || _isLoadingMore || !_hasMore || _ownerMode == null) return;
+    final requestToken = _listRequestToken;
     _isLoadingMore = true;
     notifyListeners();
     try {
@@ -103,6 +110,7 @@ class VisitProvider extends ChangeNotifier {
         search: _search,
         category: _category,
       );
+      if (requestToken != _listRequestToken) return;
       final knownIds = _visits.map((visit) => visit.id).toSet();
       _visits = [..._visits, ...page.visits.where((visit) => !knownIds.contains(visit.id))];
       _currentPage = page.currentPage;
@@ -111,26 +119,33 @@ class VisitProvider extends ChangeNotifier {
       _hasMore = page.hasMore;
       _summary = page.summary;
     } catch (error) {
-      _errorMessage = _cleanError(error);
+      if (requestToken == _listRequestToken) _errorMessage = _cleanError(error);
     } finally {
-      _isLoadingMore = false;
-      notifyListeners();
+      if (requestToken == _listRequestToken) {
+        _isLoadingMore = false;
+        notifyListeners();
+      }
     }
   }
 
   Future<void> loadVisit({required int id, required bool ownerMode}) async {
+    final requestToken = ++_detailRequestToken;
     _isLoading = true;
     _errorMessage = null;
     _currentVisit = null;
     notifyListeners();
     try {
-      _currentVisit = await _repository.getVisit(id: id, ownerMode: ownerMode);
+      final visit = await _repository.getVisit(id: id, ownerMode: ownerMode);
+      if (requestToken != _detailRequestToken) return;
+      _currentVisit = visit;
       _replaceVisit(_currentVisit!);
     } catch (error) {
-      _errorMessage = _cleanError(error);
+      if (requestToken == _detailRequestToken) _errorMessage = _cleanError(error);
     } finally {
-      _isLoading = false;
-      notifyListeners();
+      if (requestToken == _detailRequestToken) {
+        _isLoading = false;
+        notifyListeners();
+      }
     }
   }
 
