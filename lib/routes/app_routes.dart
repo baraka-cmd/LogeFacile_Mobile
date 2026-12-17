@@ -105,6 +105,7 @@ class AppRoutes {
   static const String support = '/support';
   static const String faq = '/faq';
   static const String contactUs = '/contact-us';
+  static const String myTickets = '/support/my-tickets';
 
   // ============================================
   // ⚖️ DOCUMENTS LÉGAUX
