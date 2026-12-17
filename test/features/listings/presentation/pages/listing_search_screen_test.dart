@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:logefacile/features/auth/presentation/providers/auth_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:logefacile/features/listings/data/listing_api.dart';
 import 'package:logefacile/features/listings/presentation/pages/listing_search_screen.dart';
