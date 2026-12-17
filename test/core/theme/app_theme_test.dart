@@ -117,13 +117,14 @@ void main() {
           theme: ThemeData.dark(),
           home: Builder(
             builder: (context) => ColoredBox(
+              key: const ValueKey('semantic-fallback'),
               color: context.semanticColors.success,
             ),
           ),
         ),
       );
       expect(
-        tester.widget<ColoredBox>(find.byType(ColoredBox)).color,
+        tester.widget<ColoredBox>(find.byKey(const ValueKey('semantic-fallback'))).color,
         AppSemanticColors.dark.success,
       );
     });
