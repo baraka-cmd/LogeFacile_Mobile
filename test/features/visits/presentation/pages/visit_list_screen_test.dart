@@ -4,6 +4,7 @@ import 'package:logefacile/features/auth/domain/entities/user.dart';
 import 'package:logefacile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:logefacile/features/auth/presentation/providers/auth_provider.dart';
 import 'package:logefacile/features/visits/domain/entities/visit.dart';
+import 'package:logefacile/features/visits/domain/entities/visit_page.dart';
 import 'package:logefacile/features/visits/domain/repositories/visit_repository.dart';
 import 'package:logefacile/features/visits/presentation/pages/visit_list_screen.dart';
 import 'package:logefacile/features/visits/presentation/providers/visit_provider.dart';
@@ -88,13 +89,20 @@ class _FakeVisitRepository implements VisitRepository {
   bool? requestedOwnerMode;
 
   @override
-  Future<List<Visit>> getVisits({
+  Future<VisitPage> getVisits({
     required bool ownerMode,
+    int page = 1,
+    int perPage = 20,
     int? listingId,
+    String? status,
+    String? search,
+    String? period,
   }) async {
     requestedListingId = listingId;
     requestedOwnerMode = ownerMode;
-    return [
+    final items = status != null && status != 'pending'
+        ? <Visit>[]
+        : [
       Visit(
         id: 1,
         reference: 'VST-20261216-ABC123',
@@ -113,6 +121,21 @@ class _FakeVisitRepository implements VisitRepository {
         ownerName: 'Jean M.',
       ),
     ];
+    return VisitPage(
+      visits: items,
+      currentPage: 1,
+      lastPage: 1,
+      hasMore: false,
+      total: items.length,
+      counts: const {
+        'action_required': 1,
+        'confirmed': 0,
+        'today': 0,
+        'upcoming': 0,
+        'completed': 0,
+      },
+      statusCounts: const {'pending': 1},
+    );
   }
 
   @override
