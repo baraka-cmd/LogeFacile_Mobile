@@ -17,6 +17,7 @@ class LegalDocumentModel extends LegalDocument {
     super.version,
     super.publishedAt,
     super.isActive,
+    super.isAccepted,
     super.createdAt,
     super.updatedAt,
   });
@@ -49,6 +50,7 @@ class LegalDocumentModel extends LegalDocument {
       'version': version,
       'published_at': publishedAt?.toIso8601String(),
       'is_active': isActive,
+      'is_accepted': isAccepted,
       'created_at': createdAt?.toIso8601String(),
       'updated_at': updatedAt?.toIso8601String(),
     };
@@ -65,6 +67,7 @@ class LegalDocumentModel extends LegalDocument {
       version: document.version,
       publishedAt: document.publishedAt,
       isActive: document.isActive,
+      isAccepted: document.isAccepted,
       createdAt: document.createdAt,
       updatedAt: document.updatedAt,
     );
