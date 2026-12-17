@@ -115,6 +115,8 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: ThemeData.dark(),
+          darkTheme: ThemeData.dark(),
+          themeMode: ThemeMode.dark,
           home: Builder(
             builder: (context) => ColoredBox(
               key: const ValueKey('semantic-fallback'),
