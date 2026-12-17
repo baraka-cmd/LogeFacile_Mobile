@@ -366,7 +366,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                     Expanded(
                       child: AppTextField(
                         controller: _minRent,
-                        label: 'Loyer min ($_currency)',
+                        label: 'Loyer minimum',
                         keyboardType: TextInputType.number,
                         prefixIcon: Icons.payments_outlined,
                         validator: (value) {
@@ -385,7 +385,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                     Expanded(
                       child: AppTextField(
                         controller: _maxRent,
-                        label: 'Loyer max ($_currency)',
+                        label: 'Loyer maximum',
                         keyboardType: TextInputType.number,
                         prefixIcon: Icons.payments_outlined,
                         validator: (value) {
