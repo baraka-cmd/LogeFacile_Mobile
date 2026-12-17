@@ -230,10 +230,19 @@ class VisitProvider extends ChangeNotifier {
     return repository.cancelVisit(id: id, ownerMode: ownerMode, reason: reason);
   });
 
-  Future<bool> completeVisit(int id, {required bool noShow}) =>
-      _performAction(id, (repository) {
-        return repository.completeVisit(id, noShow: noShow);
-      });
+  Future<bool> completeVisit(
+    int id, {
+    required bool noShow,
+    String? noShowBy,
+    String? reason,
+  }) => _performAction(id, (repository) {
+    return repository.completeVisit(
+      id,
+      noShow: noShow,
+      noShowBy: noShowBy,
+      reason: reason,
+    );
+  });
 
   void clearCurrentVisit() {
     _detailRequestVersion++;
