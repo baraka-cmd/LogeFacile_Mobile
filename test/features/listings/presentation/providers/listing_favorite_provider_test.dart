@@ -49,6 +49,19 @@ void main() {
     expect(provider.updating, isFalse);
   });
 
+  test('changing authenticated account clears previous favorites', () async {
+    final api = _FakeListingApi();
+    final provider = ListingFavoriteProvider(api: api);
+
+    provider.bindToUser(10);
+    await provider.loadFavorites();
+    expect(provider.isFavorite(7), isTrue);
+
+    provider.bindToUser(20);
+    expect(provider.favorites, isEmpty);
+    expect(provider.isFavorite(7), isFalse);
+  });
+
   test('a late favorites response cannot restore data after logout', () async {
     final api = _FakeListingApi();
     final pending = Completer<List<Listing>>();
