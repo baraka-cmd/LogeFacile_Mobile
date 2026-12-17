@@ -11,16 +11,28 @@ class OwnerDashboardRepositoryImpl implements OwnerDashboardRepository {
 
   @override
   Future<OwnerDashboard> getDashboard() async {
-    return OwnerDashboardModel.fromJson(await _api.getDashboard());
+    try {
+      return OwnerDashboardModel.fromJson(await _api.getDashboard());
+    } on OwnerDashboardApiException catch (error) {
+      throw OwnerDashboardFailure(error.message, statusCode: error.statusCode);
+    }
   }
 
   @override
   Future<void> dismissOnboarding() async {
-    await _api.dismissOnboarding();
+    try {
+      await _api.dismissOnboarding();
+    } on OwnerDashboardApiException catch (error) {
+      throw OwnerDashboardFailure(error.message, statusCode: error.statusCode);
+    }
   }
 
   @override
   Future<void> reopenOnboarding() async {
-    await _api.reopenOnboarding();
+    try {
+      await _api.reopenOnboarding();
+    } on OwnerDashboardApiException catch (error) {
+      throw OwnerDashboardFailure(error.message, statusCode: error.statusCode);
+    }
   }
 }
