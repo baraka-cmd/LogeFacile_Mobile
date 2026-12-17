@@ -228,7 +228,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                       child: AppTextField(
                         controller: _maxRent,
                         label: 'Loyer maximum',
-                        keyboardType: TextInputType.number,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
                         prefixIcon: Icons.payments_outlined,
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) return null;
