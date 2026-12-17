@@ -73,7 +73,7 @@ class AdminStatCard extends StatelessWidget {
     required this.label,
     required this.value,
     required this.icon,
-    this.iconBackgroundColor = const AppColors.accentSoft,
+    this.iconBackgroundColor = AppColors.accentSoft,
     this.iconColor = AppColors.warning,
     this.variation,
     this.isPositiveVariation = true,
