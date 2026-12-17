@@ -263,7 +263,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     user?.isOwner == true
                         ? Icons.vpn_key_outlined
                         : Icons.house_outlined,
-                    color: Theme.of(context).colorScheme.primaryDark,
+                    color: Theme.of(context).colorScheme.primary,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -772,7 +772,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             fontFamily: 'Poppins',
             fontSize: 60,
             fontWeight: FontWeight.bold,
-            color: Theme.of(context).colorScheme.primaryDark,
+            color: Theme.of(context).colorScheme.primary,
           ),
         ),
       ),
