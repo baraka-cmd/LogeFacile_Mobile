@@ -508,7 +508,7 @@ class _FavoriteListingCard extends StatelessWidget {
                         ),
                         const SizedBox(width: AppSpacing.xs),
                         Text(
-                          '${listing.bedrooms} ch.',
+                          '${listing.bedrooms == null ? 'À compléter' : '${listing.bedrooms} ch.'}',
                           style: const TextStyle(
                             fontSize: 10,
                             color: AppColors.textSecondary,
