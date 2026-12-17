@@ -608,7 +608,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
                             errorBuilder: (context, error, stackTrace) =>
                                 _buildInitials(context),
                           )
-                        : _buildInitials(),
+                        : _buildInitials(context),
                   ),
                   const SizedBox(width: 11),
                   Expanded(
@@ -803,8 +803,8 @@ class _AdminDrawerState extends State<AdminDrawer> {
                     height: 36,
                     decoration: BoxDecoration(
                       color: isActive
-                          ? itemColor.withValues(alpha: 0.12)
-                          : AppColors.surfaceAlt,
+                          ? AppTheme.accentSurfaceOf(context)
+                          : AppTheme.mutedSurfaceOf(context),
                       borderRadius: BorderRadius.circular(11),
                     ),
                     child: Icon(
@@ -824,8 +824,8 @@ class _AdminDrawerState extends State<AdminDrawer> {
                             ? FontWeight.w600
                             : FontWeight.w500,
                         color: isActive
-                            ? AppColors.textPrimary
-                            : AppColors.textSecondary,
+                            ? AppTheme.textPrimaryOf(context)
+                            : AppTheme.textSecondaryOf(context),
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
