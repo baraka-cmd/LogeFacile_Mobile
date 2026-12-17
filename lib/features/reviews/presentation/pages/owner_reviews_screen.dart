@@ -139,7 +139,7 @@ class _OwnerReviewsScreenState extends State<OwnerReviewsScreen> {
                     hintText: 'Rechercher un avis, un logement ou un locataire',
                     border: OutlineInputBorder(),
                   ),
-                  onChanged: (value) => provider.setFilters(search: value),
+                  onChanged: provider.setSearch,
                 ),
                 const SizedBox(height: 8),
                 _filters(provider),
