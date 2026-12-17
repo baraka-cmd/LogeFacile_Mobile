@@ -392,11 +392,13 @@ class _OwnerReviewCard extends StatelessWidget {
     required this.review,
     required this.responding,
     required this.onRespond,
+    required this.onTap,
   });
 
   final ListingReviewEntry review;
   final bool responding;
   final VoidCallback onRespond;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => Column(
