@@ -8,6 +8,7 @@ import '../../routes/app_routes.dart';
 class NavigationDestinationConfig {
   final String label;
   final String route;
+  final String? bottomLabel;
   final IconData icon;
   final IconData selectedIcon;
   final bool showInBottomBar;
@@ -17,6 +18,7 @@ class NavigationDestinationConfig {
   const NavigationDestinationConfig({
     required this.label,
     required this.route,
+    this.bottomLabel,
     required this.icon,
     required this.selectedIcon,
     this.showInBottomBar = false,
@@ -82,10 +84,11 @@ class LogeFacileNavigationConfig {
       NavigationGroupConfig(
         title: 'GESTION IMMOBILIÈRE',
         icon: Icons.apartment_outlined,
-        initiallyExpanded: true,
+        initiallyExpanded: false,
         destinations: [
           NavigationDestinationConfig(
             label: 'Mes annonces',
+            bottomLabel: 'Annonces',
             route: AppRoutes.myListings,
             icon: Icons.home_work_outlined,
             selectedIcon: Icons.home_work,
@@ -93,6 +96,7 @@ class LogeFacileNavigationConfig {
           ),
           NavigationDestinationConfig(
             label: 'Ajouter une annonce',
+            bottomLabel: 'Ajouter',
             route: AppRoutes.listingForm,
             icon: Icons.add_home_work_outlined,
             selectedIcon: Icons.add_home_work,
@@ -104,10 +108,11 @@ class LogeFacileNavigationConfig {
       NavigationGroupConfig(
         title: 'RELATIONS AVEC LES LOCATAIRES',
         icon: Icons.people_alt_outlined,
-        initiallyExpanded: true,
+        initiallyExpanded: false,
         destinations: [
           NavigationDestinationConfig(
             label: 'Mes visites',
+            bottomLabel: 'Visites',
             route: AppRoutes.ownerVisits,
             icon: Icons.event_note_outlined,
             selectedIcon: Icons.event_available,
@@ -128,9 +133,11 @@ class LogeFacileNavigationConfig {
         destinations: [
           NavigationDestinationConfig(
             label: 'Mon profil',
+            bottomLabel: 'Profil',
             route: AppRoutes.profile,
             icon: Icons.person_outline,
             selectedIcon: Icons.person,
+            showInBottomBar: true,
           ),
           NavigationDestinationConfig(
             label: 'Notifications',
@@ -186,10 +193,11 @@ class LogeFacileNavigationConfig {
       NavigationGroupConfig(
         title: 'RECHERCHE IMMOBILIÈRE',
         icon: Icons.search,
-        initiallyExpanded: true,
+        initiallyExpanded: false,
         destinations: [
           NavigationDestinationConfig(
             label: 'Explorer les logements',
+            bottomLabel: 'Explorer',
             route: AppRoutes.categoryList,
             icon: Icons.explore_outlined,
             selectedIcon: Icons.explore,
@@ -198,6 +206,7 @@ class LogeFacileNavigationConfig {
           ),
           NavigationDestinationConfig(
             label: 'Mes favoris',
+            bottomLabel: 'Favoris',
             route: AppRoutes.listingFavorites,
             icon: Icons.favorite_outline,
             selectedIcon: Icons.favorite,
@@ -208,10 +217,11 @@ class LogeFacileNavigationConfig {
       NavigationGroupConfig(
         title: 'MES ACTIVITÉS',
         icon: Icons.event_note_outlined,
-        initiallyExpanded: true,
+        initiallyExpanded: false,
         destinations: [
           NavigationDestinationConfig(
             label: 'Mes visites',
+            bottomLabel: 'Visites',
             route: AppRoutes.visits,
             icon: Icons.event_note_outlined,
             selectedIcon: Icons.event_available,
@@ -226,6 +236,7 @@ class LogeFacileNavigationConfig {
         destinations: [
           NavigationDestinationConfig(
             label: 'Mon profil',
+            bottomLabel: 'Profil',
             route: AppRoutes.profile,
             icon: Icons.person_outline,
             selectedIcon: Icons.person,
@@ -282,6 +293,7 @@ class LogeFacileNavigationConfig {
           ),
           NavigationDestinationConfig(
             label: 'Explorer les logements',
+            bottomLabel: 'Explorer',
             route: AppRoutes.categoryList,
             icon: Icons.explore_outlined,
             selectedIcon: Icons.explore,
@@ -294,6 +306,7 @@ class LogeFacileNavigationConfig {
         destinations: [
           NavigationDestinationConfig(
             label: 'Se connecter',
+            bottomLabel: 'Connexion',
             route: AppRoutes.login,
             icon: Icons.login,
             selectedIcon: Icons.login,
