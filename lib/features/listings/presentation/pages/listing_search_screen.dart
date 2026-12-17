@@ -571,7 +571,6 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                               ),
                       ),
               ),
-),
             ],
           );
         },
