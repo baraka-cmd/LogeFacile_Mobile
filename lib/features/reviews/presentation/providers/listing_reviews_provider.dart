@@ -22,6 +22,8 @@ class ListingReviewsProvider extends ChangeNotifier {
   String? _submitError;
   int? _ratingFilter;
   bool _withPhotosFilter = false;
+  String _sortBy = 'recent';
+  int _requestGeneration = 0;
 
   List<ListingReviewEntry> get reviews => List.unmodifiable(_reviews);
   ListingReviewSummary get summary => _summary;
@@ -35,31 +37,34 @@ class ListingReviewsProvider extends ChangeNotifier {
   String? get submitError => _submitError;
   int? get ratingFilter => _ratingFilter;
   bool get withPhotosFilter => _withPhotosFilter;
+  String get sortBy => _sortBy;
 
   Future<void> loadListing(int listingId, {bool authenticated = false}) async {
+    final generation = ++_requestGeneration;
     if (_listingId != listingId) {
       _listingId = listingId;
       _reviews = [];
       _summary = const ListingReviewSummary();
-      _eligibility = null;
       _currentPage = 1;
       _lastPage = 1;
       _error = null;
     }
 
+    _eligibility = null;
+    _eligibilityError = null;
     _loading = true;
     _error = null;
     notifyListeners();
+
     try {
-      final results = await Future.wait([
-        _api.getListingReviews(
-          listingId,
-          rating: _ratingFilter,
-          withPhotos: _withPhotosFilter,
-        ),
-        if (authenticated) _api.eligibility(listingId),
-      ]);
-      final response = results.first;
+      final response = await _api.getListingReviews(
+        listingId,
+        rating: _ratingFilter,
+        withPhotos: _withPhotosFilter,
+        sortBy: _sortBy,
+      );
+      if (generation != _requestGeneration || _listingId != listingId) return;
+
       final data = response['data'] as List? ?? const [];
       _reviews = data
           .whereType<Map>()
@@ -76,57 +81,85 @@ class ListingReviewsProvider extends ChangeNotifier {
       );
       _currentPage = (pagination['current_page'] as num?)?.toInt() ?? 1;
       _lastPage = (pagination['last_page'] as num?)?.toInt() ?? 1;
-      if (authenticated && results.length > 1) {
-        _eligibility = ReviewEligibility.fromJson(
-          Map<String, dynamic>.from(results[1]['data'] as Map),
-        );
-        _eligibilityError = null;
+
+      if (authenticated) {
+        try {
+          final eligibilityResponse = await _api.eligibility(listingId);
+          if (generation != _requestGeneration || _listingId != listingId) return;
+          _eligibility = ReviewEligibility.fromJson(
+            Map<String, dynamic>.from(
+              eligibilityResponse['data'] as Map? ?? const {},
+            ),
+          );
+        } catch (error) {
+          if (generation != _requestGeneration || _listingId != listingId) return;
+          _eligibilityError = error.toString().replaceFirst('HttpException: ', '');
+        }
       }
     } catch (error) {
-      _error = error.toString().replaceFirst('HttpException: ', '');
+      if (generation == _requestGeneration && _listingId == listingId) {
+        _error = error.toString().replaceFirst('HttpException: ', '');
+      }
     } finally {
-      _loading = false;
-      notifyListeners();
+      if (generation == _requestGeneration && _listingId == listingId) {
+        _loading = false;
+        notifyListeners();
+      }
     }
   }
 
   Future<void> loadMore() async {
     final listingId = _listingId;
     if (listingId == null || !hasMore || _loadingMore) return;
+    final generation = _requestGeneration;
+    final nextPage = _currentPage + 1;
     _loadingMore = true;
     notifyListeners();
     try {
-      final nextPage = _currentPage + 1;
       final response = await _api.getListingReviews(
         listingId,
         page: nextPage,
         rating: _ratingFilter,
         withPhotos: _withPhotosFilter,
+        sortBy: _sortBy,
       );
+      if (generation != _requestGeneration || listingId != _listingId) return;
       final data = response['data'] as List? ?? const [];
-      _reviews = [
-        ..._reviews,
-        ...data.whereType<Map>().map(
-          (item) =>
-              ListingReviewEntry.fromJson(Map<String, dynamic>.from(item)),
-        ),
-      ];
+      final existingIds = _reviews.map((review) => review.id).toSet();
+      final nextReviews = data
+          .whereType<Map>()
+          .map(
+            (item) =>
+                ListingReviewEntry.fromJson(Map<String, dynamic>.from(item)),
+          )
+          .where((review) => existingIds.add(review.id));
+      _reviews = [..._reviews, ...nextReviews];
       final pagination = Map<String, dynamic>.from(
         response['pagination'] as Map? ?? const {},
       );
       _currentPage = (pagination['current_page'] as num?)?.toInt() ?? nextPage;
       _lastPage = (pagination['last_page'] as num?)?.toInt() ?? nextPage;
+      _error = null;
     } catch (error) {
-      _error = error.toString().replaceFirst('HttpException: ', '');
+      if (generation == _requestGeneration && listingId == _listingId) {
+        _error = error.toString().replaceFirst('HttpException: ', '');
+      }
     } finally {
-      _loadingMore = false;
-      notifyListeners();
+      if (generation == _requestGeneration && listingId == _listingId) {
+        _loadingMore = false;
+        notifyListeners();
+      }
     }
   }
 
-  Future<void> setFilters({int? rating, bool? withPhotos}) async {
+  Future<void> setFilters({
+    int? rating,
+    bool? withPhotos,
+    String? sortBy,
+  }) async {
     _ratingFilter = rating;
     _withPhotosFilter = withPhotos ?? _withPhotosFilter;
+    _sortBy = sortBy ?? _sortBy;
     final listingId = _listingId;
     if (listingId != null) {
       await loadListing(listingId, authenticated: _eligibility != null);
