@@ -73,7 +73,7 @@ class _OwnerDetailScreenState extends State<OwnerDetailScreen> {
           ),
         ),
         backgroundColor: Theme.of(context).colorScheme.surface,
-        foregroundColor: AppColors.textPrimary,
+        foregroundColor: Theme.of(context).colorScheme.onSurface,
         elevation: 0,
       ),
       body: Consumer<PublicOwnerProvider>(
@@ -219,7 +219,7 @@ class _OwnerDetailScreenState extends State<OwnerDetailScreen> {
                 height: 145,
                 width: double.infinity,
                 decoration: const BoxDecoration(
-                  gradient: AppColors.primaryGradient,
+                  gradient: AppColors.sidebarGradient,
                 ),
                 child: Icon(
                   Icons.home_work_outlined,
@@ -235,7 +235,7 @@ class _OwnerDetailScreenState extends State<OwnerDetailScreen> {
                   height: 76,
                   padding: const EdgeInsets.all(3),
                   decoration: const BoxDecoration(
-                    color: Colors.white,
+                    color: Theme.of(context).colorScheme.surface,
                     shape: BoxShape.circle,
                   ),
                   child: ClipOval(
