@@ -71,13 +71,14 @@ void main() {
     await tester.enterText(find.byType(TextField), 'Himbi');
     await tester.tap(find.byTooltip('Filtres'));
     await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).at(0), '100');
     await tester.enterText(find.byType(TextFormField).at(1), '200');
     await tester.enterText(find.byType(TextFormField).at(2), '3');
     await tester.tap(find.text('Appliquer'));
     await tester.pumpAndSettle();
 
     expect(api.lastQuery, 'Himbi');
-    expect(api.lastMinRent, isNull);
+    expect(api.lastMinRent, 100);
     expect(api.lastMaxRent, 200);
     expect(api.lastCurrency, 'USD');
     expect(api.lastBedrooms, 3);
