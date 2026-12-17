@@ -311,7 +311,7 @@ class _ListingReviewTile extends StatelessWidget {
     margin: const EdgeInsets.only(bottom: 10),
     child: ListTile(
       onTap: onTap,
-      leading: const CircleAvatar(
+      leading: CircleAvatar(
         backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
         child: Icon(Icons.home_work_outlined, color: AppColors.primary),
       ),
