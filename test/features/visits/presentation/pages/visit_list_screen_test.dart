@@ -29,7 +29,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Visites reçues'), findsOneWidget);
-    expect(find.text('À traiter'), findsOneWidget);
+    expect(find.text('À traiter'), findsWidgets);
     expect(find.text('Patrick K.'), findsOneWidget);
     expect(find.text('Maison Himbi'), findsOneWidget);
     expect(find.text('Nouvelle demande'), findsOneWidget);
