@@ -573,43 +573,21 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
               final complete = index < _step;
               final active = index == _step;
               return Expanded(
-                child: InkWell(
-                  onTap: complete ? () => setState(() => _step = index) : null,
-                  borderRadius: BorderRadius.circular(12),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 3),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          complete ? Icons.check_circle : Icons.circle,
-                          size: 10,
-                          color: active || complete
-                              ? AppColors.primary
-                              : AppColors.borderColorDark,
-                        ),
-                        if (active) ...[
-                          const SizedBox(width: 5),
-                          Flexible(
-                            child: Text(
-                              _steps[index],
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 9,
-                                color: AppColors.primaryDark,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
+                child: Center(
+                  child: Container(
+                    width: active ? 10 : 7,
+                    height: active ? 10 : 7,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: active || complete
+                          ? AppColors.primary
+                          : AppColors.borderColorDark,
                     ),
                   ),
                 ),
               );
             }),
-          ),
+          ),,
         ],
       ),
     );
