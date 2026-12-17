@@ -556,7 +556,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 4),
       child: Column(
         children: [
-          Icon(icon, size: 19, color: AppColors.primary),
+          Icon(icon, size: 19, color: AppColors.black),
           const SizedBox(height: 6),
           Text(
             value,
@@ -663,7 +663,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 17, color: AppColors.primary),
+            Icon(icon, size: 17, color: AppColors.black),
             const SizedBox(width: 6),
             Text(
               '$value',
