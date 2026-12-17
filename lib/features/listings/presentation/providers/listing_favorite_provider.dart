@@ -14,12 +14,22 @@ class ListingFavoriteProvider extends ChangeNotifier {
   String? _error;
   int _sessionGeneration = 0;
   int _loadGeneration = 0;
+  int? _boundUserId;
+  bool _hasBoundUser = false;
 
   List<Listing> get favorites => List.unmodifiable(_favorites);
   bool get loading => _loading;
   bool get updating => _updating;
   String? get error => _error;
   bool isFavorite(int listingId) => _listingIds.contains(listingId);
+
+  /// Prevents one authenticated account from seeing another account's cache.
+  void bindToUser(int? userId) {
+    if (_hasBoundUser && _boundUserId == userId) return;
+    _hasBoundUser = true;
+    _boundUserId = userId;
+    clear();
+  }
 
   void clear() {
     _sessionGeneration++;
