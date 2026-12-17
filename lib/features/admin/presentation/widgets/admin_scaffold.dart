@@ -120,7 +120,7 @@ class AdminScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: AppColors.surfaceAlt,
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
 
       // ============================================
       // APP BAR (dans SafeArea pour respecter la barre de statut)
