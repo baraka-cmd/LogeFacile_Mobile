@@ -78,6 +78,24 @@ void main() {
     },
   );
 
+  test(
+    'rolls back a preference when the API rejects the change',
+    () async {
+      provider.onAuthenticationChanged(authenticated: true, userId: 9);
+      await Future<void>.delayed(Duration.zero);
+      repository.rejectRemoteUpdates = true;
+
+      await expectLater(
+        provider.setNotificationPreference('favorite_availability', false),
+        throwsA(isA<PreferencesRejectedException>()),
+      );
+
+      expect(provider.preferences.favoriteAvailability, isTrue);
+      expect(repository.local.favoriteAvailability, isTrue);
+      expect(provider.error, contains('non autorisée'));
+    },
+  );
+
   test('rejects unsupported preference keys and theme values', () {
     expect(() => provider.setThemeMode('sepia'), throwsArgumentError);
     expect(
@@ -114,6 +132,7 @@ class _FakePreferencesRepository implements PreferencesRepository {
   UserPreferences remote = const UserPreferences();
   final List<Map<String, dynamic>> savedPayloads = [];
   bool failRemoteUpdates = false;
+  bool rejectRemoteUpdates = false;
 
   @override
   Future<UserPreferences> loadLocal() async => local;
@@ -129,6 +148,9 @@ class _FakePreferencesRepository implements PreferencesRepository {
   @override
   Future<UserPreferences> saveRemote(Map<String, dynamic> payload) async {
     savedPayloads.add(payload);
+    if (rejectRemoteUpdates) {
+      throw const PreferencesRejectedException('Préférence non autorisée.');
+    }
     if (failRemoteUpdates) throw Exception('Erreur de synchronisation');
     final themeMode = payload['theme_mode'];
     final notifications = payload['notifications'];
