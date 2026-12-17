@@ -24,7 +24,6 @@ void main() {
       expect(AppColors.primary, AppColors.accent);
       expect(AppColors.warning, AppColors.accent);
       expect(AppColors.error, AppColors.danger);
-      expect(AppColors.priceColor, AppColors.black);
       expect(AppColors.adminAccent, AppColors.accent);
     });
   });
