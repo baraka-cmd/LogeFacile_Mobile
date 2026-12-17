@@ -83,7 +83,7 @@ class VisitCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 6),
-                  VisitStatusBadge(visit: visit),
+                  VisitStatusBadge(visit: visit, ownerMode: ownerMode),
                   const SizedBox(width: 2),
                   const Icon(
                     Icons.chevron_right_rounded,
