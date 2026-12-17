@@ -114,7 +114,7 @@ class LogeFacileAppBar extends StatelessWidget implements PreferredSizeWidget {
               padding: const EdgeInsets.only(left: 4, right: 14),
               child: CircleAvatar(
                 radius: 17,
-                backgroundColor: AppColors.primary.withValues(alpha: 0.12),
+                backgroundColor: AppColors.navigationPrimary.withValues(alpha: 0.12),
                 foregroundImage:
                     user.avatar != null && user.avatar!.isNotEmpty
                     ? NetworkImage(user.avatar!)
@@ -123,7 +123,7 @@ class LogeFacileAppBar extends StatelessWidget implements PreferredSizeWidget {
                     ? Text(
                         user.initials,
                         style: const TextStyle(
-                          color: AppColors.primary,
+                          color: AppColors.navigationPrimary,
                           fontFamily: 'Poppins',
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
