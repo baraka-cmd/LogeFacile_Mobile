@@ -7,9 +7,9 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/app_state_widgets.dart';
 import '../../../../core/widgets/app_status_badge.dart';
 import '../../../../routes/app_routes.dart';
-import '../../../auth/domain/entities/user_role.dart';
-import '../../../navigation/presentation/widgets/role_based_drawer.dart';
-import '../../../navigation/presentation/widgets/role_based_navigation.dart';
+import '../../../../shared/widgets/navigation/logefacile_drawer.dart';
+import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
+import '../../../../shared/widgets/navigation/logefacile_app_bar.dart';
 import '../../domain/entities/listing.dart';
 import '../providers/listing_provider.dart';
 import 'listing_detail_screen.dart';
@@ -255,30 +255,14 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      drawer: const RoleBasedDrawer(),
-      bottomNavigationBar: RoleBasedNavigation(
-        roleItems: {UserRole.owner: RoleNavigationItems.ownerItems},
-      ),
-      appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              widget.availabilityStatus == 'rented'
-                  ? 'Logements loués'
-                  : widget.availabilityStatus == 'available'
-                  ? 'Logements disponibles'
-                  : 'Mes annonces',
-            ),
-            Text(
-              'Gérez vos logements en toute simplicité',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                fontSize: 11,
-              ),
-            ),
-          ],
-        ),
+      drawer: const LogeFacileDrawer(),
+      bottomNavigationBar: const LogeFacileBottomNavigation(),
+      appBar: LogeFacileAppBar(
+        title: widget.availabilityStatus == 'rented'
+            ? 'Logements loués'
+            : widget.availabilityStatus == 'available'
+                ? 'Logements disponibles'
+                : 'Mes annonces',
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openForm(),
