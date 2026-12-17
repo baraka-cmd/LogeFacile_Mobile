@@ -33,6 +33,7 @@ class HomeAppBar extends StatelessWidget {
   final String userName;
   final bool isTenant;
   final bool isOwner;
+  final bool isHousingCatalog;
   final bool isAuthenticated;
   final VoidCallback? onSearchTap;
   final VoidCallback? onNotificationsTap;
@@ -46,6 +47,7 @@ class HomeAppBar extends StatelessWidget {
     this.userName = 'Client',
     this.isTenant = false,
     this.isOwner = false,
+    this.isHousingCatalog = false,
     this.isAuthenticated = false,
     this.onSearchTap,
     this.onNotificationsTap,
@@ -330,7 +332,7 @@ class HomeAppBar extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                (isTenant || isOwner)
+                isHousingCatalog
                     ? 'Toute la RDC · Ville, quartier ou logement...'
                     : 'Rechercher un logement...',
                 style: TextStyle(
