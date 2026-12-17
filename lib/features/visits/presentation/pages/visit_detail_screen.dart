@@ -926,7 +926,7 @@ class _ListingCard extends StatelessWidget {
               width: 66,
               height: 66,
               child: visit.photoUrl == null || visit.photoUrl!.isEmpty
-                  ? const ColoredBox(
+                  ? ColoredBox(
                       color: Theme.of(context).colorScheme.surfaceContainerHigh,
                       child: Icon(
                         Icons.home_work_outlined,
