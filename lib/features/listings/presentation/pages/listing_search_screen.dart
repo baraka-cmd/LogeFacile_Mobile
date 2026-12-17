@@ -127,7 +127,6 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   }
 
   void _clearSearch() {
-    _searchDebounce?.cancel();
     _ignoreNextSearchChange = '';
     _searchQuery.clear();
     setState(() => _searchSubmitted = false);
@@ -161,7 +160,6 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   }
 
   Future<void> _resetFilters() async {
-    _searchDebounce?.cancel();
     _ignoreNextSearchChange = '';
     _searchQuery.clear();
     _neighborhood.clear();
