@@ -159,9 +159,6 @@ class PreferencesProvider extends ChangeNotifier {
   }
 
   Future<void> setNotificationPreference(String eventKey, bool enabled) async {
-    if (!_authenticated || _activeUserId == null) {
-      throw StateError('Connectez-vous pour modifier les préférences de notifications.');
-    }
     const allowedKeys = {
       'listing_updates',
       'favorite_availability',
@@ -175,6 +172,9 @@ class PreferencesProvider extends ChangeNotifier {
         'eventKey',
         'Préférence de notification inconnue.',
       );
+    }
+    if (!_authenticated || _activeUserId == null) {
+      throw StateError('Connectez-vous pour modifier les préférences de notifications.');
     }
 
     final updated = switch (eventKey) {
