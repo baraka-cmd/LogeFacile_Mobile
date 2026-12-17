@@ -67,7 +67,7 @@ class ListingCard extends StatelessWidget {
                 Text(
                   '${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency} / mois',
                   style: AppTextStyles.body.copyWith(
-                    color: AppColors.primary,
+                    color: AppColors.black,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -178,7 +178,7 @@ class ListingCard extends StatelessWidget {
                     fontFamily: 'Poppins',
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.primary,
+                    color: AppColors.black,
                   ),
                 ),
                 const Spacer(),
@@ -261,7 +261,7 @@ class _ListingImage extends StatelessWidget {
   Widget _placeholder() {
     return const ColoredBox(
       color: AppColors.surface,
-      child: Icon(Icons.home_work_outlined, color: AppColors.primary, size: 38),
+      child: Icon(Icons.home_work_outlined, color: AppColors.black, size: 38),
     );
   }
 }
