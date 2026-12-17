@@ -258,6 +258,8 @@ class OwnerReviewsProvider extends ChangeNotifier {
       _maxRatingFilter = null;
     } else if (resetRating) {
       _ratingFilter = null;
+      _minRatingFilter = null;
+      _maxRatingFilter = null;
     }
     if (minRating != null || maxRating != null || resetRatingRange) {
       _minRatingFilter = minRating;
