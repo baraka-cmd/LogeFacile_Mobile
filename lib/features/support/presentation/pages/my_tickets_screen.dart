@@ -193,26 +193,9 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
                               child: TicketCard(
                                 ticket: ticket,
                                 onTap: () {
-                                  // TODO: Navigation vers détail du ticket
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        'Ticket ${ticket.ticketNumber}',
-                                        style: const TextStyle(
-                                          fontFamily: 'Poppins',
-                                          fontSize: 13,
-                                        ),
-                                      ),
-                                      backgroundColor: AppColors.textPrimary,
-                                      behavior: SnackBarBehavior.floating,
-                                      margin: const EdgeInsets.all(20),
-                                      duration: const Duration(seconds: 2),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.all(
-                                          Radius.circular(12),
-                                        ),
-                                      ),
-                                    ),
+                                  Navigator.of(context).pushNamed(
+                                    AppRoutes.ticketDetail,
+                                    arguments: {'ticket_id': ticket.id},
                                   );
                                 },
                               ),
