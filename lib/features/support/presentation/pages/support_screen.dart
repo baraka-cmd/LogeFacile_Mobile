@@ -54,6 +54,7 @@ class _SupportScreenState extends State<SupportScreen> {
   // ============================================
 
   void _onSearchChanged(String query) {
+    if (mounted) setState(() {});
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 350), () {
       final provider = context.read<SupportProvider>();
@@ -65,6 +66,15 @@ class _SupportScreenState extends State<SupportScreen> {
       }
     });
   }
+
+  IconData _iconForCategory(String? icon) => switch (icon) {
+    'search' => Icons.search,
+    'phone' => Icons.phone_outlined,
+    'home' => Icons.home_outlined,
+    'favorite' => Icons.favorite_border,
+    'user' => Icons.person_outline,
+    _ => Icons.help_outline,
+  };
 
   // ============================================
   // BUILD
@@ -173,6 +183,7 @@ class _SupportScreenState extends State<SupportScreen> {
                               _searchController.clear();
                               provider.clearSearch();
                               provider.loadFaqs();
+                              setState(() {});
                             },
                             child: const Icon(
                               Icons.close,
@@ -187,10 +198,10 @@ class _SupportScreenState extends State<SupportScreen> {
                   const SizedBox(height: 25),
 
                   // ============================================
-                  // CATÉGORIES D'AIDE
+                  // CATÉGORIES D'AIDE - SOURCE DE VÉRITÉ BACKEND
                   // ============================================
                   const Text(
-                    'BESOIN D\'AIDE RAPIDEMENT ?',
+                    'BESOIN D’AIDE RAPIDEMENT ?',
                     style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 12,
@@ -199,49 +210,37 @@ class _SupportScreenState extends State<SupportScreen> {
                       letterSpacing: 1.5,
                     ),
                   ),
-
                   const SizedBox(height: 12),
-
+                  if (provider.faqCategories.isEmpty)
+                    const Text('Aucune catégorie d’aide n’est disponible pour le moment.')
+                  else
+                    ...provider.faqCategories.map((category) {
+                      return SupportOptionCard(
+                        icon: _iconForCategory(category.icon),
+                        title: category.name,
+                        subtitle: category.description ?? 'Consulter les questions de cette rubrique.',
+                        color: AppColors.primary,
+                        onTap: () {
+                          provider.setFaqFilter(category.id.toString());
+                          Navigator.of(context).pushNamed(AppRoutes.faq);
+                        },
+                      );
+                    }),
+                  const SizedBox(height: 12),
                   SupportOptionCard(
-                    icon: Icons.shopping_bag_outlined,
-                    title: 'Mes commandes',
-                    subtitle: 'Suivre, annuler une commande',
-                    color: AppColors.primary,
-                    onTap: () {
-                      Navigator.of(context).pushNamed(AppRoutes.orders);
-                    },
-                  ),
-
-                  SupportOptionCard(
-                    icon: Icons.credit_card_outlined,
-                    title: 'Paiements',
-                    subtitle: 'Mobile Money, remboursements',
+                    icon: Icons.support_agent_outlined,
+                    title: 'Envoyer une demande',
+                    subtitle: 'Décrire un problème ou signaler une situation.',
                     color: AppColors.warning,
-                    onTap: () {
-                      Navigator.of(context).pushNamed(AppRoutes.faq);
-                    },
+                    onTap: () => Navigator.of(context).pushNamed(AppRoutes.contactUs),
                   ),
-
                   SupportOptionCard(
-                    icon: Icons.local_shipping_outlined,
-                    title: 'Livraison',
-                    subtitle: 'Délais, frais et zones',
-                    color: AppColors.success,
-                    onTap: () {
-                      Navigator.of(context).pushNamed(AppRoutes.faq);
-                    },
-                  ),
-
-                  SupportOptionCard(
-                    icon: Icons.person_outline,
-                    title: 'Mon compte',
-                    subtitle: 'Profil, sécurité, adresses',
+                    icon: Icons.inbox_outlined,
+                    title: 'Mes demandes',
+                    subtitle: 'Retrouver vos tickets et les réponses de l’assistance.',
                     color: AppColors.info,
-                    onTap: () {
-                      Navigator.of(context).pushNamed(AppRoutes.profile);
-                    },
+                    onTap: () => Navigator.of(context).pushNamed(AppRoutes.myTickets),
                   ),
-
                   const SizedBox(height: 25),
 
                   // ============================================
