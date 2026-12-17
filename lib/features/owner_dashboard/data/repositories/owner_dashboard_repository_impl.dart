@@ -1,4 +1,5 @@
 import '../../domain/entities/owner_dashboard.dart';
+import '../models/owner_dashboard_model.dart';
 import '../../domain/repositories/owner_dashboard_repository.dart';
 import '../sources/owner_dashboard_api.dart';
 
@@ -10,7 +11,7 @@ class OwnerDashboardRepositoryImpl implements OwnerDashboardRepository {
 
   @override
   Future<OwnerDashboard> getDashboard() async {
-    return OwnerDashboard.fromJson(await _api.getDashboard());
+    return OwnerDashboardModel.fromJson(await _api.getDashboard());
   }
 
   @override
