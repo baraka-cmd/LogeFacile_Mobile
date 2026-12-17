@@ -147,6 +147,7 @@ class VisitProvider extends ChangeNotifier {
   }
 
   Future<void> loadVisit({required int id, required bool ownerMode}) async {
+    _ownerMode = ownerMode;
     final requestVersion = ++_detailRequestVersion;
     _isLoadingDetail = true;
     _errorMessage = null;
@@ -265,6 +266,14 @@ class VisitProvider extends ChangeNotifier {
       final visit = await action(_repository);
       _currentVisit = visit;
       _replaceVisit(visit);
+      await loadVisits(
+        ownerMode: _ownerMode,
+        refresh: true,
+        listingId: _listingId,
+        status: _status,
+        search: _search,
+        period: _period,
+      );
       return true;
     } catch (error) {
       _errorMessage = error.toString().replaceFirst('Exception: ', '');
