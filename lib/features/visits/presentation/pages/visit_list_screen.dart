@@ -29,6 +29,7 @@ class VisitListScreen extends StatefulWidget {
 class _VisitListScreenState extends State<VisitListScreen> {
   String _selectedFilter = 'all';
   int? _selectedListingId;
+  String _selectedSort = 'newest';
   final ScrollController _scrollController = ScrollController();
   final TextEditingController _searchController = TextEditingController();
 
@@ -62,6 +63,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
           ownerMode: widget.ownerMode,
           refresh: true,
           listingId: _selectedListingId,
+          sort: _selectedSort,
         );
       }
     });
@@ -97,6 +99,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
       status: status,
       period: period,
       search: _searchController.text,
+      sort: _selectedSort,
     );
   }
 
@@ -120,6 +123,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
       status: status,
       period: filter == 'today' || filter == 'upcoming' ? filter : null,
       search: _searchController.text,
+      sort: _selectedSort,
     );
   }
 
@@ -288,6 +292,34 @@ class _VisitListScreenState extends State<VisitListScreen> {
                           },
                   ),
                 ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                child: DropdownButtonFormField<String>(
+                  value: _selectedSort,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: 'Trier les visites',
+                    prefixIcon: const Icon(Icons.sort_rounded),
+                    filled: true,
+                    fillColor: Colors.white,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide(color: AppColors.borderColor),
+                    ),
+                  ),
+                  items: const [
+                    DropdownMenuItem(value: 'newest', child: Text('Demandes récentes')),
+                    DropdownMenuItem(value: 'oldest', child: Text('Demandes anciennes')),
+                    DropdownMenuItem(value: 'appointment_asc', child: Text('Rendez-vous les plus proches')),
+                    DropdownMenuItem(value: 'appointment_desc', child: Text('Rendez-vous les plus éloignés')),
+                  ],
+                  onChanged: (value) {
+                    if (value == null) return;
+                    setState(() => _selectedSort = value);
+                    _loadCurrent(provider);
+                  },
+                ),
+              ),
               _buildSummary(provider),
               _buildFilters(provider),
               Expanded(
