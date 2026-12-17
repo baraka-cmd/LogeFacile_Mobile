@@ -81,6 +81,9 @@ class OwnerDashboardApi {
     } on FormatException {
       // Transformé en erreur de transport explicite ci-dessous.
     }
-    throw const OwnerDashboardApiException('Réponse API invalide.');
+    throw OwnerDashboardApiException(
+      'Réponse API invalide.',
+      statusCode: response.statusCode,
+    );
   }
 }
