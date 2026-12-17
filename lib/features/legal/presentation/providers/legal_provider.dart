@@ -24,6 +24,7 @@ class LegalProvider extends ChangeNotifier {
 
   LegalStatus _status = LegalStatus.initial;
   String? _errorMessage;
+  DateTime? _lastSyncedAt;
 
   // ============================================
   // DONNÉES
@@ -46,6 +47,7 @@ class LegalProvider extends ChangeNotifier {
   bool get isLoading => _status == LegalStatus.loading;
   bool get isSyncing => _status == LegalStatus.syncing;
   bool get hasError => _status == LegalStatus.error;
+  DateTime? get lastSyncedAt => _lastSyncedAt;
 
   Future<bool> acceptDocument(int documentId, {String? context}) async {
     _setStatus(LegalStatus.loading);
@@ -82,6 +84,7 @@ class LegalProvider extends ChangeNotifier {
 
     try {
       _documents = await _legalRepository.getLegalDocuments();
+      _lastSyncedAt = await _legalRepository.getLastSync();
 
       // Remplir les documents spécifiques
       for (final document in _documents) {
@@ -121,6 +124,7 @@ class LegalProvider extends ChangeNotifier {
     try {
       _termsConditions = await _legalRepository.getTermsConditions();
       _currentDocument = _termsConditions;
+      _lastSyncedAt = await _legalRepository.getLastSync();
       _setStatus(LegalStatus.loaded);
     } catch (e) {
       _setError(e.toString());
@@ -138,6 +142,7 @@ class LegalProvider extends ChangeNotifier {
     try {
       _privacyPolicy = await _legalRepository.getPrivacyPolicy();
       _currentDocument = _privacyPolicy;
+      _lastSyncedAt = await _legalRepository.getLastSync();
       _setStatus(LegalStatus.loaded);
     } catch (e) {
       _setError(e.toString());
