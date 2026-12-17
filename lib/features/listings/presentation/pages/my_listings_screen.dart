@@ -523,7 +523,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(
+                    borderSide: BorderSide(
                       color: Theme.of(context).colorScheme.onPrimaryContainer,
                       width: 1.4,
                     ),
