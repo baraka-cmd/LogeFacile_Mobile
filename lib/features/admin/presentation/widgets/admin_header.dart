@@ -92,7 +92,7 @@ class AdminHeader extends StatelessWidget {
         color: Colors.white,
         border: Border(
           bottom: BorderSide(
-            color: const Color(0xFFE2E8F0),
+            color: const AppColors.border,
             width: 1,
           ),
         ),
@@ -113,7 +113,7 @@ class AdminHeader extends StatelessWidget {
                     fontFamily: 'Poppins',
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF0F172A),
+                    color: AppColors.black,
                   ),
                 ),
                 if (subtitle != null) ...[
@@ -124,7 +124,7 @@ class AdminHeader extends StatelessWidget {
                       fontFamily: 'Poppins',
                       fontSize: 13,
                       fontWeight: FontWeight.w400,
-                      color: Color(0xFF64748B),
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ],
@@ -169,10 +169,10 @@ class AdminHeader extends StatelessWidget {
     return Container(
       height: 40,
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F5F9),
+        color: const AppColors.surfaceMuted,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: const Color(0xFFE2E8F0),
+          color: const AppColors.border,
         ),
       ),
       child: TextField(
@@ -180,19 +180,19 @@ class AdminHeader extends StatelessWidget {
         style: const TextStyle(
           fontFamily: 'Poppins',
           fontSize: 13,
-          color: Color(0xFF0F172A),
+          color: AppColors.black,
         ),
         decoration: InputDecoration(
           hintText: searchPlaceholder,
           hintStyle: const TextStyle(
             fontFamily: 'Poppins',
             fontSize: 13,
-            color: Color(0xFF94A3B8),
+            color: AppColors.textMuted,
           ),
           prefixIcon: const Icon(
             Icons.search,
             size: 18,
-            color: Color(0xFF64748B),
+            color: AppColors.textSecondary,
           ),
           border: InputBorder.none,
           contentPadding: const EdgeInsets.symmetric(vertical: 10),
@@ -210,7 +210,7 @@ class AdminHeader extends StatelessWidget {
           icon: const Icon(
             Icons.notifications_outlined,
             size: 22,
-            color: Color(0xFF64748B),
+            color: AppColors.textSecondary,
           ),
           tooltip: 'Notifications',
         ),
@@ -286,7 +286,7 @@ class AdminHeader extends StatelessWidget {
             const Icon(
               Icons.keyboard_arrow_down,
               size: 18,
-              color: Color(0xFF64748B),
+              color: AppColors.textSecondary,
             ),
           ],
         ),
