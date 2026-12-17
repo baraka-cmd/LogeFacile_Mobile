@@ -45,6 +45,8 @@ abstract class AuthRepository {
   });
 
   // Mot de passe oublié
+  Future<void> resendEmailVerification();
+
   Future<void> forgotPassword(String email);
 
   // Récupérer l'utilisateur stocké localement
