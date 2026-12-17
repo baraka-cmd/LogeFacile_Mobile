@@ -251,6 +251,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
 
             const SizedBox(height: 10),
+            if (user?.isOwner == true) ...[
+              ProfileMenuItem(
+                icon: Icons.checklist_outlined,
+                title: 'Checklist de démarrage',
+                subtitle: 'Revoir les étapes de votre espace propriétaire',
+                iconColor: AppColors.primary,
+                iconBackgroundColor: AppColors.primary.withValues(alpha: 0.1),
+                onTap: () {
+                  Navigator.of(context).pushNamed(
+                    AppRoutes.ownerDashboard,
+                    arguments: {'showOnboarding': true},
+                  );
+                },
+              ),
+            ],
+            const SizedBox(height: 10),
             ProfileMenuItem(
               icon: Icons.event_note_outlined,
               title: user?.isOwner == true ? 'Visites reçues' : 'Mes visites',

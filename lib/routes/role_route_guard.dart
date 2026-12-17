@@ -107,6 +107,14 @@ class RoleRouteGuard {
 
     final user = authProvider.user;
     if (user?.isAdmin == true) return true;
+
+    // Les rôles owner et seller ont le même niveau hiérarchique, mais
+    // leurs espaces métier ne sont pas interchangeables.
+    if (requiredRole == UserRole.owner) return user?.isOwner == true;
+    if (requiredRole == UserRole.seller) {
+      return user?.isSeller == true && user?.isOwner != true;
+    }
+
     if (user?.isAdminStaff == true) {
       if (requiredRole == UserRole.admin) return true;
       final otherRoles = user!.roles
@@ -356,9 +364,7 @@ class RoleRouteGuard {
   /// Vérifier si l'utilisateur est vendeur
   static bool isSeller(BuildContext context) {
     final role = getCurrentRole(context);
-    return role == UserRole.seller ||
-        role == UserRole.owner ||
-        role == UserRole.admin;
+    return role == UserRole.seller || role == UserRole.admin;
   }
 
   /// Vérifier si l'utilisateur est client

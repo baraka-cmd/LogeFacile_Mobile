@@ -56,11 +56,13 @@ enum UserRole {
       return UserRole.adminStaff;
     }
 
-    if (roles.contains('seller')) {
-      return UserRole.seller;
-    }
+    // LogeFacile : lorsqu'un compte possède aussi un ancien rôle seller,
+    // son espace immobilier reste prioritaire sur le tableau de bord commercial.
     if (roles.contains('owner')) {
       return UserRole.owner;
+    }
+    if (roles.contains('seller')) {
+      return UserRole.seller;
     }
     if (roles.contains('tenant')) {
       return UserRole.tenant;

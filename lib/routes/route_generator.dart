@@ -796,9 +796,13 @@ class RouteGenerator {
 
       case AppRoutes.myListings:
         final availabilityStatus = arguments?['availabilityStatus'] as String?;
+        final initialFilter = arguments?['initialFilter'] as String?;
         return RoleRouteGuard.ownerRoute(
           settings: settings,
-          page: MyListingsScreen(availabilityStatus: availabilityStatus),
+          page: MyListingsScreen(
+            availabilityStatus: availabilityStatus,
+            initialFilter: initialFilter,
+          ),
         );
 
       case AppRoutes.listingForm:
@@ -900,9 +904,10 @@ class RouteGenerator {
         );
 
       case AppRoutes.ownerDashboard:
+        final showOnboarding = arguments?['showOnboarding'] == true;
         return RoleRouteGuard.ownerRoute(
           settings: settings,
-          page: const OwnerDashboardScreen(),
+          page: OwnerDashboardScreen(showOnboarding: showOnboarding),
         );
 
       case AppRoutes.ownerReviews:

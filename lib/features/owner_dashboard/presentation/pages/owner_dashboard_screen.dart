@@ -1,19 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:shimmer/shimmer.dart';
 
 import '../../../../core/widgets/app_state_widgets.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../auth/domain/entities/user_role.dart';
-import '../../../listings/domain/entities/listing.dart';
+import '../../../listings/presentation/pages/listing_detail_screen.dart';
 import '../../../navigation/presentation/widgets/role_based_navigation.dart';
 import '../../../navigation/presentation/widgets/role_based_drawer.dart';
 import '../providers/owner_dashboard_provider.dart';
-import '../../domain/entities/owner_dashboard.dart';
+import '../widgets/owner_dashboard_components.dart';
 
 class OwnerDashboardScreen extends StatefulWidget {
-  const OwnerDashboardScreen({super.key});
+  final bool showOnboarding;
+
+  const OwnerDashboardScreen({super.key, this.showOnboarding = false});
 
   @override
   State<OwnerDashboardScreen> createState() => _OwnerDashboardScreenState();
@@ -59,9 +60,57 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
       body: Consumer<OwnerDashboardProvider>(
         builder: (context, provider, _) {
           if (provider.loading && provider.dashboard == null) {
-            return const _DashboardSkeleton();
+            return const OwnerDashboardSkeleton();
           }
           if (provider.error != null && provider.dashboard == null) {
+            if (provider.status == OwnerDashboardStatus.unauthorized ||
+                provider.status == OwnerDashboardStatus.forbidden) {
+              final unauthorized =
+                  provider.status == OwnerDashboardStatus.unauthorized;
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(28),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        unauthorized
+                            ? Icons.lock_clock_outlined
+                            : Icons.no_accounts_outlined,
+                        size: 42,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        unauthorized
+                            ? 'Votre session a expiré.'
+                            : 'Cet espace est réservé aux propriétaires.',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        unauthorized
+                            ? 'Reconnectez-vous pour retrouver vos annonces et vos visites.'
+                            : 'Le compte connecté ne possède pas les autorisations nécessaires.',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                      const SizedBox(height: 18),
+                      FilledButton(
+                        onPressed: () => Navigator.pushNamed(
+                          context,
+                          unauthorized ? AppRoutes.login : AppRoutes.home,
+                        ),
+                        child: Text(
+                          unauthorized ? 'Se connecter' : 'Retour à l’accueil',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
             return AppErrorState(
               message: provider.error!,
               onRetry: () => provider.load(),
@@ -78,6 +127,31 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
               children: [
+                if (provider.error != null)
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.errorContainer,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Actualisation impossible. Les dernières données chargées sont conservées.',
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: Theme.of(context).colorScheme.onErrorContainer,
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () => provider.load(refresh: true),
+                          child: const Text('Réessayer'),
+                        ),
+                      ],
+                    ),
+                  ),
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
@@ -104,11 +178,27 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                           color: Colors.white.withValues(alpha: 0.16),
                           borderRadius: BorderRadius.circular(14),
                         ),
-                        child: const Icon(
-                          Icons.home_work_outlined,
-                          color: Colors.white,
-                          size: 26,
-                        ),
+                        child: dashboard.ownerAvatarUrl != null &&
+                                dashboard.ownerAvatarUrl!.trim().isNotEmpty
+                            ? ClipRRect(
+                                borderRadius: BorderRadius.circular(14),
+                                child: Image.network(
+                                  dashboard.ownerAvatarUrl!,
+                                  width: 48,
+                                  height: 48,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => const Icon(
+                                    Icons.home_work_outlined,
+                                    color: Colors.white,
+                                    size: 26,
+                                  ),
+                                ),
+                              )
+                            : const Icon(
+                                Icons.home_work_outlined,
+                                color: Colors.white,
+                                size: 26,
+                              ),
                       ),
                       const SizedBox(width: 14),
                       Expanded(
@@ -116,7 +206,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Votre espace propriétaire',
+                              'Bonjour ${dashboard.ownerName.isEmpty ? 'propriétaire' : dashboard.ownerName}',
                               style: Theme.of(context).textTheme.titleLarge
                                   ?.copyWith(
                                     fontWeight: FontWeight.w800,
@@ -126,7 +216,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                             ),
                             const SizedBox(height: 5),
                             Text(
-                              'Gérez vos logements, visites et avis.',
+                              'Voici l’activité de vos logements. Gérez vos annonces et vos visites au même endroit.',
                               style: Theme.of(context).textTheme.bodySmall
                                   ?.copyWith(
                                     color: Colors.white.withValues(alpha: 0.88),
@@ -139,7 +229,16 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: FilledButton.icon(
+                    onPressed: () => Navigator.pushNamed(context, AppRoutes.listingForm),
+                    icon: const Icon(Icons.add_home_outlined),
+                    label: const Text('Ajouter un logement'),
+                  ),
+                ),
+                const SizedBox(height: 20),
                 Text(
                   'Vue d’ensemble',
                   style: Theme.of(
@@ -147,181 +246,54 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                   ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 10),
-                _OwnerKpiGrid(
+                OwnerDashboardKpiGrid(
                   cards: [
-                    _StatCard(
-                      label: 'Logements disponibles',
-                      value: dashboard.statistics.availableListings,
-                      icon: Icons.home_outlined,
-                      color: AppColors.success,
-                    ),
-                    _StatCard(
+                    OwnerDashboardStatCard(
                       label: 'Demandes en attente',
                       value: dashboard.statistics.pendingVisits,
                       icon: Icons.pending_actions_outlined,
                       color: AppColors.warning,
                     ),
-                    _StatCard(
-                      label: 'Visites à venir',
-                      value: dashboard.statistics.upcomingVisits,
+                    OwnerDashboardStatCard(
+                      label: 'Visites aujourd’hui',
+                      value: dashboard.statistics.todayVisits,
                       icon: Icons.event_available_outlined,
                       color: AppColors.primary,
                     ),
-                    _StatCard(
-                      label: 'Note moyenne',
+                    OwnerDashboardStatCard(
+                      label: 'Logements disponibles',
+                      value: dashboard.statistics.availableListings,
+                      icon: Icons.home_outlined,
+                      color: AppColors.success,
+                    ),
+                    OwnerDashboardStatCard(
+                      label: dashboard.statistics.publishedReviews == 0
+                          ? 'Note moyenne'
+                          : 'Note moyenne · ${dashboard.statistics.publishedReviews} avis',
                       value: dashboard.statistics.averageRating,
                       icon: Icons.star_outline,
                       color: AppColors.warning,
-                      suffix: '/5',
+                      suffix: dashboard.statistics.publishedReviews == 0 ? null : '/5',
+                      emptyValueLabel: dashboard.statistics.publishedReviews == 0
+                          ? 'Pas encore d’avis'
+                          : null,
                     ),
                   ],
                 ),
-                if (!dashboard.onboarding.dismissed) ...[
-                  const SizedBox(height: 24),
-                  Card(
-                    color: Theme.of(context).cardTheme.color,
-                    elevation: Theme.of(context).brightness == Brightness.dark
-                        ? 1
-                        : 2,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
-                      side: BorderSide(
-                        color: Theme.of(context).dividerColor.withValues(
-                          alpha: Theme.of(context).brightness == Brightness.dark
-                              ? 0.6
-                              : 0.8,
-                        ),
-                      ),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 18, 16, 12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Préparez votre espace propriétaire',
-                            style: Theme.of(context).textTheme.titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w700),
-                          ),
-                          const SizedBox(height: 8),
-                          LinearProgressIndicator(
-                            value: dashboard.onboarding.progress,
-                            minHeight: 8,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            '${dashboard.onboarding.completedCount}/${dashboard.onboarding.totalCount} étapes terminées',
-                          ),
-                          const SizedBox(height: 10),
-                          ...dashboard.onboarding.steps.map((step) {
-                            final colors = Theme.of(context).colorScheme;
-                            return InkWell(
-                              borderRadius: BorderRadius.circular(12),
-                              onTap: () {
-                                final route = _routeForOnboardingAction(
-                                  step.action,
-                                );
-                                if (route != null) {
-                                  Navigator.pushNamed(context, route);
-                                }
-                              },
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 9,
-                                  horizontal: 4,
-                                ),
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      width: 24,
-                                      height: 24,
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: step.completed
-                                            ? colors.primary
-                                            : Colors.transparent,
-                                        border: Border.all(
-                                          color: step.completed
-                                              ? colors.primary
-                                              : colors.outline,
-                                          width: 1.6,
-                                        ),
-                                      ),
-                                      child: step.completed
-                                          ? const Icon(
-                                              Icons.check,
-                                              size: 15,
-                                              color: Colors.white,
-                                            )
-                                          : null,
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      child: Text(
-                                        step.title,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodyMedium
-                                            ?.copyWith(
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                      ),
-                                    ),
-                                    Icon(
-                                      Icons.chevron_right,
-                                      color: colors.onSurfaceVariant,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          }),
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: TextButton(
-                              onPressed: () async {
-                                if (!mounted) return;
-                                final messenger = ScaffoldMessenger.of(context);
-                                final provider = context
-                                    .read<OwnerDashboardProvider>();
-                                final success = await provider
-                                    .dismissOnboarding();
-                                if (!mounted) return;
-                                if (success) {
-                                  messenger.showSnackBar(
-                                    const SnackBar(
-                                      content: Text('Checklist masquée'),
-                                    ),
-                                  );
-                                }
-                              },
-                              child: const Text('Masquer'),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ] else ...[
-                  const SizedBox(height: 16),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: OutlinedButton.icon(
-                      onPressed: () async {
-                        final provider = context.read<OwnerDashboardProvider>();
-                        final messenger = ScaffoldMessenger.of(context);
-                        final success = await provider.reopenOnboarding();
-                        if (!mounted || !success) return;
-                        messenger.showSnackBar(
-                          const SnackBar(content: Text('Checklist réouverte')),
-                        );
-                      },
-                      icon: const Icon(Icons.visibility_outlined),
-                      label: const Text('Afficher la checklist'),
-                    ),
-                  ),
-                ],
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    OwnerDashboardCountChip(label: 'Annonces', value: dashboard.statistics.totalListings),
+                    OwnerDashboardCountChip(label: 'Loués', value: dashboard.statistics.rentedListings),
+                    OwnerDashboardCountChip(label: 'Brouillons', value: dashboard.statistics.draftListings),
+                    OwnerDashboardCountChip(label: 'À corriger', value: dashboard.statistics.listingsNeedingAttention),
+                    OwnerDashboardCountChip(label: 'À venir', value: dashboard.statistics.upcomingVisits),
+                    OwnerDashboardCountChip(label: 'Avis reçus', value: dashboard.statistics.totalReviews),
+                    OwnerDashboardCountChip(label: 'Avis sans réponse', value: dashboard.statistics.unansweredReviews),
+                  ],
+                ),
                 if (dashboard.alerts.isNotEmpty) ...[
                   const SizedBox(height: 20),
                   Text(
@@ -339,12 +311,22 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                         borderRadius: BorderRadius.circular(14),
                         child: InkWell(
                           borderRadius: BorderRadius.circular(14),
-                          onTap: () => Navigator.pushNamed(
-                            context,
-                            alert.action == 'owner_reviews'
-                                ? AppRoutes.ownerReviews
-                                : AppRoutes.ownerVisits,
-                          ),
+                          onTap: () {
+                            final route = switch (alert.action) {
+                              'owner_reviews' => AppRoutes.ownerReviews,
+                              'owner_profile' || 'owner_email_verification' =>
+                                AppRoutes.profile,
+                              'owner_listings_attention' || 'owner_listings_drafts' =>
+                                AppRoutes.myListings,
+                              _ => AppRoutes.ownerVisits,
+                            };
+                            final arguments = switch (alert.action) {
+                              'owner_listings_attention' => {'initialFilter': 'flagged'},
+                              'owner_listings_drafts' => {'initialFilter': 'draft'},
+                              _ => null,
+                            };
+                            Navigator.pushNamed(context, route, arguments: arguments);
+                          },
                           child: Container(
                             padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(
@@ -418,22 +400,58 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                 ],
                 const SizedBox(height: 24),
                 Text(
-                  'Demandes de visite récentes',
+                  'Demandes à examiner',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 10),
+                if (dashboard.pendingVisits.isEmpty)
+                  const OwnerDashboardInlineEmpty(
+                    icon: Icons.pending_actions_outlined,
+                    title: 'Aucune demande en attente',
+                    message: 'Les nouvelles demandes à traiter apparaîtront ici.',
+                  )
+                else
+                  ...dashboard.pendingVisits
+                      .take(3)
+                      .map((visit) => OwnerDashboardVisitTile(visit: visit)),
+                const SizedBox(height: 20),
+                Text(
+                  'Visites du jour',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 10),
+                if (dashboard.todayVisits.isEmpty)
+                  const OwnerDashboardInlineEmpty(
+                    icon: Icons.today_outlined,
+                    title: 'Aucune visite aujourd’hui',
+                    message: 'Vos rendez-vous confirmés du jour apparaîtront ici.',
+                  )
+                else
+                  ...dashboard.todayVisits
+                      .take(3)
+                      .map((visit) => OwnerDashboardVisitTile(visit: visit)),
+                const SizedBox(height: 20),
+                Text(
+                  'Activité récente',
                   style: Theme.of(
                     context,
                   ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 10),
                 if (dashboard.recentVisits.isEmpty)
-                  const _OwnerInlineEmpty(
-                    icon: Icons.event_available_outlined,
-                    title: 'Aucune demande récente',
-                    message: 'Les nouvelles demandes apparaîtront ici.',
+                  const OwnerDashboardInlineEmpty(
+                    icon: Icons.history_outlined,
+                    title: 'Aucune activité récente',
+                    message: 'Les visites terminées ou passées apparaîtront ici.',
                   )
                 else
                   ...dashboard.recentVisits
                       .take(3)
-                      .map((visit) => _OwnerVisitTile(visit: visit)),
+                      .map((visit) => OwnerDashboardVisitTile(visit: visit)),
                 const SizedBox(height: 20),
                 Text(
                   'Prochaines visites',
@@ -443,7 +461,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                 ),
                 const SizedBox(height: 10),
                 if (dashboard.upcomingVisits.isEmpty)
-                  const _OwnerInlineEmpty(
+                  const OwnerDashboardInlineEmpty(
                     icon: Icons.calendar_today_outlined,
                     title: 'Aucune visite programmée',
                     message: 'Les visites confirmées seront listées ici.',
@@ -451,7 +469,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                 else
                   ...dashboard.upcomingVisits
                       .take(3)
-                      .map((visit) => _OwnerVisitTile(visit: visit)),
+                      .map((visit) => OwnerDashboardVisitTile(visit: visit)),
                 const SizedBox(height: 20),
                 Text(
                   'Avis récents',
@@ -461,7 +479,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                 ),
                 const SizedBox(height: 10),
                 if (dashboard.recentReviews.isEmpty)
-                  const _OwnerInlineEmpty(
+                  const OwnerDashboardInlineEmpty(
                     icon: Icons.reviews_outlined,
                     title: 'Aucun avis pour le moment',
                     message:
@@ -470,7 +488,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                 else
                   ...dashboard.recentReviews
                       .take(3)
-                      .map((review) => _OwnerReviewTile(review: review)),
+                      .map((review) => OwnerDashboardReviewTile(review: review)),
                 const SizedBox(height: 24),
                 Text(
                   'Actions rapides',
@@ -479,21 +497,21 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                   ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 12),
-                _OwnerQuickActionGrid(
+                OwnerDashboardQuickActionGrid(
                   actions: [
-                    _ActionButton(
+                    OwnerDashboardActionButton(
                       label: 'Ajouter un logement',
                       icon: Icons.add_home_outlined,
                       onTap: () =>
                           Navigator.pushNamed(context, AppRoutes.listingForm),
                     ),
-                    _ActionButton(
+                    OwnerDashboardActionButton(
                       label: 'Mes annonces',
                       icon: Icons.list_alt_outlined,
                       onTap: () =>
                           Navigator.pushNamed(context, AppRoutes.myListings),
                     ),
-                    _ActionButton(
+                    OwnerDashboardActionButton(
                       label: 'Disponibles',
                       icon: Icons.home_outlined,
                       onTap: () => Navigator.pushNamed(
@@ -502,7 +520,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                         arguments: {'availabilityStatus': 'available'},
                       ),
                     ),
-                    _ActionButton(
+                    OwnerDashboardActionButton(
                       label: 'Loués',
                       icon: Icons.key_outlined,
                       onTap: () => Navigator.pushNamed(
@@ -511,13 +529,13 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                         arguments: {'availabilityStatus': 'rented'},
                       ),
                     ),
-                    _ActionButton(
+                    OwnerDashboardActionButton(
                       label: 'Visites reçues',
                       icon: Icons.event_note_outlined,
                       onTap: () =>
                           Navigator.pushNamed(context, AppRoutes.ownerVisits),
                     ),
-                    _ActionButton(
+                    OwnerDashboardActionButton(
                       label: 'Avis reçus',
                       icon: Icons.star_outline_rounded,
                       onTap: () =>
@@ -526,19 +544,183 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                   ],
                 ),
                 const SizedBox(height: 24),
-                Text(
-                  'Dernières annonces publiées',
-                  style: Theme.of(context).textTheme.titleLarge,
+                if (widget.showOnboarding || (!dashboard.onboarding.dismissed && dashboard.onboarding.completedCount < dashboard.onboarding.totalCount)) ...[
+                  const SizedBox(height: 24),
+                  Card(
+                    color: Theme.of(context).cardTheme.color,
+                    elevation: Theme.of(context).brightness == Brightness.dark
+                        ? 1
+                        : 2,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18),
+                      side: BorderSide(
+                        color: Theme.of(context).dividerColor.withValues(
+                          alpha: Theme.of(context).brightness == Brightness.dark
+                              ? 0.6
+                              : 0.8,
+                        ),
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 18, 16, 12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Préparez votre espace propriétaire',
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                          const SizedBox(height: 8),
+                          LinearProgressIndicator(
+                            value: dashboard.onboarding.progress,
+                            minHeight: 8,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            '${dashboard.onboarding.completedCount}/${dashboard.onboarding.totalCount} étapes terminées',
+                          ),
+                          const SizedBox(height: 10),
+                          ...dashboard.onboarding.steps.map((step) {
+                            final colors = Theme.of(context).colorScheme;
+                            return InkWell(
+                              borderRadius: BorderRadius.circular(12),
+                              onTap: () {
+                                if (step.action == 'listing_detail' &&
+                                    step.listingId != null) {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => ListingDetailScreen(
+                                        listingId: step.listingId!,
+                                        ownerPreview: true,
+                                      ),
+                                    ),
+                                  );
+                                  return;
+                                }
+                                final route = _routeForOnboardingAction(step.action);
+                                if (route != null) {
+                                  Navigator.pushNamed(context, route);
+                                }
+                              },
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 9,
+                                  horizontal: 4,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      width: 24,
+                                      height: 24,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: step.completed
+                                            ? colors.primary
+                                            : Colors.transparent,
+                                        border: Border.all(
+                                          color: step.completed
+                                              ? colors.primary
+                                              : colors.outline,
+                                          width: 1.6,
+                                        ),
+                                      ),
+                                      child: step.completed
+                                          ? const Icon(
+                                              Icons.check,
+                                              size: 15,
+                                              color: Colors.white,
+                                            )
+                                          : null,
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Text(
+                                        step.title,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodyMedium
+                                            ?.copyWith(
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                      ),
+                                    ),
+                                    Icon(
+                                      Icons.chevron_right,
+                                      color: colors.onSurfaceVariant,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          }),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton(
+                              onPressed: widget.showOnboarding
+                                  ? () => Navigator.of(context).pop()
+                                  : () async {
+                                      if (!mounted) return;
+                                      final messenger = ScaffoldMessenger.of(context);
+                                      final provider = context.read<OwnerDashboardProvider>();
+                                      final success = await provider.dismissOnboarding();
+                                      if (!mounted) return;
+                                      if (success) {
+                                        messenger.showSnackBar(
+                                          const SnackBar(content: Text('Checklist masquée')),
+                                        );
+                                      }
+                                    },
+                              child: Text(widget.showOnboarding ? 'Fermer' : 'Masquer'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ] else if (dashboard.onboarding.dismissed && dashboard.onboarding.completedCount < dashboard.onboarding.totalCount) ...[
+                  const SizedBox(height: 16),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: OutlinedButton.icon(
+                      onPressed: () async {
+                        final provider = context.read<OwnerDashboardProvider>();
+                        final messenger = ScaffoldMessenger.of(context);
+                        final success = await provider.reopenOnboarding();
+                        if (!mounted || !success) return;
+                        messenger.showSnackBar(
+                          const SnackBar(content: Text('Checklist réouverte')),
+                        );
+                      },
+                      icon: const Icon(Icons.visibility_outlined),
+                      label: const Text('Afficher la checklist'),
+                    ),
+                  ),
+                ],
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Mes dernières annonces',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.pushNamed(context, AppRoutes.myListings),
+                      child: const Text('Voir tout'),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 12),
                 if (dashboard.recentListings.isEmpty)
-                  _OwnerListingsEmpty(
+                  OwnerDashboardListingsEmpty(
                     onAction: () =>
                         Navigator.pushNamed(context, AppRoutes.listingForm),
                   )
                 else
                   ...dashboard.recentListings.map(
-                    (listing) => _ListingTile(listing: listing),
+                    (listing) => OwnerDashboardListingTile(listing: listing),
                   ),
               ],
             ),
@@ -550,469 +732,12 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
 
   String? _routeForOnboardingAction(String action) {
     return switch (action) {
-      'owner_profile' || 'owner_verification' => AppRoutes.profile,
+      'owner_profile' || 'owner_email_verification' => AppRoutes.profile,
       'create_listing' => AppRoutes.listingForm,
-      'manage_listings' || 'listing_detail' => AppRoutes.myListings,
+      'manage_listings' => AppRoutes.myListings,
+      'owner_visits_pending' || 'owner_visits_today' => AppRoutes.ownerVisits,
+      'owner_reviews' => AppRoutes.ownerReviews,
       _ => null,
     };
-  }
-}
-
-class _StatCard extends StatelessWidget {
-  final String label;
-  final num value;
-  final IconData icon;
-  final Color color;
-  final String? suffix;
-
-  const _StatCard({
-    required this.label,
-    required this.value,
-    required this.icon,
-    this.color = AppColors.primary,
-    this.suffix,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final displayValue = value is double
-        ? value.toStringAsFixed(value == 0 ? 0 : 1)
-        : value.toString();
-    return Container(
-      constraints: const BoxConstraints(minHeight: 118),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: theme.cardTheme.color ?? colors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colors.outlineVariant),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.035),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, color: color, size: 20),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '$displayValue${suffix ?? ''}',
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w800,
-              height: 1,
-              color: colors.onSurface,
-            ),
-          ),
-          const SizedBox(height: 5),
-          Text(
-            label,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: colors.onSurfaceVariant,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _OwnerKpiGrid extends StatelessWidget {
-  final List<Widget> cards;
-
-  const _OwnerKpiGrid({required this.cards});
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = (constraints.maxWidth - 12) / 2;
-        return Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          children: cards
-              .map((card) => SizedBox(width: width, child: card))
-              .toList(),
-        );
-      },
-    );
-  }
-}
-
-class _ActionButton extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final VoidCallback onTap;
-
-  const _ActionButton({
-    required this.label,
-    required this.icon,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    return Material(
-      color: theme.cardTheme.color ?? colors.surface,
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 58),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: colors.outlineVariant),
-          ),
-          child: Row(
-            children: [
-              Icon(icon, size: 20, color: colors.primary),
-              const SizedBox(width: 9),
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: colors.onSurface,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              Icon(
-                Icons.chevron_right,
-                size: 18,
-                color: colors.onSurfaceVariant,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _OwnerQuickActionGrid extends StatelessWidget {
-  final List<Widget> actions;
-
-  const _OwnerQuickActionGrid({required this.actions});
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = (constraints.maxWidth - 10) / 2;
-        return Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          children: actions
-              .map((action) => SizedBox(width: width, child: action))
-              .toList(),
-        );
-      },
-    );
-  }
-}
-
-class _ListingTile extends StatelessWidget {
-  final Listing listing;
-
-  const _ListingTile({required this.listing});
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      color: Theme.of(context).cardTheme.color,
-      margin: const EdgeInsets.only(bottom: 10),
-      child: ListTile(
-        leading: const Icon(Icons.home_work_outlined),
-        title: Text(listing.title),
-        subtitle: Text(
-          '${listing.neighborhood} • ${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency}',
-        ),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () => Navigator.pushNamed(context, AppRoutes.myListings),
-      ),
-    );
-  }
-}
-
-class _OwnerVisitTile extends StatelessWidget {
-  final OwnerRecentVisit visit;
-
-  const _OwnerVisitTile({required this.visit});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final date = visit.scheduledAt?.toLocal();
-    final dateLabel = date == null
-        ? visit.status
-        : '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')} à ${date.hour.toString().padLeft(2, '0')}h${date.minute.toString().padLeft(2, '0')}';
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      decoration: BoxDecoration(
-        color: theme.cardTheme.color ?? theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: theme.colorScheme.outlineVariant),
-      ),
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        leading: Container(
-          width: 42,
-          height: 42,
-          decoration: BoxDecoration(
-            color: AppColors.primary.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: const Icon(Icons.event_outlined, color: AppColors.primary),
-        ),
-        title: Text(
-          visit.listingTitle,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: theme.colorScheme.onSurface,
-          ),
-        ),
-        subtitle: Text(
-          '${visit.tenantName} • $dateLabel',
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-        trailing: Icon(
-          Icons.chevron_right,
-          color: theme.colorScheme.onSurfaceVariant,
-        ),
-        onTap: () => Navigator.pushNamed(
-          context,
-          AppRoutes.visitDetail,
-          arguments: {'visit_id': visit.id, 'owner_mode': true},
-        ),
-      ),
-    );
-  }
-}
-
-class _OwnerReviewTile extends StatelessWidget {
-  final OwnerRecentReview review;
-
-  const _OwnerReviewTile({required this.review});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      decoration: BoxDecoration(
-        color: theme.cardTheme.color ?? theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: theme.colorScheme.outlineVariant),
-      ),
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        leading: Container(
-          width: 42,
-          height: 42,
-          decoration: BoxDecoration(
-            color: AppColors.warning.withValues(alpha: 0.10),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: const Icon(Icons.star, color: AppColors.warning),
-        ),
-        title: Text(
-          '${review.rating}/5 • ${review.listingTitle}',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: theme.colorScheme.onSurface,
-          ),
-        ),
-        subtitle: Text(
-          review.content?.trim().isNotEmpty == true
-              ? review.content!.trim()
-              : 'Avis publié par ${review.tenantName}',
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-        trailing: Icon(
-          Icons.chevron_right,
-          color: theme.colorScheme.onSurfaceVariant,
-        ),
-        onTap: () => Navigator.pushNamed(
-          context,
-          AppRoutes.ownerReviews,
-          arguments: {'listing_id': review.listingId},
-        ),
-      ),
-    );
-  }
-}
-
-class _OwnerInlineEmpty extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String message;
-
-  const _OwnerInlineEmpty({
-    required this.icon,
-    required this.title,
-    required this.message,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: theme.cardTheme.color ?? colors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: colors.outlineVariant),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, color: colors.primary),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: colors.onSurface,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  message,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _OwnerListingsEmpty extends StatelessWidget {
-  final VoidCallback onAction;
-
-  const _OwnerListingsEmpty({required this.onAction});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: theme.cardTheme.color ?? colors.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: colors.outlineVariant),
-      ),
-      child: Column(
-        children: [
-          Container(
-            width: 58,
-            height: 58,
-            decoration: BoxDecoration(
-              color: colors.primaryContainer,
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Icon(
-              Icons.home_work_outlined,
-              size: 30,
-              color: colors.onPrimaryContainer,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'Aucune annonce pour le moment',
-            textAlign: TextAlign.center,
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: colors.onSurface,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 5),
-          Text(
-            'Publiez votre premier logement pour commencer à recevoir des demandes de visite.',
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: colors.onSurfaceVariant,
-              height: 1.4,
-            ),
-          ),
-          const SizedBox(height: 16),
-          FilledButton.icon(
-            onPressed: onAction,
-            icon: const Icon(Icons.add_home_outlined),
-            label: const Text('Ajouter un logement'),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DashboardSkeleton extends StatelessWidget {
-  const _DashboardSkeleton();
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Shimmer.fromColors(
-      baseColor: isDark ? const Color(0xFF1D2621) : const Color(0xFFE5E7EB),
-      highlightColor: isDark
-          ? const Color(0xFF35423A)
-          : const Color(0xFFF9FAFB),
-      child: ListView(
-        padding: const EdgeInsets.all(16),
-        children: List.generate(
-          6,
-          (_) => Container(
-            height: 72,
-            margin: const EdgeInsets.only(bottom: 12),
-            decoration: BoxDecoration(
-              color: Theme.of(context).cardTheme.color ?? Colors.white,
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }

@@ -113,9 +113,12 @@ class User {
 
   bool get isAdmin => roles.contains('admin');
   bool get isAdminStaff => roles.contains('admin_staff');
-  bool get isSeller => roles.contains('seller');
+  // Les rôles owner et seller sont mutuellement exclusifs dans l'application.
+  // Un ancien rôle seller conservé sur un compte owner ne doit pas ouvrir
+  // l'espace commercial.
+  bool get isOwner => roles.contains('owner');
+  bool get isSeller => roles.contains('seller') && !isOwner;
   bool get isClient => roles.contains('client');
-  bool get isOwner => roles.contains('owner') || isSeller;
   bool get isTenant => roles.contains('tenant') || isClient;
   bool get isRealEstateTenant => roles.contains('tenant');
   bool get isDeliveryDriver => roles.contains('delivery_driver');
@@ -125,9 +128,9 @@ class User {
     if (isAdmin) return 'Administrateur';
     if (isAdminStaff) return 'Personnel administratif';
     if (isOwner) return 'Propriétaire';
-    if (isClient) return 'Client';
-    if (isTenant) return 'Locataire';
     if (isSeller) return 'Vendeur';
+    if (isRealEstateTenant) return 'Locataire';
+    if (isClient) return 'Client';
     if (isDeliveryDriver) return 'Livreur';
     return 'Invité';
   }
