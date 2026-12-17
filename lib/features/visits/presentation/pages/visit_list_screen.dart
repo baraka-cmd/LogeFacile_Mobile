@@ -115,7 +115,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
           : null,
       backgroundColor: AppColors.cream,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0,
         title: Consumer<VisitProvider>(
           builder: (context, provider, _) => Column(
@@ -133,7 +133,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
                   fontFamily: 'Poppins',
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
               Text(
@@ -143,7 +143,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
                 style: const TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 10,
-                  color: AppColors.textSecondary,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ],
@@ -191,7 +191,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
                     refresh: true,
                     listingId: widget.listingId,
                   ),
-                  color: AppColors.primary,
+                  color: AppColors.primaryDark,
                   child: visits.isEmpty
                       ? _buildEmptyState()
                       : ListView.separated(
@@ -306,7 +306,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
             fontFamily: 'Poppins',
             fontSize: 16,
             fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
         const SizedBox(height: 5),
@@ -318,7 +318,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
             style: const TextStyle(
               fontFamily: 'Poppins',
               fontSize: 12,
-              color: AppColors.textSecondary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ),
@@ -363,7 +363,7 @@ class _SummaryItem extends StatelessWidget {
             style: const TextStyle(
               fontFamily: 'Poppins',
               fontSize: 9,
-              color: AppColors.textSecondary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ],
@@ -388,7 +388,7 @@ class _FilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? AppColors.primary : Colors.white,
+      color: selected ? AppColors.primaryDark : Theme.of(context).colorScheme.surface,
       borderRadius: BorderRadius.circular(22),
       child: InkWell(
         borderRadius: BorderRadius.circular(22),
