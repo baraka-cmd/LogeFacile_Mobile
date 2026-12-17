@@ -8,6 +8,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../auth/domain/entities/user_role.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
@@ -53,12 +54,12 @@ class RoleBasedDrawer extends StatelessWidget {
   // ============================================
   // EN-TÊTE DU DRAWER
   // ============================================
-  Widget _buildDrawerHeader(UserRole role, dynamic user) {
+  Widget _buildDrawerHeader(BuildContext context, UserRole role, dynamic user) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: AppTheme.surfaceOf(context),
         border: const Border(bottom: BorderSide(color: AppColors.border)),
       ),
       child: Column(
@@ -71,7 +72,7 @@ class RoleBasedDrawer extends StatelessWidget {
                 height: 56,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppColors.accentSoft,
+                  color: AppTheme.accentSurfaceOf(context),
                   border: Border.all(color: AppColors.borderStrong),
                 ),
                 clipBehavior: Clip.antiAlias,
@@ -79,7 +80,7 @@ class RoleBasedDrawer extends StatelessWidget {
                     ? Image.network(
                         user.avatar!,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => _buildInitials(user.fullName ?? '?'),
+                        errorBuilder: (_, _, _) => _buildInitials(context, user.fullName ?? '?'),
                         loadingBuilder: (context, child, progress) =>
                             progress == null ? child : _buildInitials(user.fullName ?? '?'),
                       )
@@ -96,7 +97,7 @@ class RoleBasedDrawer extends StatelessWidget {
                         fontFamily: 'Poppins',
                         fontSize: 17,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.black,
+                        color: AppTheme.textPrimaryOf(context),
                       ),
                     ),
                     const SizedBox(height: 3),
@@ -104,11 +105,11 @@ class RoleBasedDrawer extends StatelessWidget {
                       user?.fullName ?? role.label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.textSecondary,
+                        color: AppTheme.textSecondaryOf(context),
                       ),
                     ),
                     if (user?.email != null && user.email!.isNotEmpty) ...[
@@ -117,10 +118,10 @@ class RoleBasedDrawer extends StatelessWidget {
                         user.email!,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: 'Poppins',
                           fontSize: 10,
-                          color: AppColors.textMuted,
+                          color: AppTheme.textSecondaryOf(context),
                         ),
                       ),
                     ],
@@ -143,7 +144,7 @@ class RoleBasedDrawer extends StatelessWidget {
                 const SizedBox(width: 6),
                 Text(
                   role.label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -598,14 +599,14 @@ class RoleBasedDrawer extends StatelessWidget {
         width: 38,
         height: 38,
         decoration: BoxDecoration(
-          color: AppColors.surfaceMuted,
+          color: AppTheme.mutedSurfaceOf(context),
           borderRadius: BorderRadius.circular(10),
         ),
         child: Icon(icon, size: 18, color: AppColors.textSecondary),
       ),
       title: Text(
         title,
-        style: const TextStyle(
+        style: TextStyle(
           fontFamily: 'Poppins',
           fontSize: 13,
           fontWeight: FontWeight.w500,
@@ -653,7 +654,7 @@ class RoleBasedDrawer extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       child: Text(
         label,
-        style: const TextStyle(
+        style: TextStyle(
           fontFamily: 'Poppins',
           fontSize: 10,
           fontWeight: FontWeight.bold,
@@ -667,7 +668,7 @@ class RoleBasedDrawer extends StatelessWidget {
   // ============================================
   // INITIALES
   // ============================================
-  Widget _buildInitials(String name) {
+  Widget _buildInitials(BuildContext context, String name) {
     final initials = _getInitials(name);
     return Container(
       decoration: const BoxDecoration(
@@ -677,7 +678,7 @@ class RoleBasedDrawer extends StatelessWidget {
       child: Center(
         child: Text(
           initials,
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: 'Poppins',
             fontSize: 22,
             fontWeight: FontWeight.bold,
