@@ -51,9 +51,14 @@ void main() {
 
         await tester.tap(find.byTooltip('Ouvrir le menu'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('RELATIONS AVEC LES LOCATAIRES'));
+        final relationshipsGroup =
+            find.text('RELATIONS AVEC LES LOCATAIRES');
+        await tester.ensureVisible(relationshipsGroup);
+        await tester.tap(relationshipsGroup);
         await tester.pumpAndSettle();
-        expect(find.text('Avis de mes logements'), findsOneWidget);
+        final ownerReviewsEntry = find.text('Avis de mes logements');
+        await tester.ensureVisible(ownerReviewsEntry);
+        expect(ownerReviewsEntry, findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );
