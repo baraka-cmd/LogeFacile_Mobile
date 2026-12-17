@@ -147,7 +147,13 @@ class OwnerReviewsProvider extends ChangeNotifier {
     bool? withPhotos,
     String? search,
   }) async {
-    if (rating != null || resetRating) _ratingFilter = rating;
+    if (rating != null) {
+      _ratingFilter = rating;
+      _minRatingFilter = null;
+      _maxRatingFilter = null;
+    } else if (resetRating) {
+      _ratingFilter = null;
+    }
     if (minRating != null || maxRating != null || resetRatingRange) {
       _minRatingFilter = minRating;
       _maxRatingFilter = maxRating;
@@ -175,6 +181,8 @@ class OwnerReviewsProvider extends ChangeNotifier {
       final response = await _api.ownerReviews(
         listingId: listingId,
         rating: _ratingFilter,
+        minRating: _minRatingFilter,
+        maxRating: _maxRatingFilter,
         hasResponse: _hasResponseFilter,
         withPhotos: _withPhotosFilter,
         search: _searchQuery,
