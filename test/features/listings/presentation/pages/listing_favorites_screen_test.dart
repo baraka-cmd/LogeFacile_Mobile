@@ -66,6 +66,15 @@ void main() {
 
     expect(find.textContaining(AppRoutes.listingDetail), findsOneWidget);
     expect(find.textContaining('listingId: 1'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('favorite-2')));
+    await tester.pump();
+    expect(
+      find.text('Ce logement n’est plus disponible à la location.'),
+      findsOneWidget,
+    );
   });
 }
 
