@@ -355,31 +355,33 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                         keyboardType: TextInputType.number,
                         prefixIcon: Icons.payments_outlined,
                         validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return null;
-                          }
+                          if (value == null || value.trim().isEmpty) return null;
                           final rent = double.tryParse(value.trim());
-                          return rent == null || rent <= 0
-                              ? 'Loyer invalide'
-                              : null;
+                          if (rent == null || rent <= 0) return 'Loyer invalide';
+                          final maximum = double.tryParse(_maxRent.text.trim());
+                          if (maximum != null && rent > maximum) {
+                            return 'Dépasse le maximum';
+                          }
+                          return null;
                         },
                       ),
                     ),
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: AppTextField(
-                        controller: _bedrooms,
-                        label: 'Chambres',
+                        controller: _maxRent,
+                        label: 'Loyer max ($_currency)',
                         keyboardType: TextInputType.number,
-                        prefixIcon: Icons.bed_outlined,
+                        prefixIcon: Icons.payments_outlined,
                         validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return null;
+                          if (value == null || value.trim().isEmpty) return null;
+                          final rent = double.tryParse(value.trim());
+                          if (rent == null || rent <= 0) return 'Loyer invalide';
+                          final minimum = double.tryParse(_minRent.text.trim());
+                          if (minimum != null && rent < minimum) {
+                            return 'Inférieur au minimum';
                           }
-                          final bedrooms = int.tryParse(value.trim());
-                          return bedrooms == null || bedrooms < 1
-                              ? 'Nombre invalide'
-                              : null;
+                          return null;
                         },
                       ),
                     ),
@@ -387,19 +389,16 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 AppTextField(
-                  controller: _maxRent,
-                  label: 'Loyer maximum ($_currency)',
+                  controller: _bedrooms,
+                  label: 'Nombre de chambres',
                   keyboardType: TextInputType.number,
-                  prefixIcon: Icons.payments_outlined,
+                  prefixIcon: Icons.bed_outlined,
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) return null;
-                    final rent = double.tryParse(value.trim());
-                    if (rent == null || rent <= 0) return 'Loyer invalide';
-                    final minimum = double.tryParse(_minRent.text.trim());
-                    if (minimum != null && rent < minimum) {
-                      return 'Doit être supérieur au minimum';
-                    }
-                    return null;
+                    final bedrooms = int.tryParse(value.trim());
+                    return bedrooms == null || bedrooms < 1 || bedrooms > 30
+                        ? 'Nombre invalide'
+                        : null;
                   },
                 ),
                 const SizedBox(height: AppSpacing.md),
