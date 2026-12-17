@@ -117,6 +117,13 @@ class _ContactFormState extends State<ContactForm> {
                   ),
                 ),
                 DropdownMenuItem(
+                  value: 'visit_problem',
+                  child: Text(
+                    'Problème concernant une visite',
+                    style: TextStyle(fontFamily: 'Poppins', fontSize: 13),
+                  ),
+                ),
+                DropdownMenuItem(
                   value: 'favorite_problem',
                   child: Text(
                     'Problème avec les favoris',
