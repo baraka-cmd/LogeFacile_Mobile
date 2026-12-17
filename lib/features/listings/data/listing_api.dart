@@ -230,6 +230,12 @@ class ListingApi {
     return _decodeResponse(response);
   }
 
+  Future<Map<String, dynamic>> publicCategories() async {
+    final uri = Uri.parse('${ApiConstants.baseUrl}/annonces/categories');
+    final response = await http.get(uri, headers: await _headers());
+    return _decodeResponse(response);
+  }
+
   Future<Listing> publicGetById(int id) async {
     final response = await http.get(
       Uri.parse('${ApiConstants.baseUrl}/annonces/$id'),
