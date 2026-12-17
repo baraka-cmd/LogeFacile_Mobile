@@ -1,4 +1,6 @@
 // ============================================
+// ignore_for_file: deprecated_member_use
+
 // GÉNÉRATEUR DE ROUTES AVEC PROTECTION
 // ============================================
 // Gère la navigation, les paramètres et la
@@ -131,6 +133,7 @@ import '../features/admin/presentation/pages/admin_promotion_form_screen.dart';
 // IMPORTS ADMIN - AVIS & BANNIÈRES & PARAMÈTRES
 // ============================================
 import '../features/admin/presentation/pages/admin_reviews_screen.dart';
+import '../features/reviews/presentation/pages/owner_review_detail_screen.dart';
 import '../features/admin/presentation/pages/admin_banners_screen.dart';
 import '../features/admin/presentation/pages/admin_banner_form_screen.dart';
 import '../features/admin/presentation/pages/admin_settings_screen.dart';
@@ -915,6 +918,19 @@ class RouteGenerator {
         return RoleRouteGuard.ownerRoute(
           settings: settings,
           page: OwnerReviewsScreen(listingId: listingId),
+        );
+
+      case AppRoutes.ownerReviewDetail:
+        final reviewId = arguments?['review_id'] as int?;
+        if (reviewId == null || reviewId <= 0) {
+          return _buildRoute(
+            settings: settings,
+            page: const Scaffold(body: Center(child: Text('Avis invalide'))),
+          );
+        }
+        return RoleRouteGuard.ownerRoute(
+          settings: settings,
+          page: OwnerReviewDetailScreen(reviewId: reviewId),
         );
 
       case AppRoutes.sellerProductForm:

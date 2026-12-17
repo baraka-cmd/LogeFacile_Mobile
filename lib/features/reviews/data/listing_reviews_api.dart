@@ -83,9 +83,11 @@ class ListingReviewsApi {
     ),
   );
 
-  Future<Map<String, dynamic>> ownerListings() async => _decode(
+  Future<Map<String, dynamic>> ownerListings({int page = 1}) async => _decode(
     await _client.get(
-      Uri.parse('$_baseUrl/owner/reviews/listings'),
+      Uri.parse('$_baseUrl/owner/reviews/listings').replace(
+        queryParameters: {'page': '$page', 'per_page': '20'},
+      ),
       headers: await _headers(),
     ),
   );
@@ -94,8 +96,11 @@ class ListingReviewsApi {
     int? listingId,
     int page = 1,
     int? rating,
+    int? minRating,
+    int? maxRating,
     bool? hasResponse,
     bool withPhotos = false,
+    String? search,
   }) async {
     final uri = Uri.parse('$_baseUrl/owner/reviews').replace(
       queryParameters: {
@@ -103,12 +108,38 @@ class ListingReviewsApi {
         'per_page': '15',
         if (listingId != null) 'listing_id': '$listingId',
         if (rating != null) 'rating': '$rating',
+        if (minRating != null) 'rating_min': '$minRating',
+        if (maxRating != null) 'rating_max': '$maxRating',
         if (hasResponse != null) 'has_response': hasResponse ? '1' : '0',
         if (withPhotos) 'with_photos': 'true',
+        if (search?.trim().isNotEmpty == true) 'search': search!.trim(),
       },
     );
     return _decode(await _client.get(uri, headers: await _headers()));
   }
+
+  Future<Map<String, dynamic>> ownerReviewDetail(int reviewId) async =>
+      _decode(
+        await _client.get(
+          Uri.parse('$_baseUrl/owner/reviews/$reviewId'),
+          headers: await _headers(),
+        ),
+      );
+
+  Future<Map<String, dynamic>> reportOwnerReview(
+    int reviewId, {
+    required String reason,
+    String? details,
+  }) async => _decode(
+    await _client.post(
+      Uri.parse('$_baseUrl/owner/reviews/$reviewId/reports'),
+      headers: await _headers(),
+      body: jsonEncode({
+        'reason': reason,
+        if (details?.trim().isNotEmpty == true) 'details': details!.trim(),
+      }),
+    ),
+  );
 
   Future<void> respond(int reviewId, String content) async {
     _decode(

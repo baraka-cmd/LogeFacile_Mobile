@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [logefacile-phase-1]
   push:
-    branches: [feature/listing-reviews-hardening, feature/owner-dashboard-consolidation, feature/owner-dashboard-visits-trend]
+    branches: [feature/listing-reviews-hardening, feature/owner-dashboard-consolidation, feature/owner-dashboard-visits-trend, feature/owner-reviews-complete]
 
 permissions:
   contents: read
@@ -32,6 +32,11 @@ jobs:
           lib/features/reviews/domain/entities/listing_review.dart
           lib/features/reviews/presentation/providers/listing_reviews_provider.dart
           lib/features/reviews/presentation/providers/owner_reviews_provider.dart
+          lib/features/reviews/presentation/pages/owner_reviews_screen.dart
+          lib/features/reviews/presentation/pages/owner_review_detail_screen.dart
+          lib/routes/app_routes.dart
+          lib/routes/route_generator.dart
+          lib/main.dart
           test/features/reviews/presentation/providers/listing_reviews_provider_test.dart
           test/features/reviews/presentation/providers/owner_reviews_provider_test.dart
 
