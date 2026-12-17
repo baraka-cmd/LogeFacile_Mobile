@@ -58,7 +58,7 @@ class VisitApi {
       hasMore: pagination['has_more'] == true,
       total: _asInt(pagination['total'], data.length),
       counts: {
-        for (final key in ['action_required', 'confirmed', 'today', 'upcoming', 'completed'])
+        for (final key in ['action_required', 'proposals_received', 'confirmed', 'today', 'upcoming', 'completed'])
           key: _asInt(counts[key], 0),
       },
       statusCounts: {
