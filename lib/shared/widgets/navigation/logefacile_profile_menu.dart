@@ -121,13 +121,17 @@ class _MenuItem extends StatelessWidget {
       children: [
         Icon(icon, size: 19, color: textColor),
         const SizedBox(width: 12),
-        Text(
-          label,
-          style: TextStyle(
-            color: textColor,
-            fontFamily: 'Poppins',
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
+        Expanded(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: textColor,
+              fontFamily: 'Poppins',
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
       ],
