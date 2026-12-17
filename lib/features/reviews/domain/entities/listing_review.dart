@@ -9,19 +9,6 @@ class ReviewEligibility {
 
   final bool canReview;
   final String status;
-  final int? conditionRating;
-  final int? listingAccuracyRating;
-  final int? locationRating;
-  final int? ownerBehaviorRating;
-  final int? valueRating;
-  final DateTime? responseUpdatedAt;
-  final String? visitReference;
-  final DateTime? visitScheduledAt;
-  final DateTime? visitCompletedAt;
-  final String? listingPhotoUrl;
-  final double? monthlyRent;
-  final String? currency;
-  final int? bedrooms;
   final String? experienceType;
 
   factory ReviewEligibility.fromJson(Map<String, dynamic> json) =>
@@ -79,6 +66,19 @@ class ListingReviewEntry {
   final DateTime? responseCreatedAt;
   final String? avatarUrl;
   final String status;
+  final int? conditionRating;
+  final int? listingAccuracyRating;
+  final int? locationRating;
+  final int? ownerBehaviorRating;
+  final int? valueRating;
+  final DateTime? responseUpdatedAt;
+  final String? visitReference;
+  final DateTime? visitScheduledAt;
+  final DateTime? visitCompletedAt;
+  final String? listingPhotoUrl;
+  final double? monthlyRent;
+  final String? currency;
+  final int? bedrooms;
 
   factory ListingReviewEntry.fromJson(Map<String, dynamic> json) {
     final tenant = json['tenant'] is Map
