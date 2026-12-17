@@ -288,7 +288,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
         value:
             (provider.roleCounts['admin'] ?? 0) +
             (provider.roleCounts['admin_staff'] ?? 0),
-        color: const Color(AppColors.textSecondary),
+        color: const AppColors.textSecondary,
       ),
       (
         label: 'Vendeurs',
@@ -843,7 +843,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       label = roles.map((item) => item.displayName).join(' · ');
       if (role == AdminUserRole.admin || role == AdminUserRole.adminStaff) {
         color = const Color(0xFF6B21A8);
-        bgColor = const Color(AppColors.surfaceMuted);
+        bgColor = const AppColors.surfaceMuted;
       } else if (role == AdminUserRole.seller) {
         color = AppColors.warningDark;
         bgColor = AppColors.warningLight;
