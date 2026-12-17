@@ -649,9 +649,19 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                   ],
                 ),
                 const SizedBox(height: 24),
-                Text(
-                  'Dernières annonces publiées',
-                  style: Theme.of(context).textTheme.titleLarge,
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Mes dernières annonces',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.pushNamed(context, AppRoutes.myListings),
+                      child: const Text('Voir tout'),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 12),
                 if (dashboard.recentListings.isEmpty)
