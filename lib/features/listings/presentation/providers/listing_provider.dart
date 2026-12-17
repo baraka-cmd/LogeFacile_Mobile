@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 
 import '../../data/listing_api.dart';
 import '../../domain/entities/listing.dart';
+import '../../domain/entities/owner_listings_page.dart';
+import '../../data/models/owner_listings_page_model.dart';
 
 class ListingProvider extends ChangeNotifier {
   final ListingApi _api;
@@ -16,6 +18,11 @@ class ListingProvider extends ChangeNotifier {
   bool _saving = false;
   bool _hasMore = false;
   int _page = 1;
+  int _total = 0;
+  int _lastPage = 1;
+  int _perPage = 15;
+  Map<String, int> _summary = const {};
+
   int _queryGeneration = 0;
   String? _error;
   Map<String, String> _fieldErrors = {};
@@ -25,12 +32,20 @@ class ListingProvider extends ChangeNotifier {
   String? _status;
   String? _availabilityStatus;
   String _sort = 'recent';
+  String? _currency;
+  String? _createdFrom;
+  String? _createdTo;
 
   List<Listing> get listings => List.unmodifiable(_listings);
   bool get loading => _loading;
   bool get loadingMore => _loadingMore;
   bool get saving => _saving;
   bool get hasMore => _hasMore;
+  int get total => _total;
+  int get currentPage => _page;
+  int get lastPage => _lastPage;
+  int get perPage => _perPage;
+  Map<String, int> get summary => Map.unmodifiable(_summary);
   String? get error => _error;
   Map<String, String> get fieldErrors => Map.unmodifiable(_fieldErrors);
 
@@ -50,6 +65,9 @@ class ListingProvider extends ChangeNotifier {
     String? filter,
     String? search,
     String? propertyType,
+    String? currency,
+    String? createdFrom,
+    String? createdTo,
     String sort = 'recent',
   }) async {
     final generation = ++_queryGeneration;
@@ -66,6 +84,12 @@ class ListingProvider extends ChangeNotifier {
     _status = status;
     _availabilityStatus = availabilityStatus;
     _sort = sort;
+    _currency = currency;
+    _createdFrom = createdFrom;
+    _createdTo = createdTo;
+    _total = 0;
+    _lastPage = 1;
+    _summary = const {};
     notifyListeners();
     try {
       final response = await _api.list(
@@ -75,17 +99,20 @@ class ListingProvider extends ChangeNotifier {
         filter: filter,
         search: search,
         propertyType: propertyType,
+        currency: currency,
+        createdFrom: createdFrom,
+        createdTo: createdTo,
         sort: sort,
       );
       if (generation != _queryGeneration) return;
-      final data = response['data'] as List<dynamic>;
-      _listings = data
-          .map(
-            (item) => Listing.fromJson(Map<String, dynamic>.from(item as Map)),
-          )
-          .toList();
-      final pagination = response['pagination'];
-      _hasMore = pagination is Map ? pagination['has_more'] == true : false;
+      final page = OwnerListingsPageModel.fromJson(response);
+      _listings = List<Listing>.of(page.items);
+      _page = page.currentPage;
+      _total = page.total;
+      _lastPage = page.lastPage;
+      _perPage = page.perPage;
+      _hasMore = page.hasMore;
+      _summary = Map<String, int>.of(page.summary);
     } catch (error) {
       if (generation == _queryGeneration) _error = error.toString();
     } finally {
@@ -168,16 +195,26 @@ class ListingProvider extends ChangeNotifier {
         filter: _filter,
         search: _search,
         propertyType: _propertyType,
+        currency: _currency,
+        createdFrom: _createdFrom,
+        createdTo: _createdTo,
         sort: _sort,
       );
       if (generation != _queryGeneration) return;
-      final items = (response['data'] as List<dynamic>).map(
-        (item) => Listing.fromJson(Map<String, dynamic>.from(item as Map)),
-      );
-      _listings = [..._listings, ...items];
-      _page++;
-      final pagination = response['pagination'];
-      _hasMore = pagination is Map && pagination['has_more'] == true;
+      final page = OwnerListingsPageModel.fromJson(response);
+      final knownIds = _listings.map((listing) => listing.id).toSet();
+      _listings = [
+        ..._listings,
+        ...page.items.where((listing) => knownIds.add(listing.id)),
+      ];
+      _page = page.currentPage;
+      _total = page.total;
+      _lastPage = page.lastPage;
+      _perPage = page.perPage;
+      _hasMore = page.hasMore;
+      if (page.summary.isNotEmpty) {
+        _summary = Map<String, int>.of(page.summary);
+      }
     } catch (error) {
       if (generation == _queryGeneration) _error = error.toString();
     } finally {
