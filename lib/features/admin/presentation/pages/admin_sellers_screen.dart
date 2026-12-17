@@ -723,7 +723,7 @@ class _AdminSellersScreenState extends State<AdminSellersScreen> {
         fontFamily: 'Poppins',
         fontSize: 15,
         fontWeight: FontWeight.w700,
-        color: Colors.white,
+        color: AppColors.black,
       ),
     );
   }
