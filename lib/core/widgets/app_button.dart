@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../constants/app_colors.dart';
-
 class AppButton extends StatelessWidget {
   const AppButton({
     super.key,
@@ -43,6 +41,7 @@ class AppButton extends StatelessWidget {
             ],
           );
 
+    final theme = Theme.of(context);
     final style = ButtonStyle(
       minimumSize: WidgetStateProperty.all(const Size.fromHeight(52)),
       shape: WidgetStateProperty.all(
@@ -54,9 +53,9 @@ class AppButton extends StatelessWidget {
       return OutlinedButton(
         onPressed: isLoading ? null : onPressed,
         style: style.copyWith(
-          foregroundColor: WidgetStateProperty.all(AppColors.primary),
+          foregroundColor: WidgetStateProperty.all(theme.colorScheme.onSurface),
           side: WidgetStateProperty.all(
-            const BorderSide(color: AppColors.primary),
+            BorderSide(color: theme.colorScheme.outline),
           ),
         ),
         child: child,
