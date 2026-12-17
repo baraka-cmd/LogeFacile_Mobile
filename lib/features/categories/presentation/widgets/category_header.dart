@@ -212,21 +212,12 @@ class CategoryHeader extends StatelessWidget {
 
   Widget _buildFallback(Category category) {
     return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            _getCategoryColor(category),
-            _getCategoryColor(category).withValues(alpha: 0.7),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      ),
+      decoration: const BoxDecoration(color: AppColors.accentSoft),
       child: Center(
         child: Icon(
           _getCategoryIcon(category),
           size: 60,
-          color: Colors.white.withValues(alpha: 0.9),
+          color: AppColors.black,
         ),
       ),
     );
@@ -254,4 +245,5 @@ class CategoryHeader extends StatelessWidget {
   // COULEUR SELON LA CATÉGORIE
   // ============================================
 
-  Color _getCategoryColor(Category category) => AppColors.accent;}
+  Color _getCategoryColor(Category category) => AppColors.accent;
+}
