@@ -134,7 +134,7 @@ class _AdminLoadingStateState extends State<AdminLoadingState>
   // BUILD PAR TYPE
   // ============================================
 
-  Widget _buildByType() {
+  Widget _buildByType(BuildContext context) {
     switch (widget.type) {
       case AdminLoadingType.cards:
         return _buildCardsLoading(context);
@@ -388,7 +388,7 @@ class _AdminLoadingStateState extends State<AdminLoadingState>
   // ============================================
 
   /// Boîte squelette individuelle.
-  Widget _skeletonBox(context,{
+  Widget _skeletonBox(BuildContext context, {
     required double width,
     required double height,
     double radius = 6,
