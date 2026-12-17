@@ -26,6 +26,7 @@ class PublicListingProvider extends ChangeNotifier {
   String? _neighborhood;
   double? _minRent;
   double? _maxRent;
+  String? _currency;
   int? _bedrooms;
   String? _propertyType;
   String _sort = 'recent';
@@ -45,6 +46,7 @@ class PublicListingProvider extends ChangeNotifier {
       (_neighborhood?.isNotEmpty ?? false) ||
       _minRent != null ||
       _maxRent != null ||
+      _currency != null ||
       _bedrooms != null ||
       _propertyType != null;
 
@@ -53,6 +55,7 @@ class PublicListingProvider extends ChangeNotifier {
     neighborhood: _neighborhood,
     minRent: _minRent,
     maxRent: _maxRent,
+    currency: _currency,
     bedrooms: _bedrooms,
     propertyType: _propertyType,
     sort: _sort,
@@ -77,6 +80,7 @@ class PublicListingProvider extends ChangeNotifier {
     String? neighborhood,
     double? minRent,
     double? maxRent,
+    String? currency,
     int? bedrooms,
     String? propertyType,
     String sort = 'recent',
@@ -92,6 +96,7 @@ class PublicListingProvider extends ChangeNotifier {
         : normalizedNeighborhood;
     _minRent = minRent;
     _maxRent = maxRent;
+    _currency = currency;
     _bedrooms = bedrooms;
     final normalizedPropertyType = propertyType?.trim();
     _propertyType =
@@ -115,6 +120,7 @@ class PublicListingProvider extends ChangeNotifier {
         neighborhood: _neighborhood,
         minRent: _minRent,
         maxRent: _maxRent,
+        currency: _currency,
         bedrooms: _bedrooms,
         propertyType: _propertyType,
         sort: _sort,
