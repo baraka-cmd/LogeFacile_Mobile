@@ -273,7 +273,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
             Text(
               'Gérez vos logements en toute simplicité',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: AppColors.textSecondary,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
                 fontSize: 11,
               ),
             ),
@@ -419,7 +419,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                 ),
                 child: Row(
                   children: [
-                    Icon(icon, color: AppColors.primary, size: 20),
+                    Icon(icon, color: AppColors.primaryDark, size: 20),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Column(
@@ -437,7 +437,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: AppColors.textSecondary,
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
                             ),
                           ),
                         ],
@@ -482,7 +482,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                   fontFamily: 'Poppins',
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 3),
@@ -511,7 +511,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                           icon: const Icon(Icons.close),
                         ),
                   filled: true,
-                  fillColor: AppColors.surfaceAlt,
+                  fillColor: Theme.of(context).colorScheme.surfaceContainerHigh,
                   contentPadding: const EdgeInsets.symmetric(vertical: 14),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
@@ -524,7 +524,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
                     borderSide: const BorderSide(
-                      color: AppColors.primary,
+                      color: AppColors.primaryDark,
                       width: 1.4,
                     ),
                   ),
@@ -544,7 +544,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                       selected: _filter == value,
                       showCheckmark: false,
                       selectedColor: AppColors.primary,
-                      backgroundColor: AppColors.surfaceAlt,
+                      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
                       side: BorderSide(
                         color: _filter == value
                             ? AppColors.primary
@@ -578,7 +578,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                         labelText: 'Type',
                         isDense: true,
                         filled: true,
-                        fillColor: AppColors.surfaceAlt,
+                        fillColor: Theme.of(context).colorScheme.surfaceContainerHigh,
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 10,
@@ -622,7 +622,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                         labelText: 'Trier',
                         isDense: true,
                         filled: true,
-                        fillColor: AppColors.surfaceAlt,
+                        fillColor: Theme.of(context).colorScheme.surfaceContainerHigh,
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 10,
@@ -688,7 +688,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                         labelText: 'Devise',
                         isDense: true,
                         filled: true,
-                        fillColor: AppColors.surfaceAlt,
+                        fillColor: Theme.of(context).colorScheme.surfaceContainerHigh,
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 10,
@@ -830,7 +830,7 @@ class _OwnerListingCard extends StatelessWidget {
                       const Icon(
                         Icons.location_on_outlined,
                         size: 16,
-                        color: AppColors.textSecondary,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                       const SizedBox(width: 4),
                       Expanded(
@@ -839,14 +839,14 @@ class _OwnerListingCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: AppColors.textSecondary,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ),
                       Text(
                         '${listing.bedrooms == null ? 'À compléter' : '${listing.bedrooms} ch.'}',
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: AppColors.textSecondary,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -865,7 +865,7 @@ class _OwnerListingCard extends StatelessWidget {
                                   ? '${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency}'
                                   : 'Loyer à compléter',
                               style: theme.textTheme.titleLarge?.copyWith(
-                                color: AppColors.primary,
+                                color: AppColors.primaryDark,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
@@ -873,7 +873,7 @@ class _OwnerListingCard extends StatelessWidget {
                             Text(
                               'par mois',
                               style: theme.textTheme.bodySmall?.copyWith(
-                                color: AppColors.textSecondary,
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
                               ),
                             ),
                           ],
