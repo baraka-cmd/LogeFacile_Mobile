@@ -1,0 +1,28 @@
+name: LogeFacile mobile search tests
+
+on:
+  push:
+    branches: [logefacile-phase-1]
+  pull_request:
+    branches: [logefacile-phase-1]
+
+jobs:
+  listing-search:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Analyze search implementation
+        run: |
+          dart analyze lib/features/search lib/features/listings lib/core/services/voice_service.dart lib/routes/route_generator.dart lib/features/categories/presentation/pages/category_list_screen.dart
+      - name: Run search tests
+        run: |
+          flutter test test/features/search/data/search_history_store_test.dart
+          flutter test test/features/search/presentation/pages/search_screen_test.dart
+          flutter test test/features/listings/presentation/providers/public_listing_provider_test.dart
+          flutter test test/features/listings/presentation/pages/listing_search_screen_test.dart
