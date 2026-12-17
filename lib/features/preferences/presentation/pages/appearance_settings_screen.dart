@@ -87,7 +87,7 @@ class AppearanceSettingsScreen extends StatelessWidget {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Le choix n’a pas pu être synchronisé. Réessayez.'),
+          content: Text('Le choix n’a pas pu être enregistré sur cet appareil. Réessayez.'),
         ),
       );
     }
