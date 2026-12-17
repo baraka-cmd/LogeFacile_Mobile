@@ -19,25 +19,25 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
   final Color muted;
 
   static const light = AppSemanticColors(
-    success: Color(0xFF16845B), onSuccess: Colors.white,
-    successContainer: Color(0xFFDDF5E9),
-    warning: Color(0xFF79520A), onWarning: Colors.white,
-    warningContainer: Color(0xFFFFF4D8),
-    info: Color(0xFF194B7A), onInfo: Colors.white,
-    infoContainer: Color(0xFFEAF2FB),
-    danger: AppColors.error, onDanger: Colors.white,
-    dangerContainer: Color(0xFFFEE4E2), muted: Color(0xFF737373),
+    success: AppColors.textSecondary, onSuccess: AppColors.white,
+    successContainer: AppColors.surfaceMuted,
+    warning: AppColors.accent, onWarning: AppColors.black,
+    warningContainer: AppColors.accentSoft,
+    info: AppColors.textSecondary, onInfo: AppColors.white,
+    infoContainer: AppColors.surfaceMuted,
+    danger: AppColors.danger, onDanger: AppColors.white,
+    dangerContainer: AppColors.dangerSoft, muted: AppColors.textMuted,
   );
 
   static const dark = AppSemanticColors(
-    success: Color(0xFF75D5A7), onSuccess: Color(0xFF073D28),
-    successContainer: Color(0xFF153D2C),
-    warning: Color(0xFFFFD477), onWarning: Color(0xFF332300),
-    warningContainer: Color(0xFF332A18),
-    info: Color(0xFF9CCBFA), onInfo: Color(0xFF102D49),
-    infoContainer: Color(0xFF1D344B),
-    danger: Color(0xFFFF8A80), onDanger: Color(0xFF5C1D19),
-    dangerContainer: Color(0xFF5C1D19), muted: Color(0xFFA3A3A3),
+    success: AppColors.darkText, onSuccess: AppColors.darkBackground,
+    successContainer: AppColors.darkSurface,
+    warning: AppColors.accent, onWarning: AppColors.black,
+    warningContainer: AppColors.darkAccentSoft,
+    info: AppColors.darkText, onInfo: AppColors.darkBackground,
+    infoContainer: AppColors.darkSurface,
+    danger: AppColors.darkDangerText, onDanger: AppColors.darkBackground,
+    dangerContainer: AppColors.darkDangerSoft, muted: AppColors.darkMuted,
   );
 
   @override
