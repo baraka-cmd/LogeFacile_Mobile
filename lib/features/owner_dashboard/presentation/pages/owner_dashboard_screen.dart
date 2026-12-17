@@ -1018,7 +1018,7 @@ class _DashboardSkeleton extends StatelessWidget {
             height: 72,
             margin: const EdgeInsets.only(bottom: 12),
             decoration: BoxDecoration(
-              color: Theme.of(context).cardTheme.color ?? Colors.white,
+              color: Theme.of(context).cardTheme.color ?? Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(12),
             ),
           ),
