@@ -5,6 +5,8 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_state_widgets.dart';
 import '../../../../routes/app_routes.dart';
+import '../../../../shared/widgets/navigation/logefacile_drawer.dart';
+import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
 import '../../domain/entities/listing.dart';
 import '../providers/listing_favorite_provider.dart';
 
@@ -142,14 +144,18 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.cream,
+      drawer: const LogeFacileDrawer(),
+      bottomNavigationBar: const LogeFacileBottomNavigation(),
       appBar: AppBar(
         backgroundColor: Colors.white,
         surfaceTintColor: Colors.white,
         elevation: 0,
-        leading: IconButton(
-          tooltip: 'Retour',
-          onPressed: () => Navigator.of(context).maybePop(),
-          icon: const Icon(Icons.arrow_back_ios_new, size: 20),
+        leading: Builder(
+          builder: (drawerContext) => IconButton(
+            tooltip: 'Ouvrir le menu',
+            onPressed: () => Scaffold.of(drawerContext).openDrawer(),
+            icon: const Icon(Icons.menu_rounded, size: 23),
+          ),
         ),
         title: Consumer<ListingFavoriteProvider>(
           builder: (context, provider, _) => Text(
