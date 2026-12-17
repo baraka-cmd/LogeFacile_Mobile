@@ -127,6 +127,10 @@ abstract final class AppColors {
 
   // Alias de compatibilité pour les écrans encore en migration.
   static const Color textOnPrimary = black;
+  static const Color navigationPrimary = accent;
+  static const Color navigationNavy = black;
+  static const Color navigationBackground = white;
+  static const Color navigationSelected = accentSoft;
   static const Color priceColor = black;
   static const Color oldPriceColor = textMuted;
   static const Color discountColor = danger;
