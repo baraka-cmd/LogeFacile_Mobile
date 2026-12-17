@@ -40,6 +40,18 @@ class _TenantAuthProvider extends AuthProvider {
 
 class _FakeListingApi extends ListingApi {
   @override
+  Future<Map<String, dynamic>> publicCategories() async => {
+    'success': true,
+    'data': [
+      {'type': 'apartment', 'available_listings_count': 25, 'is_featured': false},
+      {'type': 'house', 'available_listings_count': 18, 'is_featured': false},
+      {'type': 'studio', 'available_listings_count': 7, 'is_featured': false},
+      {'type': 'villa', 'available_listings_count': 4, 'is_featured': false},
+    ],
+    'meta': {'total_available_listings_count': 54},
+  };
+
+  @override
   Future<Map<String, dynamic>> publicList({
     int page = 1,
     String? queryText,
