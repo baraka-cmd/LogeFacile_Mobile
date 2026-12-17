@@ -35,6 +35,7 @@ import '../../../favorites/presentation/providers/favorite_provider.dart';
 import '../../../favorites/domain/entities/favorite.dart';
 import '../../../notifications/presentation/providers/notification_provider.dart';
 import '../../../listings/domain/entities/listing.dart';
+import '../../../owner_dashboard/presentation/pages/owner_dashboard_screen.dart';
 import '../../../listings/presentation/providers/listing_favorite_provider.dart';
 import '../../../listings/presentation/providers/public_listing_provider.dart';
 import '../../../listings/presentation/widgets/listing_card.dart';
@@ -152,6 +153,9 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
+    // Un propriétaire ne doit jamais retomber sur le catalogue commercial.
+    if (authProvider.isOwner) return const OwnerDashboardScreen();
+
     final productProvider = context.watch<ProductProvider>();
     final categoryProvider = context.watch<CategoryProvider>();
     final bannerProvider = context.watch<BannerProvider>();
