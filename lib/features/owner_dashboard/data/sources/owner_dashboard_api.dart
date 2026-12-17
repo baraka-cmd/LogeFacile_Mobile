@@ -70,7 +70,7 @@ class OwnerDashboardApi {
     final authorization = await _tokens.getAuthorizationHeader();
     return {
       'Accept': 'application/json',
-      if (authorization != null) 'Authorization': authorization,
+      'Authorization': ?authorization,
     };
   }
 
