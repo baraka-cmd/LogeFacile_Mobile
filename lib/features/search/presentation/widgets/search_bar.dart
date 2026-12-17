@@ -50,7 +50,6 @@ class _CustomSearchBarState extends State<CustomSearchBar>
   // ─────────────────────────────────────────────
   final VoiceService _voice = VoiceService();
   bool _isListening = false;
-  bool _voiceAvailable = true;
   late AnimationController _pulseController;
   late Animation<double> _pulseAnimation;
 
@@ -121,12 +120,10 @@ class _CustomSearchBarState extends State<CustomSearchBar>
     final available = await _voice.initialize();
     if (!available) {
       if (mounted) {
-        setState(() => _voiceAvailable = false);
         _showSnack('Reconnaissance vocale non disponible ou autorisation refusée');
       }
       return;
     }
-    if (mounted) setState(() => _voiceAvailable = true);
 
     // Brancher les callbacks
     _voice.onResult = (words) {
