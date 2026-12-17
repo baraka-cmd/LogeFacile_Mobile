@@ -12,7 +12,9 @@ import '../providers/owner_dashboard_provider.dart';
 import '../widgets/owner_dashboard_components.dart';
 
 class OwnerDashboardScreen extends StatefulWidget {
-  const OwnerDashboardScreen({super.key});
+  final bool showOnboarding;
+
+  const OwnerDashboardScreen({super.key, this.showOnboarding = false});
 
   @override
   State<OwnerDashboardScreen> createState() => _OwnerDashboardScreenState();
@@ -243,7 +245,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                     OwnerDashboardCountChip(label: 'Avis sans réponse', value: dashboard.statistics.unansweredReviews),
                   ],
                 ),
-                if (!dashboard.onboarding.dismissed && dashboard.onboarding.completedCount < dashboard.onboarding.totalCount) ...[
+                if (widget.showOnboarding || (!dashboard.onboarding.dismissed && dashboard.onboarding.completedCount < dashboard.onboarding.totalCount)) ...[
                   const SizedBox(height: 24),
                   Card(
                     color: Theme.of(context).cardTheme.color,
@@ -357,23 +359,21 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                           Align(
                             alignment: Alignment.centerRight,
                             child: TextButton(
-                              onPressed: () async {
-                                if (!mounted) return;
-                                final messenger = ScaffoldMessenger.of(context);
-                                final provider = context
-                                    .read<OwnerDashboardProvider>();
-                                final success = await provider
-                                    .dismissOnboarding();
-                                if (!mounted) return;
-                                if (success) {
-                                  messenger.showSnackBar(
-                                    const SnackBar(
-                                      content: Text('Checklist masquée'),
-                                    ),
-                                  );
-                                }
-                              },
-                              child: const Text('Masquer'),
+                              onPressed: widget.showOnboarding
+                                  ? () => Navigator.of(context).pop()
+                                  : () async {
+                                      if (!mounted) return;
+                                      final messenger = ScaffoldMessenger.of(context);
+                                      final provider = context.read<OwnerDashboardProvider>();
+                                      final success = await provider.dismissOnboarding();
+                                      if (!mounted) return;
+                                      if (success) {
+                                        messenger.showSnackBar(
+                                          const SnackBar(content: Text('Checklist masquée')),
+                                        );
+                                      }
+                                    },
+                              child: Text(widget.showOnboarding ? 'Fermer' : 'Masquer'),
                             ),
                           ),
                         ],
