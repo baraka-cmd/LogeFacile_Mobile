@@ -94,6 +94,44 @@ void main() {
     });
 
 
+
+    testWidgets('semantic colors fall back safely for local themes', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData.light(),
+          home: Builder(
+            builder: (context) => ColoredBox(
+              key: const ValueKey('semantic-fallback'),
+              color: context.semanticColors.success,
+            ),
+          ),
+        ),
+      );
+      expect(
+        tester.widget<ColoredBox>(find.byKey(const ValueKey('semantic-fallback'))).color,
+        AppSemanticColors.light.success,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData.light(),
+          home: Theme(
+            data: ThemeData.dark(),
+            child: Builder(
+              builder: (context) => ColoredBox(
+                key: const ValueKey('semantic-fallback'),
+                color: context.semanticColors.success,
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(
+        tester.widget<ColoredBox>(find.byKey(const ValueKey('semantic-fallback'))).color,
+        AppSemanticColors.dark.success,
+      );
+    });
+
     testWidgets('authentication fields inherit dark text and surfaces', (tester) async {
       final controller = TextEditingController();
       addTearDown(controller.dispose);

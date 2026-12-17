@@ -10,7 +10,6 @@
 // IMPORTS FLUTTER & PACKAGES
 // ============================================
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 // ============================================
@@ -352,26 +351,6 @@ class LogeFacileApp extends StatelessWidget {
         darkTheme: AppTheme.darkTheme,
         themeMode: preferences.themeMode,
         locale: Locale(preferences.preferences.locale),
-        builder: (context, child) {
-          final theme = Theme.of(context);
-          final isDark = theme.brightness == Brightness.dark;
-          return AnnotatedRegion<SystemUiOverlayStyle>(
-            value: SystemUiOverlayStyle(
-              statusBarColor: Colors.transparent,
-              statusBarIconBrightness:
-                  isDark ? Brightness.light : Brightness.dark,
-              statusBarBrightness:
-                  isDark ? Brightness.dark : Brightness.light,
-              systemNavigationBarColor: theme.scaffoldBackgroundColor,
-              systemNavigationBarIconBrightness:
-                  isDark ? Brightness.light : Brightness.dark,
-              systemNavigationBarDividerColor:
-                  theme.colorScheme.outlineVariant,
-              systemNavigationBarContrastEnforced: false,
-            ),
-            child: child ?? const SizedBox.shrink(),
-          );
-        },
         initialRoute: AppRoutes.splash,
         onGenerateRoute: RouteGenerator.generate,
       ),

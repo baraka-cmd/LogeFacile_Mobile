@@ -124,51 +124,6 @@ abstract final class AppColors {
     BoxShadow(color: black.withValues(alpha: 0.12), blurRadius: 12, offset: const Offset(0, 4)),
   ];
 
-
-  // Alias de compatibilité pour les écrans historiques et la navigation globale.
-  // Chaque alias reste limité aux quatre couleurs de marque et aux nuances neutres.
-  static const Color textOnPrimary = black;
-  static const Color priceColor = black;
-  static const Color oldPriceColor = textMuted;
-  static const Color discountColor = danger;
-  static const Color badgeNewColor = textSecondary;
-  static const Color badgeBestSellerColor = accent;
-  static const Color badgeFeaturedColor = textSecondary;
-  static const Color badgePromoColor = danger;
-
-  static const Color adminHeaderBackground = surfaceMuted;
-  static const Color adminLogoutColor = danger;
-  static const Color adminSidebarActive = accentSoft;
-  static const Color adminSidebarBackground = black;
-  static const Color adminSidebarText = white;
-  static const Color adminSidebarTextActive = black;
-
-  static const Color navigationPrimary = accent;
-  static const Color navigationNavy = black;
-  static const Color navigationBackground = white;
-  static const Color navigationSelected = accentSoft;
-
-  static const LinearGradient primaryGradient = LinearGradient(
-    colors: [accent, accentPressed],
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-  );
-  static const LinearGradient welcomeGradient = LinearGradient(
-    colors: [white, accentSoft],
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-  );
-  static const LinearGradient successGradient = LinearGradient(
-    colors: [surfaceMuted, white],
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-  );
-  static const LinearGradient sidebarGradient = LinearGradient(
-    colors: [black, darkSurface],
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-  );
-
   // Administration : même identité que propriétaire et locataire.
   static const Color adminAccent = accent;
 }

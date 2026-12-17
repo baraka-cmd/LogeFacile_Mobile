@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_theme_extensions.dart';
+import '../constants/app_colors.dart';
 
 class AppStatusBadge extends StatelessWidget {
   const AppStatusBadge({super.key, required this.availabilityStatus});
@@ -10,13 +10,8 @@ class AppStatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isAvailable = availabilityStatus == 'available';
-    final semantic = context.semanticColors;
-    final color = isAvailable
-        ? semantic.success
-        : Theme.of(context).colorScheme.onSurfaceVariant;
-    final background = isAvailable
-        ? semantic.successContainer
-        : Theme.of(context).colorScheme.surfaceContainerHigh;
+    final color = isAvailable ? AppColors.success : AppColors.textSecondary;
+    final background = isAvailable ? AppColors.successLight : AppColors.surface;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
