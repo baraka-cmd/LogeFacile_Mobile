@@ -335,7 +335,7 @@ class NavigationItem {
     required this.icon,
     required this.selectedIcon,
     this.selectedColor = AppColors.black,
-    this.unselectedColor = const AppColors.textMuted,
+    this.unselectedColor = AppColors.textMuted,
     this.badgeCount,
     this.onTap,
     this.isProfile = false,
