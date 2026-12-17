@@ -545,7 +545,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                           ),
                         ),
                       ),
-                      items: const [
+                      items: [
                         DropdownMenuItem(
                           value: 'recent',
                           child: Text('Récents'),
