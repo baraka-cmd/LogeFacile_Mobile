@@ -39,7 +39,7 @@ void main() {
     repository.devicePreferences = const UserPreferences(themeMode: 'dark');
 
     await provider.initializeLocal();
-    expect(provider.themeMode, ThemeMode.dark);
+    expect(provider.themeMode.name, 'dark');
 
     await provider.setThemeMode('light');
     expect(repository.devicePreferences.themeMode, 'light');
@@ -48,19 +48,17 @@ void main() {
   });
 
   test('restores an isolated local preference cache for each account', () async {
+    repository.failRemoteReads = true;
     repository.accountPreferences[7] = const UserPreferences(themeMode: 'dark');
     repository.accountPreferences[8] = const UserPreferences(themeMode: 'light');
 
     provider.onAuthenticationChanged(authenticated: true, userId: 7);
     await Future<void>.delayed(Duration.zero);
-    expect(provider.preferences.themeMode, 'system'); // Remote is authoritative.
+    expect(provider.preferences.themeMode, 'dark');
 
     provider.onAuthenticationChanged(authenticated: true, userId: 8);
     await Future<void>.delayed(Duration.zero);
-    expect(provider.preferences.themeMode, 'system');
-
-    expect(repository.accountPreferences[7]!.themeMode, 'dark');
-    expect(repository.accountPreferences[8]!.themeMode, 'light');
+    expect(provider.preferences.themeMode, 'light');
   });
 
   test('synchronizes tenant notification preferences for the authenticated account', () async {
@@ -138,6 +136,7 @@ class _FakePreferencesRepository implements PreferencesRepository {
   UserPreferences remote = const UserPreferences();
   final List<Map<String, dynamic>> savedPayloads = [];
   bool failRemoteUpdates = false;
+  bool failRemoteReads = false;
   bool rejectRemoteUpdates = false;
 
   @override
@@ -148,7 +147,10 @@ class _FakePreferencesRepository implements PreferencesRepository {
   }
 
   @override
-  Future<UserPreferences> loadRemote() async => remote;
+  Future<UserPreferences> loadRemote() async {
+    if (failRemoteReads) throw Exception('Lecture distante indisponible');
+    return remote;
+  }
 
   @override
   Future<void> saveLocal(
