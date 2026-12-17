@@ -195,8 +195,8 @@ class SellerOrderTimeline extends StatelessWidget {
     IconData icon = step.icon;
 
     if (isCancelled) {
-      bgColor = AppColors.error;
-      iconColor = Colors.white;
+      bgColor = AppColors.surfaceMuted;
+      iconColor = AppColors.textSecondary;
       icon = Icons.cancel_rounded;
     } else if (isCompleted) {
       bgColor = AppColors.success;
@@ -252,7 +252,7 @@ class SellerOrderTimeline extends StatelessWidget {
         margin: const EdgeInsets.symmetric(vertical: 4),
         decoration: BoxDecoration(
           color: isCancelled
-              ? AppColors.error
+              ? AppColors.textMuted
               : isCompleted
                   ? AppColors.success
                   : AppColors.surfaceAlt,
@@ -353,10 +353,10 @@ class SellerOrderTimeline extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.errorLight,
+        color: AppColors.surfaceMuted,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: AppColors.error.withValues(alpha: 0.3),
+          color: AppColors.border,
           width: 1,
         ),
       ),
@@ -366,7 +366,7 @@ class SellerOrderTimeline extends StatelessWidget {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: AppColors.error,
+              color: AppColors.textSecondary,
               shape: BoxShape.circle,
             ),
             child: const Icon(
@@ -386,7 +386,7 @@ class SellerOrderTimeline extends StatelessWidget {
                     fontFamily: 'Poppins',
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.errorDark,
+                    color: AppColors.textSecondary,
                   ),
                 ),
                 const SizedBox(height: 2),
