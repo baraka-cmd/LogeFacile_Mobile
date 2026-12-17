@@ -11,6 +11,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../../shared/widgets/navigation/logefacile_drawer.dart';
 import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
+import '../../../../shared/widgets/navigation/logefacile_app_bar.dart';
 import '../providers/notification_provider.dart';
 import '../widgets/notification_card.dart';
 import '../widgets/empty_notifications.dart';
@@ -80,18 +81,60 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       bottomNavigationBar: useLogeFacileNavigation
           ? const LogeFacileBottomNavigation()
           : null,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: useLogeFacileNavigation
-            ? Builder(
-                builder: (drawerContext) => IconButton(
-                  tooltip: 'Ouvrir le menu',
-                  onPressed: () => Scaffold.of(drawerContext).openDrawer(),
-                  icon: const Icon(Icons.menu_rounded),
+      appBar: useLogeFacileNavigation
+          ? LogeFacileAppBar(
+              title: 'Notifications',
+              showNotifications: false,
+              titleWidget: Consumer<NotificationProvider>(
+                builder: (context, provider, _) => Text(
+                  provider.isEmpty
+                      ? 'Notifications'
+                      : 'Notifications (${provider.unreadCount})',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontFamily: 'Poppins',
+                        fontWeight: FontWeight.w700,
+                      ),
                 ),
-              )
-            : IconButton(
+              ),
+              actions: [
+                Consumer<NotificationProvider>(
+                  builder: (context, provider, _) {
+                    if (provider.unreadCount == 0) {
+                      return const SizedBox.shrink();
+                    }
+                    return IconButton(
+                      onPressed: () => provider.markAllAsRead(),
+                      icon: const Icon(
+                        Icons.done_all,
+                        color: AppColors.primary,
+                        size: 22,
+                      ),
+                      tooltip: 'Tout marquer comme lu',
+                    );
+                  },
+                ),
+                Consumer<NotificationProvider>(
+                  builder: (context, provider, _) {
+                    if (provider.isEmpty) {
+                      return const SizedBox.shrink();
+                    }
+                    return IconButton(
+                      onPressed: () => _showClearDialog(provider),
+                      icon: const Icon(
+                        Icons.delete_outline,
+                        color: AppColors.error,
+                        size: 22,
+                      ),
+                      tooltip: 'Tout effacer',
+                    );
+                  },
+                ),
+              ],
+            )
+          : AppBar(
+              backgroundColor: Colors.white,
+              elevation: 0,
+              leading: IconButton(
                 onPressed: () => Navigator.of(context).maybePop(),
                 icon: const Icon(
                   Icons.arrow_back_ios,
@@ -99,54 +142,52 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   size: 20,
                 ),
               ),
-        title: Consumer<NotificationProvider>(
-          builder: (context, provider, child) {
-            return Text(
-              provider.isEmpty
-                  ? 'Notifications'
-                  : 'Notifications (${provider.unreadCount})',
-              style: const TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+              title: Consumer<NotificationProvider>(
+                builder: (context, provider, _) => Text(
+                  provider.isEmpty
+                      ? 'Notifications'
+                      : 'Notifications (${provider.unreadCount})',
+                  style: const TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
               ),
-            );
-          },
-        ),
-        actions: [
-          Consumer<NotificationProvider>(
-            builder: (context, provider, child) {
-              if (provider.unreadCount == 0) {
-                return const SizedBox.shrink();
-              }
-              return IconButton(
-                onPressed: () => provider.markAllAsRead(),
-                icon: const Icon(
-                  Icons.done_all,
-                  color: AppColors.primary,
-                  size: 22,
+              actions: [
+                Consumer<NotificationProvider>(
+                  builder: (context, provider, _) {
+                    if (provider.unreadCount == 0) {
+                      return const SizedBox.shrink();
+                    }
+                    return IconButton(
+                      onPressed: () => provider.markAllAsRead(),
+                      icon: const Icon(
+                        Icons.done_all,
+                        color: AppColors.primary,
+                        size: 22,
+                      ),
+                      tooltip: 'Tout marquer comme lu',
+                    );
+                  },
                 ),
-                tooltip: 'Tout marquer comme lu',
-              );
-            },
-          ),
-          Consumer<NotificationProvider>(
-            builder: (context, provider, child) {
-              if (provider.isEmpty) return const SizedBox.shrink();
-              return IconButton(
-                onPressed: () => _showClearDialog(provider),
-                icon: const Icon(
-                  Icons.delete_outline,
-                  color: AppColors.error,
-                  size: 22,
+                Consumer<NotificationProvider>(
+                  builder: (context, provider, _) {
+                    if (provider.isEmpty) return const SizedBox.shrink();
+                    return IconButton(
+                      onPressed: () => _showClearDialog(provider),
+                      icon: const Icon(
+                        Icons.delete_outline,
+                        color: AppColors.error,
+                        size: 22,
+                      ),
+                      tooltip: 'Tout effacer',
+                    );
+                  },
                 ),
-                tooltip: 'Tout effacer',
-              );
-            },
-          ),
-        ],
-      ),
+              ],
+            ),
       body: Consumer<NotificationProvider>(
         builder: (context, provider, child) {
           if (provider.isLoading) {
