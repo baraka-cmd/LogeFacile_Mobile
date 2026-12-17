@@ -77,7 +77,7 @@ class ListingCard extends StatelessWidget {
                   runSpacing: AppSpacing.sm,
                   children: [
                     Text(
-                      '${listing.bedrooms} chambre(s)',
+                      '${listing.bedrooms == null ? 'Chambres à compléter' : '${listing.bedrooms} chambre(s)'}',
                       style: AppTextStyles.caption,
                     ),
                     AppStatusBadge(
@@ -192,7 +192,7 @@ class ListingCard extends StatelessWidget {
                     const SizedBox(width: 3),
                     Expanded(
                       child: Text(
-                        '${listing.bedrooms} chambre${listing.bedrooms == 1 ? '' : 's'}',
+                        '${listing.bedrooms == null ? 'Chambres à compléter' : '${listing.bedrooms} chambre${listing.bedrooms == 1 ? '' : 's'}'}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
