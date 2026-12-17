@@ -8,6 +8,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../../routes/app_routes.dart';
 import '../providers/support_provider.dart';
 import '../widgets/support_option_card.dart';
@@ -107,6 +108,7 @@ class _SupportScreenState extends State<SupportScreen> {
       ),
       body: Consumer<SupportProvider>(
         builder: (context, provider, child) {
+          final isAuthenticated = context.watch<AuthProvider>().isAuthenticated;
           if (provider.isLoading && provider.faqs.isEmpty) {
             return const Center(
               child: CircularProgressIndicator(color: AppColors.primary),
@@ -227,21 +229,33 @@ class _SupportScreenState extends State<SupportScreen> {
                       );
                     }),
                   const SizedBox(height: 12),
-                  SupportOptionCard(
-                    icon: Icons.support_agent,
-                    title: 'Envoyer une demande',
-                    subtitle: 'Décrire un problème ou signaler une situation.',
-                    color: AppColors.warning,
-                    onTap: () => Navigator.of(context).pushNamed(AppRoutes.contactUs),
-                  ),
-                  SupportOptionCard(
-                    icon: Icons.inbox_outlined,
-                    title: 'Mes demandes',
-                    subtitle: 'Retrouver vos tickets et les réponses de l’assistance.',
-                    color: AppColors.info,
-                    onTap: () => Navigator.of(context).pushNamed(AppRoutes.myTickets),
-                  ),
+                  if (isAuthenticated) ...[
+                    SupportOptionCard(
+                      icon: Icons.support_agent,
+                      title: 'Envoyer une demande',
+                      subtitle: 'Décrire un problème ou signaler une situation.',
+                      color: AppColors.warning,
+                      onTap: () => Navigator.of(context).pushNamed(AppRoutes.contactUs),
+                    ),
+                    SupportOptionCard(
+                      icon: Icons.inbox_outlined,
+                      title: 'Mes demandes',
+                      subtitle: 'Retrouver vos tickets et les réponses de l’assistance.',
+                      color: AppColors.info,
+                      onTap: () => Navigator.of(context).pushNamed(AppRoutes.myTickets),
+                    ),
+                  ] else
+                    Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.lock_outline),
+                        title: const Text('Connectez-vous pour contacter l’assistance'),
+                        subtitle: const Text('La création et le suivi des demandes nécessitent un compte.'),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => Navigator.of(context).pushNamed(AppRoutes.login),
+                      ),
+                    ),
                   const SizedBox(height: 25),
+
 
                   // ============================================
                   // QUESTIONS FRÉQUENTES
