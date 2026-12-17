@@ -270,7 +270,7 @@ abstract final class AppTheme {
         labelStyle: const TextStyle(color: darkMuted),
         hintStyle: const TextStyle(color: darkMuted),
       ),
-      navigationBarTheme: const NavigationBarThemeData(backgroundColor: darkSurface, indicatorColor: Color(0xFF4A3A1C), surfaceTintColor: darkSurface),
+      navigationBarTheme: const NavigationBarThemeData(backgroundColor: darkSurface, indicatorColor: AppColors.darkAccentSoft, surfaceTintColor: darkSurface),
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(backgroundColor: darkSurface, selectedItemColor: AppColors.accent, unselectedItemColor: darkMuted, type: BottomNavigationBarType.fixed),
       drawerTheme: const DrawerThemeData(backgroundColor: darkSurface, surfaceTintColor: darkSurface),
       dialogTheme: DialogThemeData(backgroundColor: darkSurface, surfaceTintColor: darkSurface, titleTextStyle: const TextStyle(fontFamily: _fontFamily, fontSize: 18, fontWeight: FontWeight.w600, color: darkText), contentTextStyle: const TextStyle(fontFamily: _fontFamily, fontSize: 14, color: darkMuted)),
