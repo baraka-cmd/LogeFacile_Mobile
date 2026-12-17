@@ -52,7 +52,7 @@ class AdminRevenueChart extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              const Text(
+              Text(
                 'Pas encore de données pour cette période',
                 style: TextStyle(
                   fontFamily: 'Poppins',
@@ -110,7 +110,7 @@ class AdminRevenueChart extends StatelessWidget {
                   space: 8,
                   child: Text(
                     _compactValue(value),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 9,
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -140,7 +140,7 @@ class AdminRevenueChart extends StatelessWidget {
                       style: const TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 9,
-                        color: AppColors.textTertiary,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                   );
@@ -176,7 +176,7 @@ class AdminRevenueChart extends StatelessWidget {
               ],
               isCurved: points.length > 2,
               curveSmoothness: 0.2,
-              color: AppColors.primary,
+              color: AppColors.primaryDark,
               barWidth: 3,
               isStrokeCapRound: true,
               dotData: FlDotData(
