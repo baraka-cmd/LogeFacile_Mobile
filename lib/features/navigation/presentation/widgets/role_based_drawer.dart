@@ -54,225 +54,100 @@ class RoleBasedDrawer extends StatelessWidget {
   // EN-TÊTE DU DRAWER
   // ============================================
   Widget _buildDrawerHeader(UserRole role, dynamic user) {
-    if (role == UserRole.owner) {
-      return _buildOwnerDrawerHeader(user);
-    }
-
-    final roleColor = _getColorForRole(role);
-
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 25),
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [roleColor, roleColor.withValues(alpha: 0.75)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        color: AppColors.white,
+        border: const Border(bottom: BorderSide(color: AppColors.border)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Avatar
-          Container(
-            width: 60,
-            height: 60,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 2),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.15),
-                  blurRadius: 8,
-                  offset: const Offset(0, 3),
+          Row(
+            children: [
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.accentSoft,
+                  border: Border.all(color: AppColors.borderStrong),
                 ),
-              ],
-            ),
-            child: user?.avatar != null && user!.avatar!.isNotEmpty
-                ? ClipOval(
-                    child: Image.network(
-                      user.avatar!,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return _buildInitials(user.fullName ?? '?');
-                      },
-                      loadingBuilder: (context, child, loadingProgress) {
-                        if (loadingProgress == null) return child;
-                        return _buildInitials(user.fullName ?? '?');
-                      },
-                    ),
-                  )
-                : _buildInitials(user?.fullName ?? '?'),
-          ),
-
-          const SizedBox(height: 12),
-
-          // Nom
-          Text(
-            user?.fullName ?? 'Utilisateur',
-            style: const TextStyle(
-              fontFamily: 'Poppins',
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-
-          const SizedBox(height: 3),
-
-          // Email
-          Text(
-            user?.email ?? 'email@example.com',
-            style: TextStyle(
-              fontFamily: 'Poppins',
-              fontSize: 12,
-              fontWeight: FontWeight.w400,
-              color: Colors.white.withValues(alpha: 0.8),
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-
-          const SizedBox(height: 10),
-
-          // Badge rôle
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.2),
-              borderRadius: BorderRadius.circular(15),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.3),
-                width: 1,
+                clipBehavior: Clip.antiAlias,
+                child: user?.avatar != null && user!.avatar!.isNotEmpty
+                    ? Image.network(
+                        user.avatar!,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => _buildInitials(user.fullName ?? '?'),
+                        loadingBuilder: (context, child, progress) =>
+                            progress == null ? child : _buildInitials(user.fullName ?? '?'),
+                      )
+                    : _buildInitials(user?.fullName ?? '?'),
               ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'LogeFacile',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.black,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      user?.fullName ?? role.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    if (user?.email != null && user.email!.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        user.email!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 10,
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: AppColors.accentSoft,
+              borderRadius: BorderRadius.circular(20),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(role.icon, size: 12, color: Colors.white),
-                const SizedBox(width: 4),
+                Icon(role.icon, size: 13, color: AppColors.black),
+                const SizedBox(width: 6),
                 Text(
                   role.label,
                   style: const TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildOwnerDrawerHeader(dynamic user) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [AppColors.primary, AppColors.successDark],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 58,
-            height: 58,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(18),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.14),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: user?.avatar != null && user!.avatar!.isNotEmpty
-                ? ClipRRect(
-                    borderRadius: BorderRadius.circular(18),
-                    child: Image.network(
-                      user.avatar!,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => const Icon(
-                        Icons.home_work_outlined,
-                        color: AppColors.primary,
-                        size: 30,
-                      ),
-                    ),
-                  )
-                : const Icon(
-                    Icons.home_work_outlined,
-                    color: AppColors.primary,
-                    size: 30,
-                  ),
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            'LogeFacile',
-            style: TextStyle(
-              fontFamily: 'Poppins',
-              fontSize: 21,
-              fontWeight: FontWeight.w800,
-              color: Colors.white,
-              letterSpacing: 0.2,
-            ),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            user?.fullName ?? 'Propriétaire',
-            style: TextStyle(
-              fontFamily: 'Poppins',
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: Colors.white.withValues(alpha: 0.86),
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          if (user?.email != null && user.email!.isNotEmpty) ...[
-            const SizedBox(height: 2),
-            Text(
-              user.email!,
-              style: TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: 11,
-                color: Colors.white.withValues(alpha: 0.78),
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
-          const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
-            ),
-            child: const Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.home_work_outlined, size: 14, color: Colors.white),
-                SizedBox(width: 6),
-                Text(
-                  'Espace propriétaire',
-                  style: TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: Colors.white,
+                    color: AppColors.black,
                   ),
                 ),
               ],
@@ -795,7 +670,7 @@ class RoleBasedDrawer extends StatelessWidget {
     return Container(
       decoration: const BoxDecoration(
         shape: BoxShape.circle,
-        color: Colors.white,
+        color: AppColors.accentSoft,
       ),
       child: Center(
         child: Text(
@@ -804,7 +679,7 @@ class RoleBasedDrawer extends StatelessWidget {
             fontFamily: 'Poppins',
             fontSize: 22,
             fontWeight: FontWeight.bold,
-            color: AppColors.primary,
+            color: AppColors.black,
           ),
         ),
       ),
@@ -908,26 +783,4 @@ class RoleBasedDrawer extends StatelessWidget {
     return UserRole.fromList(userRoles);
   }
 
-  // ============================================
-  // COULEUR SELON LE RÔLE
-  // ============================================
-  Color _getColorForRole(UserRole role) {
-    switch (role) {
-      case UserRole.admin:
-      case UserRole.adminStaff:
-        return AppColors.primaryDark;
-      case UserRole.seller:
-        return AppColors.warning;
-      case UserRole.owner:
-        return AppColors.primary;
-      case UserRole.tenant:
-        return AppColors.primary;
-      case UserRole.deliveryDriver:
-        return AppColors.primary;
-      case UserRole.client:
-        return AppColors.primary;
-      case UserRole.guest:
-        return AppColors.textSecondary;
-    }
-  }
 }
