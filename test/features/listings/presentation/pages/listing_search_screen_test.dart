@@ -97,6 +97,38 @@ void main() {
     expect(find.text('Maison Himbi'), findsOneWidget);
   });
 
+  testWidgets('selecting a neighborhood suggestion applies a structured neighborhood filter', (
+    tester,
+  ) async {
+    final api = _FakeListingApi();
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(
+            create: (_) => PublicListingProvider(api: api),
+          ),
+          ChangeNotifierProvider(
+            create: (_) => ListingFavoriteProvider(api: api),
+          ),
+        ],
+        child: const MaterialApp(home: ListingSearchScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).first, 'Him');
+    await tester.pump(const Duration(milliseconds: 450));
+    await tester.pumpAndSettle();
+
+    final neighborhoodSuggestion = find.widgetWithText(ListTile, 'Himbi');
+    expect(neighborhoodSuggestion, findsOneWidget);
+    await tester.tap(neighborhoodSuggestion);
+    await tester.pumpAndSettle();
+
+    expect(api.lastQuery, 'Himbi');
+    expect(api.lastNeighborhood, 'Himbi');
+  });
+
   testWidgets('minimum bedroom filter is sent as a minimum and keeps the search screen open', (
     tester,
   ) async {
@@ -199,10 +231,15 @@ class _FakeListingApi extends ListingApi {
   String lastSort = 'recent';
 
   @override
-  Future<Map<String, dynamic>> publicSuggestions(String query) async => const {
-    'neighborhoods': [],
-    'property_types': [],
-    'listings': [],
+  Future<Map<String, dynamic>> publicSuggestions(String query) async => {
+    'neighborhoods': query.isEmpty
+        ? <Map<String, dynamic>>[]
+        : <Map<String, dynamic>>[
+            {'label': 'Himbi', 'type': 'neighborhood'},
+          ],
+    'property_types': <Map<String, dynamic>>[],
+    'listings': <Map<String, dynamic>>[],
+    'popular_searches': <Map<String, dynamic>>[],
   };
 
   @override
