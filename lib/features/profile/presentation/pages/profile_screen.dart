@@ -123,7 +123,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(2),
                       decoration: BoxDecoration(
-                        color: AppColors.error,
+                        color: Theme.of(context).colorScheme.error,
                         shape: BoxShape.circle,
                         border: Border.all(color: Colors.white, width: 1.5),
                       ),
@@ -193,8 +193,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: BoxDecoration(
                 color: (user?.hasVerifiedEmail == true)
-                    ? AppColors.success.withValues(alpha: 0.08)
-                    : AppColors.warning.withValues(alpha: 0.08),
+                    ? Theme.of(context).colorScheme.secondary.withValues(alpha: 0.08)
+                    : Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
@@ -204,8 +204,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ? Icons.verified_outlined
                         : Icons.info_outline,
                     color: (user?.hasVerifiedEmail == true)
-                        ? AppColors.success
-                        : AppColors.warning,
+                        ? Theme.of(context).colorScheme.secondary
+                        : Theme.of(context).colorScheme.primary,
                     size: 20,
                   ),
                   const SizedBox(width: 10),
@@ -254,7 +254,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               width: double.infinity,
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.08),
+                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Row(
@@ -263,7 +263,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     user?.isOwner == true
                         ? Icons.vpn_key_outlined
                         : Icons.house_outlined,
-                    color: AppColors.primaryDark,
+                    color: Theme.of(context).colorScheme.primaryDark,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -305,8 +305,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 icon: Icons.home_work_outlined,
                 title: 'Mes annonces',
                 subtitle: 'Gérer vos logements',
-                iconColor: AppColors.primary,
-                iconBackgroundColor: AppColors.primary.withValues(alpha: 0.1),
+                iconColor: Theme.of(context).colorScheme.primary,
+                iconBackgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
                 onTap: () {
                   Navigator.of(context).pushNamed(AppRoutes.myListings);
                 },
@@ -316,8 +316,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 icon: Icons.favorite_outline,
                 title: 'Mes favoris',
                 subtitle: 'Vos logements sauvegardés',
-                iconColor: AppColors.error,
-                iconBackgroundColor: AppColors.error.withValues(alpha: 0.1),
+                iconColor: Theme.of(context).colorScheme.error,
+                iconBackgroundColor: Theme.of(context).colorScheme.error.withValues(alpha: 0.1),
                 badge: '${listingFavoriteProvider.favorites.length}',
                 onTap: () {
                   Navigator.of(context).pushNamed(AppRoutes.listingFavorites);
@@ -331,8 +331,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               subtitle: user?.isOwner == true
                   ? 'Consulter les demandes de vos logements'
                   : 'Suivre vos demandes de visite',
-              iconColor: AppColors.primary,
-              iconBackgroundColor: AppColors.primary.withValues(alpha: 0.1),
+              iconColor: Theme.of(context).colorScheme.primary,
+              iconBackgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
               onTap: () {
                 Navigator.of(context).pushNamed(
                   user?.isOwner == true
@@ -349,8 +349,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 icon: Icons.star_outline,
                 title: 'Mes avis et ma réputation',
                 subtitle: 'Consulter les avis reçus par logement',
-                iconColor: AppColors.warning,
-                iconBackgroundColor: AppColors.warning.withValues(alpha: 0.1),
+                iconColor: Theme.of(context).colorScheme.primary,
+                iconBackgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
                 onTap: () {
                   Navigator.of(context).pushNamed(AppRoutes.ownerReviews);
                 },
@@ -372,8 +372,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 icon: Icons.visibility_outlined,
                 title: 'Aperçu de mon profil public',
                 subtitle: 'Voir ce que les locataires peuvent consulter',
-                iconColor: AppColors.primary,
-                iconBackgroundColor: AppColors.primary.withValues(alpha: 0.1),
+                iconColor: Theme.of(context).colorScheme.primary,
+                iconBackgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
                 onTap: () {
                   Navigator.of(context).pushNamed(
                     AppRoutes.ownerDetail,
@@ -401,8 +401,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               icon: Icons.tune,
               title: 'Préférences',
               subtitle: 'Thème et notifications',
-              iconColor: AppColors.primary,
-              iconBackgroundColor: AppColors.primary.withValues(alpha: 0.1),
+              iconColor: Theme.of(context).colorScheme.primary,
+              iconBackgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
               onTap: () {
                 Navigator.of(context).pushNamed(AppRoutes.preferences);
               },
@@ -433,8 +433,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               icon: Icons.lock_outline,
               title: 'Changer mot de passe',
               subtitle: 'Modifier votre mot de passe',
-              iconColor: AppColors.primary,
-              iconBackgroundColor: AppColors.primary.withValues(alpha: 0.1),
+              iconColor: Theme.of(context).colorScheme.primary,
+              iconBackgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
               onTap: () {
                 Navigator.of(context).pushNamed(AppRoutes.changePassword);
               },
@@ -502,8 +502,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               icon: Icons.description_outlined,
               title: 'Conditions d\'utilisation',
               subtitle: 'Consultez les conditions de LogeFacile',
-              iconColor: AppColors.textSecondary,
-              iconBackgroundColor: AppColors.surface,
+              iconColor: Theme.of(context).colorScheme.onSurfaceVariant,
+              iconBackgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
               onTap: () {
                 Navigator.of(context).pushNamed(AppRoutes.termsConditions);
               },
@@ -518,8 +518,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               icon: Icons.privacy_tip_outlined,
               title: 'Politique de confidentialité',
               subtitle: 'Comment vos données sont utilisées',
-              iconColor: AppColors.textSecondary,
-              iconBackgroundColor: AppColors.surface,
+              iconColor: Theme.of(context).colorScheme.onSurfaceVariant,
+              iconBackgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
               onTap: () {
                 Navigator.of(context).pushNamed(AppRoutes.privacyPolicy);
               },
@@ -534,8 +534,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               icon: Icons.info_outline,
               title: 'À propos de LogeFacile',
               subtitle: 'Version 1.0.0',
-              iconColor: AppColors.textSecondary,
-              iconBackgroundColor: AppColors.surface,
+              iconColor: Theme.of(context).colorScheme.onSurfaceVariant,
+              iconBackgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
               onTap: () {
                 Navigator.of(context).pushNamed(AppRoutes.about);
               },
@@ -549,8 +549,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ProfileMenuItem(
               icon: Icons.logout,
               title: 'Se déconnecter',
-              iconColor: AppColors.error,
-              iconBackgroundColor: AppColors.error.withValues(alpha: 0.1),
+              iconColor: Theme.of(context).colorScheme.error,
+              iconBackgroundColor: Theme.of(context).colorScheme.error.withValues(alpha: 0.1),
               isDestructive: true,
               showArrow: false,
               onTap: () {
@@ -585,7 +585,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         alignment: Alignment.centerLeft,
         child: TextButton.icon(
           onPressed: () => provider.load(force: true),
-          icon: const Icon(Icons.refresh, size: 16),
+          icon: Icon(Icons.refresh, size: 16),
           label: const Text('Actualiser mes statistiques'),
         ),
       );
@@ -772,7 +772,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             fontFamily: 'Poppins',
             fontSize: 60,
             fontWeight: FontWeight.bold,
-            color: AppColors.primaryDark,
+            color: Theme.of(context).colorScheme.primaryDark,
           ),
         ),
       ),
@@ -858,7 +858,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 }
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.error,
+                backgroundColor: Theme.of(context).colorScheme.error,
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
