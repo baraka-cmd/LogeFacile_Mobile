@@ -567,7 +567,7 @@ class _TimelineEvent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = current ? AppColors.primary : AppColors.textTertiary;
+    final color = current ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.onSurfaceVariant;
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -588,7 +588,7 @@ class _TimelineEvent extends StatelessWidget {
                   child: Icon(
                     current ? Icons.check_rounded : Icons.circle,
                     size: current ? 14 : 7,
-                    color: current ? Colors.white : AppColors.primary,
+                    color: current ? Theme.of(context).colorScheme.onPrimary : Theme.of(context).colorScheme.primary,
                   ),
                 ),
                 if (!last)
@@ -614,7 +614,7 @@ class _TimelineEvent extends StatelessWidget {
                       fontFamily: 'Poppins',
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: current ? AppColors.textPrimary : color,
+                      color: current ? Theme.of(context).colorScheme.onSurface : color,
                     ),
                   ),
                   if (event.createdAt != null)
