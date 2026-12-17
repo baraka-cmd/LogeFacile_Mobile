@@ -119,7 +119,7 @@ class HomeAppBar extends StatelessWidget {
               // ============================================
               if (isTenant) ...[
                 _buildTenantFavoritesButton(context),
-                _buildNotificationButton(context),
+                if (isAuthenticated) _buildNotificationButton(context),
                 if (isAuthenticated) _buildProfileButton(context),
               ] else ...[
                 _buildNotificationButton(context),
