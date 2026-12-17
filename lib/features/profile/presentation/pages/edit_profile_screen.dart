@@ -37,8 +37,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   bool _isSaving = false;
   String? _errorMessage;
   String? _selectedImagePath;
-  String? _selectedLanguage;
-  String? _selectedCurrency;
   bool _contactPhoneVisible = false;
 
   @override
@@ -80,8 +78,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         _countryController.text = user.country ?? 'RDC';
         _cityController.text = user.city ?? '';
         _addressController.text = user.address ?? ''; // ✅ AJOUTÉ
-        _selectedLanguage = user.language ?? 'Français';
-        _selectedCurrency = user.currency ?? 'FCFA';
       });
     }
   }
@@ -152,8 +148,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         'country': _countryController.text.trim(),
         'city': _cityController.text.trim(),
         'address': _addressController.text.trim(),
-        'language': _selectedLanguage,
-        'currency': _selectedCurrency,
       };
 
       final success = await authProvider.updateProfile(data);
@@ -339,18 +333,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 countryController: _countryController,
                 cityController: _cityController,
                 addressController: _addressController,
-                selectedLanguage: _selectedLanguage,
-                selectedCurrency: _selectedCurrency,
-                onLanguageChanged: (value) {
-                  setState(() {
-                    _selectedLanguage = value;
-                  });
-                },
-                onCurrencyChanged: (value) {
-                  setState(() {
-                    _selectedCurrency = value;
-                  });
-                },
               ),
 
               const SizedBox(height: 30),
