@@ -60,6 +60,7 @@ class LegalDocumentContent extends StatelessWidget {
       children.add(const SizedBox(height: 18));
     }
 
+    var skippingOriginalContents = false;
     for (final rawLine in lines) {
       final line = rawLine.trim();
       if (line.isEmpty) {
@@ -78,7 +79,8 @@ class LegalDocumentContent extends StatelessWidget {
         );
       } else if (line.startsWith('## ')) {
         final heading = line.substring(3).trim();
-        if (heading.toLowerCase() == 'sommaire') continue;
+        skippingOriginalContents = heading.toLowerCase() == 'sommaire';
+        if (skippingOriginalContents) continue;
         children.add(
           Padding(
             key: headingKeys[heading],
@@ -92,6 +94,8 @@ class LegalDocumentContent extends StatelessWidget {
             ),
           ),
         );
+      } else if (skippingOriginalContents) {
+        continue;
       } else if (line.startsWith('- ')) {
         children.add(
           Padding(
