@@ -212,7 +212,7 @@ class AdminSidebar extends StatelessWidget {
               color: AppColors.adminAccent,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.shopping_bag_outlined,
               color: Theme.of(context).colorScheme.onPrimary,
               size: 22,
