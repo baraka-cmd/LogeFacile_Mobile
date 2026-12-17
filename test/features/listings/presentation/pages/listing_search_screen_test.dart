@@ -71,7 +71,7 @@ void main() {
     await tester.tap(find.text('Appliquer'));
     await tester.pumpAndSettle();
 
-    expect(api.lastNeighborhood, 'Himbi');
+    expect(api.lastQuery, 'Himbi');
     expect(api.lastMaxRent, 200);
     expect(api.lastBedrooms, 3);
 
@@ -80,7 +80,7 @@ void main() {
     await tester.tap(find.text('Réinitialiser'));
     await tester.pumpAndSettle();
 
-    expect(api.lastNeighborhood, isNull);
+    expect(api.lastQuery, isNull);
     expect(api.lastMaxRent, isNull);
     expect(api.lastBedrooms, isNull);
     expect(
@@ -148,6 +148,7 @@ class _FakeListingApi extends ListingApi {
 
   final bool empty;
   final bool throwError;
+  String? lastQuery;
   String? lastNeighborhood;
   double? lastMaxRent;
   int? lastBedrooms;
@@ -157,12 +158,18 @@ class _FakeListingApi extends ListingApi {
   @override
   Future<Map<String, dynamic>> publicList({
     int page = 1,
+    String? query,
     String? neighborhood,
+    double? minRent,
+    String? currency,
+    int? bedroomsMin,
+    String bedroomsMode = 'exact',
     double? maxRent,
     int? bedrooms,
     String? propertyType,
     String sort = 'recent',
   }) async {
+    lastQuery = query;
     lastNeighborhood = neighborhood;
     lastMaxRent = maxRent;
     lastBedrooms = bedrooms;
@@ -186,7 +193,7 @@ class _FakeListingApi extends ListingApi {
                 'availability_status': 'available',
               },
             ],
-      'pagination': {'current_page': page, 'has_more': false},
+      'pagination': {'current_page': page, 'has_more': false, 'total': empty ? 0 : 1, 'per_page': 15, 'last_page': 1},
     };
   }
 }
