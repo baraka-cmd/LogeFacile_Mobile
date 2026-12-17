@@ -39,6 +39,7 @@ class _FakeListingApi extends ListingApi {
     String? neighborhood,
     double? minRent,
     double? maxRent,
+    String? currency,
     int? bedrooms,
     String? propertyType,
     String sort = 'recent',
