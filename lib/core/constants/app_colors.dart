@@ -55,7 +55,7 @@ abstract final class AppColors {
   // Actions et navigation.
   static const Color primaryAction = accent;
   static const Color destructiveAction = danger;
-  static const Color navigationActive = accent;
+  static const Color navigationActive = black;
   static const Color navigationInactive = textMuted;
 
   // Tokens sémantiques de compatibilité pendant la migration des écrans.
