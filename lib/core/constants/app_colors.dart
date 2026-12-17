@@ -1,251 +1,121 @@
-// ============================================
-// PALETTE DE COULEURS - LOGEFACILE
-// ============================================
-// Design System complet basé sur le Bleu Royal.
-// Palette moderne, professionnelle et chaleureuse.
-// ============================================
-
 import 'package:flutter/material.dart';
 
-class AppColors {
-  // ============================================
-  // 🎨 COULEURS PRINCIPALES
-  // ============================================
+/// Référentiel des couleurs de marque et des couleurs sémantiques LogeFacile.
+///
+/// Les couleurs dépendantes de la luminosité sont exposées par [AppColorSchemes]
+/// et les rôles sémantiques par [AppSemanticColors]. Les anciens noms statiques
+/// restent disponibles pour préserver la compatibilité des écrans historiques.
+abstract final class AppColors {
+  // Marque : jaune-orangé LogeFacile.
+  static const Color primary = Color(0xFFF4B740);
+  static const Color primaryLight = Color(0xFFFFD477);
+  static const Color primaryDark = Color(0xFFB7791F);
+  static const Color primarySoft = Color(0xFFFFF4D8);
 
-  /// Vert pétrole - Couleur principale immobilière
-  /// Utilisation : Boutons principaux, prix, navigation active, liens
-  static const Color primary = Color(0xFF087F5B);
+  // Couleurs fonctionnelles.
+  static const Color success = Color(0xFF16845B);
+  static const Color successLight = Color(0xFFDDF5E9);
+  static const Color successDark = Color(0xFF11613F);
+  static const Color warning = Color(0xFFF4B740);
+  static const Color warningLight = Color(0xFFFFF4D8);
+  static const Color warningDark = Color(0xFF79520A);
+  static const Color error = Color(0xFFD92D20);
+  static const Color errorLight = Color(0xFFFEE4E2);
+  static const Color errorDark = Color(0xFF912018);
+  static const Color promo = Color(0xFFD92D20);
+  static const Color promoLight = Color(0xFFFEE4E2);
+  static const Color promoDark = Color(0xFF912018);
+  static const Color info = Color(0xFF2563A6);
+  static const Color infoLight = Color(0xFFEAF2FB);
+  static const Color infoDark = Color(0xFF194B7A);
 
-  /// Vert clair - État actif, hover
-  static const Color primaryLight = Color(0xFF1FA67A);
-
-  /// Bleu nuit - AppBar, fonds sombres
-  static const Color primaryDark = Color(0xFF1E3A5F);
-
-  /// Vert très clair - Fonds légers d'info
-  static const Color primarySoft = Color(0xFFDDF7EC);
-
-  // ============================================
-  // 🎨 COULEURS FONCTIONNELLES
-  // ============================================
-
-  /// Vert - Succès, disponible, livraison gratuite
-  static const Color success = Color(0xFF10B981);
-  static const Color successLight = Color(0xFFD1FAE5);
-  static const Color successDark = Color(0xFF065F46);
-
-  /// Orange/Or - Étoiles, promotions, offres spéciales
-  static const Color warning = Color(0xFFF59E0B);
-  static const Color warningLight = Color(0xFFFEF3C7);
-  static const Color warningDark = Color(0xFF92400E);
-
-  /// Rouge - Erreurs, suppression, annulation
-  static const Color error = Color(0xFFEF4444);
-  static const Color errorLight = Color(0xFFFEE2E2);
-  static const Color errorDark = Color(0xFF991B1B);
-
-  /// Corail - Promotions fortes, attention urgente
-  static const Color promo = Color(0xFFFF6B6B);
-  static const Color promoLight = Color(0xFFFFE4E4);
-  static const Color promoDark = Color(0xFFCC3333);
-
-  /// Info - Informations neutres
-  static const Color info = Color(0xFF3B82F6);
-  static const Color infoLight = Color(0xFFDBEAFE);
-  static const Color infoDark = Color(0xFF1E40AF);
-
-  // ============================================
-  // 🎨 TEXTE
-  // ============================================
-
-  /// Bleu nuit - Titres, texte important
-  static const Color textPrimary = Color(0xFF111827);
-
-  /// Gris - Descriptions, texte secondaire
-  static const Color textSecondary = Color(0xFF6B7280);
-
-  /// Gris clair - Texte discret
-  static const Color textTertiary = Color(0xFF9CA3AF);
-
-  /// Gris très clair - Placeholder
-  static const Color textLight = Color(0xFFD1D5DB);
-
-  /// Blanc - Texte sur fonds colorés
-  static const Color textOnPrimary = Color(0xFFFFFFFF);
-  static const Color textOnSecondary = Color(0xFF111827);
-
-  // ============================================
-  // 🎨 SURFACES ET FONDS
-  // ============================================
-
-  /// Blanc - Fond principal
+  // Références du thème clair (ne pas utiliser pour peindre un widget sombre).
+  static const Color textPrimary = Color(0xFF171717);
+  static const Color textSecondary = Color(0xFF666666);
+  static const Color textTertiary = Color(0xFF737373);
+  static const Color textLight = Color(0xFF737373);
+  static const Color textOnPrimary = Color(0xFF171717);
+  static const Color textOnSecondary = Color(0xFFFFFFFF);
   static const Color background = Color(0xFFFFFFFF);
-
-  /// Gris clair - Cartes, zones secondaires
-  static const Color surface = Color(0xFFF3F4F6);
-
-  /// Gris légèrement plus foncé - Surfaces alternées
-  static const Color surfaceAlt = Color(0xFFF9FAFB);
-
-  /// Crème - Sections chaleureuses spéciales
-  static const Color cream = Color(0xFFFFF9F2);
-
-  /// Gris hover
-  static const Color surfaceHover = Color(0xFFF3F4F6);
-
-  /// Blanc pur - Cartes sur fond gris
+  static const Color surface = Color(0xFFF7F7F7);
+  static const Color surfaceAlt = Color(0xFFFAFAFA);
+  static const Color cream = Color(0xFFFFF9F0);
+  static const Color surfaceHover = Color(0xFFF2F2F2);
   static const Color card = Color(0xFFFFFFFF);
+  static const Color borderColor = Color(0xFFE7E7E7);
+  static const Color borderColorDark = Color(0xFFD1D1D1);
 
-  // ============================================
-  // 🎨 BORDURES
-  // ============================================
+  // Compatibilité des éléments historiques du catalogue.
+  static const Color priceColor = Color(0xFF171717);
+  static const Color oldPriceColor = Color(0xFF737373);
+  static const Color discountColor = error;
+  static const Color ratingColor = Color(0xFFF4B740);
+  static const Color ratingEmptyColor = Color(0xFFBDBDBD);
+  static const Color badgeNewColor = Color(0xFF16845B);
+  static const Color badgeBestSellerColor = Color(0xFFF4B740);
+  static const Color badgeFeaturedColor = Color(0xFF2563A6);
+  static const Color badgePromoColor = error;
 
-  static const Color borderColor = Color(0xFFE5E7EB);
-  static const Color borderColorDark = Color(0xFFD1D5DB);
-
-  // ============================================
-  // 🎨 COULEURS E-COMMERCE SPÉCIFIQUES
-  // ============================================
-
-  /// Prix actuel
-  static const Color priceColor = Color(0xFF2563EB);
-
-  /// Prix barré (ancien prix)
-  static const Color oldPriceColor = Color(0xFF9CA3AF);
-
-  /// Réduction / Promotion
-  static const Color discountColor = Color(0xFFFF6B6B);
-
-  /// Étoiles / Notes
-  static const Color ratingColor = Color(0xFFF59E0B);
-
-  /// Étoile vide
-  static const Color ratingEmptyColor = Color(0xFFE5E7EB);
-
-  /// Badge "Nouveau"
-  static const Color badgeNewColor = Color(0xFF10B981);
-
-  /// Badge "Bestseller"
-  static const Color badgeBestSellerColor = Color(0xFFF59E0B);
-
-  /// Badge "Vedette"
-  static const Color badgeFeaturedColor = Color(0xFF3B82F6);
-
-  /// Badge "Promo"
-  static const Color badgePromoColor = Color(0xFFFF6B6B);
-
-  // ============================================
-  // 🎨 STATUTS (BADGES)
-  // ============================================
-
-  // En attente
-  static const Color statusPendingBg = Color(0xFFFEF3C7);
-  static const Color statusPendingText = Color(0xFF92400E);
-
-  // Confirmé
-  static const Color statusConfirmedBg = Color(0xFFDBEAFE);
-  static const Color statusConfirmedText = Color(0xFF1E40AF);
-
-  // Livré / Succès
-  static const Color statusDeliveredBg = Color(0xFFD1FAE5);
-  static const Color statusDeliveredText = Color(0xFF065F46);
-
-  // Annulé / Erreur
-  static const Color statusCancelledBg = Color(0xFFFEE2E2);
-  static const Color statusCancelledText = Color(0xFF991B1B);
-
-  // Spam
+  // Statuts : le libellé et l'icône doivent toujours accompagner la couleur.
+  static const Color statusPendingBg = Color(0xFFFFF4D8);
+  static const Color statusPendingText = Color(0xFF79520A);
+  static const Color statusConfirmedBg = Color(0xFFEAF2FB);
+  static const Color statusConfirmedText = Color(0xFF194B7A);
+  static const Color statusDeliveredBg = Color(0xFFDDF5E9);
+  static const Color statusDeliveredText = Color(0xFF11613F);
+  static const Color statusCancelledBg = Color(0xFFFEE4E2);
+  static const Color statusCancelledText = Color(0xFF912018);
   static const Color statusSpamBg = Color(0xFFF3E8FF);
   static const Color statusSpamText = Color(0xFF6B21A8);
+  static const Color statusInactiveBg = Color(0xFFF2F2F2);
+  static const Color statusInactiveText = Color(0xFF525252);
 
-  // Inactif
-  static const Color statusInactiveBg = Color(0xFFF3F4F6);
-  static const Color statusInactiveText = Color(0xFF6B7280);
-
-  // ============================================
-  // 🎨 GRADIENTS
-  // ============================================
-
-  /// Gradient principal (Bleu royal → Bleu clair)
+  // Dégradés de marque et fonctionnels.
   static const LinearGradient primaryGradient = LinearGradient(
-    colors: [Color(0xFF087F5B), Color(0xFF1FA67A)],
+    colors: [Color(0xFFF4B740), Color(0xFFFFD477)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
-
-  /// Gradient accueil (Blanc → Crème subtil)
   static const LinearGradient welcomeGradient = LinearGradient(
-    colors: [Color(0xFFFFFFFF), Color(0xFFFFF9F2)],
+    colors: [Color(0xFFFFFFFF), Color(0xFFFFF9F0)],
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
   );
-
-  /// Gradient succès
   static const LinearGradient successGradient = LinearGradient(
-    colors: [Color(0xFF10B981), Color(0xFF34D399)],
+    colors: [Color(0xFF16845B), Color(0xFF35A879)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
-
-  /// Gradient sidebar admin
   static const LinearGradient sidebarGradient = LinearGradient(
-    colors: [Color(0xFF1E3A5F), Color(0xFF111827)],
+    colors: [Color(0xFF292929), Color(0xFF121212)],
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
   );
-
-  /// Gradient promotion (Corail → Orange)
   static const LinearGradient promoGradient = LinearGradient(
-    colors: [Color(0xFFFF6B6B), Color(0xFFF59E0B)],
+    colors: [Color(0xFFD92D20), Color(0xFFF4B740)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
-
-  // ============================================
-  // 🎨 OMBRES
-  // ============================================
 
   static List<BoxShadow> get softShadow => [
-    BoxShadow(
-      color: const Color(0xFF111827).withValues(alpha: 0.04),
-      blurRadius: 8,
-      offset: const Offset(0, 2),
-    ),
+    BoxShadow(color: const Color(0xFF171717).withValues(alpha: 0.04), blurRadius: 8, offset: const Offset(0, 2)),
   ];
-
   static List<BoxShadow> get mediumShadow => [
-    BoxShadow(
-      color: const Color(0xFF111827).withValues(alpha: 0.08),
-      blurRadius: 16,
-      offset: const Offset(0, 4),
-    ),
+    BoxShadow(color: const Color(0xFF171717).withValues(alpha: 0.08), blurRadius: 16, offset: const Offset(0, 4)),
   ];
-
   static List<BoxShadow> get cardShadow => [
-    BoxShadow(
-      color: const Color(0xFF111827).withValues(alpha: 0.05),
-      blurRadius: 10,
-      offset: const Offset(0, 2),
-    ),
+    BoxShadow(color: const Color(0xFF171717).withValues(alpha: 0.05), blurRadius: 10, offset: const Offset(0, 2)),
   ];
-
   static List<BoxShadow> get elevatedShadow => [
-    BoxShadow(
-      color: const Color(0xFF2563EB).withValues(alpha: 0.15),
-      blurRadius: 12,
-      offset: const Offset(0, 4),
-    ),
+    BoxShadow(color: primary.withValues(alpha: 0.18), blurRadius: 12, offset: const Offset(0, 4)),
   ];
 
-  // ============================================
-  // 🎨 COULEURS ADMIN (BACKOFFICE)
-  // ============================================
-
-  static const Color adminSidebarBackground = Color(0xFF1E3A5F);
-  static const Color adminSidebarActive = Color(0xFF2D4A6E);
-  static const Color adminSidebarText = Color(0xFF94A3B8);
+  // Administration : ces références sont compatibles avec les deux modes.
+  static const Color adminSidebarBackground = Color(0xFF1E1E1E);
+  static const Color adminSidebarActive = Color(0xFF332A18);
+  static const Color adminSidebarText = Color(0xFFA3A3A3);
   static const Color adminSidebarTextActive = Color(0xFFFFFFFF);
-  static const Color adminAccent = Color(0xFFF59E0B);
-  static const Color adminLogoutColor = Color(0xFFF87171);
+  static const Color adminAccent = primary;
+  static const Color adminLogoutColor = error;
   static const Color adminHeaderBackground = Color(0xFFFFFFFF);
 }
