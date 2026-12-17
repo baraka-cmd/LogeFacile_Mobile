@@ -17,6 +17,9 @@ class PublicListingProvider extends ChangeNotifier {
   bool _hasMore = false;
   int _currentPage = 1;
   int _totalResults = 0;
+  final Map<String, int> _categoryCounts = {};
+  int _totalAvailableListings = 0;
+  String? _categoriesError;
   int _searchRevision = 0;
   int _categoryRevision = 0;
   final Map<String, int> _sectionRevisions = {
@@ -56,6 +59,10 @@ class PublicListingProvider extends ChangeNotifier {
   bool get loadingMore => _loadingMore;
   bool get hasMore => _hasMore;
   int get totalResults => _totalResults;
+  List<Listing> get listings => List.unmodifiable(_listings);
+  Map<String, int> get categoryCounts => Map.unmodifiable(_categoryCounts);
+  int get totalAvailableListings => _totalAvailableListings;
+  String? get categoriesError => _categoriesError;
   String? get error => _error;
   List<Listing> get recentListings => List.unmodifiable(_recentListings);
   List<Listing> get popularListings => List.unmodifiable(_popularListings);
@@ -73,6 +80,30 @@ class PublicListingProvider extends ChangeNotifier {
 
   /// Charge les blocs de l'accueil séparément : une erreur sur un bloc
   /// ne doit pas masquer les données déjà obtenues par les autres.
+
+  Future<void> loadCategoryCounts() async {
+    _categoriesError = null;
+    try {
+      final categories = await _repository.fetchCategories();
+      _categoryCounts.clear();
+      for (final category in categories) {
+        final slug = category['slug']?.toString();
+        final rawCount = category['listings_count'] ?? category['products_count'];
+        final count = rawCount is num
+            ? rawCount.toInt()
+            : int.tryParse(rawCount?.toString() ?? '') ?? 0;
+        if (slug == 'all') {
+          _totalAvailableListings = count;
+        } else if (slug != null && slug.isNotEmpty) {
+          _categoryCounts[slug] = count;
+        }
+      }
+    } catch (error) {
+      _categoriesError = error.toString();
+    }
+    notifyListeners();
+  }
+
   Future<void> loadHomeSections() async {
     await Future.wait([
       loadHomeCategories(),
