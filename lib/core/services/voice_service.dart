@@ -30,6 +30,29 @@ class VoiceService {
   bool get isInitialized => _isInitialized;
   bool get isListening => _isListening;
   bool get isAvailable => _speech.isAvailable;
+
+  /// Select a locale actually supported by the device speech engine.
+  /// French is preferred; Swahili is used when French is unavailable.
+  Future<String?> preferredLocaleId() async {
+    try {
+      final available = await _speech.locales();
+      String? findLocale(String languageCode) {
+        for (final locale in available) {
+          final id = locale.localeId.toLowerCase();
+          if (id == languageCode || id.startsWith('${languageCode}_') ||
+              id.startsWith('${languageCode}-')) {
+            return locale.localeId;
+          }
+        }
+        return null;
+      }
+
+      return findLocale('fr') ?? findLocale('sw');
+    } catch (_) {
+      // Null lets the native engine use its configured default locale.
+      return null;
+    }
+  }
   String get lastWords => _lastWords;
   String? get errorMessage => _errorMessage;
 
