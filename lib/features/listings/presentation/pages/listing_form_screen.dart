@@ -820,7 +820,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
-                '$totalPhotos / 8 photos',
+                totalPhotos > 0 ? 'Photo principale prête' : 'Photo obligatoire',
                 style: TextStyle(
                   color: totalPhotos > 0
                       ? AppColors.primaryDark
@@ -875,7 +875,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                 ),
                 SizedBox(height: 5),
                 Text(
-                  'Ajoutez des photos nettes et récentes. La première sera la couverture.',
+                  'Ajoutez une photo principale nette et récente. Elle représentera le logement dans le catalogue.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 12,
@@ -897,7 +897,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
           const SizedBox(height: 16),
           LinearProgressIndicator(value: _uploadProgress),
           const SizedBox(height: 6),
-          Text('Envoi des photos… ${(_uploadProgress * 100).round()} %'),
+          Text('Envoi de la photo… ${(_uploadProgress * 100).round()} %'),
         ],
       ],
     );
