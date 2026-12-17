@@ -59,7 +59,7 @@ class _ListingReviewsScreenState extends State<ListingReviewsScreen> {
     appBar: AppBar(
       title: Text('Tous les avis'),
       backgroundColor: Theme.of(context).colorScheme.surface,
-      foregroundColor: AppColors.textPrimary,
+      foregroundColor: Theme.of(context).colorScheme.onSurface,
       elevation: 0,
     ),
     body: Consumer<ListingReviewsProvider>(
