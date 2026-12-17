@@ -22,7 +22,7 @@ void main() {
           LogeFacileNavigationConfig.forRole(UserRole.tenant).bottomDestinations;
 
       expect(
-        destinations.map((item) => item.label).toList(),
+        destinations.map((item) => item.bottomLabel ?? item.label).toList(),
         ['Accueil', 'Explorer', 'Favoris', 'Visites', 'Profil'],
       );
       expect(destinations.map((item) => item.route), contains(AppRoutes.listingFavorites));
