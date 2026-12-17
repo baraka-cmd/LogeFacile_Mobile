@@ -374,7 +374,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
           if (provider.error != null && provider.listings.isEmpty) {
             return AppErrorState(
               message: provider.error!,
-              onRetry: provider.refresh,
+              onRetry: _refreshResults,
             );
           }
 
@@ -873,7 +873,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
 
   Future<void> _refreshResults() async {
     _searchDebounce?.cancel();
-    await context.read<PublicListingProvider>().refresh();
+    await _search();
   }
 
   Future<void> _selectType(String? type) async {
