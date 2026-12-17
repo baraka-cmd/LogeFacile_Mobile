@@ -11,6 +11,29 @@ import 'package:logefacile/features/owners/presentation/providers/public_owner_p
 import 'package:provider/provider.dart';
 
 void main() {
+  testWidgets('owner preview hides tenant favorite controls', (tester) async {
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(
+            create: (_) => PublicOwnerProvider(api: _FakePublicOwnerApi()),
+          ),
+          ChangeNotifierProvider(
+            create: (_) => ListingFavoriteProvider(api: _FakeListingApi()),
+          ),
+        ],
+        child: const MaterialApp(
+          home: OwnerDetailScreen(ownerId: 7, isOwnerPreview: true),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('Ajouter aux favoris'), findsNothing);
+    expect(find.byTooltip('Retirer des favoris'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'owner profile lays out its information and homes without overflow',
     (tester) async {
