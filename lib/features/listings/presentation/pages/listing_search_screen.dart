@@ -146,6 +146,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
       _ignoreNextSearchChange = null;
       return;
     }
+    context.read<SearchProvider>().updateQuery(query);
     setState(() {
       _searchSubmitted = false;
       _selectedNeighborhood = null;
