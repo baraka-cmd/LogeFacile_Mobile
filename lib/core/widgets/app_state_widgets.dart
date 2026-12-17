@@ -79,18 +79,22 @@ class AppEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(
               Icons.home_work_outlined,
-              color: AppColors.primary,
-              size: 52,
+              size: 64,
+              color: AppColors.textSecondary,
             ),
             const SizedBox(height: AppSpacing.lg),
-            Text(title, style: AppTextStyles.sectionTitle),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: AppTextStyles.title,
+            ),
             const SizedBox(height: AppSpacing.sm),
             Text(
               message,
@@ -99,11 +103,13 @@ class AppEmptyState extends StatelessWidget {
             ),
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: AppSpacing.lg),
-              ElevatedButton(onPressed: onAction, child: Text(actionLabel!)),
+              ElevatedButton(
+                onPressed: onAction,
+                child: Text(actionLabel!),
+              ),
             ],
           ],
         ),
       ),
     );
-  }
-}
+  }}
