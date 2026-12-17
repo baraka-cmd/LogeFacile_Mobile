@@ -127,9 +127,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         minHeight: 14,
                       ),
                       child: Text(
-                        unreadNotificationCount > 9
+                        notificationProvider.unreadCount > 9
                             ? '9+'
-                            : '$unreadNotificationCount',
+                            : '$notificationProvider.unreadCount',
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           fontFamily: 'Poppins',
@@ -475,13 +475,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ProfileMenuItem(
               icon: Icons.notifications_none,
               title: 'Notifications',
-              subtitle: unreadNotificationCount > 0
-                  ? '$unreadNotificationCount non lue(s)'
+              subtitle: notificationProvider.unreadCount > 0
+                  ? '$notificationProvider.unreadCount non lue(s)'
                   : 'Gérer vos notifications',
               iconColor: AppColors.info,
               iconBackgroundColor: AppColors.info.withValues(alpha: 0.1),
-              badge: unreadNotificationCount > 0
-                  ? '$unreadNotificationCount'
+              badge: notificationProvider.unreadCount > 0
+                  ? '$notificationProvider.unreadCount'
                   : null,
               onTap: () {
                 Navigator.of(context).pushNamed(AppRoutes.notifications);
