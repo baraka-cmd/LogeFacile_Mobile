@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
+import '../../../notifications/presentation/providers/notification_provider.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../../../../core/widgets/app_state_widgets.dart';
@@ -25,6 +27,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<OwnerDashboardProvider>().load();
+      context.read<NotificationProvider>().loadNotifications();
     });
   }
 
