@@ -16,4 +16,6 @@ class ListingPage {
   final int total;
   final int perPage;
   final int lastPage;
+
+  int get totalResults => total;
 }
