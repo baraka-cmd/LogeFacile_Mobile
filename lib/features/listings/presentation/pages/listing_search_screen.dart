@@ -55,7 +55,10 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   List<Map<String, dynamic>> _suggestedListings = [];
   List<Map<String, dynamic>> _suggestedNeighborhoods = [];
   List<Map<String, dynamic>> _suggestedTypes = [];
+  List<Map<String, dynamic>> _popularSearches = [];
   bool _loadingSuggestions = false;
+  bool _loadingPopularSearches = false;
+  int _popularRevision = 0;
   final ListingApi _listingApi = ListingApi();
 
   @override
@@ -74,6 +77,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
       if (initialQuery.isNotEmpty) {
         _submitSearch(initialQuery);
       } else {
+        _loadPopularSearches();
         _search();
       }
     });
@@ -127,6 +131,22 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
     setState(() => _searchSubmitted = false);
     _suggestionDebounce?.cancel();
     final normalized = query.trim();
+    final revision = ++_suggestionRevision;
+    if (normalized.isEmpty) {
+      setState(() {
+        _suggestedListings = [];
+        _suggestedNeighborhoods = [];
+        _suggestedTypes = [];
+        _loadingSuggestions = false;
+      });
+      _loadPopularSearches();
+      return;
+    }
+    _popularRevision++;
+    setState(() {
+      _popularSearches = [];
+      _loadingPopularSearches = false;
+    });
     if (normalized.length < 2) {
       setState(() {
         _suggestedListings = [];
@@ -136,7 +156,6 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
       });
       return;
     }
-    final revision = ++_suggestionRevision;
     _suggestionDebounce = Timer(const Duration(milliseconds: 400), () async {
       if (!mounted) return;
       setState(() => _loadingSuggestions = true);
@@ -173,6 +192,13 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   Future<void> _submitSearch(String query) async {
     final normalized = query.trim();
     if (normalized.isEmpty) return;
+    _suggestionDebounce?.cancel();
+    _suggestionRevision++;
+    _popularRevision++;
+    setState(() {
+      _popularSearches = [];
+      _loadingPopularSearches = false;
+    });
     _ignoreNextSearchChange = normalized;
     _neighborhood.value = TextEditingValue(
       text: normalized,
@@ -187,6 +213,32 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
       userScope: _currentHistoryScope,
     );
     await _search();
+  }
+
+  Future<void> _loadPopularSearches() async {
+    final revision = ++_popularRevision;
+    setState(() => _loadingPopularSearches = true);
+    try {
+      final data = await _listingApi.publicSuggestions('');
+      if (!mounted ||
+          revision != _popularRevision ||
+          _neighborhood.text.trim().isNotEmpty) {
+        return;
+      }
+      setState(() {
+        _popularSearches = (data['popular_searches'] as List? ?? [])
+            .whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item))
+            .toList();
+        _loadingPopularSearches = false;
+      });
+    } catch (_) {
+      if (!mounted || revision != _popularRevision) return;
+      setState(() {
+        _popularSearches = [];
+        _loadingPopularSearches = false;
+      });
+    }
   }
 
   String get _currentHistoryScope {
@@ -549,9 +601,15 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                   ),
                 ),
               if (_neighborhood.text.trim().isEmpty)
-                SearchHistory(
-                  userScope: _currentHistoryScope,
-                  onSearchSelected: _selectSearchHistory,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SearchHistory(
+                      userScope: _currentHistoryScope,
+                      onSearchSelected: _selectSearchHistory,
+                    ),
+                    _buildPopularSearches(),
+                  ],
                 )
               else if (!_searchSubmitted)
                 _buildListingSuggestions(provider),
@@ -782,6 +840,65 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
       spacing: 6,
       runSpacing: 2,
       children: chips,
+    );
+  }
+
+  Widget _buildPopularSearches() {
+    if (_loadingPopularSearches) {
+      return const Padding(
+        padding: EdgeInsets.all(AppSpacing.md),
+        child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+      );
+    }
+    if (_popularSearches.isEmpty) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.sm,
+        AppSpacing.lg,
+        AppSpacing.sm,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'RECHERCHES POPULAIRES',
+            style: TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.7,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: _popularSearches.map((item) {
+              final query = item['query']?.toString() ?? '';
+              final label = item['label']?.toString() ?? query;
+              final count = item['count'];
+              return ActionChip(
+                avatar: const Icon(
+                  Icons.trending_up,
+                  size: 15,
+                  color: AppColors.primary,
+                ),
+                label: Text(
+                  count is num ? '$label · ${count.toInt()}' : label,
+                  style: const TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 11,
+                  ),
+                ),
+                onPressed: query.isEmpty ? null : () => _submitSearch(query),
+              );
+            }).toList(),
+          ),
+        ],
+      ),
     );
   }
 
