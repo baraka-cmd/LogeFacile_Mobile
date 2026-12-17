@@ -96,6 +96,7 @@ class _HomeScreenState extends State<HomeScreen> {
         context.read<BannerProvider>().loadBanners(),
         context.read<PublicListingProvider>().search(),
         context.read<PublicOwnerProvider>().loadOwners(refresh: true),
+        context.read<NotificationProvider>().loadNotifications(),
       ]);
       return;
     }
