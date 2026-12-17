@@ -204,7 +204,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 // ============================================
                 // TITRE
                 // ============================================
-                const Center(
+                Center(
                   child: Text(
                     'Mot de passe oublié ?',
                     style: TextStyle(
