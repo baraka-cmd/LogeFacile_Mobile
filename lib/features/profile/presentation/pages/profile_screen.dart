@@ -13,8 +13,8 @@ import '../../../../routes/app_routes.dart';
 import '../../../auth/domain/entities/user_role.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../notifications/presentation/providers/notification_provider.dart';
-import '../../../listings/presentation/providers/listing_favorite_provider.dart';
-import '../../../visits/presentation/providers/visit_provider.dart';
+import '../providers/profile_summary_provider.dart';
+import '../widgets/profile_stats_card.dart';
 import '../widgets/profile_header.dart';
 import '../widgets/profile_menu_item.dart';
 import '../../../navigation/presentation/widgets/role_based_drawer.dart';
@@ -32,13 +32,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final isTenant = context.read<AuthProvider>().user?.isTenant == true;
-      final isOwner = context.read<AuthProvider>().user?.isOwner == true;
-      if (isTenant) {
-        context.read<ListingFavoriteProvider>().loadFavorites();
-      }
-      if (isTenant || isOwner) {
-        context.read<VisitProvider>().loadVisits(ownerMode: isOwner);
+      final user = context.read<AuthProvider>().user;
+      if (user?.isTenant == true || user?.isOwner == true) {
+        context.read<ProfileSummaryProvider>().load(force: true);
       }
     });
   }
@@ -47,11 +43,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
     final notificationProvider = context.watch<NotificationProvider>();
-    final listingFavoriteProvider = context.watch<ListingFavoriteProvider>();
-    final visitProvider = context.watch<VisitProvider>();
+    final profileSummaryProvider = context.watch<ProfileSummaryProvider>();
+    final summary = profileSummaryProvider.summary;
 
     final user = authProvider.user;
-    final ownerMode = user?.roles.contains('owner') == true;
+    final ownerMode = user?.isOwner == true;
+    final unreadNotificationCount =
+        summary?.notificationsUnread ?? notificationProvider.unreadCount;
 
     return Scaffold(
       backgroundColor: AppColors.cream,
@@ -113,7 +111,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   size: 22,
                 ),
 
-                if (notificationProvider.unreadCount > 0)
+                if (unreadNotificationCount > 0)
                   Positioned(
                     right: -3,
                     top: -3,
@@ -129,9 +127,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         minHeight: 14,
                       ),
                       child: Text(
-                        notificationProvider.unreadCount > 9
+                        unreadNotificationCount > 9
                             ? '9+'
-                            : '${notificationProvider.unreadCount}',
+                            : '$unreadNotificationCount',
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           fontFamily: 'Poppins',
@@ -208,6 +206,125 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
 
+            if (profileSummaryProvider.isLoading && summary == null)
+              const SizedBox(
+                height: 112,
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else if (profileSummaryProvider.hasError && summary == null)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      profileSummaryProvider.errorMessage ??
+                          'Impossible de charger votre activité.',
+                      style: const TextStyle(
+                        fontFamily: 'Poppins',
+                        color: AppColors.error,
+                      ),
+                    ),
+                    TextButton.icon(
+                      onPressed: () =>
+                          profileSummaryProvider.load(force: true),
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Réessayer'),
+                    ),
+                  ],
+                ),
+              )
+            else if (summary != null)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: ownerMode
+                    ? [
+                        Expanded(
+                          child: ProfileStatsCard(
+                            icon: Icons.home_work_outlined,
+                            value: '${summary.listingsTotal}',
+                            label: 'Logements',
+                            iconColor: AppColors.primary,
+                            iconBackgroundColor:
+                                AppColors.primary.withValues(alpha: 0.1),
+                            onTap: () => Navigator.of(context)
+                                .pushNamed(AppRoutes.myListings),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: ProfileStatsCard(
+                            icon: Icons.event_available_outlined,
+                            value: '${summary.visitsReceived}',
+                            label: 'Visites reçues',
+                            iconColor: AppColors.info,
+                            iconBackgroundColor:
+                                AppColors.info.withValues(alpha: 0.1),
+                            onTap: () => Navigator.of(context)
+                                .pushNamed(AppRoutes.ownerVisits),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: ProfileStatsCard(
+                            icon: Icons.star_outline,
+                            value: '${summary.reviewsReceived}',
+                            label: 'Avis reçus',
+                            iconColor: AppColors.warning,
+                            iconBackgroundColor:
+                                AppColors.warning.withValues(alpha: 0.1),
+                            onTap: () => Navigator.of(context)
+                                .pushNamed(AppRoutes.ownerReviews),
+                          ),
+                        ),
+                      ]
+                    : [
+                        Expanded(
+                          child: ProfileStatsCard(
+                            icon: Icons.event_note_outlined,
+                            value: '${summary.visitsTotal}',
+                            label: 'Visites',
+                            iconColor: AppColors.primary,
+                            iconBackgroundColor:
+                                AppColors.primary.withValues(alpha: 0.1),
+                            onTap: () => Navigator.of(context)
+                                .pushNamed(AppRoutes.visits),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: ProfileStatsCard(
+                            icon: Icons.favorite_outline,
+                            value: '${summary.favoritesTotal}',
+                            label: 'Favoris',
+                            iconColor: AppColors.error,
+                            iconBackgroundColor:
+                                AppColors.error.withValues(alpha: 0.1),
+                            onTap: () => Navigator.of(context)
+                                .pushNamed(AppRoutes.listingFavorites),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: ProfileStatsCard(
+                            icon: Icons.hourglass_bottom,
+                            value: '${summary.visitsPending}',
+                            label: 'En attente',
+                            iconColor: AppColors.warning,
+                            iconBackgroundColor:
+                                AppColors.warning.withValues(alpha: 0.1),
+                            onTap: () => Navigator.of(context)
+                                .pushNamed(AppRoutes.visits),
+                          ),
+                        ),
+                      ],
+              ),
+
             const SizedBox(height: 25),
 
             // ============================================
@@ -229,7 +346,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             if (user?.isOwner == true)
               ProfileMenuItem(
                 icon: Icons.home_work_outlined,
-                title: 'Mes annonces',
+                title: 'Mes logements',
                 subtitle: 'Gérer vos logements',
                 iconColor: AppColors.primary,
                 iconBackgroundColor: AppColors.primary.withValues(alpha: 0.1),
@@ -244,7 +361,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 subtitle: 'Vos logements sauvegardés',
                 iconColor: AppColors.error,
                 iconBackgroundColor: AppColors.error.withValues(alpha: 0.1),
-                badge: '${listingFavoriteProvider.favorites.length}',
+                badge: summary == null ? null : '${summary.favoritesTotal}',
                 onTap: () {
                   Navigator.of(context).pushNamed(AppRoutes.listingFavorites);
                 },
@@ -259,7 +376,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   : 'Suivre vos demandes de visite',
               iconColor: AppColors.primary,
               iconBackgroundColor: AppColors.primary.withValues(alpha: 0.1),
-              badge: '${visitProvider.visits.length}',
+              badge: summary == null
+                  ? null
+                  : '${ownerMode ? summary.visitsReceived : summary.visitsTotal}',
               onTap: () {
                 Navigator.of(context).pushNamed(
                   user?.isOwner == true
@@ -269,7 +388,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
               },
             ),
 
-            const SizedBox(height: 10),
+            if (ownerMode) ...[
+              const SizedBox(height: 10),
+              ProfileMenuItem(
+                icon: Icons.star_outline,
+                title: 'Avis reçus',
+                subtitle: 'Consulter les avis par logement',
+                iconColor: AppColors.warning,
+                iconBackgroundColor:
+                    AppColors.warning.withValues(alpha: 0.1),
+                badge: summary == null
+                    ? null
+                    : '${summary.reviewsReceived}',
+                onTap: () {
+                  Navigator.of(context).pushNamed(AppRoutes.ownerReviews);
+                },
+              ),
+            ],
 
             const SizedBox(height: 25),
 
@@ -335,13 +470,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ProfileMenuItem(
               icon: Icons.notifications_none,
               title: 'Notifications',
-              subtitle: notificationProvider.unreadCount > 0
-                  ? '${notificationProvider.unreadCount} non lue(s)'
+              subtitle: unreadNotificationCount > 0
+                  ? '$unreadNotificationCount non lue(s)'
                   : 'Gérer vos notifications',
               iconColor: AppColors.info,
               iconBackgroundColor: AppColors.info.withValues(alpha: 0.1),
-              badge: notificationProvider.unreadCount > 0
-                  ? '${notificationProvider.unreadCount}'
+              badge: unreadNotificationCount > 0
+                  ? '$unreadNotificationCount'
                   : null,
               onTap: () {
                 Navigator.of(context).pushNamed(AppRoutes.notifications);
