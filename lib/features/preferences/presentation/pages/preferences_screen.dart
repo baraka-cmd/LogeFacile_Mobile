@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../../../../routes/app_routes.dart';
 import 'appearance_settings_screen.dart';
+import 'data_storage_settings_screen.dart';
 import 'notification_settings_screen.dart';
 
 class PreferencesScreen extends StatelessWidget {
@@ -83,6 +84,18 @@ class PreferencesScreen extends StatelessWidget {
                   context,
                   AppRoutes.changePassword,
                 ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          _SettingsGroup(
+            title: 'Données et stockage',
+            children: [
+              _SettingsTile(
+                icon: Icons.storage_outlined,
+                title: 'Synchronisation et cache',
+                subtitle: 'État des préférences et informations sur les données locales',
+                onTap: () => _open(context, const DataStorageSettingsScreen()),
               ),
             ],
           ),
