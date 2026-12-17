@@ -200,13 +200,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         elevation: 0,
         leading: IconButton(
           onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_ios,
             color: Theme.of(context).colorScheme.onSurface,
             size: 20,
           ),
         ),
-        title: const Text(
+        title: Text(
           'Modifier le profil',
           style: TextStyle(
             fontFamily: 'Poppins',
@@ -227,7 +227,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       color: AppColors.primaryDark,
                     ),
                   )
-                : const Text(
+                : Text(
                     'Enregistrer',
                     style: TextStyle(
                       fontFamily: 'Poppins',
@@ -280,7 +280,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.error_outline,
                         color: AppColors.error,
                         size: 20,
@@ -289,7 +289,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       Expanded(
                         child: Text(
                           _errorMessage!,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
@@ -303,7 +303,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             _errorMessage = null;
                           });
                         },
-                        child: const Icon(
+                        child: Icon(
                           Icons.close,
                           color: AppColors.error,
                           size: 18,
@@ -364,7 +364,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           strokeWidth: 2.5,
                         ),
                       )
-                    : const Text(
+                    : Text(
                         'ENREGISTRER LES MODIFICATIONS',
                         style: TextStyle(
                           fontFamily: 'Poppins',
