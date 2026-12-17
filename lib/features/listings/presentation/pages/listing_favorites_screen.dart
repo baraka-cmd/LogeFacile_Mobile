@@ -91,7 +91,7 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
   Future<void> _showSortOptions() async {
     final selectedSort = await showModalBottomSheet<String>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -143,8 +143,8 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
     return Scaffold(
       backgroundColor: AppColors.cream,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
           tooltip: 'Retour',
@@ -237,7 +237,7 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
                       label: 'Loués',
                       count: rentedCount,
                       value: 'rented',
-                      color: AppColors.textSecondary,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ],
                 ),
@@ -254,7 +254,7 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
-                        color: AppColors.textSecondary,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                     const Spacer(),
@@ -277,7 +277,7 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
                             const Icon(
                               Icons.sort,
                               size: 15,
-                              color: AppColors.textSecondary,
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
                             ),
                             const SizedBox(width: AppSpacing.xs),
                             Text(
@@ -285,7 +285,7 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
                               style: const TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.textSecondary,
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
                               ),
                             ),
                           ],
@@ -297,7 +297,7 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
               ),
               Expanded(
                 child: RefreshIndicator(
-                  color: AppColors.primary,
+                  color: AppColors.primaryDark,
                   onRefresh: provider.loadFavorites,
                   child: favorites.isEmpty
                       ? ListView(
@@ -372,7 +372,7 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
       showCheckmark: false,
       onSelected: (_) => setState(() => _selectedFilter = value),
       selectedColor: color,
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       side: BorderSide(color: isSelected ? color : AppColors.borderColor),
       label: Row(
         mainAxisSize: MainAxisSize.min,
@@ -451,7 +451,7 @@ class _FavoriteListingCard extends StatelessWidget {
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                         height: 1.25,
-                        color: AppColors.textPrimary,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xs),
@@ -461,7 +461,7 @@ class _FavoriteListingCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontSize: 10,
-                        color: AppColors.textSecondary,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xs),
@@ -474,7 +474,7 @@ class _FavoriteListingCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.primary,
+                        color: AppColors.primaryDark,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xs),
@@ -506,14 +506,14 @@ class _FavoriteListingCard extends StatelessWidget {
                         const Icon(
                           Icons.bed_outlined,
                           size: 12,
-                          color: AppColors.textTertiary,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                         const SizedBox(width: AppSpacing.xs),
                         Text(
                           '${listing.bedrooms == null ? 'À compléter' : '${listing.bedrooms} ch.'}',
                           style: const TextStyle(
                             fontSize: 10,
-                            color: AppColors.textSecondary,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -575,8 +575,8 @@ class _FavoriteListingImage extends StatelessWidget {
 
   Widget _placeholder() {
     return const ColoredBox(
-      color: AppColors.surface,
-      child: Icon(Icons.home_work_outlined, color: AppColors.primary, size: 34),
+      color: Theme.of(context).colorScheme.surfaceContainerHigh,
+      child: Icon(Icons.home_work_outlined, color: AppColors.primaryDark, size: 34),
     );
   }
 }
