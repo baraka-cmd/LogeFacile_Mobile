@@ -328,7 +328,7 @@ class _AdminBrandsScreenState extends State<AdminBrandsScreen> {
                 AppColors.primary,
                 const Color(0xFF14B8A6),
                 AppColors.warning,
-                const AppColors.textSecondary,
+                AppColors.textSecondary,
               ];
 
               return Padding(
