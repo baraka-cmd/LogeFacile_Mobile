@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../auth/domain/entities/user_role.dart';
-import '../../../../routes/app_routes.dart';
+import '../../features/auth/domain/entities/user_role.dart';
+import '../../routes/app_routes.dart';
 
 /// Source unique des destinations LogeFacile utilisées par le Drawer
 /// et la navigation inférieure. Les rôles historiques ShopPro restent isolés.
