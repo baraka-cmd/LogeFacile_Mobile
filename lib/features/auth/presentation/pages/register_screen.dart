@@ -179,7 +179,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         width: 70,
                         height: 70,
                         decoration: BoxDecoration(
-                          gradient: AppColors.primaryGradient,
+                          gradient: AppColors.heroGradient,
                           borderRadius: BorderRadius.circular(20),
                           boxShadow: [
                             BoxShadow(
