@@ -13,6 +13,7 @@
 // ============================================
 
 import 'package:flutter/material.dart';
+import 'package:logefacile/core/constants/app_colors.dart';
 import 'package:provider/provider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
@@ -1208,7 +1209,7 @@ class _AdminReviewDetailScreenState extends State<AdminReviewDetailScreen>
       actions.add(_buildPrimaryAction(
         label: 'Marquer comme spam',
         icon: Icons.block,
-        color: const Color(0xFF8B5CF6),
+        color: const Color(AppColors.textSecondary),
         onTap: () => _executeAction('spam'),
       ));
     }
