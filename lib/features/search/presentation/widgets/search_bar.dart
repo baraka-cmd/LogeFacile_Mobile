@@ -144,11 +144,7 @@ class _CustomSearchBarState extends State<CustomSearchBar>
           ..stop()
           ..value = 0;
         setState(() => _isListening = false);
-        // Lancer la recherche avec le texte final
-        final finalText = widget.controller.text.trim();
-        if (finalText.isNotEmpty) {
-          widget.onSubmitted?.call(finalText);
-        }
+        // Le texte reste modifiable : l'utilisateur valide la recherche lui-même.
       }
     };
 
