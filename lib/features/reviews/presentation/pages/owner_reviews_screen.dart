@@ -125,6 +125,15 @@ class _OwnerReviewsScreenState extends State<OwnerReviewsScreen> {
               ] else ...[
                 _selectedListingSummary(provider),
                 const SizedBox(height: 16),
+                TextField(
+                  decoration: const InputDecoration(
+                    prefixIcon: Icon(Icons.search),
+                    hintText: 'Rechercher un avis, un logement ou un locataire',
+                    border: OutlineInputBorder(),
+                  ),
+                  onChanged: (value) => provider.setFilters(search: value),
+                ),
+                const SizedBox(height: 10),
                 _filters(provider),
                 const SizedBox(height: 8),
                 if (provider.reviews.isEmpty)
@@ -138,6 +147,10 @@ class _OwnerReviewsScreenState extends State<OwnerReviewsScreen> {
                       review: review,
                       responding: provider.responding,
                       onRespond: () => _respond(context, provider, review),
+                      onTap: () => Navigator.of(context).pushNamed(
+                        AppRoutes.ownerReviewDetail,
+                        arguments: {'review_id': review.id},
+                      ),
                     ),
                   ),
                 if (provider.loadingMore)
@@ -311,9 +324,14 @@ class _ListingReviewTile extends StatelessWidget {
     margin: const EdgeInsets.only(bottom: 10),
     child: ListTile(
       onTap: onTap,
-      leading: const CircleAvatar(
+      leading: CircleAvatar(
         backgroundColor: AppColors.surface,
-        child: Icon(Icons.home_work_outlined, color: AppColors.primary),
+        backgroundImage: summary.listing.photoUrl?.isNotEmpty == true
+            ? NetworkImage(summary.listing.photoUrl!)
+            : null,
+        child: summary.listing.photoUrl?.isNotEmpty == true
+            ? null
+            : const Icon(Icons.home_work_outlined, color: AppColors.primary),
       ),
       title: Text(
         summary.listing.title,
@@ -328,7 +346,7 @@ class _ListingReviewTile extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const Icon(Icons.star, color: AppColors.ratingColor, size: 18),
-          Text(summary.averageRating.toStringAsFixed(1)),
+          Text(summary.reviewsCount == 0 ? '—' : summary.averageRating.toStringAsFixed(1)),
         ],
       ),
     ),
@@ -395,7 +413,7 @@ class _OwnerReviewCard extends StatelessWidget {
             ),
           ),
         ),
-      ListingReviewCard(review: review),
+      InkWell(onTap: onTap, child: ListingReviewCard(review: review)),
       if (review.status != 'published')
         const Padding(
           padding: EdgeInsets.only(left: 4, bottom: 6),
