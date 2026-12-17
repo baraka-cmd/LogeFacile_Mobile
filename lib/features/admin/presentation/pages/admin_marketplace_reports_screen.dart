@@ -231,7 +231,7 @@ class _AdminMarketplaceReportsScreenState
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [AppColors.primaryDark, Color(AppColors.accent)],
+          colors: [AppColors.primaryDark, AppColors.accent],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -567,7 +567,7 @@ class _AdminMarketplaceReportsScreenState
               AppColors.primary,
               const Color(0xFF14B8A6),
               AppColors.warning,
-              const Color(AppColors.textSecondary),
+              const AppColors.textSecondary,
               const Color(0xFFF97316),
             ];
             return Padding(
