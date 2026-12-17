@@ -226,6 +226,17 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
     return result;
   }
 
+  Future<void> _openWhatsApp(String phone) async {
+    final digits = phone.replaceAll(RegExp(r'[^0-9]'), '');
+    if (digits.isEmpty) return;
+    final uri = Uri.https('wa.me', '/$digits');
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication) && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Impossible d’ouvrir WhatsApp.')),
+      );
+    }
+  }
+
   Future<void> _openPhone(String? phone) async {
     if (phone == null || phone.trim().isEmpty) return;
     final uri = Uri(scheme: 'tel', path: phone);
@@ -323,6 +334,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
                 ? null
                 : '${visit.neighborhood} · ${visit.ownerName}',
             onCall: personPhone == null ? null : () => _openPhone(personPhone),
+            onWhatsApp: personPhone == null ? null : () => _openWhatsApp(personPhone),
           ),
           if (visit.proposedFor != null && visit.status == 'reschedule_pending') ...[
             const SizedBox(height: 12),
@@ -898,6 +910,7 @@ class _ParticipantCard extends StatelessWidget {
     this.phone,
     this.location,
     this.onCall,
+    this.onWhatsApp,
   });
 
   final String name;
@@ -905,19 +918,29 @@ class _ParticipantCard extends StatelessWidget {
   final String? phone;
   final String? location;
   final VoidCallback? onCall;
+  final VoidCallback? onWhatsApp;
 
   @override
   Widget build(BuildContext context) {
     return _InfoCard(
       title: label,
       icon: Icons.person_outline,
-      trailing: onCall == null
+      trailing: onCall == null && onWhatsApp == null
           ? null
-          : IconButton(
-              tooltip: 'Appeler',
-              onPressed: onCall,
-              icon: const Icon(Icons.call_outlined, color: AppColors.primary),
-            ),
+          : Row(mainAxisSize: MainAxisSize.min, children: [
+              if (onWhatsApp != null)
+                IconButton(
+                  tooltip: 'WhatsApp',
+                  onPressed: onWhatsApp,
+                  icon: const Icon(Icons.chat_outlined, color: AppColors.success),
+                ),
+              if (onCall != null)
+                IconButton(
+                  tooltip: 'Appeler',
+                  onPressed: onCall,
+                  icon: const Icon(Icons.call_outlined, color: AppColors.primary),
+                ),
+            ]),
       child: Row(
         children: [
           CircleAvatar(
