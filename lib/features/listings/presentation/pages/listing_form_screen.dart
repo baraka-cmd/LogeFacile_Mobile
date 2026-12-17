@@ -1195,7 +1195,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Theme.of(context).colorScheme.onPrimaryContainer, width: 1.4),
+          borderSide: BorderSide(color: Theme.of(context).colorScheme.onPrimaryContainer, width: 1.4),
         ),
         alignLabelWithHint: maxLines > 1,
       ),
