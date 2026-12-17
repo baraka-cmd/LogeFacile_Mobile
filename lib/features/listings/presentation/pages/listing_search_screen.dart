@@ -79,7 +79,6 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final initialQuery = widget.initialQuery?.trim() ?? '';
-      context.read<SearchProvider>().loadHistory(userScope: _currentHistoryScope);
       if (initialQuery.isNotEmpty) {
         _submitSearch(initialQuery);
       } else {
@@ -87,6 +86,16 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
         _search();
       }
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final scope = _currentHistoryScope;
+    if (_historyScope != scope) {
+      _historyScope = scope;
+      context.read<SearchProvider>().loadHistory(userScope: scope);
+    }
   }
 
   @override
