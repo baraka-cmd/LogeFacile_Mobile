@@ -51,13 +51,25 @@ void main() {
 
         await tester.tap(find.byTooltip('Ouvrir le menu'));
         await tester.pumpAndSettle();
+        final drawerScroll = find.descendant(
+          of: find.byKey(const ValueKey('logefacile-drawer-list')),
+          matching: find.byType(Scrollable),
+        );
         final relationshipsGroup =
             find.text('RELATIONS AVEC LES LOCATAIRES');
-        await tester.ensureVisible(relationshipsGroup);
+        await tester.scrollUntilVisible(
+          relationshipsGroup,
+          180,
+          scrollable: drawerScroll,
+        );
         await tester.tap(relationshipsGroup);
         await tester.pumpAndSettle();
         final ownerReviewsEntry = find.text('Avis de mes logements');
-        await tester.ensureVisible(ownerReviewsEntry);
+        await tester.scrollUntilVisible(
+          ownerReviewsEntry,
+          180,
+          scrollable: drawerScroll,
+        );
         expect(ownerReviewsEntry, findsOneWidget);
         expect(tester.takeException(), isNull);
       },
