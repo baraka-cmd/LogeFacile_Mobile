@@ -2,7 +2,7 @@
 // WIDGET : BestSellersSection
 // ============================================
 // Section Meilleures Ventes avec :
-// - Badges or/argent/bronze pour le top 3
+// - Badges de classement dans les tons de la palette LogeFacile
 // - Cartes produits propres et premium
 // - Boutons favoris élégants avec état dynamique
 // - Scroll horizontal fluide
@@ -40,13 +40,13 @@ class BestSellersSection extends StatelessWidget {
   });
 
   // ============================================
-  // COULEURS DES BADGES (OR, ARGENT, BRONZE)
+  // COULEURS DES BADGES DE CLASSEMENT (ACCENT ET NEUTRES)
   // ============================================
 
   static const List<Color> _badgeColors = [
-    AppColors.accent, // Or
-    AppColors.textMuted, // Argent
-    AppColors.textSecondary, // Bronze
+    AppColors.accent, // Accent principal
+    AppColors.textMuted, // Neutre clair
+    AppColors.textSecondary, // Neutre foncé
   ];
 
   static const List<String> _badgeIcons = ['🥇', '🥈', '🥉'];
