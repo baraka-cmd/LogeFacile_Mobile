@@ -12,6 +12,7 @@ abstract interface class VisitRepository {
     String? status,
     String? search,
     String? period,
+    String? sort,
   });
   Future<Visit> getVisit({required int id, required bool ownerMode});
   Future<Visit> requestVisit({
