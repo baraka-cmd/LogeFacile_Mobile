@@ -91,6 +91,16 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _loadAllData() async {
     final authProvider = context.read<AuthProvider>();
+
+    // Le propriétaire possède son propre tableau de bord immobilier.
+    // Ne pas déclencher les chargements du catalogue, du panier ou des boutiques
+    // commerciales lorsqu'il arrive sur la route d'accueil par un ancien lien.
+    if (authProvider.isOwner ||
+        authProvider.isAdmin ||
+        (authProvider.user?.isAdminStaff ?? false)) {
+      return;
+    }
+
     if (authProvider.isTenant || !authProvider.isAuthenticated) {
       await Future.wait<void>([
         context.read<BannerProvider>().loadBanners(),
