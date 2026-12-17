@@ -97,7 +97,7 @@ class AdBanner extends StatelessWidget {
                             fontFamily: 'Poppins',
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color: Theme.of(context).colorScheme.onPrimary,
                             letterSpacing: 0.3,
                           ),
                         ),
@@ -111,7 +111,7 @@ class AdBanner extends StatelessWidget {
                             fontFamily: 'Poppins',
                             fontSize: 11,
                             fontWeight: FontWeight.w400,
-                            color: Colors.white.withValues(alpha: 0.85),
+                            color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.82),
                           ),
                         ),
                       ],
@@ -123,7 +123,7 @@ class AdBanner extends StatelessWidget {
                             vertical: 5,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: Theme.of(context).colorScheme.onPrimary,
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: Text(
@@ -179,7 +179,7 @@ class AdBanner extends StatelessWidget {
       width: 50,
       height: 50,
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.2),
+        color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.12),
         shape: BoxShape.circle,
       ),
       child: Icon(icon, size: 24, color: Colors.white),
