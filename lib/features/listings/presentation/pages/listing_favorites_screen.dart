@@ -133,7 +133,7 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
       title: Text(label),
       trailing: _currentSort == value
           ? Icon(Icons.check_circle, color: AppColors.primary)
-          : Icon(Icons.circle_outlined, color: AppColors.textTertiary),
+          : Icon(Icons.circle_outlined, color: Theme.of(context).colorScheme.onSurfaceVariant),
       onTap: () => Navigator.pop(context, value),
     );
   }
@@ -141,7 +141,7 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.cream,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.surface,
         surfaceTintColor: Colors.transparent,
@@ -268,9 +268,9 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
                           vertical: 7,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: Theme.of(context).colorScheme.surfaceContainerLow,
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: AppColors.borderColor),
+                          border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                         ),
                         child: Row(
                           children: [
@@ -297,7 +297,7 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
               ),
               Expanded(
                 child: RefreshIndicator(
-                  color: AppColors.primaryDark,
+                  color: Theme.of(context).colorScheme.onSurface,
                   onRefresh: provider.loadFavorites,
                   child: favorites.isEmpty
                       ? ListView(
