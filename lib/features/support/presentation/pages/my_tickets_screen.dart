@@ -8,6 +8,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../../routes/app_routes.dart';
 import '../providers/support_provider.dart';
 import '../widgets/ticket_card.dart';
@@ -96,6 +97,21 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
       ),
       body: Consumer<SupportProvider>(
         builder: (context, provider, child) {
+          if (!context.watch<AuthProvider>().isAuthenticated) {
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('Connectez-vous pour consulter vos demandes.'),
+                  const SizedBox(height: 12),
+                  ElevatedButton(
+                    onPressed: () => Navigator.of(context).pushNamed(AppRoutes.login),
+                    child: const Text('Se connecter'),
+                  ),
+                ],
+              ),
+            );
+          }
           if (provider.isLoading && provider.tickets.isEmpty) {
             return const Center(
               child: CircularProgressIndicator(color: AppColors.primary),
@@ -193,26 +209,9 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
                               child: TicketCard(
                                 ticket: ticket,
                                 onTap: () {
-                                  // TODO: Navigation vers détail du ticket
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        'Ticket ${ticket.ticketNumber}',
-                                        style: const TextStyle(
-                                          fontFamily: 'Poppins',
-                                          fontSize: 13,
-                                        ),
-                                      ),
-                                      backgroundColor: AppColors.textPrimary,
-                                      behavior: SnackBarBehavior.floating,
-                                      margin: const EdgeInsets.all(20),
-                                      duration: const Duration(seconds: 2),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.all(
-                                          Radius.circular(12),
-                                        ),
-                                      ),
-                                    ),
+                                  Navigator.of(context).pushNamed(
+                                    AppRoutes.ticketDetail,
+                                    arguments: {'ticket_id': ticket.id},
                                   );
                                 },
                               ),
