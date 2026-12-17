@@ -526,8 +526,12 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
           Expanded(
             child: _factColumn(
               Icons.bed_outlined,
-              '${listing.bedrooms}',
-              listing.bedrooms == 1 ? 'Chambre' : 'Chambres',
+              listing.bedrooms?.toString() ?? 'À compléter',
+              listing.bedrooms == null
+                  ? 'Caractéristiques'
+                  : listing.bedrooms == 1
+                  ? 'Chambre'
+                  : 'Chambres',
             ),
           ),
           Container(width: 1, height: 38, color: AppColors.borderColor),
