@@ -302,7 +302,7 @@ class _OwnerDetailScreenState extends State<OwnerDetailScreen> {
   Widget _ownerMeta(IconData icon, String text) {
     return Row(
       children: [
-        Icon(icon, size: 17, color: AppColors.textSecondary),
+        Icon(icon, size: 17, color: Theme.of(context).colorScheme.onSurfaceVariant),
         const SizedBox(width: AppSpacing.sm),
         Expanded(
           child: Text(
