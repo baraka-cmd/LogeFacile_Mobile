@@ -10,7 +10,7 @@ class VisitStatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = _colorFor(visit.status);
+    final color = _colorFor(context, visit.status);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
@@ -32,7 +32,7 @@ class VisitStatusBadge extends StatelessWidget {
     );
   }
 
-  Color _colorFor(String status) => switch (status) {
+  Color _colorFor(BuildContext context, String status) => switch (status) {
     'pending' || 'awaiting_tenant_confirmation' => Theme.of(context).colorScheme.primaryContainer,
     'reschedule_pending' => Theme.of(context).colorScheme.onSurfaceVariant,
     'confirmed' => Theme.of(context).colorScheme.secondary,
