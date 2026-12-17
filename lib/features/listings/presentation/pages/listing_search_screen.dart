@@ -556,7 +556,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                         onAction: provider.hasActiveFilters ? () => _resetFilters() : null,
                       )
                     : RefreshIndicator(
-                        onRefresh: provider.refresh,
+                        onRefresh: _refreshResults,
                         child: _isGridView
                             ? GridView.builder(
                                 controller: _scrollController,
@@ -671,6 +671,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                     );
                     return;
                   }
+                  _searchDebounce?.cancel();
                   setState(() => _sort = option.$1);
                   _search();
                 },
@@ -686,6 +687,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
     final query = _neighborhood.text.trim();
     if (query.isNotEmpty) {
       chips.add(_activeChip(query, () {
+        _searchDebounce?.cancel();
         _ignoreNextSearchChange = '';
         _neighborhood.clear();
         setState(() => _searchSubmitted = false);
@@ -694,18 +696,21 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
     }
     if (_minRent.text.trim().isNotEmpty) {
       chips.add(_activeChip('Min. ${_minRent.text} ${_selectedCurrency ?? ''}', () {
+        _searchDebounce?.cancel();
         _minRent.clear();
         _search();
       }));
     }
     if (_maxRent.text.trim().isNotEmpty) {
       chips.add(_activeChip('Max. ${_maxRent.text} ${_selectedCurrency ?? ''}', () {
+        _searchDebounce?.cancel();
         _maxRent.clear();
         _search();
       }));
     }
     if (_selectedCurrency != null) {
       chips.add(_activeChip('Devise : $_selectedCurrency', () {
+        _searchDebounce?.cancel();
         setState(() {
           _selectedCurrency = null;
           _minRent.clear();
@@ -717,6 +722,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
     }
     if (_bedrooms.text.trim().isNotEmpty) {
       chips.add(_activeChip('${_bedrooms.text} chambres', () {
+        _searchDebounce?.cancel();
         _bedrooms.clear();
         _search();
       }));
@@ -725,6 +731,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
       chips.add(_activeChip(
         Listing.propertyTypeName(_selectedPropertyType!),
         () {
+          _searchDebounce?.cancel();
           setState(() => _selectedPropertyType = null);
           _search();
         },
@@ -864,7 +871,13 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
     );
   }
 
+  Future<void> _refreshResults() async {
+    _searchDebounce?.cancel();
+    await context.read<PublicListingProvider>().refresh();
+  }
+
   Future<void> _selectType(String? type) async {
+    _searchDebounce?.cancel();
     setState(() => _selectedPropertyType = type);
     if (_scrollController.hasClients) _scrollController.jumpTo(0);
     await _search();
