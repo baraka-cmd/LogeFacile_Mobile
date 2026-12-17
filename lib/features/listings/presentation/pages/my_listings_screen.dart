@@ -548,7 +548,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                       side: BorderSide(
                         color: _filter == value
                             ? AppColors.primary
-                            : AppColors.borderColor,
+                            : Theme.of(context).colorScheme.outlineVariant,
                       ),
                       labelStyle: TextStyle(
                         color: _filter == value
