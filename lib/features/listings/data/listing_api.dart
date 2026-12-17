@@ -201,8 +201,11 @@ class ListingApi {
 
   Future<Map<String, dynamic>> publicList({
     int page = 1,
+    String? queryText,
     String? neighborhood,
+    double? minRent,
     double? maxRent,
+    String? currency,
     int? bedrooms,
     String? propertyType,
     String sort = 'recent',
@@ -211,9 +214,13 @@ class ListingApi {
       'page': '$page',
       'per_page': '15',
       'sort': sort,
-      if (neighborhood != null && neighborhood.isNotEmpty)
-        'quartier': neighborhood,
+      if (queryText != null && queryText.trim().isNotEmpty)
+        'q': queryText.trim(),
+      if (neighborhood != null && neighborhood.trim().isNotEmpty)
+        'quartier': neighborhood.trim(),
+      if (minRent != null) 'loyer_min': minRent.toString(),
       if (maxRent != null) 'loyer_max': maxRent.toString(),
+      if (currency != null && currency.isNotEmpty) 'currency': currency,
       if (bedrooms != null) 'chambres': '$bedrooms',
       if (propertyType != null && propertyType.isNotEmpty)
         'property_type': propertyType,
@@ -221,7 +228,17 @@ class ListingApi {
     final uri = Uri.parse(
       '${ApiConstants.baseUrl}/annonces',
     ).replace(queryParameters: query);
-    final response = await http.get(uri, headers: await _headers());
+    final response = await http
+        .get(uri, headers: await _headers())
+        .timeout(const Duration(seconds: 15));
+    return _decodeResponse(response);
+  }
+
+  Future<Map<String, dynamic>> publicCategories() async {
+    final uri = Uri.parse('${ApiConstants.baseUrl}/annonces/categories');
+    final response = await http
+        .get(uri, headers: await _headers())
+        .timeout(const Duration(seconds: 15));
     return _decodeResponse(response);
   }
 

@@ -34,7 +34,9 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (context.read<AuthProvider>().isTenant) {
-        context.read<PublicListingProvider>().search();
+        final provider = context.read<PublicListingProvider>();
+        provider.search();
+        provider.loadCategoryCounts();
       } else {
         _loadCategories();
       }
@@ -229,19 +231,27 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
     );
   }
 
+  Future<void> _refreshListingExplorer(
+    PublicListingProvider provider,
+  ) async {
+    await Future.wait([
+      provider.refresh(),
+      provider.loadCategoryCounts(),
+    ]);
+  }
+
   Widget _buildListingExplorer(
     BuildContext context,
     PublicListingProvider provider,
   ) {
-    final listings = provider.listings;
     final categories = <Category>[
       Category(
         id: 0,
         name: 'Tous les logements',
         slug: 'all',
         icon: 'home_work',
-        productsCount: listings.length,
-        isFeatured: true,
+        productsCount: provider.totalAvailableListings,
+        isFeatured: false,
         position: 0,
       ),
       for (var index = 0; index < Listing.propertyTypes.length; index++)
@@ -256,12 +266,9 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
             'villa' => 'villa',
             _ => 'home_work',
           },
-          productsCount: listings
-              .where(
-                (item) => item.propertyType == Listing.propertyTypes[index],
-              )
-              .length,
-          isFeatured: true,
+          productsCount:
+              provider.categoryCounts[Listing.propertyTypes[index]] ?? 0,
+          isFeatured: false,
           position: index + 1,
         ),
     ];
@@ -279,15 +286,30 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
           );
 
     return RefreshIndicator(
-      onRefresh: provider.refresh,
+      onRefresh: () => _refreshListingExplorer(provider),
       color: AppColors.primary,
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
           SliverToBoxAdapter(child: _buildHeader()),
           SliverToBoxAdapter(
-            child: _buildSearchBar(hintText: 'Rechercher un logement...'),
+            child: _buildSearchBar(
+              hintText: 'Rechercher un logement...',
+              readOnly: true,
+              onTap: () {
+                Navigator.of(context).pushNamed(AppRoutes.listingList);
+              },
+            ),
           ),
+          if (provider.categoriesError != null)
+            SliverToBoxAdapter(
+              child: _buildErrorBanner(
+                provider.categoriesError!,
+                () {
+                  provider.loadCategoryCounts();
+                },
+              ),
+            ),
           if (provider.error != null && listings.isEmpty)
             SliverToBoxAdapter(
               child: _buildErrorBanner(provider.error!, provider.refresh),
@@ -412,7 +434,11 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
   // BARRE DE RECHERCHE
   // ============================================
 
-  Widget _buildSearchBar({String hintText = 'Rechercher une catégorie...'}) {
+  Widget _buildSearchBar({
+    String hintText = 'Rechercher une catégorie...',
+    bool readOnly = false,
+    VoidCallback? onTap,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Container(
@@ -430,11 +456,13 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
             Expanded(
               child: TextField(
                 controller: _searchController,
-                onChanged: (value) {
-                  setState(() {
-                    _searchQuery = value.trim();
-                  });
-                },
+                readOnly: readOnly,
+                onTap: onTap,
+                onChanged: readOnly
+                    ? null
+                    : (value) {
+                        setState(() => _searchQuery = value.trim());
+                      },
                 decoration: InputDecoration(
                   hintText: hintText,
                   hintStyle: TextStyle(

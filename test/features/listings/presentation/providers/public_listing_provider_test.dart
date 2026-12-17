@@ -8,8 +8,11 @@ void main() {
     final provider = PublicListingProvider(api: api);
 
     await provider.search(
+      queryText: 'maison à Goma',
       neighborhood: 'Himbi',
+      minRent: 100,
       maxRent: 200,
+      currency: 'USD',
       bedrooms: 3,
       propertyType: 'villa',
       sort: 'popular',
@@ -18,8 +21,11 @@ void main() {
     expect(provider.listings, hasLength(1));
     expect(provider.listings.first.title, 'Maison Himbi');
     expect(provider.hasMore, isTrue);
+    expect(api.lastQueryText, 'maison à Goma');
     expect(api.lastNeighborhood, 'Himbi');
+    expect(api.lastMinRent, 100);
     expect(api.lastMaxRent, 200);
+    expect(api.lastCurrency, 'USD');
     expect(api.lastBedrooms, 3);
     expect(api.lastPropertyType, 'villa');
     expect(api.lastSort, 'popular');
@@ -30,6 +36,7 @@ void main() {
     expect(api.lastPage, 2);
     expect(api.lastNeighborhood, 'Himbi');
     expect(api.lastMaxRent, 200);
+    expect(api.lastCurrency, 'USD');
     expect(api.lastBedrooms, 3);
     expect(api.lastPropertyType, 'villa');
     expect(api.lastSort, 'popular');
@@ -37,8 +44,11 @@ void main() {
     await provider.search();
 
     expect(api.lastPage, 1);
+    expect(api.lastQueryText, isNull);
     expect(api.lastNeighborhood, isNull);
+    expect(api.lastMinRent, isNull);
     expect(api.lastMaxRent, isNull);
+    expect(api.lastCurrency, isNull);
     expect(api.lastBedrooms, isNull);
     expect(api.lastPropertyType, isNull);
     expect(provider.hasActiveFilters, isFalse);
@@ -47,8 +57,11 @@ void main() {
 
 class _FakeListingApi extends ListingApi {
   int lastPage = 1;
+  String? lastQueryText;
   String? lastNeighborhood;
+  double? lastMinRent;
   double? lastMaxRent;
+  String? lastCurrency;
   int? lastBedrooms;
   String? lastPropertyType;
   String lastSort = 'recent';
@@ -56,15 +69,21 @@ class _FakeListingApi extends ListingApi {
   @override
   Future<Map<String, dynamic>> publicList({
     int page = 1,
+    String? queryText,
     String? neighborhood,
+    double? minRent,
     double? maxRent,
+    String? currency,
     int? bedrooms,
     String? propertyType,
     String sort = 'recent',
   }) async {
     lastPage = page;
+    lastQueryText = queryText;
     lastNeighborhood = neighborhood;
+    lastMinRent = minRent;
     lastMaxRent = maxRent;
+    lastCurrency = currency;
     lastBedrooms = bedrooms;
     lastPropertyType = propertyType;
     lastSort = sort;
@@ -79,7 +98,7 @@ class _FakeListingApi extends ListingApi {
           _listingJson(2, 'Maison suivante'),
         ],
       ],
-      'pagination': {'current_page': page, 'has_more': page == 1},
+      'pagination': {'total': 2, 'current_page': page, 'has_more': page == 1},
     };
   }
 }

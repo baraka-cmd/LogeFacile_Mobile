@@ -252,6 +252,10 @@ class _ListingImage extends StatelessWidget {
             : Image.network(
                 photoUrl!,
                 fit: BoxFit.cover,
+                loadingBuilder: (context, child, loadingProgress) {
+                  if (loadingProgress == null) return child;
+                  return _placeholder();
+                },
                 errorBuilder: (_, _, _) => _placeholder(),
               ),
       ),

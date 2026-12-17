@@ -6,8 +6,9 @@
 // Design ShopPro.
 // ============================================
 
-import 'package:flutter/material.dart';
 import 'dart:async';
+
+import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/voice_service.dart';
 
@@ -146,6 +147,7 @@ class _CustomSearchBarState extends State<CustomSearchBar>
 
     _voice.onDone = () {
       if (mounted) {
+        _debounce?.cancel();
         _pulseController
           ..stop()
           ..value = 0;
@@ -278,7 +280,10 @@ class _CustomSearchBarState extends State<CustomSearchBar>
                 controller: widget.controller,
                 autofocus: widget.autoFocus,
                 textInputAction: TextInputAction.search,
-                onSubmitted: widget.onSubmitted,
+                onSubmitted: (value) {
+                  _debounce?.cancel();
+                  widget.onSubmitted?.call(value);
+                },
                 style: const TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 14,
@@ -350,6 +355,7 @@ class _CustomSearchBarState extends State<CustomSearchBar>
                 ? GestureDetector(
                     onTap: () {
                       widget.controller.clear();
+                      _debounce?.cancel();
                       widget.onClear?.call();
                     },
                     child: Container(

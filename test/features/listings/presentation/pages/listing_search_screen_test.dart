@@ -66,14 +66,26 @@ void main() {
     await tester.enterText(find.byType(TextField), 'Himbi');
     await tester.tap(find.byTooltip('Filtres'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField).at(0), '200');
-    await tester.enterText(find.byType(TextFormField).at(1), '3');
+    await tester.enterText(find.byType(TextFormField).at(0), '100');
+    await tester.enterText(find.byType(TextFormField).at(1), '200');
+    await tester.enterText(find.byType(TextFormField).at(2), '3');
+    await tester.tap(find.byKey(const ValueKey('listing-currency-filter')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('USD').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('listing-property-type-filter')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Villa').last);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Appliquer'));
     await tester.pumpAndSettle();
 
-    expect(api.lastNeighborhood, 'Himbi');
+    expect(api.lastQueryText, 'Himbi');
+    expect(api.lastMinRent, 100);
     expect(api.lastMaxRent, 200);
+    expect(api.lastCurrency, 'USD');
     expect(api.lastBedrooms, 3);
+    expect(api.lastPropertyType, 'villa');
 
     await tester.tap(find.byTooltip('Filtres'));
     await tester.pumpAndSettle();
@@ -82,7 +94,9 @@ void main() {
 
     expect(api.lastNeighborhood, isNull);
     expect(api.lastMaxRent, isNull);
+    expect(api.lastCurrency, isNull);
     expect(api.lastBedrooms, isNull);
+    expect(api.lastPropertyType, isNull);
     expect(
       find.text(
         'Aucun logement disponible pour le moment. Réessayez plus tard.',
@@ -90,6 +104,38 @@ void main() {
       findsNothing,
     );
     expect(find.text('Maison Himbi'), findsOneWidget);
+  });
+
+  testWidgets('resetting an empty search keeps the explorer route open', (
+    tester,
+  ) async {
+    final api = _FakeListingApi(empty: true);
+    final provider = PublicListingProvider(api: api);
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: provider),
+          ChangeNotifierProvider(
+            create: (_) => ListingFavoriteProvider(api: api),
+          ),
+        ],
+        child: const MaterialApp(home: ListingSearchScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).first, 'Katindo');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Réinitialiser les filtres'), findsOneWidget);
+    await tester.tap(find.text('Réinitialiser les filtres'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Explorer les logements'), findsOneWidget);
+    expect(find.text('Aucun logement trouvé'), findsOneWidget);
+    expect(api.lastQueryText, isNull);
   });
 
   testWidgets('empty catalog is distinct from an API error', (tester) async {
@@ -148,8 +194,11 @@ class _FakeListingApi extends ListingApi {
 
   final bool empty;
   final bool throwError;
+  String? lastQueryText;
   String? lastNeighborhood;
+  double? lastMinRent;
   double? lastMaxRent;
+  String? lastCurrency;
   int? lastBedrooms;
   String? lastPropertyType;
   String lastSort = 'recent';
@@ -157,14 +206,20 @@ class _FakeListingApi extends ListingApi {
   @override
   Future<Map<String, dynamic>> publicList({
     int page = 1,
+    String? queryText,
     String? neighborhood,
+    double? minRent,
     double? maxRent,
+    String? currency,
     int? bedrooms,
     String? propertyType,
     String sort = 'recent',
   }) async {
+    lastQueryText = queryText;
     lastNeighborhood = neighborhood;
+    lastMinRent = minRent;
     lastMaxRent = maxRent;
+    lastCurrency = currency;
     lastBedrooms = bedrooms;
     lastPropertyType = propertyType;
     lastSort = sort;
@@ -186,7 +241,7 @@ class _FakeListingApi extends ListingApi {
                 'availability_status': 'available',
               },
             ],
-      'pagination': {'current_page': page, 'has_more': false},
+      'pagination': {'total': 1, 'current_page': page, 'has_more': false},
     };
   }
 }

@@ -35,8 +35,11 @@ class _FakeListingApi extends ListingApi {
   @override
   Future<Map<String, dynamic>> publicList({
     int page = 1,
+    String? queryText,
     String? neighborhood,
+    double? minRent,
     double? maxRent,
+    String? currency,
     int? bedrooms,
     String? propertyType,
     String sort = 'recent',
@@ -56,6 +59,6 @@ class _FakeListingApi extends ListingApi {
         'availability_status': 'available',
       },
     ],
-    'pagination': {'current_page': page, 'has_more': false},
+    'pagination': {'total': 1, 'current_page': page, 'has_more': false},
   };
 }
