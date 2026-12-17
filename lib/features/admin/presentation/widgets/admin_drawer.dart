@@ -325,7 +325,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
                     keyboardDismissBehavior:
                         ScrollViewKeyboardDismissBehavior.onDrag,
                     padding: const EdgeInsets.only(bottom: 12),
-                    children: sections.map(_buildSection).toList(),
+                    children: sections.map((section) => _buildSection(context, section)).toList(),
                   ),
           ),
 
@@ -537,14 +537,14 @@ class _AdminDrawerState extends State<AdminDrawer> {
                       color: AppColors.accent,
                       borderRadius: BorderRadius.circular(11),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.home_work_outlined,
                       color: AppTheme.textPrimaryOf(context),
                       size: 19,
                     ),
                   ),
                   const SizedBox(width: 10),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -650,7 +650,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
                       color: AppTheme.accentSurfaceOf(context),
                       borderRadius: BorderRadius.circular(9),
                     ),
-                    child: const Text(
+                    child: Text(
                       'ADMIN',
                       style: TextStyle(
                         fontFamily: 'Poppins',
