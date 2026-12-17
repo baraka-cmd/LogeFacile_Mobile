@@ -246,7 +246,7 @@ class Order {
       case 'delivered':
         return AppColorValues.textSecondary;
       case 'cancelled':
-        return AppColorValues.danger;
+        return AppColorValues.textMuted;
       case 'refunded':
         return AppColorValues.textMuted;
       case 'returned':
