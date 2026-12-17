@@ -11,6 +11,7 @@ import '../../../../core/constants/app_colors.dart';
 class ProfileHeader extends StatelessWidget {
   final String name;
   final String email;
+  final String? phone;
   final String? avatarUrl;
   final String? role;
   final Color roleColor;
@@ -21,6 +22,7 @@ class ProfileHeader extends StatelessWidget {
     super.key,
     required this.name,
     required this.email,
+    this.phone,
     this.avatarUrl,
     this.role,
     this.roleColor = AppColors.primary,
@@ -119,6 +121,31 @@ class ProfileHeader extends StatelessWidget {
               color: Colors.white.withValues(alpha: 0.8),
             ),
           ),
+
+          if (phone != null && phone!.trim().isNotEmpty) ...[
+            const SizedBox(height: 5),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.phone_outlined,
+                  size: 13,
+                  color: Colors.white70,
+                ),
+                const SizedBox(width: 5),
+                Text(
+                  phone!.trim(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 12,
+                    color: Colors.white.withValues(alpha: 0.85),
+                  ),
+                ),
+              ],
+            ),
+          ],
 
           // ============================================
           // BADGE DE RÔLE
