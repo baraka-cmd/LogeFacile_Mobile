@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:logefacile/core/constants/app_colors.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_colors.dart';
@@ -181,7 +182,7 @@ class _AdminBrandsScreenState extends State<AdminBrandsScreen> {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [AppColors.primaryDark, Color(0xFF2563EB)],
+          colors: [AppColors.primaryDark, Color(AppColors.accent)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -327,7 +328,7 @@ class _AdminBrandsScreenState extends State<AdminBrandsScreen> {
                 AppColors.primary,
                 const Color(0xFF14B8A6),
                 AppColors.warning,
-                const Color(0xFF8B5CF6),
+                const Color(AppColors.textSecondary),
               ];
 
               return Padding(
