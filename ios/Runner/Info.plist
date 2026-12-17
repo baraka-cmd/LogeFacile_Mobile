@@ -33,6 +33,10 @@
 	</dict>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>LogeFacile se connecte au serveur local pendant le développement.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>LogeFacile utilise le microphone lorsque vous choisissez la recherche vocale.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>LogeFacile transforme en texte la recherche que vous dictez.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>LogeFacile utilise votre position lorsque vous choisissez de partager votre emplacement avec une annonce immobiliere.</string>
 	<key>UIApplicationSceneManifest</key>
