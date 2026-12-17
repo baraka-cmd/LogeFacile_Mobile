@@ -31,6 +31,14 @@ void main() {
 
     expect(find.text('Favoris (2)'), findsOneWidget);
     expect(find.text('Appartement disponible'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const ValueKey('favorites-search')), 'Maison');
+    await tester.pumpAndSettle();
+    expect(find.text('Maison louée'), findsOneWidget);
+    expect(find.text('Appartement disponible'), findsNothing);
+    await tester.tap(find.byTooltip('Effacer la recherche'));
+    await tester.pumpAndSettle();
+    expect(find.text('Appartement disponible'), findsOneWidget);
     expect(find.text('Maison louée'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('filter-available')));
