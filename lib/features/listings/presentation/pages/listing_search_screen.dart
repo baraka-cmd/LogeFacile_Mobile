@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_state_widgets.dart';
@@ -170,7 +169,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -193,7 +192,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: AppColors.borderColor,
+                      color: Theme.of(context).colorScheme.outlineVariant,
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
@@ -205,7 +204,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                     fontFamily: 'Poppins',
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
@@ -398,11 +397,11 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                       tooltip: 'Filtres',
                       onPressed: _openFilters,
                       style: IconButton.styleFrom(
-                        backgroundColor: AppColors.primarySoft,
-                        foregroundColor: AppColors.primaryDark,
+                        backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                        foregroundColor: Theme.of(context).colorScheme.onPrimaryContainer,
                         minimumSize: const Size(46, 46),
                       ),
-                      icon: const Icon(Icons.tune),
+                      icon: Icon(Icons.tune),
                     ),
                   ],
                 ),
@@ -445,7 +444,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                   children: [
                     TextButton.icon(
                       onPressed: _openSort,
-                      icon: const Icon(Icons.sort, size: 18),
+                      icon: Icon(Icons.sort, size: 18),
                       label: Text(_sortLabel),
                     ),
                     const Spacer(),
@@ -476,11 +475,11 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                     alignment: Alignment.centerLeft,
                     child: Text(
                       widget.sectionTitle!,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                   ),
@@ -496,7 +495,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                   ),
                   child: Text(
                     provider.error!,
-                    style: const TextStyle(color: AppColors.error),
+                    style: TextStyle(color: Theme.of(context).colorScheme.error),
                   ),
                 ),
               if (provider.listings.isNotEmpty)
@@ -509,19 +508,19 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.home_work_outlined,
-                        color: AppColors.primary,
+                        color: Theme.of(context).colorScheme.primary,
                         size: 17,
                       ),
                       const SizedBox(width: 7),
                       Text(
                         '${provider.totalResults} logement${provider.totalResults == 1 ? '' : 's'} trouvé${provider.totalResults == 1 ? '' : 's'}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: 'Poppins',
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.textSecondary,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                       const Spacer(),
@@ -650,7 +649,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
               ListTile(
                 title: Text(option.$2),
                 trailing: _sort == option.$1
-                    ? const Icon(Icons.check, color: AppColors.primary)
+                    ? Icon(Icons.check, color: Theme.of(context).colorScheme.primary)
                     : null,
                 onTap: () {
                   Navigator.of(sheetContext).pop();
@@ -734,7 +733,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   }
 
   Widget _activeChip(String label, VoidCallback onDeleted) => InputChip(
-    label: Text(label, style: const TextStyle(fontSize: 11)),
+    label: Text(label, style: TextStyle(fontSize: 11)),
     onDeleted: onDeleted,
     visualDensity: VisualDensity.compact,
   );
@@ -780,7 +779,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
                 letterSpacing: 0.7,
-                color: AppColors.textSecondary,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
           ),
@@ -791,10 +790,10 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                   dense: true,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 4),
                   leading: const CircleAvatar(
-                    backgroundColor: AppColors.primarySoft,
+                    backgroundColor: Theme.of(context).colorScheme.primaryContainer,
                     child: Icon(
                       Icons.home_work_outlined,
-                      color: AppColors.primary,
+                      color: Theme.of(context).colorScheme.primary,
                       size: 19,
                     ),
                   ),
@@ -802,27 +801,27 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                     listing.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
-                      color: AppColors.textPrimary,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                   subtitle: Text(
                     '${listing.neighborhood} · ${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency}/mois',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 11,
-                      color: AppColors.textSecondary,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
-                  trailing: const Icon(
+                  trailing: Icon(
                     Icons.north_west,
                     size: 15,
-                    color: AppColors.textSecondary,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                   onTap: () => Navigator.pushNamed(
                     context,
@@ -849,14 +848,14 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
           fontFamily: 'Poppins',
           fontSize: 12,
           fontWeight: FontWeight.w600,
-          color: selected ? Colors.white : AppColors.textPrimary,
+          color: selected ? Colors.white : Theme.of(context).colorScheme.onSurface,
         ),
       ),
       selected: _selectedPropertyType == type,
-      selectedColor: AppColors.primary,
-      backgroundColor: AppColors.surfaceAlt,
+      selectedColor: Theme.of(context).colorScheme.primary,
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
       side: BorderSide(
-        color: selected ? AppColors.primary : AppColors.borderColor,
+        color: selected ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.outlineVariant,
       ),
       showCheckmark: false,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
