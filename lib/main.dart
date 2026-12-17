@@ -108,6 +108,7 @@ import 'features/listings/presentation/providers/public_listing_provider.dart';
 import 'features/listings/presentation/providers/listing_favorite_provider.dart';
 import 'features/owners/presentation/providers/public_owner_provider.dart';
 import 'features/preferences/presentation/providers/preferences_provider.dart';
+import 'features/profile/presentation/providers/profile_summary_provider.dart';
 import 'features/reviews/presentation/providers/listing_reviews_provider.dart';
 import 'features/reviews/presentation/providers/owner_reviews_provider.dart';
 import 'features/visits/presentation/providers/visit_provider.dart';
@@ -301,6 +302,17 @@ Future<void> main() async {
           create: (_) => OwnerDashboardProvider(),
         ),
         ChangeNotifierProvider<VisitProvider>(create: (_) => VisitProvider()),
+        ChangeNotifierProxyProvider<AuthProvider, ProfileSummaryProvider>(
+          create: (_) => ProfileSummaryProvider(),
+          update: (_, auth, summary) {
+            final provider = summary ?? ProfileSummaryProvider();
+            provider.onAuthenticationChanged(
+              authenticated: auth.isAuthenticated,
+              userId: auth.user?.id,
+            );
+            return provider;
+          },
+        ),
         ChangeNotifierProvider<ListingReviewsProvider>(
           create: (_) => ListingReviewsProvider(),
         ),
