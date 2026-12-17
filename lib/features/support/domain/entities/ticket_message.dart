@@ -39,7 +39,7 @@ class TicketMessage {
       case 'user':
         return 'Vous';
       case 'admin':
-        return 'Support ShopPro';
+        return 'Assistance LogeFacile';
       case 'system':
         return 'Système';
       default:
