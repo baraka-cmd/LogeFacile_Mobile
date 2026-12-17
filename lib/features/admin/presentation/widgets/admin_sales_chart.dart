@@ -195,7 +195,7 @@ class _AdminSalesChartState extends State<AdminSalesChart>
                     children: [
                       CustomPaint(
                         painter: _ChartGridPainter(
-                          color: AppColors.borderColor.withValues(alpha: 0.65),
+                          color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.65),
                         ),
                       ),
                       _buildChart(),
@@ -227,7 +227,7 @@ class _AdminSalesChartState extends State<AdminSalesChart>
             widget.title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 16,
               fontWeight: FontWeight.w600,
@@ -250,7 +250,7 @@ class _AdminSalesChartState extends State<AdminSalesChart>
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 11,
                   fontWeight: FontWeight.w500,
@@ -387,7 +387,7 @@ class _AdminSalesChartState extends State<AdminSalesChart>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.onSurface,
+        color: const Color(0xFF292929),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
@@ -447,7 +447,7 @@ class _AdminSalesChartState extends State<AdminSalesChart>
               ),
             ),
             const SizedBox(width: 6),
-            const Text(
+            Text(
               'Revenus',
               style: TextStyle(
                 fontFamily: 'Poppins',
