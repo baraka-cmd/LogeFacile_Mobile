@@ -9,7 +9,7 @@ class RegistrationTypeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -20,7 +20,7 @@ class RegistrationTypeScreen extends StatelessWidget {
                 const Icon(
                   Icons.home_work_outlined,
                   size: 56,
-                  color: AppColors.primary,
+                  color: AppColors.primaryDark,
                 ),
                 const SizedBox(height: 20),
                 const Text(
@@ -30,7 +30,7 @@ class RegistrationTypeScreen extends StatelessWidget {
                     fontFamily: 'Poppins',
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -39,7 +39,7 @@ class RegistrationTypeScreen extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: 'Poppins',
-                    color: AppColors.textSecondary,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: 28),
@@ -49,7 +49,7 @@ class RegistrationTypeScreen extends StatelessWidget {
                   description:
                       'Recherchez un logement et contactez son propriétaire.',
                   action: 'Créer mon compte locataire',
-                  color: AppColors.primary,
+                  color: AppColors.primaryDark,
                   onTap: () =>
                       Navigator.of(context).pushNamed(AppRoutes.registerTenant),
                 ),
@@ -73,7 +73,7 @@ class RegistrationTypeScreen extends StatelessWidget {
                         'Vous avez déjà un compte ? ',
                         style: TextStyle(
                           fontFamily: 'Poppins',
-                          color: AppColors.textSecondary,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                       TextButton(
@@ -148,7 +148,7 @@ class _AccountTypeCard extends StatelessWidget {
                         fontFamily: 'Poppins',
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -157,7 +157,7 @@ class _AccountTypeCard extends StatelessWidget {
                       style: const TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 12,
-                        color: AppColors.textSecondary,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                     const SizedBox(height: 8),
