@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../domain/entities/listing.dart';
 import '../providers/listing_provider.dart';
+import '../state/listing_form_state.dart';
 
 class ListingFormScreen extends StatefulWidget {
   final Listing? listing;
@@ -19,19 +20,25 @@ class ListingFormScreen extends StatefulWidget {
 
 class _ListingFormScreenState extends State<ListingFormScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _title = TextEditingController();
-  final _neighborhood = TextEditingController();
-  final _rent = TextEditingController();
-  final _bedrooms = TextEditingController();
-  final _description = TextEditingController();
+  final ListingFormState _formState = ListingFormState();
   final _picker = ImagePicker();
-  final List<File> _newPhotos = [];
-  List<ListingPhoto> _existingPhotos = [];
   Listing? _savedListing;
-  String? _propertyType;
-  String _currency = 'USD';
-  double? _originalRent;
-  String _originalCurrency = 'USD';
+
+  TextEditingController get _title => _formState.title;
+  TextEditingController get _neighborhood => _formState.neighborhood;
+  TextEditingController get _rent => _formState.rent;
+  TextEditingController get _bedrooms => _formState.bedrooms;
+  TextEditingController get _description => _formState.description;
+  List<File> get _newPhotos => _formState.newPhotos;
+  List<ListingPhoto> get _existingPhotos => _formState.existingPhotos;
+  set _existingPhotos(List<ListingPhoto> photos) =>
+      _formState.existingPhotos = photos;
+  String? get _propertyType => _formState.propertyType;
+  set _propertyType(String? value) => _formState.propertyType = value;
+  String get _currency => _formState.currency;
+  set _currency(String value) => _formState.currency = value;
+  double? get _originalRent => _formState.originalRent;
+  String get _originalCurrency => _formState.originalCurrency;
   int _step = 0;
   bool _loadingListing = false;
   bool _uploadingPhotos = false;
@@ -60,18 +67,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
   }
 
   void _fillForm(Listing listing) {
-    _title.text = listing.title;
-    _propertyType = listing.propertyType;
-    _neighborhood.text = listing.neighborhood;
-    _rent.text = listing.monthlyRent > 0
-        ? listing.monthlyRent.toString()
-        : '';
-    _bedrooms.text = listing.bedrooms?.toString() ?? '';
-    _description.text = listing.description;
-    _currency = listing.currency;
-    _originalRent = listing.monthlyRent;
-    _originalCurrency = listing.currency;
-    _existingPhotos = List.of(listing.photos);
+    _formState.fillFromListing(listing);
   }
 
   Future<void> _loadListing() async {
@@ -90,34 +86,13 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
 
   @override
   void dispose() {
-    _title.dispose();
-    _neighborhood.dispose();
-    _rent.dispose();
-    _bedrooms.dispose();
-    _description.dispose();
+    _formState.dispose();
     super.dispose();
   }
 
   bool _validateCurrentStep() => _formKey.currentState?.validate() ?? false;
 
-  Map<String, dynamic> _payload() {
-    final rent = double.tryParse(_rent.text.trim().replaceAll(',', '.'));
-    final bedrooms = int.tryParse(_bedrooms.text.trim());
-
-    return {
-      'title': _title.text.trim().isEmpty ? null : _title.text.trim(),
-      'property_type': _propertyType,
-      'neighborhood': _neighborhood.text.trim().isEmpty
-          ? null
-          : _neighborhood.text.trim(),
-      'monthly_rent': rent != null && rent > 0 ? rent : null,
-      'currency': _currency,
-      'bedrooms': bedrooms != null && bedrooms >= 0 ? bedrooms : null,
-      'description': _description.text.trim().isEmpty
-          ? null
-          : _description.text.trim(),
-    };
-  }
+  Map<String, dynamic> _payload() => _formState.toPayload();
 
   Future<Listing?> _persistDraft() async {
     final provider = context.read<ListingProvider>();
