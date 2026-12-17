@@ -10,13 +10,15 @@ class SearchProvider extends ChangeNotifier {
   SearchStatus _status = SearchStatus.initial;
   String _query = '';
   List<String> _history = [];
+  String _userScope = 'guest';
 
   SearchStatus get status => _status;
   String get query => _query;
   List<String> get history => List.unmodifiable(_history);
 
-  Future<void> loadHistory() async {
-    _history = await SearchHistoryStore.load();
+  Future<void> loadHistory({String userScope = 'guest'}) async {
+    _userScope = userScope;
+    _history = await SearchHistoryStore.load(userScope: _userScope);
     notifyListeners();
   }
 
@@ -31,19 +33,19 @@ class SearchProvider extends ChangeNotifier {
     if (normalized.isEmpty) return;
     _query = normalized;
     _status = SearchStatus.searching;
-    await SearchHistoryStore.add(normalized);
-    _history = await SearchHistoryStore.load();
+    await SearchHistoryStore.add(normalized, userScope: _userScope);
+    _history = await SearchHistoryStore.load(userScope: _userScope);
     _status = SearchStatus.results;
     notifyListeners();
   }
 
   Future<void> removeHistoryEntry(String value) async {
-    _history = await SearchHistoryStore.remove(value);
+    _history = await SearchHistoryStore.remove(value, userScope: _userScope);
     notifyListeners();
   }
 
   Future<void> clearHistory() async {
-    await SearchHistoryStore.clear();
+    await SearchHistoryStore.clear(userScope: _userScope);
     _history = [];
     notifyListeners();
   }
