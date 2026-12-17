@@ -816,7 +816,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
             Container(
               width: 58,
               height: 58,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.primaryContainer,
                 shape: BoxShape.circle,
               ),
