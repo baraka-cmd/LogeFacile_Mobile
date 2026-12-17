@@ -61,6 +61,18 @@ void main() {
     expect(provider.preferences.themeMode, 'light');
   });
 
+  test('recovers remote preferences when an account cache is corrupted', () async {
+    repository.failAccountCacheReads = true;
+    repository.remote = const UserPreferences(themeMode: 'dark');
+
+    provider.onAuthenticationChanged(authenticated: true, userId: 11);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(provider.themeMode.name, 'dark');
+    expect(provider.error, isNull);
+    expect(repository.accountPreferences[11]!.themeMode, 'dark');
+  });
+
   test('synchronizes tenant notification preferences for the authenticated account', () async {
     provider.onAuthenticationChanged(authenticated: true, userId: 7);
     await Future<void>.delayed(Duration.zero);
@@ -149,10 +161,14 @@ class _FakePreferencesRepository implements PreferencesRepository {
   final List<Map<String, dynamic>> savedPayloads = [];
   bool failRemoteUpdates = false;
   bool failRemoteReads = false;
+  bool failAccountCacheReads = false;
   bool rejectRemoteUpdates = false;
 
   @override
   Future<UserPreferences> loadLocal({int? userId}) async {
+    if (userId != null && failAccountCacheReads) {
+      throw const FormatException('Cache local invalide');
+    }
     return userId == null
         ? devicePreferences
         : accountPreferences[userId] ?? const UserPreferences();
