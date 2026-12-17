@@ -83,7 +83,7 @@ class AppEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
+            Icon(
               Icons.home_work_outlined,
               size: 64,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
