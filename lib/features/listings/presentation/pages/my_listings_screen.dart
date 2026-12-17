@@ -368,7 +368,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                 onChanged: _onSearchChanged,
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
-                  hintText: 'Titre ou quartier',
+                  hintText: 'Titre, quartier, description ou type',
                   prefixIcon: const Icon(Icons.search_rounded),
                   suffixIcon: _searchController.text.isEmpty
                       ? null
