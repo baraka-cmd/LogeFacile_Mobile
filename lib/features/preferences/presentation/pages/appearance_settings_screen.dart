@@ -2,13 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/preferences_provider.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../../shared/widgets/navigation/logefacile_drawer.dart';
+import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
 
 class AppearanceSettingsScreen extends StatelessWidget {
   const AppearanceSettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final auth = context.watch<AuthProvider>();
+    final showGlobalNavigation = auth.isOwner || auth.isTenant;
     return Scaffold(
+      drawer: showGlobalNavigation ? const LogeFacileDrawer() : null,
+      bottomNavigationBar: showGlobalNavigation ? const LogeFacileBottomNavigation() : null,
       appBar: AppBar(title: const Text('Apparence et langue')),
       body: Consumer<PreferencesProvider>(
         builder: (context, provider, _) {
