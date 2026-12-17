@@ -58,14 +58,12 @@ class RoleBasedDrawer extends StatelessWidget {
       return _buildOwnerDrawerHeader(context, user);
     }
 
-    final roleColor = _getColorForRole(role);
-
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 25),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [roleColor, roleColor.withValues(alpha: 0.75)],
+          colors: [Color(0xFF292929), Color(0xFF121212)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -176,7 +174,7 @@ class RoleBasedDrawer extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [AppColors.primary, AppColors.successDark],
+          colors: [Color(0xFF292929), Color(0xFF121212)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
