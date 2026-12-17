@@ -16,6 +16,8 @@ class Visit {
     this.cancellationReason,
     this.completedAt,
     this.cancelledAt,
+    this.noShowBy,
+    this.noShowReason,
     this.listingTitle = 'Logement',
     this.propertyType = 'apartment',
     this.neighborhood = '',
@@ -47,6 +49,8 @@ class Visit {
   final String? cancellationReason;
   final DateTime? completedAt;
   final DateTime? cancelledAt;
+  final String? noShowBy;
+  final String? noShowReason;
   final String listingTitle;
   final String propertyType;
   final String neighborhood;
