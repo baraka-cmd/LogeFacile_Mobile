@@ -20,6 +20,7 @@ import '../../../../routes/app_routes.dart';
 import '../../../listings/presentation/providers/listing_favorite_provider.dart';
 import '../../../cart/presentation/providers/cart_provider.dart';
 import '../../../notifications/presentation/providers/notification_provider.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 
 // ============================================
 // WIDGET PRINCIPAL
@@ -75,6 +76,14 @@ class HomeAppBar extends StatelessWidget {
           // ============================================
           Row(
             children: [
+              Builder(
+                builder: (drawerContext) => IconButton(
+                  tooltip: 'Ouvrir le menu',
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => Scaffold.of(drawerContext).openDrawer(),
+                  icon: const Icon(Icons.menu_rounded, color: AppColors.textPrimary),
+                ),
+              ),
               // Salutation
               Expanded(
                 child: Column(
@@ -108,9 +117,11 @@ class HomeAppBar extends StatelessWidget {
               // ============================================
               // NOTIFICATIONS
               // ============================================
-              if (isTenant)
-                _buildTenantFavoritesButton(context)
-              else ...[
+              if (isTenant) ...[
+                _buildTenantFavoritesButton(context),
+                _buildNotificationButton(context),
+                if (isAuthenticated) _buildProfileButton(context),
+              ] else ...[
                 _buildNotificationButton(context),
                 const SizedBox(width: 6),
                 _buildCartButton(context),
@@ -176,6 +187,33 @@ class HomeAppBar extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+
+  Widget _buildProfileButton(BuildContext context) {
+    final user = context.watch<AuthProvider>().user;
+    return IconButton(
+      tooltip: 'Mon profil',
+      visualDensity: VisualDensity.compact,
+      onPressed: () => Navigator.of(context).pushNamed(AppRoutes.profile),
+      icon: CircleAvatar(
+        radius: 14,
+        backgroundColor: AppColors.primary.withValues(alpha: 0.12),
+        foregroundImage: user?.avatar != null && user!.avatar!.isNotEmpty
+            ? NetworkImage(user.avatar!)
+            : null,
+        child: user?.avatar == null || user!.avatar!.isEmpty
+            ? Text(
+                user?.initials ?? 'U',
+                style: const TextStyle(
+                  fontFamily: 'Poppins',
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 9,
+                ),
+              )
+            : null,
+      ),
     );
   }
 
