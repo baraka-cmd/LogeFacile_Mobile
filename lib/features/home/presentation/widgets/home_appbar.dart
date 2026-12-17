@@ -216,7 +216,7 @@ class HomeAppBar extends StatelessWidget {
                   fontFamily: 'Poppins',
                   fontSize: 8,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: Theme.of(context).colorScheme.onPrimaryContainer,
                 ),
               ),
             ),
