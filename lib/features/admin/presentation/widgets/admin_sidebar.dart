@@ -149,7 +149,7 @@ class AdminSidebar extends StatelessWidget {
     return Container(
       width: width,
       decoration: BoxDecoration(
-        color: AppColors.adminSidebarBackground,
+        color: Theme.of(context).colorScheme.surface,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.05),
@@ -163,10 +163,10 @@ class AdminSidebar extends StatelessWidget {
           // ============================================
           // LOGO
           // ============================================
-          _buildLogo(),
+          _buildLogo(context),
 
           // Séparateur
-          _buildSeparator(),
+          _buildSeparator(context),
 
           // ============================================
           // MENU DE NAVIGATION
@@ -188,7 +188,7 @@ class AdminSidebar extends StatelessWidget {
           // ============================================
           // DÉCONNEXION
           // ============================================
-          _buildLogoutButton(),
+          _buildLogoutButton(context),
         ],
       ),
     );
@@ -199,7 +199,7 @@ class AdminSidebar extends StatelessWidget {
   // ============================================
 
   /// Construit le logo ShopPro.
-  Widget _buildLogo() {
+  Widget _buildLogo(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
       child: Row(
@@ -214,13 +214,13 @@ class AdminSidebar extends StatelessWidget {
             ),
             child: const Icon(
               Icons.shopping_bag_outlined,
-              color: Colors.white,
+              color: Theme.of(context).colorScheme.onPrimary,
               size: 22,
             ),
           ),
           const SizedBox(width: 12),
           // Texte logo
-          const Column(
+          Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
@@ -229,7 +229,7 @@ class AdminSidebar extends StatelessWidget {
                   fontFamily: 'Poppins',
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
               Text(
@@ -238,7 +238,7 @@ class AdminSidebar extends StatelessWidget {
                   fontFamily: 'Poppins',
                   fontSize: 11,
                   fontWeight: FontWeight.w400,
-                  color: Color(0xFF94A3B8),
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ],
@@ -249,11 +249,11 @@ class AdminSidebar extends StatelessWidget {
   }
 
   /// Construit un séparateur.
-  Widget _buildSeparator() {
+  Widget _buildSeparator(BuildContext context) {
     return Container(
       height: 1,
       margin: const EdgeInsets.symmetric(horizontal: 16),
-      color: const Color(0xFF2D4A6E),
+      color: Theme.of(context).colorScheme.outlineVariant,
     );
   }
 
@@ -271,7 +271,7 @@ class AdminSidebar extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             decoration: BoxDecoration(
-              color: isActive ? const Color(0xFF2D4A6E) : Colors.transparent,
+              color: isActive ? Theme.of(context).colorScheme.primaryContainer : Colors.transparent,
               borderRadius: BorderRadius.circular(8),
             ),
             child: Row(
@@ -281,8 +281,8 @@ class AdminSidebar extends StatelessWidget {
                   item.icon,
                   size: 20,
                   color: isActive
-                      ? AppColors.adminAccent
-                      : const Color(0xFF94A3B8),
+                      ? AppColors.primaryDark
+                      : Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
                 const SizedBox(width: 12),
                 // Label
@@ -292,7 +292,7 @@ class AdminSidebar extends StatelessWidget {
                     fontFamily: 'Poppins',
                     fontSize: 14,
                     fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
-                    color: isActive ? Colors.white : const Color(0xFF94A3B8),
+                    color: isActive ? Theme.of(context).colorScheme.onPrimaryContainer : Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
                 // Indicateur actif
@@ -315,7 +315,7 @@ class AdminSidebar extends StatelessWidget {
   }
 
   /// Construit le bouton de déconnexion.
-  Widget _buildLogoutButton() {
+  Widget _buildLogoutButton(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Material(
