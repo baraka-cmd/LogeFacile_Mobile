@@ -60,7 +60,7 @@ class ListingReviewsSection extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
               color: AppColors.borderColor.withValues(alpha: .5),
@@ -117,7 +117,7 @@ class ListingReviewsSection extends StatelessWidget {
                           Icon(
                             Icons.star,
                             size: 12,
-                            color: AppColors.ratingColor,
+                            color: AppColors.primaryDark,
                           ),
                           const SizedBox(width: 6),
                           Expanded(
@@ -158,7 +158,7 @@ class ListingReviewsSection extends StatelessWidget {
             style: TextStyle(color: AppColors.error, fontSize: 12),
           )
         else if (provider.reviews.isEmpty)
-          _emptyState()
+          _emptyState(context)
         else ...[
           ...provider.reviews
               .take(3)
@@ -173,7 +173,7 @@ class ListingReviewsSection extends StatelessWidget {
         ],
         if (isAuthenticated && canReviewRole && provider.eligibility != null) ...[
           const SizedBox(height: 8),
-          _eligibilityMessage(provider.eligibility!),
+          _eligibilityMessage(context, provider.eligibility!),
         ] else if (!isAuthenticated) ...[
           const SizedBox(height: 8),
           Text(
@@ -209,16 +209,16 @@ class ListingReviewsSection extends StatelessWidget {
     );
   }
 
-  Widget _emptyState() => Container(
+  Widget _emptyState(BuildContext context) => Container(
     width: double.infinity,
     padding: const EdgeInsets.all(18),
     decoration: BoxDecoration(
       color: Theme.of(context).colorScheme.surfaceContainerHigh,
       borderRadius: BorderRadius.circular(14),
     ),
-    child: const Column(
+    child: Column(
       children: [
-        Icon(Icons.rate_review_outlined, color: AppColors.textTertiary),
+        Icon(Icons.rate_review_outlined, color: Theme.of(context).colorScheme.onSurfaceVariant),
         SizedBox(height: 8),
         Text(
           'Aucun avis pour le moment',
@@ -241,7 +241,7 @@ class ListingReviewsSection extends StatelessWidget {
     ),
   );
 
-  Widget _eligibilityMessage(ReviewEligibility eligibility) {
+  Widget _eligibilityMessage(BuildContext context, ReviewEligibility eligibility) {
     if (eligibility.status == 'already_reviewed') {
       return Text(
         'Vous avez déjà donné votre avis sur ce logement.',
