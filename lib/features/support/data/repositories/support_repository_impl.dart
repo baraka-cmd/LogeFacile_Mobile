@@ -204,6 +204,7 @@ class SupportRepositoryImpl implements SupportRepository {
     required String category,
     String priority = 'medium',
     int? orderId,
+    String? attachmentPath,
   }) async {
     final ticket = await _supportApi.createTicket(
       subject: subject,
@@ -211,6 +212,7 @@ class SupportRepositoryImpl implements SupportRepository {
       category: category,
       priority: priority,
       orderId: orderId,
+      attachmentPath: attachmentPath,
     );
 
     if (ticket == null) {
