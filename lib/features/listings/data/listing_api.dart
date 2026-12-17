@@ -201,9 +201,14 @@ class ListingApi {
 
   Future<Map<String, dynamic>> publicList({
     int page = 1,
+    String? queryText,
     String? neighborhood,
+    double? minRent,
     double? maxRent,
+    String? currency,
     int? bedrooms,
+    int? bedroomsMin,
+    String bedroomsMode = 'exact',
     String? propertyType,
     String sort = 'recent',
   }) async {
@@ -211,12 +216,16 @@ class ListingApi {
       'page': '$page',
       'per_page': '15',
       'sort': sort,
-      if (neighborhood != null && neighborhood.isNotEmpty)
-        'quartier': neighborhood,
+      if (queryText?.trim().isNotEmpty == true) 'q': queryText!.trim(),
+      if (neighborhood?.trim().isNotEmpty == true) 'quartier': neighborhood!.trim(),
+      if (minRent != null) 'loyer_min': minRent.toString(),
       if (maxRent != null) 'loyer_max': maxRent.toString(),
-      if (bedrooms != null) 'chambres': '$bedrooms',
-      if (propertyType != null && propertyType.isNotEmpty)
-        'property_type': propertyType,
+      if (currency != null) 'currency': currency,
+      if (bedrooms != null && bedroomsMode == 'exact') 'chambres': '$bedrooms',
+      if (bedroomsMin != null || (bedrooms != null && bedroomsMode == 'minimum'))
+        'bedrooms_min': '${bedroomsMin ?? bedrooms}',
+      if (bedrooms != null && bedroomsMode == 'minimum') 'bedrooms_mode': 'minimum',
+      if (propertyType?.isNotEmpty == true) 'property_type': propertyType!,
     };
     final uri = Uri.parse(
       '${ApiConstants.baseUrl}/annonces',
