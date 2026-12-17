@@ -104,17 +104,17 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _loadAllData() async {
     final authProvider = context.read<AuthProvider>();
-    if (authProvider.isTenant || !authProvider.isAuthenticated) {
+    if (authProvider.isTenant || authProvider.isOwner || !authProvider.isAuthenticated) {
       await Future.wait<void>([
         context.read<BannerProvider>().loadBanners(
-          audience: 'tenant',
+          audience: authProvider.isOwner ? 'owner' : 'tenant',
         ),
         context.read<PublicListingProvider>().loadHomeSections(),
         context.read<PublicOwnerProvider>().loadOwners(refresh: true),
-        if (authProvider.isAuthenticated) ...[
+        if (authProvider.isAuthenticated && authProvider.isTenant)
           context.read<ListingFavoriteProvider>().loadFavorites().then<void>((_) {}),
+        if (authProvider.isAuthenticated)
           context.read<NotificationProvider>().loadNotifications(),
-        ],
       ]);
       return;
     }
@@ -433,7 +433,9 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: TextButton.icon(
               onPressed: () =>
-                  bannerProvider.loadBanners(audience: 'tenant'),
+                  bannerProvider.loadBanners(
+                    audience: context.read<AuthProvider>().isOwner ? 'owner' : 'tenant',
+                  ),
               icon: const Icon(Icons.refresh),
               label: Text('Recharger les bannières'),
             ),
