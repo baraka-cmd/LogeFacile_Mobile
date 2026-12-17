@@ -1249,7 +1249,7 @@ class _ErrorState extends StatelessWidget {
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.warning,
-                foregroundColor: Colors.white,
+                foregroundColor: AppColors.black,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 24,
                   vertical: 12,
@@ -1398,7 +1398,7 @@ class _SellerVerificationState extends StatelessWidget {
                 backgroundColor: isKycIssue
                     ? AppColors.error
                     : AppColors.warning,
-                foregroundColor: Colors.white,
+                foregroundColor: isKycIssue ? AppColors.white : AppColors.black,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 24,
                   vertical: 12,
