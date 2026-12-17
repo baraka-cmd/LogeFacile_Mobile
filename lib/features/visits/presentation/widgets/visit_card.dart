@@ -49,7 +49,7 @@ class VisitCard extends StatelessWidget {
                       color: AppColors.primary.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.event_available_outlined,
                       color: AppColors.primaryDark,
                     ),
@@ -63,7 +63,7 @@ class VisitCard extends StatelessWidget {
                           visit.reference,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
@@ -74,7 +74,7 @@ class VisitCard extends StatelessWidget {
                           visit.requestedAt == null
                               ? ''
                               : 'Demandée ${formatVisitShortDate(visit.requestedAt)}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 10,
                             color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -86,7 +86,7 @@ class VisitCard extends StatelessWidget {
                   const SizedBox(width: 6),
                   VisitStatusBadge(visit: visit),
                   const SizedBox(width: 2),
-                  const Icon(
+                  Icon(
                     Icons.chevron_right_rounded,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -106,7 +106,7 @@ class VisitCard extends StatelessWidget {
                           visit.listingTitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
@@ -118,7 +118,7 @@ class VisitCard extends StatelessWidget {
                           '${visit.neighborhood} · ${visit.propertyTypeLabel}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 11,
                             color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -141,7 +141,7 @@ class VisitCard extends StatelessWidget {
                                   participantName,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontFamily: 'Poppins',
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
@@ -170,7 +170,7 @@ class VisitCard extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.calendar_month_outlined,
                       size: 16,
                       color: AppColors.primaryDark,
@@ -179,7 +179,7 @@ class VisitCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         formatVisitDateTime(visitTime),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: 'Poppins',
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
@@ -190,7 +190,7 @@ class VisitCard extends StatelessWidget {
                     if (visit.monthlyRent != null)
                       Text(
                         formatVisitMoney(visit.monthlyRent, visit.currency),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: 'Poppins',
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
