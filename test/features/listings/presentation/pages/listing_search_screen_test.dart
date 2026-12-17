@@ -156,6 +156,13 @@ class _FakeListingApi extends ListingApi {
   String lastSort = 'recent';
 
   @override
+  Future<Map<String, dynamic>> publicSuggestions(String query) async => const {
+    'neighborhoods': [],
+    'property_types': [],
+    'listings': [],
+  };
+
+  @override
   Future<Map<String, dynamic>> publicList({
     int page = 1,
     String? query,
