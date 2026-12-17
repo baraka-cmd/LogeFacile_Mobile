@@ -236,7 +236,8 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
       _selectedPropertyType = widget.initialPropertyType;
       _selectedSort = widget.initialSort;
       _currency = 'USD';
-      _currencyFilterEnabled = false;
+      _currencyFilterEnabled =
+          widget.initialSort == 'rent_asc' || widget.initialSort == 'rent_desc';
       _bedroomsMode = 'exact';
       _searchSubmitted = false;
     });
