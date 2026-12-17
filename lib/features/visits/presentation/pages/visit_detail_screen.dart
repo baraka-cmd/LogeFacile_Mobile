@@ -851,7 +851,7 @@ class _InfoCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, size: 17, color: AppColors.primary),
+              Icon(icon, size: 17, color: AppColors.black),
               const SizedBox(width: 7),
               Expanded(
                 child: Text(
