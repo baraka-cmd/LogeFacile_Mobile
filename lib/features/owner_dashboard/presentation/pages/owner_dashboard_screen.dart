@@ -27,7 +27,11 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<OwnerDashboardProvider>().load();
-      context.read<NotificationProvider>().loadNotifications();
+      try {
+        context.read<NotificationProvider>().loadNotifications();
+      } on ProviderNotFoundException {
+        // Le dashboard reste utilisable dans les tests et shells isolés.
+      }
     });
   }
 
