@@ -47,7 +47,7 @@ class AdminRevenueChart extends StatelessWidget {
                 ),
                 child: const Icon(
                   Icons.show_chart_rounded,
-                  color: AppColors.primary,
+                  color: AppColors.primaryDark,
                   size: 26,
                 ),
               ),
@@ -57,7 +57,7 @@ class AdminRevenueChart extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 12,
-                  color: AppColors.textSecondary,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -113,7 +113,7 @@ class AdminRevenueChart extends StatelessWidget {
                     style: const TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 9,
-                      color: AppColors.textTertiary,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ),
@@ -150,7 +150,7 @@ class AdminRevenueChart extends StatelessWidget {
           ),
           lineTouchData: LineTouchData(
             touchTooltipData: LineTouchTooltipData(
-              getTooltipColor: (_) => AppColors.textPrimary,
+              getTooltipColor: (_) => const Color(0xFF292929),
               getTooltipItems: (touchedSpots) => touchedSpots.map((spot) {
                 final index = spot.x.round();
                 if (index < 0 || index >= points.length) return null;
@@ -185,7 +185,7 @@ class AdminRevenueChart extends StatelessWidget {
                   radius: 4,
                   color: AppColors.primary,
                   strokeWidth: 2,
-                  strokeColor: Colors.white,
+                  strokeColor: Theme.of(context).colorScheme.surface,
                 ),
               ),
               belowBarData: BarAreaData(
