@@ -71,7 +71,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         elevation: 0,
         leading: IconButton(
           onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_ios,
             color: Theme.of(context).colorScheme.onSurface,
             size: 20,
@@ -83,7 +83,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               provider.isEmpty
                   ? 'Notifications'
                   : 'Notifications (${provider.unreadCount})',
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -100,7 +100,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               }
               return IconButton(
                 onPressed: () => provider.markAllAsRead(),
-                icon: const Icon(
+                icon: Icon(
                   Icons.done_all,
                   color: AppColors.primaryDark,
                   size: 22,
@@ -114,7 +114,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               if (provider.isEmpty) return const SizedBox.shrink();
               return IconButton(
                 onPressed: () => _showClearDialog(provider),
-                icon: const Icon(
+                icon: Icon(
                   Icons.delete_outline,
                   color: AppColors.error,
                   size: 22,
@@ -334,7 +334,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: const Text(
+        content: Text(
           'Notification supprimée',
           style: TextStyle(fontFamily: 'Poppins', fontSize: 13),
         ),
@@ -369,7 +369,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
-          title: const Text(
+          title: Text(
             'Tout effacer ?',
             style: TextStyle(
               fontFamily: 'Poppins',
@@ -378,7 +378,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
-          content: const Text(
+          content: Text(
             'Toutes les notifications seront supprimées.',
             style: TextStyle(
               fontFamily: 'Poppins',
@@ -389,7 +389,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text(
+              child: Text(
                 'Annuler',
                 style: TextStyle(
                   fontFamily: 'Poppins',
@@ -409,7 +409,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
-              child: const Text(
+              child: Text(
                 'Effacer',
                 style: TextStyle(
                   fontFamily: 'Poppins',
