@@ -51,6 +51,26 @@ void main() {
     );
   });
 
+  test('stores pending synchronization payloads separately for each account', () async {
+    await repository.savePendingChanges(
+      userId: 101,
+      payload: {
+        'notifications': {'visit_requests': false},
+      },
+    );
+
+    expect(
+      await repository.loadPendingChanges(userId: 101),
+      {
+        'notifications': {'visit_requests': false},
+      },
+    );
+    expect(await repository.loadPendingChanges(userId: 202), isNull);
+
+    await repository.clearPendingChanges(userId: 101);
+    expect(await repository.loadPendingChanges(userId: 101), isNull);
+  });
+
   test('keeps the device theme separate from authenticated account caches', () async {
     await repository.saveLocal(
       const UserPreferences(themeMode: 'dark'),
