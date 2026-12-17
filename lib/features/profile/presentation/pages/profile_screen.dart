@@ -49,6 +49,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     final user = authProvider.user;
     final ownerMode = user?.isOwner == true;
+    final tenantMode = user?.isTenant == true;
 
     return Scaffold(
       backgroundColor: AppColors.cream,
@@ -184,17 +185,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: Row(
                 children: [
                   Icon(
-                    user?.isOwner == true
+                    ownerMode
                         ? Icons.vpn_key_outlined
-                        : Icons.house_outlined,
+                        : tenantMode
+                            ? Icons.house_outlined
+                            : Icons.person_outline,
                     color: AppColors.primary,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      user?.isOwner == true
+                      ownerMode
                           ? 'Espace propriétaire'
-                          : 'Espace locataire',
+                          : tenantMode
+                              ? 'Espace locataire'
+                              : 'Espace personnel',
                       style: const TextStyle(
                         fontFamily: 'Poppins',
                         fontWeight: FontWeight.w600,
@@ -239,7 +244,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ],
                 ),
               )
-            else if (summary != null)
+            else if (summary != null && (ownerMode || tenantMode))
               Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: ownerMode
@@ -354,7 +359,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Navigator.of(context).pushNamed(AppRoutes.myListings);
                 },
               )
-            else
+            else if (tenantMode)
               ProfileMenuItem(
                 icon: Icons.favorite_outline,
                 title: 'Mes favoris',
@@ -367,26 +372,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 },
               ),
 
-            const SizedBox(height: 10),
-            ProfileMenuItem(
-              icon: Icons.event_note_outlined,
-              title: user?.isOwner == true ? 'Visites reçues' : 'Mes visites',
-              subtitle: user?.isOwner == true
-                  ? 'Consulter les demandes de vos logements'
-                  : 'Suivre vos demandes de visite',
-              iconColor: AppColors.primary,
-              iconBackgroundColor: AppColors.primary.withValues(alpha: 0.1),
-              badge: summary == null
-                  ? null
-                  : '${ownerMode ? summary.visitsReceived : summary.visitsTotal}',
-              onTap: () {
-                Navigator.of(context).pushNamed(
-                  user?.isOwner == true
-                      ? AppRoutes.ownerVisits
-                      : AppRoutes.visits,
-                );
-              },
-            ),
+            if (ownerMode || tenantMode) ...[
+              const SizedBox(height: 10),
+              ProfileMenuItem(
+                icon: Icons.event_note_outlined,
+                title: ownerMode ? 'Visites reçues' : 'Mes visites',
+                subtitle: ownerMode
+                    ? 'Consulter les demandes de vos logements'
+                    : 'Suivre vos demandes de visite',
+                iconColor: AppColors.primary,
+                iconBackgroundColor: AppColors.primary.withValues(alpha: 0.1),
+                badge: summary == null
+                    ? null
+                    : '${ownerMode ? summary.visitsReceived : summary.visitsTotal}',
+                onTap: () {
+                  Navigator.of(context).pushNamed(
+                    ownerMode ? AppRoutes.ownerVisits : AppRoutes.visits,
+                  );
+                },
+              ),
+            ],
 
             if (ownerMode) ...[
               const SizedBox(height: 10),
