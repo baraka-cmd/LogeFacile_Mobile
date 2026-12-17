@@ -31,7 +31,7 @@ class ListingReviewsSection extends StatelessWidget {
       children: [
         Row(
           children: [
-            const Expanded(
+            Expanded(
               child: Text(
                 'AVIS SUR CE LOGEMENT',
                 style: TextStyle(
