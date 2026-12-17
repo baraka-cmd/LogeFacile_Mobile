@@ -235,51 +235,39 @@ class ListingApi {
   }
 
   Future<List<Listing>> favorites() async {
-    final decoded = await _sendAuthenticatedRequest(
-      (client) => client.get('/me/favoris'),
+    final response = await http.get(
+      Uri.parse('${ApiConstants.baseUrl}/me/favoris'),
+      headers: await _headers(),
     );
+    final decoded = _decodeResponse(response);
     final data = decoded['data'] as List<dynamic>? ?? [];
     return data
         .map((item) => Listing.fromJson(Map<String, dynamic>.from(item as Map)))
-        .toList();
+        .toList(growable: false);
   }
 
   Future<void> addFavorite(int listingId) async {
-    await _sendAuthenticatedRequest(
-      (client) => client.put('/me/favoris/$listingId'),
+    final response = await http.put(
+      Uri.parse('${ApiConstants.baseUrl}/me/favoris/$listingId'),
+      headers: await _headers(),
     );
+    _decodeResponse(response);
   }
 
   Future<void> removeFavorite(int listingId) async {
-    await _sendAuthenticatedRequest(
-      (client) => client.delete('/me/favoris/$listingId'),
+    final response = await http.delete(
+      Uri.parse('${ApiConstants.baseUrl}/me/favoris/$listingId'),
+      headers: await _headers(),
     );
+    _decodeResponse(response);
   }
 
-  Future<Map<String, dynamic>> _sendAuthenticatedRequest(
-    Future<Response<dynamic>> Function(Dio client) request,
-  ) async {
-    try {
-      final response = await request(_authClient);
-      return _decodeResponse(
-        http.Response(
-          response.data is String
-              ? response.data as String
-              : jsonEncode(response.data),
-          response.statusCode ?? 200,
-        ),
-      );
-    } on DioException catch (error) {
-      final data = error.response?.data;
-      if (data is Map) {
-        final response = http.Response(
-          jsonEncode(Map<String, dynamic>.from(data)),
-          error.response?.statusCode ?? 500,
-        );
-        _decodeResponse(response);
-      }
-      rethrow;
-    }
+  Future<void> clearFavorites() async {
+    final response = await http.delete(
+      Uri.parse('${ApiConstants.baseUrl}/me/favoris'),
+      headers: await _headers(),
+    );
+    _decodeResponse(response);
   }
 
   Map<String, dynamic> _decodeResponse(http.Response response) {
