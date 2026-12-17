@@ -396,13 +396,30 @@ class _OwnerReviewCard extends StatelessWidget {
           ),
         ),
       ListingReviewCard(review: review),
+      if (review.status != 'published')
+        const Padding(
+          padding: EdgeInsets.only(left: 4, bottom: 6),
+          child: Text(
+            'Cet avis n’est pas visible publiquement et ne peut pas recevoir de réponse.',
+            style: TextStyle(
+              fontSize: 11,
+              color: AppColors.warning,
+            ),
+          ),
+        ),
       Align(
         alignment: Alignment.centerRight,
         child: OutlinedButton.icon(
-          onPressed: responding ? null : onRespond,
+          onPressed: responding || review.status != 'published'
+              ? null
+              : onRespond,
           icon: const Icon(Icons.reply_outlined, size: 18),
           label: Text(
-            review.response == null ? 'Répondre' : 'Modifier la réponse',
+            review.status != 'published'
+                ? 'Réponse indisponible'
+                : review.response == null
+                    ? 'Répondre'
+                    : 'Modifier la réponse',
           ),
         ),
       ),
