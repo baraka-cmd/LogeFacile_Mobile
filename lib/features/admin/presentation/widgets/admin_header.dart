@@ -279,7 +279,7 @@ class AdminHeader extends StatelessWidget {
                           },
                         ),
                       )
-                    : _buildInitials(),
+                    : _buildInitials(context),
               ),
             ),
             const SizedBox(width: 8),
