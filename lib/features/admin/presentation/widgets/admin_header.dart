@@ -92,7 +92,7 @@ class AdminHeader extends StatelessWidget {
         color: Colors.white,
         border: Border(
           bottom: BorderSide(
-            color: const AppColors.border,
+            color: AppColors.border,
             width: 1,
           ),
         ),
@@ -169,10 +169,10 @@ class AdminHeader extends StatelessWidget {
     return Container(
       height: 40,
       decoration: BoxDecoration(
-        color: const AppColors.surfaceMuted,
+        color: AppColors.surfaceMuted,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: const AppColors.border,
+          color: AppColors.border,
         ),
       ),
       child: TextField(
