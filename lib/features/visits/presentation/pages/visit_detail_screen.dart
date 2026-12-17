@@ -122,7 +122,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Retour'),
+            child: Text('Retour'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
@@ -192,12 +192,12 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AlertDialog(
-          title: const Text('Signaler une absence'),
+          title: Text('Signaler une absence'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Qui ne s’est pas présenté au rendez-vous ?'),
+              Text('Qui ne s’est pas présenté au rendez-vous ?'),
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(
                 value: noShowBy,
@@ -234,14 +234,14 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Retour'),
+              child: Text('Retour'),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(dialogContext, {
                 'no_show_by': noShowBy,
                 'reason': reasonController.text.trim(),
               }),
-              child: const Text('Confirmer le signalement'),
+              child: Text('Confirmer le signalement'),
             ),
           ],
         ),
@@ -283,7 +283,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Retour'),
+            child: Text('Retour'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, controller.text.trim()),
@@ -340,7 +340,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
             title: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Détail de la visite',
                   style: TextStyle(
                     fontFamily: 'Poppins',
@@ -671,7 +671,7 @@ class _VisitHeaderCard extends StatelessWidget {
           const SizedBox(height: 9),
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.schedule_rounded,
                 size: 15,
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -706,7 +706,7 @@ class _VisitHeaderCard extends StatelessWidget {
             ),
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.event_outlined,
                   size: 18,
                   color: Theme.of(context).colorScheme.primary,
@@ -997,8 +997,8 @@ class _ListingCard extends StatelessWidget {
                     alignment: Alignment.centerLeft,
                     child: TextButton.icon(
                       onPressed: onOpen,
-                      icon: const Icon(Icons.open_in_new_rounded, size: 14),
-                      label: const Text('Voir l’annonce'),
+                      icon: Icon(Icons.open_in_new_rounded, size: 14),
+                      label: Text('Voir l’annonce'),
                       style: TextButton.styleFrom(
                         padding: EdgeInsets.zero,
                         visualDensity: VisualDensity.compact,
@@ -1044,13 +1044,13 @@ class _ParticipantCard extends StatelessWidget {
                 IconButton(
                   tooltip: 'WhatsApp',
                   onPressed: onWhatsApp,
-                  icon: const Icon(Icons.chat_outlined, color: context.semanticColors.success),
+                  icon: Icon(Icons.chat_outlined, color: context.semanticColors.success),
                 ),
               if (onCall != null)
                 IconButton(
                   tooltip: 'Appeler',
                   onPressed: onCall,
-                  icon: const Icon(Icons.call_outlined, color: Theme.of(context).colorScheme.primary),
+                  icon: Icon(Icons.call_outlined, color: Theme.of(context).colorScheme.primary),
                 ),
             ]),
       child: Row(
