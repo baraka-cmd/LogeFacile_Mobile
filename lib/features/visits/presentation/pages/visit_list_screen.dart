@@ -400,7 +400,7 @@ class _FilterChip extends StatelessWidget {
             border: Border.all(
               color: selected
                   ? AppColors.primary
-                  : AppColors.borderColor.withValues(alpha: 0.75),
+                  : Theme.of(context).colorScheme.outlineVariant,
             ),
           ),
           child: Row(
@@ -423,8 +423,8 @@ class _FilterChip extends StatelessWidget {
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
                     color: selected
-                        ? Colors.white.withValues(alpha: 0.9)
-                        : AppColors.primary,
+                        ? Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.9)
+                        : Theme.of(context).colorScheme.primary,
                   ),
                 ),
               ],
