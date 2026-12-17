@@ -8,6 +8,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../providers/support_provider.dart';
 import '../widgets/contact_form.dart';
 
@@ -46,6 +47,26 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
       ),
       body: Consumer<SupportProvider>(
         builder: (context, provider, child) {
+          if (!context.watch<AuthProvider>().isAuthenticated) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.lock_outline, size: 42),
+                    const SizedBox(height: 12),
+                    const Text('Connectez-vous pour envoyer une demande d’assistance.'),
+                    const SizedBox(height: 12),
+                    ElevatedButton(
+                      onPressed: () => Navigator.of(context).pushNamed('/login'),
+                      child: const Text('Se connecter'),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
           return SingleChildScrollView(
             padding: const EdgeInsets.all(20),
             child: Column(
@@ -81,14 +102,15 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                 // FORMULAIRE
                 // ============================================
                 ContactForm(
-                  isLoading: provider.isSending,
+                  isLoading: provider.isCreating,
                   onSubmit: (data) async {
                     final supportProvider = provider;
-                    final success = await supportProvider.sendContactMessage(
+                    final success = await supportProvider.createTicket(
                       subject: data['subject'] as String,
-                      message: data['message'] as String,
+                      description: data['message'] as String,
                       category: data['category'] as String,
                       priority: data['priority'] as String,
+                      attachmentPath: data['attachment_path'] as String?,
                     );
 
                     if (!mounted) return;
@@ -138,49 +160,13 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
 
                 const SizedBox(height: 20),
 
-                // ============================================
-                // INFORMATIONS DE CONTACT
-                // ============================================
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(15),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: AppColors.borderColor.withValues(alpha: 0.5),
-                    ),
-                    boxShadow: AppColors.softShadow,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'COORDONNÉES',
-                        style: TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textSecondary,
-                          letterSpacing: 1.5,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      _buildContactInfo(
-                        icon: Icons.phone_outlined,
-                        label: '+243 99 000 00 00',
-                      ),
-                      const SizedBox(height: 8),
-                      _buildContactInfo(
-                        icon: Icons.email_outlined,
-                        label: 'support@shoppro.cd',
-                      ),
-                      const SizedBox(height: 8),
-                      _buildContactInfo(
-                        icon: Icons.location_on_outlined,
-                        label: 'Goma, Nord-Kivu, RDC',
-                      ),
-                    ],
+                const Text(
+                  'Les coordonnées officielles sont affichées dans À propos lorsqu’elles ont été vérifiées et publiées. Pour obtenir de l’aide, envoyez votre demande depuis ce formulaire.',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                    height: 1.5,
                   ),
                 ),
 
