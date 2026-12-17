@@ -309,8 +309,11 @@ Future<void> main() async {
         ChangeNotifierProxyProvider<AuthProvider, ListingFavoriteProvider>(
           create: (_) => ListingFavoriteProvider(),
           update: (_, auth, favorites) {
-            if (!auth.isAuthenticated) favorites?.clear();
-            return favorites ?? ListingFavoriteProvider();
+            final provider = favorites ?? ListingFavoriteProvider();
+            provider.bindToUser(
+              auth.isAuthenticated ? auth.user?.id : null,
+            );
+            return provider;
           },
         ),
       ],
