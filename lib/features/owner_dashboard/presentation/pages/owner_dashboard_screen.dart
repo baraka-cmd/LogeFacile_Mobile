@@ -7,6 +7,7 @@ import '../../../../core/widgets/app_state_widgets.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../listings/domain/entities/listing.dart';
+import '../../../notifications/presentation/providers/notification_provider.dart';
 import '../../../../shared/widgets/navigation/logefacile_drawer.dart';
 import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
 import '../../../../shared/widgets/navigation/logefacile_app_bar.dart';
@@ -39,6 +40,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       drawer: const LogeFacileDrawer(),
+      bottomNavigationBar: const LogeFacileBottomNavigation(),
       appBar: const LogeFacileAppBar(title: 'Tableau de bord'),
       body: Consumer<OwnerDashboardProvider>(
         builder: (context, provider, _) {
