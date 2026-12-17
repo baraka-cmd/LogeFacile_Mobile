@@ -188,7 +188,7 @@ class _RoleBasedNavigationState extends State<RoleBasedNavigation> {
                             size: 21,
                             color: isSelected
                                 ? activeColor
-                                : item.unselectedColor,
+                                : Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                   ),
                 ),
@@ -247,7 +247,9 @@ class _RoleBasedNavigationState extends State<RoleBasedNavigation> {
                   fontSize: 9.5,
                   height: 1.1,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected ? activeColor : item.unselectedColor,
+                  color: isSelected
+                      ? activeColor
+                      : Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
