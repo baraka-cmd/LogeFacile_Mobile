@@ -193,10 +193,10 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
       children: [
         IconButton(
           onPressed: onNotificationsTap,
-          icon: const Icon(
+          icon: Icon(
             Icons.notifications_outlined,
             size: 22,
-            color: AppColors.textPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
           tooltip: 'Notifications',
         ),
