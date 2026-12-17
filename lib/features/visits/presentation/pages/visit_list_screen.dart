@@ -185,7 +185,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
       body: Consumer<VisitProvider>(
         builder: (context, provider, _) {
           if (provider.isLoading && provider.visits.isEmpty) {
-            return const Center(
+            return Center(
               child: CircularProgressIndicator(color: Theme.of(context).colorScheme.primary),
             );
           }
@@ -224,7 +224,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
                             itemCount: visits.length + (provider.isLoadingMore ? 1 : 0),
                             itemBuilder: (context, index) {
                               if (index >= visits.length) {
-                                return const Padding(
+                                return Padding(
                                   padding: EdgeInsets.all(18),
                                   child: Center(child: CircularProgressIndicator(color: Theme.of(context).colorScheme.primary)),
                                 );
@@ -337,7 +337,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
         Text(
           title,
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: 'Poppins',
             fontSize: 16,
             fontWeight: FontWeight.w700,
@@ -350,7 +350,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
           child: Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 12,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -395,7 +395,7 @@ class _SummaryItem extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 9,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
