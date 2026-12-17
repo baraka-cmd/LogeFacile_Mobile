@@ -367,7 +367,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 onTap: () {
                   Navigator.of(context).pushNamed(
                     AppRoutes.ownerDetail,
-                    arguments: {'ownerId': user!.id},
+                    arguments: {'ownerId': user!.id, 'ownerPreview': true},
                   );
                 },
               ),
