@@ -254,17 +254,4 @@ class CategoryHeader extends StatelessWidget {
   // COULEUR SELON LA CATÉGORIE
   // ============================================
 
-  Color _getCategoryColor(Category category) {
-    final slug = category.slug.toLowerCase();
-
-    if (slug.contains('electro')) return AppColors.primary;
-    if (slug.contains('mode') || slug.contains('vetement')) return AppColors.warning;
-    if (slug.contains('maison') || slug.contains('jardin')) return AppColors.success;
-    if (slug.contains('beaute') || slug.contains('sante')) return const Color(0xFFE91E63);
-    if (slug.contains('sport')) return AppColors.info;
-    if (slug.contains('aliment')) return const Color(0xFFFF9800);
-    if (slug.contains('jouet') || slug.contains('enfant')) return const Color(0xFF9C27B0);
-    if (slug.contains('auto')) return const Color(0xFF607D8B);
-    return AppColors.textSecondary;
-  }
-}
+  Color _getCategoryColor(Category category) => AppColors.accent;}
