@@ -175,6 +175,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
 
   Future<void> _applyFilters() async {
     if (!_formKey.currentState!.validate()) return;
+    setState(() => _searchSubmitted = true);
     if (_scrollController.hasClients) _scrollController.jumpTo(0);
     await _search();
     if (mounted) Navigator.of(context).pop();
