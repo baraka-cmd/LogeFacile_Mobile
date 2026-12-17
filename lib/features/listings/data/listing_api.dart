@@ -34,6 +34,9 @@ class ListingApi {
     String? filter,
     String? search,
     String? propertyType,
+    String? currency,
+    String? createdFrom,
+    String? createdTo,
     String sort = 'recent',
     int perPage = 15,
   }) async {
@@ -46,6 +49,9 @@ class ListingApi {
       'filter': ?filter,
       'search': ?(search?.trim().isNotEmpty == true ? search!.trim() : null),
       'property_type': ?propertyType,
+      'currency': ?currency,
+      'created_from': ?createdFrom,
+      'created_to': ?createdTo,
     };
     final uri = Uri.parse(
       '${ApiConstants.baseUrl}/owner/listings',
@@ -131,7 +137,7 @@ class ListingApi {
   }) async {
     final request = http.MultipartRequest(
       'POST',
-      Uri.parse('${ApiConstants.baseUrl}/owner/listings/$listingId/photos'),
+      Uri.parse('${ApiConstants.baseUrl}/owner/listings/$listingId/photo'),
     );
     request.headers.addAll(await _headers(json: false));
     final length = await photo.length();
