@@ -226,13 +226,17 @@ class ListingApi {
     final uri = Uri.parse(
       '${ApiConstants.baseUrl}/annonces',
     ).replace(queryParameters: query);
-    final response = await http.get(uri, headers: await _headers());
+    final response = await http
+        .get(uri, headers: await _headers())
+        .timeout(const Duration(seconds: 15));
     return _decodeResponse(response);
   }
 
   Future<Map<String, dynamic>> publicCategories() async {
     final uri = Uri.parse('${ApiConstants.baseUrl}/annonces/categories');
-    final response = await http.get(uri, headers: await _headers());
+    final response = await http
+        .get(uri, headers: await _headers())
+        .timeout(const Duration(seconds: 15));
     return _decodeResponse(response);
   }
 
