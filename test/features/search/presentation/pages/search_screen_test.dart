@@ -33,10 +33,22 @@ void main() {
 
 class _FakeListingApi extends ListingApi {
   @override
+  Future<Map<String, dynamic>> publicSuggestions(String query) async => const {
+    'neighborhoods': [],
+    'property_types': [],
+    'listings': [],
+  };
+
+  @override
   Future<Map<String, dynamic>> publicList({
     int page = 1,
+    String? query,
     String? neighborhood,
+    double? minRent,
     double? maxRent,
+    String? currency,
+    int? bedroomsMin,
+    String bedroomsMode = 'exact',
     int? bedrooms,
     String? propertyType,
     String sort = 'recent',
@@ -56,6 +68,6 @@ class _FakeListingApi extends ListingApi {
         'availability_status': 'available',
       },
     ],
-    'pagination': {'current_page': page, 'has_more': false},
+    'pagination': {'current_page': page, 'has_more': false, 'total': 1, 'per_page': 15, 'last_page': 1},
   };
 }
