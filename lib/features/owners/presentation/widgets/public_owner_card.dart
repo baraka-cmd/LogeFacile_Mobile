@@ -37,7 +37,7 @@ class PublicOwnerCard extends StatelessWidget {
                     Positioned.fill(
                       child: DecoratedBox(
                         decoration: const BoxDecoration(
-                          gradient: AppColors.primaryGradient,
+                          gradient: AppColors.heroGradient,
                         ),
                         child: const Icon(
                           Icons.home_work_outlined,
