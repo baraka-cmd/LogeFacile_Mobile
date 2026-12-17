@@ -11,9 +11,15 @@ class PreferencesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final auth = context.watch<AuthProvider>();
+    final showGlobalNavigation = auth.isOwner || auth.isTenant;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Paramètres')),
+      drawer: showGlobalNavigation ? const LogeFacileDrawer() : null,
+      bottomNavigationBar: showGlobalNavigation ? const LogeFacileBottomNavigation() : null,
+      appBar: showGlobalNavigation
+          ? const LogeFacileAppBar(title: 'Paramètres')
+          : AppBar(title: const Text('Paramètres')),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
