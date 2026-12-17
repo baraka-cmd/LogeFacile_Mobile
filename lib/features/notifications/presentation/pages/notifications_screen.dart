@@ -102,7 +102,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 onPressed: () => provider.markAllAsRead(),
                 icon: const Icon(
                   Icons.done_all,
-                  color: AppColors.primary,
+                  color: AppColors.black,
                   size: 22,
                 ),
                 tooltip: 'Tout marquer comme lu',
@@ -270,7 +270,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 fontFamily: 'Poppins',
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                color: isSelected ? Colors.white : AppColors.textPrimary,
+                color: isSelected ? AppColors.black : AppColors.textPrimary,
               ),
             ),
             if (count > 0) ...[
@@ -278,9 +278,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                 decoration: BoxDecoration(
-                  color: isSelected
-                      ? Colors.white.withValues(alpha: 0.3)
-                      : AppColors.surface,
+                  color: isSelected ? AppColors.accentSoft : AppColors.surface,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
@@ -289,7 +287,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     fontFamily: 'Poppins',
                     fontSize: 9,
                     fontWeight: FontWeight.bold,
-                    color: isSelected ? Colors.white : AppColors.textSecondary,
+                    color: isSelected ? AppColors.black : AppColors.textSecondary,
                   ),
                 ),
               ),
