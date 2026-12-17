@@ -66,6 +66,18 @@ class PreferencesScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     _NotificationSetting(
+                      title: 'Toutes les notifications',
+                      subtitle:
+                          'Activer ou suspendre les notifications non essentielles dans l’application.',
+                      value: preferences.allNotifications,
+                      enabled: !provider.saving && !provider.loading,
+                      onChanged: (value) => _save(
+                        context,
+                        provider.setNotificationPreference('all_notifications', value),
+                      ),
+                    ),
+                    const Divider(height: 1),
+                    _NotificationSetting(
                       title: 'Demandes et rendez-vous de visite',
                       subtitle:
                           'Demandes reçues, confirmations, changements et rappels.',
@@ -170,6 +182,8 @@ class PreferencesScreen extends StatelessWidget {
               ],
               const SizedBox(height: AppSpacing.sm),
               Text(
+                'La désactivation globale suspend les notifications non essentielles, '
+                'mais les préférences par catégorie restent enregistrées. '
                 'Les alertes de sécurité et les informations nécessaires au '
                 'suivi de votre compte restent activées. Les autorisations '
                 'Android/iOS se gèrent séparément dans les paramètres du téléphone.',
