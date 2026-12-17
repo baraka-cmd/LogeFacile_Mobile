@@ -1,3 +1,5 @@
+import 'package:logefacile/core/constants/app_color_values.dart';
+
 // ============================================
 // ENTITÉ ORDER ITEM (DOMAINE) - VERSION PREMIUM
 // ============================================
@@ -161,17 +163,17 @@ class OrderItem {
   int get statusColorHex {
     switch (itemStatus) {
       case 'pending':
-        return 0xFFF4B942; // Gold
+        return AppColorValues.accent; // Gold
       case 'shipped':
-        return 0xFF3B82F6; // Bleu
+        return AppColorValues.textSecondary; // Bleu
       case 'delivered':
-        return 0xFF087F5B; // Emerald
+        return AppColorValues.textSecondary; // Emerald
       case 'cancelled':
-        return 0xFFFF6B6B; // Coral
+        return AppColorValues.danger; // Coral
       case 'returned':
-        return 0xFF68756F; // Gris
+        return AppColorValues.textMuted; // Gris
       default:
-        return 0xFF68756F;
+        return AppColorValues.textMuted;
     }
   }
 
