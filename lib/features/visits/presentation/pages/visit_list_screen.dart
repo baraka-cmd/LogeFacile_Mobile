@@ -388,7 +388,7 @@ class _FilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? AppColors.primary : Colors.white,
+      color: selected ? AppColors.accent : AppColors.white,
       borderRadius: BorderRadius.circular(22),
       child: InkWell(
         borderRadius: BorderRadius.circular(22),
@@ -411,7 +411,7 @@ class _FilterChip extends StatelessWidget {
                   fontFamily: 'Poppins',
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  color: selected ? Colors.white : AppColors.textSecondary,
+                  color: selected ? AppColors.black : AppColors.textSecondary,
                 ),
               ),
               if (count > 0) ...[
@@ -422,9 +422,7 @@ class _FilterChip extends StatelessWidget {
                     fontFamily: 'Poppins',
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
-                    color: selected
-                        ? Colors.white.withValues(alpha: 0.9)
-                        : AppColors.primary,
+                    color: selected ? AppColors.black : AppColors.textSecondary,
                   ),
                 ),
               ],
