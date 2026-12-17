@@ -16,7 +16,7 @@ abstract final class AppColors {
   static const Color success = Color(0xFF16845B);
   static const Color successLight = Color(0xFFDDF5E9);
   static const Color successDark = Color(0xFF11613F);
-  static const Color warning = Color(0xFFF4B740);
+  static const Color warning = Color(0xFF79520A);
   static const Color warningLight = Color(0xFFFFF4D8);
   static const Color warningDark = Color(0xFF79520A);
   static const Color error = Color(0xFFD92D20);
@@ -49,7 +49,7 @@ abstract final class AppColors {
   static const Color priceColor = Color(0xFF171717);
   static const Color oldPriceColor = Color(0xFF737373);
   static const Color discountColor = error;
-  static const Color ratingColor = Color(0xFFF4B740);
+  static const Color ratingColor = Color(0xFFB7791F);
   static const Color ratingEmptyColor = Color(0xFFBDBDBD);
   static const Color badgeNewColor = Color(0xFF16845B);
   static const Color badgeBestSellerColor = Color(0xFFF4B740);
