@@ -7,6 +7,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../auth/domain/entities/user_role.dart';
 import '../../../listings/domain/entities/listing.dart';
+import '../../../listings/presentation/pages/listing_detail_screen.dart';
 import '../../../navigation/presentation/widgets/role_based_navigation.dart';
 import '../../../navigation/presentation/widgets/role_based_drawer.dart';
 import '../providers/owner_dashboard_provider.dart';
@@ -246,15 +247,21 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                             return InkWell(
                               borderRadius: BorderRadius.circular(12),
                               onTap: () {
+                                if (step.action == 'listing_detail' &&
+                                    step.listingId != null) {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => ListingDetailScreen(
+                                        listingId: step.listingId!,
+                                        ownerPreview: true,
+                                      ),
+                                    ),
+                                  );
+                                  return;
+                                }
                                 final route = _routeForOnboardingAction(step.action);
                                 if (route != null) {
-                                  Navigator.pushNamed(
-                                    context,
-                                    route,
-                                    arguments: step.listingId == null
-                                        ? null
-                                        : {'listingId': step.listingId},
-                                  );
+                                  Navigator.pushNamed(context, route);
                                 }
                               },
                               child: Padding(
@@ -894,10 +901,13 @@ class _ListingTile extends StatelessWidget {
             const Icon(Icons.chevron_right),
           ],
         ),
-        onTap: () => Navigator.pushNamed(
-          context,
-          AppRoutes.myListings,
-          arguments: {'listingId': listing.id},
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => ListingDetailScreen(
+              listingId: listing.id,
+              ownerPreview: true,
+            ),
+          ),
         ),
       ),
     );
