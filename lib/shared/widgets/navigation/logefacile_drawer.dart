@@ -71,9 +71,17 @@ class LogeFacileDrawer extends StatelessWidget {
   }
 
   void _navigate(BuildContext context, String route) {
-    Navigator.of(context).pop();
+    final navigator = Navigator.of(context);
+    navigator.pop();
     if (ModalRoute.of(context)?.settings.name == route) return;
-    Navigator.of(context).pushNamed(route);
+    if (route == AppRoutes.home || route == AppRoutes.ownerDashboard) {
+      navigator.popUntil((current) => current.isFirst);
+      return;
+    }
+    navigator.pushNamedAndRemoveUntil(
+      route,
+      (current) => current.isFirst,
+    );
   }
 
   Future<void> _confirmLogout(BuildContext context) async {
