@@ -106,10 +106,17 @@ class PreferencesProvider extends ChangeNotifier {
 
   Future<void> _restoreAccountPreferences(int userId) async {
     try {
-      final local = await _repository.loadLocal(userId: userId);
-      if (!_authenticated || userId != _activeUserId) return;
-      _preferences = local;
-      notifyListeners();
+      // Un cache corrompu ne doit jamais empêcher la récupération serveur.
+      try {
+        final local = await _repository.loadLocal(userId: userId);
+        if (!_authenticated || userId != _activeUserId) return;
+        _preferences = local;
+        notifyListeners();
+      } catch (error) {
+        if (_authenticated && userId == _activeUserId) {
+          _error = error.toString();
+        }
+      }
 
       final remote = await _repository.loadRemote();
       if (!_authenticated || userId != _activeUserId) return;
