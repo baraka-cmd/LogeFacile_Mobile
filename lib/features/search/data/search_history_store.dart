@@ -23,7 +23,7 @@ class SearchHistoryStore {
     String query, {
     String userScope = 'guest',
   }) async {
-    final normalized = query.trim().replaceAll(RegExp(r'\\s+'), ' ');
+    final normalized = query.trim().replaceAll(RegExp(r'\s+'), ' ');
     if (normalized.isEmpty) return;
 
     final preferences = await SharedPreferences.getInstance();
