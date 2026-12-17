@@ -179,7 +179,10 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
       text: normalized,
       selection: TextSelection.collapsed(offset: normalized.length),
     );
-    setState(() => _searchSubmitted = true);
+    setState(() {
+      _searchSubmitted = true;
+      if (_selectedSort == 'recent') _selectedSort = 'relevance';
+    });
     await SearchHistory.addToHistory(
       normalized,
       userScope: _currentHistoryScope,
@@ -200,6 +203,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
     _suggestionRevision++;
     setState(() {
       _searchSubmitted = false;
+      if (_selectedSort == 'relevance') _selectedSort = 'recent';
       _suggestedListings = [];
       _suggestedNeighborhoods = [];
       _suggestedTypes = [];
@@ -605,7 +609,12 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                           ],
                           onChanged: (value) {
                             if (value == null) return;
-                            setState(() => _selectedSort = value);
+                            setState(() {
+                              _selectedSort = value;
+                              if (value == 'rent_asc' || value == 'rent_desc') {
+                                _currencyFilterEnabled = true;
+                              }
+                            });
                             _search();
                           },
                         ),
