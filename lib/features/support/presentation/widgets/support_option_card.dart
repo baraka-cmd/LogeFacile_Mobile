@@ -67,7 +67,7 @@ class SupportOptionCard extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -80,7 +80,7 @@ class SupportOptionCard extends StatelessWidget {
                       subtitle!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 11,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -96,7 +96,7 @@ class SupportOptionCard extends StatelessWidget {
             // ============================================
             // FLÈCHE
             // ============================================
-            const Icon(
+            Icon(
               Icons.chevron_right,
               size: 20,
               color: AppColors.textLight,
