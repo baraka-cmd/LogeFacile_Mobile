@@ -10,6 +10,8 @@
 //   - Gérer les valeurs null (parsing défensif)
 // ============================================
 
+import 'package:logefacile/core/constants/app_color_values.dart';
+
 import '../../domain/entities/seller_notification.dart';
 
 // ============================================
@@ -38,12 +40,13 @@ class SellerNotificationModel extends SellerNotification {
   // ============================================
 
   factory SellerNotificationModel.fromJson(Map<String, dynamic> json) {
+    final type = SellerNotificationType.fromCode(json['type'] as String?);
     return SellerNotificationModel(
       id: _parseString(json['id']),
-      type: SellerNotificationType.fromCode(json['type'] as String?),
+      type: type,
       typeLabel: _parseString(json['type_label'], 'Notification'),
       icon: _parseString(json['icon'], 'notifications'),
-      colorHex: _parseColorHex(json['color']),
+      colorHex: _colorForType(type),
       title: _parseString(json['title'], 'Notification'),
       message: _parseString(json['message']),
       isRead: _parseBool(json['is_read']),
@@ -180,35 +183,17 @@ DateTime? _parseDate(dynamic value) {
   return null;
 }
 
-/// Parse une couleur hexadécimale en int.
-///
-/// Accepte les formats :
-///   - "#3B82F6" (avec #)
-///   - "3B82F6" (sans #)
-///   - "#FF3B82F6" (avec alpha)
-int _parseColorHex(dynamic value, {int defaultValue = 0xFF6B7280}) {
-  if (value == null) return defaultValue;
-
-  try {
-    String hex = value.toString().replaceFirst('#', '').trim();
-
-    if (hex.isEmpty) return defaultValue;
-
-    // Si pas d'alpha (6 chars), ajouter FF
-    if (hex.length == 6) {
-      hex = 'FF$hex';
-    }
-
-    // Si alpha (8 chars), garder tel quel
-    if (hex.length == 8) {
-      return int.parse(hex, radix: 16);
-    }
-
-    return defaultValue;
-  } catch (e) {
-    return defaultValue;
-  }
-}
+/// La couleur vient du type métier, jamais d'une valeur arbitraire fournie par l'API.
+int _colorForType(SellerNotificationType type) => switch (type) {
+  SellerNotificationType.newOrder ||
+  SellerNotificationType.orderStatusChanged ||
+  SellerNotificationType.payoutReceived ||
+  SellerNotificationType.kycValidated => AppColorValues.textSecondary,
+  SellerNotificationType.newReview ||
+  SellerNotificationType.lowStock => AppColorValues.accent,
+  SellerNotificationType.kycRejected => AppColorValues.danger,
+  SellerNotificationType.general => AppColorValues.textMuted,
+};
 
 /// Convertit un int couleur en string hex.
 String _colorHexToString(int colorHex) {
