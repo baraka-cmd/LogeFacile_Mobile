@@ -511,6 +511,16 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                   ],
                 ),
               ),
+              if (_hasActiveFilterInputs)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    AppSpacing.xs,
+                    AppSpacing.lg,
+                    AppSpacing.xs,
+                  ),
+                  child: _buildActiveFilterChips(),
+                ),
               if (widget.sectionTitle != null)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(
@@ -674,6 +684,93 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
           );
         },
       ),
+    );
+  }
+
+
+  bool get _hasActiveFilterInputs =>
+      _neighborhood.text.trim().isNotEmpty ||
+      _minRent.text.trim().isNotEmpty ||
+      _maxRent.text.trim().isNotEmpty ||
+      _bedrooms.text.trim().isNotEmpty ||
+      _currencyFilterEnabled ||
+      _selectedPropertyType != null;
+
+  Widget _buildActiveFilterChips() {
+    final chips = <Widget>[];
+
+    void refresh() {
+      if (_scrollController.hasClients) _scrollController.jumpTo(0);
+      _search();
+    }
+
+    if (_neighborhood.text.trim().isNotEmpty) {
+      chips.add(InputChip(
+        label: Text('Recherche : ${_neighborhood.text.trim()}'),
+        onDeleted: () {
+          _neighborhood.clear();
+          _clearSearch();
+        },
+      ));
+    }
+    if (_minRent.text.trim().isNotEmpty) {
+      chips.add(InputChip(
+        label: Text('Min. ${_minRent.text.trim()} $_currency'),
+        onDeleted: () {
+          _minRent.clear();
+          refresh();
+        },
+      ));
+    }
+    if (_maxRent.text.trim().isNotEmpty) {
+      chips.add(InputChip(
+        label: Text('Max. ${_maxRent.text.trim()} $_currency'),
+        onDeleted: () {
+          _maxRent.clear();
+          refresh();
+        },
+      ));
+    }
+    if (_bedrooms.text.trim().isNotEmpty) {
+      chips.add(InputChip(
+        label: Text(
+          '${_bedroomsMode == 'minimum' ? 'Au moins' : 'Exactement'} ${_bedrooms.text.trim()} chambres',
+        ),
+        onDeleted: () {
+          _bedrooms.clear();
+          _bedroomsMode = 'exact';
+          setState(() {});
+          refresh();
+        },
+      ));
+    }
+    if (_currencyFilterEnabled) {
+      chips.add(InputChip(
+        label: Text(_currency),
+        onDeleted: () {
+          _currencyFilterEnabled = false;
+          _minRent.clear();
+          _maxRent.clear();
+          setState(() {});
+          refresh();
+        },
+      ));
+    }
+    if (_selectedPropertyType != null) {
+      chips.add(InputChip(
+        label: Text(Listing.propertyTypeName(_selectedPropertyType!)),
+        onDeleted: () {
+          _selectedPropertyType = null;
+          setState(() {});
+          refresh();
+        },
+      ));
+    }
+
+    return Wrap(
+      spacing: 6,
+      runSpacing: 2,
+      children: chips,
     );
   }
 
