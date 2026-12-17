@@ -1,0 +1,38 @@
+name: LogeFacile global appearance quality
+
+on:
+  pull_request:
+    branches: [feature/owner-listings-management]
+  push:
+    branches: [feature/global-appearance-system]
+
+permissions:
+  contents: read
+
+jobs:
+  flutter-appearance-quality:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze application and appearance changes
+        run: flutter analyze --no-fatal-infos
+
+      - name: Test appearance palettes, contrast and widgets
+        run: flutter test test/core/theme/app_theme_test.dart
+
+      - name: Test device-scoped appearance and preference synchronization
+        run: flutter test test/features/preferences/presentation/providers/preferences_provider_test.dart
+
+      - name: Run complete Flutter regression suite
+        run: flutter test
