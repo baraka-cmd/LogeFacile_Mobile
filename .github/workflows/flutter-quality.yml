@@ -34,6 +34,7 @@ jobs:
           lib/shared/widgets/navigation/logefacile_app_bar.dart
           lib/shared/widgets/navigation/logefacile_bottom_navigation.dart
           lib/shared/widgets/navigation/logefacile_drawer.dart
+          lib/shared/widgets/navigation/logefacile_profile_menu.dart
           lib/features/categories/presentation/pages/category_list_screen.dart
           lib/features/listings/presentation/pages/my_listings_screen.dart
           lib/features/listings/presentation/pages/listing_search_screen.dart
