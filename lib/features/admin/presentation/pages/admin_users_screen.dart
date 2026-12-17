@@ -748,7 +748,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       width: 54,
       height: 54,
       decoration: BoxDecoration(
-        gradient: AppColors.primaryGradient,
+        gradient: AppColors.heroGradient,
         shape: BoxShape.circle,
         border: Border.all(color: Colors.white, width: 2),
         boxShadow: AppColors.softShadow,
