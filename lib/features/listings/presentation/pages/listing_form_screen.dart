@@ -1100,11 +1100,12 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                       child: const Text('Retour'),
                     ),
                   const Spacer(),
-                  TextButton(
+                  IconButton(
+                    tooltip: 'Enregistrer le brouillon',
                     onPressed: busy ? null : _saveDraft,
-                    child: const Text('Enregistrer brouillon'),
+                    icon: const Icon(Icons.save_outlined),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 4),
                   FilledButton(
                     onPressed: busy ? null : _continue,
                     child: provider.saving
