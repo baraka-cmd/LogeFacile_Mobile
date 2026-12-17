@@ -807,15 +807,15 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
                 color: totalPhotos > 0
-                    ? AppColors.primarySoft
-                     : Theme.of(context).colorScheme.surfaceContainerHigh,
+                    ? Theme.of(context).colorScheme.primaryContainer
+                    : Theme.of(context).colorScheme.surfaceContainerHigh,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
                 totalPhotos > 0 ? 'Photo principale prête' : 'Photo obligatoire',
                 style: TextStyle(
                   color: totalPhotos > 0
-                      ? AppColors.primaryDark
+                      ? Theme.of(context).colorScheme.onPrimaryContainer
                       : Theme.of(context).colorScheme.onSurfaceVariant,
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
