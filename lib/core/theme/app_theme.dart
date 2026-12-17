@@ -189,7 +189,7 @@ abstract final class AppTheme {
       ),
       tabBarTheme: TabBarThemeData(
         labelColor: accentText, unselectedLabelColor: muted,
-        indicatorColor: AppColors.primary, dividerColor: outline,
+        indicatorColor: accentText, dividerColor: outline,
         labelStyle: const TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w600),
         unselectedLabelStyle: const TextStyle(fontFamily: 'Poppins'),
       ),
@@ -205,8 +205,8 @@ abstract final class AppTheme {
         color: AppColors.primaryDark, linearTrackColor: elevated, circularTrackColor: elevated,
       ),
       sliderTheme: SliderThemeData(
-        activeTrackColor: AppColors.primary, inactiveTrackColor: outline,
-        thumbColor: AppColors.primary, overlayColor: AppColors.primary.withValues(alpha: 0.14),
+        activeTrackColor: accentText, inactiveTrackColor: outline,
+        thumbColor: accentText, overlayColor: AppColors.primary.withValues(alpha: 0.14),
       ),
       datePickerTheme: DatePickerThemeData(
         backgroundColor: surface, surfaceTintColor: Colors.transparent,
