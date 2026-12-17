@@ -8,6 +8,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../../shared/widgets/navigation/logefacile_drawer.dart';
+import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
 import '../providers/notification_provider.dart';
 import '../widgets/notification_card.dart';
 import '../widgets/empty_notifications.dart';
@@ -64,19 +67,38 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    var useLogeFacileNavigation = false;
+    try {
+      final auth = context.watch<AuthProvider>();
+      useLogeFacileNavigation = auth.isOwner || auth.isTenant;
+    } on ProviderNotFoundException {
+      // Écrans de test isolés ou contexte ShopPro historique.
+    }
     return Scaffold(
       backgroundColor: AppColors.cream,
+      drawer: useLogeFacileNavigation ? const LogeFacileDrawer() : null,
+      bottomNavigationBar: useLogeFacileNavigation
+          ? const LogeFacileBottomNavigation()
+          : null,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
-        leading: IconButton(
-          onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(
-            Icons.arrow_back_ios,
-            color: AppColors.textPrimary,
-            size: 20,
-          ),
-        ),
+        leading: useLogeFacileNavigation
+            ? Builder(
+                builder: (drawerContext) => IconButton(
+                  tooltip: 'Ouvrir le menu',
+                  onPressed: () => Scaffold.of(drawerContext).openDrawer(),
+                  icon: const Icon(Icons.menu_rounded),
+                ),
+              )
+            : IconButton(
+                onPressed: () => Navigator.of(context).maybePop(),
+                icon: const Icon(
+                  Icons.arrow_back_ios,
+                  color: AppColors.textPrimary,
+                  size: 20,
+                ),
+              ),
         title: Consumer<NotificationProvider>(
           builder: (context, provider, child) {
             return Text(

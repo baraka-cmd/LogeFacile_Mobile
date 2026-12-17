@@ -6,9 +6,9 @@ import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/app_state_widgets.dart';
 import '../../../../routes/app_routes.dart';
-import '../../../auth/domain/entities/user_role.dart';
-import '../../../navigation/presentation/widgets/role_based_drawer.dart';
-import '../../../navigation/presentation/widgets/role_based_navigation.dart';
+import '../../../../shared/widgets/navigation/logefacile_drawer.dart';
+import '../../../../shared/widgets/navigation/logefacile_app_bar.dart';
+import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
 import '../../domain/entities/visit.dart';
 import '../providers/visit_provider.dart';
 import '../widgets/visit_card.dart';
@@ -151,58 +151,37 @@ class _VisitListScreenState extends State<VisitListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      drawer: widget.ownerMode && widget.listingId == null
-          ? const RoleBasedDrawer()
-          : null,
-      bottomNavigationBar: widget.ownerMode && widget.listingId == null
-          ? RoleBasedNavigation(
-              roleItems: {UserRole.owner: RoleNavigationItems.ownerItems},
-            )
+      drawer: widget.listingId == null ? const LogeFacileDrawer() : null,
+      bottomNavigationBar: widget.listingId == null
+          ? const LogeFacileBottomNavigation()
           : null,
       backgroundColor: AppColors.cream,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        title: Consumer<VisitProvider>(
-          builder: (context, provider, _) => Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                widget.listingId != null
-                    ? 'Visites · ${widget.listingTitle ?? 'logement'}'
-                    : widget.ownerMode
-                    ? 'Visites reçues'
-                    : 'Mes visites',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontFamily: 'Poppins',
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+      appBar: widget.listingId == null
+          ? LogeFacileAppBar(
+              title: widget.ownerMode ? 'Visites reçues' : 'Mes visites',
+              actions: [
+                IconButton(
+                  tooltip: 'Actualiser',
+                  onPressed: () => _loadSelectedFilter(),
+                  icon: const Icon(Icons.refresh_rounded),
                 ),
+              ],
+            )
+          : AppBar(
+              title: Text('Visites · ${widget.listingTitle ?? 'logement'}'),
+              leading: IconButton(
+                tooltip: 'Retour',
+                onPressed: () => Navigator.of(context).pop(),
+                icon: const Icon(Icons.arrow_back),
               ),
-              Text(
-                widget.ownerMode
-                    ? '${provider.pendingCount} demande(s) à traiter'
-                    : '${provider.visits.length} demande(s) envoyée(s)',
-                style: const TextStyle(
-                  fontFamily: 'Poppins',
-                  fontSize: 10,
-                  color: AppColors.textSecondary,
+              actions: [
+                IconButton(
+                  tooltip: 'Actualiser',
+                  onPressed: () => _loadSelectedFilter(),
+                  icon: const Icon(Icons.refresh_rounded),
                 ),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Actualiser',
-            onPressed: () => _loadSelectedFilter(),
-            icon: const Icon(Icons.refresh_rounded),
-          ),
-        ],
-      ),
+              ],
+            ),
       body: Consumer<VisitProvider>(
         builder: (context, provider, _) {
           if (provider.isLoading && provider.visits.isEmpty) {
@@ -239,6 +218,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
                             return false;
                           },
                           child: ListView.builder(
+                            key: const ValueKey('owner-visits-list'),
                             physics: const AlwaysScrollableScrollPhysics(),
                             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                             itemCount: visits.length + (provider.isLoadingMore ? 1 : 0),

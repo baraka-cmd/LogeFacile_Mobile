@@ -48,7 +48,30 @@ void main() {
         expect(find.text('Aucune annonce pour le moment'), findsOneWidget);
         expect(find.text('Annonces'), findsOneWidget);
         expect(find.text('Visites'), findsOneWidget);
-        expect(find.text('Avis'), findsOneWidget);
+
+        await tester.tap(find.byTooltip('Ouvrir le menu'));
+        await tester.pumpAndSettle();
+        expect(find.text('Espace propriétaire'), findsOneWidget);
+        final drawerScroll = find.descendant(
+          of: find.byKey(const ValueKey('logefacile-drawer-list')),
+          matching: find.byType(Scrollable),
+        );
+        final relationshipsGroup =
+            find.text('RELATIONS AVEC LES LOCATAIRES');
+        await tester.scrollUntilVisible(
+          relationshipsGroup,
+          180,
+          scrollable: drawerScroll,
+        );
+        await tester.tap(relationshipsGroup);
+        await tester.pumpAndSettle();
+        final ownerReviewsEntry = find.text('Avis de mes logements');
+        await tester.scrollUntilVisible(
+          ownerReviewsEntry,
+          180,
+          scrollable: drawerScroll,
+        );
+        expect(ownerReviewsEntry, findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );

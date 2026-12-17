@@ -41,6 +41,9 @@ import '../../../listings/presentation/widgets/listing_favorite_button.dart';
 import '../../../owners/presentation/providers/public_owner_provider.dart';
 import '../../../owners/presentation/widgets/featured_owners_section.dart';
 import '../../../navigation/presentation/widgets/role_based_navigation.dart';
+import '../../../navigation/presentation/widgets/role_based_drawer.dart';
+import '../../../../shared/widgets/navigation/logefacile_drawer.dart';
+import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
 import '../providers/banner_provider.dart';
 import '../widgets/home_appbar.dart';
 import '../widgets/banner_carousel.dart';
@@ -93,6 +96,7 @@ class _HomeScreenState extends State<HomeScreen> {
         context.read<BannerProvider>().loadBanners(),
         context.read<PublicListingProvider>().search(),
         context.read<PublicOwnerProvider>().loadOwners(refresh: true),
+        context.read<NotificationProvider>().loadNotifications(),
       ]);
       return;
     }
@@ -120,30 +124,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // ============================================
-  // NAVIGATION PRINCIPALE
-  // ============================================
-
-  void _onNavItemSelected(int index) {
-    switch (index) {
-      case 0: // Accueil
-        // Déjà sur l'accueil, ne rien faire
-        break;
-      case 1: // Explorer
-        Navigator.of(context).pushNamed(AppRoutes.categoryList);
-        break;
-      case 2: // Favoris
-        Navigator.of(context).pushNamed(AppRoutes.favorites);
-        break;
-      case 3: // Panier
-        Navigator.of(context).pushNamed(AppRoutes.cart);
-        break;
-      case 4: // Profil
-        Navigator.of(context).pushNamed(AppRoutes.profile);
-        break;
-    }
-  }
-
-  // ============================================
   // BUILD
   // ============================================
 
@@ -155,10 +135,14 @@ class _HomeScreenState extends State<HomeScreen> {
     final bannerProvider = context.watch<BannerProvider>();
     final favoriteProvider = context.watch<FavoriteProvider>();
     final isLogeFacileCustomer =
-        authProvider.isTenant || authProvider.isClient || !authProvider.isAuthenticated;
-
+        authProvider.isTenant ||
+        authProvider.isClient ||
+        !authProvider.isAuthenticated;
     return Scaffold(
       backgroundColor: AppColors.background,
+      drawer: authProvider.isSeller && !authProvider.isOwner
+          ? const RoleBasedDrawer()
+          : const LogeFacileDrawer(),
       body: SafeArea(
         child: Column(
           children: [
@@ -227,18 +211,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildBottomNavigation(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
-    final isLogeFacileCustomer =
-        authProvider.isTenant || authProvider.isClient || !authProvider.isAuthenticated;
-
-    return RoleBasedNavigation(
-      roleItems: {
-        UserRole.tenant: RoleNavigationItems.tenantItems,
-        UserRole.client: RoleNavigationItems.tenantItems,
-        UserRole.owner: RoleNavigationItems.ownerItems,
-        UserRole.guest: RoleNavigationItems.guestItems,
-      },
-      onItemSelected: isLogeFacileCustomer ? null : _onNavItemSelected,
-    );
+    if (authProvider.isSeller && !authProvider.isOwner) {
+      return RoleBasedNavigation(
+        roleItems: {UserRole.seller: RoleNavigationItems.sellerItems},
+      );
+    }
+    return const LogeFacileBottomNavigation();
   }
   // ============================================
   // CONTENU PRINCIPAL

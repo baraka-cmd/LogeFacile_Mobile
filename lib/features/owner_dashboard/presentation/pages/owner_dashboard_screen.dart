@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import 'package:shimmer/shimmer.dart';
 
 import '../../../../core/widgets/app_state_widgets.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
-import '../../../auth/domain/entities/user_role.dart';
 import '../../../listings/domain/entities/listing.dart';
-import '../../../navigation/presentation/widgets/role_based_navigation.dart';
-import '../../../navigation/presentation/widgets/role_based_drawer.dart';
+import '../../../notifications/presentation/providers/notification_provider.dart';
+import '../../../../shared/widgets/navigation/logefacile_drawer.dart';
+import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
+import '../../../../shared/widgets/navigation/logefacile_app_bar.dart';
 import '../providers/owner_dashboard_provider.dart';
 import '../../domain/entities/owner_dashboard.dart';
 
@@ -25,6 +27,11 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<OwnerDashboardProvider>().load();
+      try {
+        context.read<NotificationProvider>().loadNotifications();
+      } on ProviderNotFoundException {
+        // Le dashboard reste utilisable dans les tests et shells isolés.
+      }
     });
   }
 
@@ -32,30 +39,9 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      drawer: const RoleBasedDrawer(),
-      appBar: AppBar(
-        title: const Text('Mon espace'),
-        titleSpacing: 4,
-        titleTextStyle: Theme.of(
-          context,
-        ).appBarTheme.titleTextStyle?.copyWith(fontSize: 16, letterSpacing: 0),
-        actions: [
-          IconButton(
-            tooltip: 'Notifications',
-            onPressed: () =>
-                Navigator.pushNamed(context, AppRoutes.notifications),
-            icon: const Icon(Icons.notifications_none),
-          ),
-          IconButton(
-            tooltip: 'Mon profil',
-            onPressed: () => Navigator.pushNamed(context, AppRoutes.profile),
-            icon: const Icon(Icons.person_outline),
-          ),
-        ],
-      ),
-      bottomNavigationBar: RoleBasedNavigation(
-        roleItems: {UserRole.owner: RoleNavigationItems.ownerItems},
-      ),
+      drawer: const LogeFacileDrawer(),
+      bottomNavigationBar: const LogeFacileBottomNavigation(),
+      appBar: const LogeFacileAppBar(title: 'Tableau de bord'),
       body: Consumer<OwnerDashboardProvider>(
         builder: (context, provider, _) {
           if (provider.loading && provider.dashboard == null) {

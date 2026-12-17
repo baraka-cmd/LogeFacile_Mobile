@@ -29,6 +29,21 @@ jobs:
       - name: Analyze changed favorites code
         run: >
           flutter analyze --no-fatal-infos
+          lib/core/constants/app_colors.dart
+          lib/core/navigation/navigation_config.dart
+          lib/shared/widgets/navigation/logefacile_app_bar.dart
+          lib/shared/widgets/navigation/logefacile_bottom_navigation.dart
+          lib/shared/widgets/navigation/logefacile_drawer.dart
+          lib/shared/widgets/navigation/logefacile_profile_menu.dart
+          lib/features/categories/presentation/pages/category_list_screen.dart
+          lib/features/listings/presentation/pages/my_listings_screen.dart
+          lib/features/listings/presentation/pages/listing_search_screen.dart
+          lib/features/owner_dashboard/presentation/pages/owner_dashboard_screen.dart
+          lib/features/reviews/presentation/pages/owner_reviews_screen.dart
+          lib/features/notifications/presentation/pages/notifications_screen.dart
+          lib/features/preferences/presentation/pages/preferences_screen.dart
+          test/core/navigation/navigation_config_test.dart
+          test/features/owner_dashboard/presentation/pages/owner_dashboard_screen_test.dart
           lib/core/network/api_client.dart
           lib/features/home/presentation/pages/home_screen.dart
           lib/features/home/presentation/widgets/home_appbar.dart

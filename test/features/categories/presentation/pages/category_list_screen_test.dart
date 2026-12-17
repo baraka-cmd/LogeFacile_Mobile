@@ -25,7 +25,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Explorer'), findsOneWidget);
+    expect(find.text('Explorer'), findsNWidgets(2));
     expect(find.text('Types de logements'), findsOneWidget);
     expect(find.text('Appartement'), findsWidgets);
     expect(find.text('Villa'), findsWidgets);

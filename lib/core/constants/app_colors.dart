@@ -16,6 +16,13 @@ class AppColors {
   /// Utilisation : Boutons principaux, prix, navigation active, liens
   static const Color primary = Color(0xFF087F5B);
 
+  /// Palette dédiée à la navigation LogeFacile.
+  /// Conservée séparément pour ne pas modifier les écrans métier existants.
+  static const Color navigationPrimary = Color(0xFF0F766E);
+  static const Color navigationNavy = Color(0xFF0F172A);
+  static const Color navigationBackground = Color(0xFFF8FAFC);
+  static const Color navigationSelected = Color(0xFFE6F4F1);
+
   /// Vert clair - État actif, hover
   static const Color primaryLight = Color(0xFF1FA67A);
 
