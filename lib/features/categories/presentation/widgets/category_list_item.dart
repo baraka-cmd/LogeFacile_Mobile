@@ -198,4 +198,5 @@ class CategoryListItem extends StatelessWidget {
   // COULEUR SELON LA CATÉGORIE
   // ============================================
 
-  Color _getCategoryColor(Category category) => AppColors.accent;}
+  Color _getCategoryColor(Category category) => AppColors.accent;
+}
