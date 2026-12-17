@@ -696,7 +696,7 @@ class _AdminSellersScreenState extends State<AdminSellersScreen> {
       width: 50,
       height: 50,
       decoration: BoxDecoration(
-        gradient: AppColors.primaryGradient,
+        gradient: AppColors.heroGradient,
         borderRadius: BorderRadius.circular(15),
       ),
       alignment: Alignment.center,
