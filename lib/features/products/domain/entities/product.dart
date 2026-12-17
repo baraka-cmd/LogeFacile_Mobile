@@ -1,3 +1,5 @@
+import 'package:logefacile/core/constants/app_color_values.dart';
+
 // ============================================
 // ENTITÉ PRODUCT (DOMAINE)
 // ============================================
@@ -168,13 +170,13 @@ class Product {
   int get stockColorHex {
     switch (stockStatus) {
       case 'in_stock':
-        return 0xFF087F5B; // Emerald
+        return AppColorValues.textSecondary; // Emerald
       case 'low_stock':
-        return 0xFFF4B942; // Gold
+        return AppColorValues.accent; // Gold
       case 'out_of_stock':
-        return 0xFFFF6B6B; // Coral
+        return AppColorValues.danger; // Coral
       default:
-        return 0xFF68756F; // Texte secondaire
+        return AppColorValues.textMuted; // Texte secondaire
     }
   }
 
