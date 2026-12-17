@@ -229,7 +229,7 @@ class AdminSidebar extends StatelessWidget {
                   fontFamily: 'Poppins',
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: AppColors.adminSidebarTextActive,
                 ),
               ),
               Text(
@@ -253,7 +253,7 @@ class AdminSidebar extends StatelessWidget {
     return Container(
       height: 1,
       margin: const EdgeInsets.symmetric(horizontal: 16),
-      color: AppColors.adminSidebarActive,
+      color: AppColors.border,
     );
   }
 
@@ -292,7 +292,7 @@ class AdminSidebar extends StatelessWidget {
                     fontFamily: 'Poppins',
                     fontSize: 14,
                     fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
-                    color: isActive ? Colors.white : AppColors.textMuted,
+                    color: isActive ? AppColors.adminSidebarTextActive : AppColors.adminSidebarText,
                   ),
                 ),
                 // Indicateur actif
