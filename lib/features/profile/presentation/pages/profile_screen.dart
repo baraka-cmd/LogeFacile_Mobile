@@ -74,19 +74,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 builder: (context) => IconButton(
                   tooltip: 'Ouvrir le menu',
                   onPressed: () => Scaffold.of(context).openDrawer(),
-                  icon: const Icon(Icons.menu),
+                  icon: Icon(Icons.menu),
                 ),
               )
             : IconButton(
                 onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(
+                icon: Icon(
                   Icons.arrow_back_ios,
                   color: Theme.of(context).colorScheme.onSurface,
                   size: 20,
                 ),
               ),
 
-        title: const Text(
+        title: Text(
           'Mon Profil',
           style: TextStyle(
             fontFamily: 'Poppins',
@@ -107,7 +107,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             icon: Stack(
               clipBehavior: Clip.none,
               children: [
-                const Icon(
+                Icon(
                   Icons.notifications_none,
                   color: Theme.of(context).colorScheme.onSurface,
                   size: 22,
@@ -133,7 +133,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ? '9+'
                             : '${notificationProvider.unreadCount}',
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: 'Poppins',
                           fontSize: 7,
                           fontWeight: FontWeight.bold,
@@ -204,7 +204,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       (user?.hasVerifiedEmail == true)
                           ? 'Adresse e-mail vérifiée'
                           : 'Adresse e-mail non vérifiée',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -232,7 +232,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 ),
                               );
                             },
-                      child: const Text('Renvoyer'),
+                      child: Text('Renvoyer'),
                     ),
                 ],
               ),
@@ -261,7 +261,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       user?.isOwner == true
                           ? 'Espace propriétaire'
                           : 'Espace locataire',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Poppins',
                         fontWeight: FontWeight.w600,
                         color: Theme.of(context).colorScheme.onSurface,
@@ -277,7 +277,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             // ============================================
             // SECTION MES ACTIVITÉS
             // ============================================
-            const Text(
+            Text(
               'MES ACTIVITÉS',
               style: TextStyle(
                 fontFamily: 'Poppins',
@@ -347,7 +347,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               const SizedBox(height: 10),
               const SizedBox(height: 15),
-              const Text(
+              Text(
                 'IDENTITÉ PUBLIQUE',
                 style: TextStyle(
                   fontFamily: 'Poppins',
@@ -376,7 +376,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
             const SizedBox(height: 25),
 
-            const Text(
+            Text(
               'PRÉFÉRENCES',
               style: TextStyle(
                 fontFamily: 'Poppins',
@@ -403,7 +403,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             // ============================================
             // SECTION SÉCURITÉ
             // ============================================
-            const Text(
+            Text(
               'SÉCURITÉ',
               style: TextStyle(
                 fontFamily: 'Poppins',
@@ -456,7 +456,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             // ============================================
             // SECTION SUPPORT
             // ============================================
-            const Text(
+            Text(
               'SUPPORT',
               style: TextStyle(
                 fontFamily: 'Poppins',
@@ -607,7 +607,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Text(
                     name,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
@@ -634,7 +634,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       color: Colors.black.withValues(alpha: 0.5),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.close,
                       size: 18,
                       color: Colors.white,
@@ -662,7 +662,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Center(
         child: Text(
           name.isNotEmpty ? name[0].toUpperCase() : '?',
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: 'Poppins',
             fontSize: 60,
             fontWeight: FontWeight.bold,
@@ -690,7 +690,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           // ==========================================
           // TITRE
           // ==========================================
-          title: const Text(
+          title: Text(
             'Se déconnecter ?',
             style: TextStyle(
               fontFamily: 'Poppins',
@@ -703,7 +703,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           // ==========================================
           // MESSAGE
           // ==========================================
-          content: const Text(
+          content: Text(
             'Vous devrez vous reconnecter pour accéder à votre compte.',
             style: TextStyle(
               fontFamily: 'Poppins',
@@ -725,7 +725,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               onPressed: () {
                 Navigator.of(dialogContext).pop();
               },
-              child: const Text(
+              child: Text(
                 'Annuler',
                 style: TextStyle(
                   fontFamily: 'Poppins',
@@ -758,7 +758,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
-              child: const Text(
+              child: Text(
                 'Déconnexion',
                 style: TextStyle(
                   fontFamily: 'Poppins',
