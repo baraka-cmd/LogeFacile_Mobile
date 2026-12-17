@@ -94,6 +94,29 @@ class _VisitListScreenState extends State<VisitListScreen> {
     );
   }
 
+  void _loadCurrent(VisitProvider provider) {
+    final filter = _selectedFilter;
+    final status = [
+      'pending',
+      'awaiting_tenant_confirmation',
+      'reschedule_pending',
+      'confirmed',
+      'completed',
+      'no_show',
+      'cancelled',
+      'rejected',
+      'expired',
+    ].contains(filter) ? filter : null;
+    provider.loadVisits(
+      ownerMode: widget.ownerMode,
+      refresh: true,
+      listingId: widget.listingId,
+      status: status,
+      period: filter == 'today' || filter == 'upcoming' ? filter : null,
+      search: _searchController.text,
+    );
+  }
+
   int _countFor(VisitProvider provider, String filter) {
     if (filter == 'all') return provider.totalCount;
     if (filter == 'today') return provider.todayCount;
@@ -148,7 +171,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
               Text(
                 widget.ownerMode
                     ? '${provider.pendingCount} demande(s) à traiter'
-                    : '${provider.visits.length} demande(s) envoyée(s)',
+                    : '${provider.totalCount} demande(s) envoyée(s)',
                 style: const TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 10,
@@ -161,11 +184,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
         actions: [
           IconButton(
             tooltip: 'Actualiser',
-            onPressed: () => context.read<VisitProvider>().loadVisits(
-              ownerMode: widget.ownerMode,
-              refresh: true,
-              listingId: widget.listingId,
-            ),
+            onPressed: () => _loadCurrent(context.read<VisitProvider>()),
             icon: const Icon(Icons.refresh_rounded),
           ),
         ],
@@ -180,11 +199,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
           if (provider.errorMessage != null && provider.visits.isEmpty) {
             return AppErrorState(
               message: provider.errorMessage!,
-              onRetry: () => provider.loadVisits(
-                ownerMode: widget.ownerMode,
-                refresh: true,
-                listingId: widget.listingId,
-              ),
+              onRetry: () => _loadCurrent(provider),
             );
           }
 
@@ -196,19 +211,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
                 child: TextField(
                   controller: _searchController,
                   textInputAction: TextInputAction.search,
-                  onSubmitted: (_) => provider.loadVisits(
-                    ownerMode: widget.ownerMode,
-                    refresh: true,
-                    listingId: widget.listingId,
-                    status: _selectedFilter == 'all' ||
-                            ['today', 'upcoming'].contains(_selectedFilter)
-                        ? null
-                        : _selectedFilter,
-                    period: ['today', 'upcoming'].contains(_selectedFilter)
-                        ? _selectedFilter
-                        : null,
-                    search: _searchController.text,
-                  ),
+                  onSubmitted: (_) => _loadCurrent(provider),
                   decoration: InputDecoration(
                     hintText: widget.ownerMode
                         ? 'Rechercher une référence ou un locataire'
@@ -220,11 +223,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
                             tooltip: 'Effacer',
                             onPressed: () {
                               _searchController.clear();
-                              provider.loadVisits(
-                                ownerMode: widget.ownerMode,
-                                refresh: true,
-                                listingId: widget.listingId,
-                              );
+                              _loadCurrent(provider);
                             },
                             icon: const Icon(Icons.close_rounded),
                           ),
@@ -246,11 +245,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
               _buildFilters(provider),
               Expanded(
                 child: RefreshIndicator(
-                  onRefresh: () => provider.loadVisits(
-                    ownerMode: widget.ownerMode,
-                    refresh: true,
-                    listingId: widget.listingId,
-                  ),
+                  onRefresh: () async => _loadCurrent(provider),
                   color: AppColors.primary,
                   child: visits.isEmpty
                       ? _buildEmptyState()
