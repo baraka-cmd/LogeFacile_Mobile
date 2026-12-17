@@ -97,7 +97,7 @@ class _FakeOwnerReviewsApi extends ListingReviewsApi {
   }
 
   @override
-  Future<Map<String, dynamic>> ownerListings() async => {
+  Future<Map<String, dynamic>> ownerListings({int page = 1}) async => {
     'success': true,
     'data': [],
   };
