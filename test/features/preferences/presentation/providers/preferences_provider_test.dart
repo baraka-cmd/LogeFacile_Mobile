@@ -49,16 +49,19 @@ void main() {
 
   test('restores an isolated local preference cache for each account', () async {
     repository.failRemoteReads = true;
-    repository.accountPreferences[7] = const UserPreferences(themeMode: 'dark');
-    repository.accountPreferences[8] = const UserPreferences(themeMode: 'light');
+    repository.devicePreferences = const UserPreferences(themeMode: 'dark');
+    repository.accountPreferences[7] = const UserPreferences(favoriteAvailability: false);
+    repository.accountPreferences[8] = const UserPreferences(favoriteAvailability: true);
 
     provider.onAuthenticationChanged(authenticated: true, userId: 7);
     await Future<void>.delayed(Duration.zero);
     expect(provider.preferences.themeMode, 'dark');
+    expect(provider.preferences.favoriteAvailability, isFalse);
 
     provider.onAuthenticationChanged(authenticated: true, userId: 8);
     await Future<void>.delayed(Duration.zero);
-    expect(provider.preferences.themeMode, 'light');
+    expect(provider.preferences.themeMode, 'dark');
+    expect(provider.preferences.favoriteAvailability, isTrue);
   });
 
   test('recovers remote preferences when an account cache is corrupted', () async {
@@ -73,13 +76,18 @@ void main() {
     expect(repository.accountPreferences[11]!.themeMode, 'dark');
   });
 
-  test('keeps offline changes pending across logout and restores them on relogin', () async {
+  test('keeps offline notification changes pending across logout and relogin', () async {
     provider.onAuthenticationChanged(authenticated: true, userId: 15);
     await Future<void>.delayed(Duration.zero);
     repository.failRemoteUpdates = true;
 
-    await expectLater(provider.setThemeMode('dark'), throwsException);
-    expect(repository.pendingChanges[15], {'theme_mode': 'dark'});
+    await expectLater(
+      provider.setNotificationPreference('visit_requests', false),
+      throwsException,
+    );
+    expect(repository.pendingChanges[15], {
+      'notifications': {'visit_requests': false},
+    });
 
     provider.onAuthenticationChanged(authenticated: false);
     await Future<void>.delayed(Duration.zero);
@@ -89,9 +97,28 @@ void main() {
     provider.onAuthenticationChanged(authenticated: true, userId: 15);
     await Future<void>.delayed(Duration.zero);
 
-    expect(repository.remote.themeMode, 'dark');
+    expect(repository.remote.visitRequests, isFalse);
     expect(repository.pendingChanges.containsKey(15), isFalse);
     expect(provider.hasPendingChanges, isFalse);
+  });
+
+  test('keeps appearance local and stable when accounts change', () async {
+    await provider.initializeLocal();
+    provider.onAuthenticationChanged(authenticated: true, userId: 21);
+    await Future<void>.delayed(Duration.zero);
+
+    await provider.setThemeMode('dark');
+
+    expect(provider.themeMode, ThemeMode.dark);
+    expect(repository.devicePreferences.themeMode, 'dark');
+    expect(repository.savedPayloads, isEmpty);
+
+    provider.onAuthenticationChanged(authenticated: true, userId: 22);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(provider.themeMode, ThemeMode.dark);
+    expect(repository.devicePreferences.themeMode, 'dark');
+    expect(repository.savedPayloads, isEmpty);
   });
 
   test('synchronizes tenant notification preferences for the authenticated account', () async {
@@ -165,19 +192,24 @@ void main() {
     );
   });
 
-  test('retry sync sends pending changes without replacing other settings', () async {
+  test('retry sync sends pending notification changes without replacing other settings', () async {
     repository.remote = const UserPreferences(favoriteAvailability: false);
     provider.onAuthenticationChanged(authenticated: true, userId: 7);
     await Future<void>.delayed(Duration.zero);
     repository.failRemoteUpdates = true;
 
-    await expectLater(provider.setThemeMode('dark'), throwsException);
+    await expectLater(
+      provider.setNotificationPreference('visit_updates', false),
+      throwsException,
+    );
     repository.failRemoteUpdates = false;
     await provider.retrySync();
 
-    expect(repository.remote.themeMode, 'dark');
+    expect(repository.remote.visitUpdates, isFalse);
     expect(repository.remote.favoriteAvailability, isFalse);
-    expect(repository.savedPayloads.last, {'theme_mode': 'dark'});
+    expect(repository.savedPayloads.last, {
+      'notifications': {'visit_updates': false},
+    });
     expect(provider.hasPendingChanges, isFalse);
   });
 }
