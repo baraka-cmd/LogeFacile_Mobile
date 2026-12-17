@@ -241,7 +241,7 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
     final orderSegments = <_ChartSegment>[
       _ChartSegment('À accepter', orders?.toAccept ?? 0, AppColors.warning),
       _ChartSegment('À préparer', orders?.toPrepare ?? 0, AppColors.info),
-      _ChartSegment('À expédier', orders?.toShip ?? 0, const Color(AppColors.textSecondary)),
+      _ChartSegment('À expédier', orders?.toShip ?? 0, const AppColors.textSecondary),
       _ChartSegment('Expédiées', orders?.shipped ?? 0, const Color(0xFF06B6D4)),
       _ChartSegment('Livrées', orders?.delivered ?? 0, AppColors.success),
       _ChartSegment('Annulées', orders?.cancelled ?? 0, AppColors.error),
@@ -591,7 +591,7 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
             label: 'Panier moyen',
             growthLabel: sales.avgOrderGrowthLabel,
             isPositive: sales.isAvgOrderPositive,
-            color: const Color(AppColors.textSecondary),
+            color: const AppColors.textSecondary,
           ),
         ],
       ),
