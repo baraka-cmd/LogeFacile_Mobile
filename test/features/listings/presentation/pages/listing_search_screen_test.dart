@@ -66,14 +66,17 @@ void main() {
     await tester.enterText(find.byType(TextField), 'Himbi');
     await tester.tap(find.byTooltip('Filtres'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField).at(0), '200');
     await tester.enterText(find.byType(TextFormField).at(1), '3');
+    await tester.enterText(find.byType(TextFormField).at(2), '200');
     await tester.tap(find.text('Appliquer'));
     await tester.pumpAndSettle();
 
     expect(api.lastQuery, 'Himbi');
+    expect(api.lastMinRent, isNull);
     expect(api.lastMaxRent, 200);
+    expect(api.lastCurrency, 'USD');
     expect(api.lastBedrooms, 3);
+    expect(api.lastBedroomsMode, 'exact');
 
     await tester.tap(find.byTooltip('Filtres'));
     await tester.pumpAndSettle();
@@ -81,7 +84,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(api.lastQuery, isNull);
+    expect(api.lastMinRent, isNull);
     expect(api.lastMaxRent, isNull);
+    expect(api.lastCurrency, isNull);
     expect(api.lastBedrooms, isNull);
     expect(
       find.text(
@@ -150,8 +155,11 @@ class _FakeListingApi extends ListingApi {
   final bool throwError;
   String? lastQuery;
   String? lastNeighborhood;
+  double? lastMinRent;
   double? lastMaxRent;
+  String? lastCurrency;
   int? lastBedrooms;
+  String lastBedroomsMode = 'exact';
   String? lastPropertyType;
   String lastSort = 'recent';
 
@@ -178,8 +186,11 @@ class _FakeListingApi extends ListingApi {
   }) async {
     lastQuery = query;
     lastNeighborhood = neighborhood;
+    lastMinRent = minRent;
     lastMaxRent = maxRent;
+    lastCurrency = currency;
     lastBedrooms = bedrooms;
+    lastBedroomsMode = bedroomsMode;
     lastPropertyType = propertyType;
     lastSort = sort;
     if (throwError) throw Exception('Erreur réseau simulée');
