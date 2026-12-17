@@ -32,7 +32,7 @@ class ListingReviewsApi {
         'per_page': '10',
         'sort_by': sortBy,
         if (rating != null) 'rating': '$rating',
-        if (withPhotos) 'with_photos': 'true',
+        if (withPhotos) 'with_photos': '1',
       },
     );
     return _decode(await _client.get(uri, headers: await _headers()));
@@ -103,7 +103,7 @@ class ListingReviewsApi {
         'per_page': '15',
         if (listingId != null) 'listing_id': '$listingId',
         if (rating != null) 'rating': '$rating',
-        if (hasResponse != null) 'has_response': '$hasResponse',
+        if (hasResponse != null) 'has_response': hasResponse ? '1' : '0',
         if (withPhotos) 'with_photos': 'true',
       },
     );
