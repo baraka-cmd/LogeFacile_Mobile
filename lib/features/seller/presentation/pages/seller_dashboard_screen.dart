@@ -537,7 +537,7 @@ class _ShopHeader extends StatelessWidget {
           fontFamily: 'Poppins',
           fontSize: 18,
           fontWeight: FontWeight.bold,
-          color: Colors.white,
+          color: AppColors.black,
         ),
       ),
     );
@@ -1478,7 +1478,7 @@ class _UnauthorizedState extends StatelessWidget {
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.warning,
-                foregroundColor: Colors.white,
+                foregroundColor: AppColors.black,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 24,
                   vertical: 12,
