@@ -282,8 +282,8 @@ class AdminSidebar extends StatelessWidget {
                   item.icon,
                   size: 20,
                   color: isActive
-                      ? AppColors.adminSidebarTextActive
-                      : AppColors.textMuted,
+                      ? AppTheme.textPrimaryOf(context)
+                      : AppTheme.textSecondaryOf(context),
                 ),
                 const SizedBox(width: 12),
                 // Label
