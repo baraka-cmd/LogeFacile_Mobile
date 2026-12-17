@@ -134,6 +134,10 @@ class _HomeScreenState extends State<HomeScreen> {
     final categoryProvider = context.watch<CategoryProvider>();
     final bannerProvider = context.watch<BannerProvider>();
     final favoriteProvider = context.watch<FavoriteProvider>();
+    final isLogeFacileCustomer =
+        authProvider.isTenant ||
+        authProvider.isClient ||
+        !authProvider.isAuthenticated;
     return Scaffold(
       backgroundColor: AppColors.background,
       drawer: authProvider.isSeller && !authProvider.isOwner
