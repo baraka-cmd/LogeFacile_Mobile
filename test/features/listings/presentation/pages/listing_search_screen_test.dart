@@ -6,6 +6,7 @@ import 'package:logefacile/features/listings/presentation/pages/listing_search_s
 import 'package:logefacile/features/listings/presentation/providers/listing_favorite_provider.dart';
 import 'package:logefacile/features/listings/presentation/providers/public_listing_provider.dart';
 import 'package:provider/provider.dart';
+import 'package:logefacile/features/search/presentation/providers/search_provider.dart';
 
 void main() {
   setUp(() {
@@ -21,6 +22,7 @@ void main() {
     await tester.pumpWidget(
       MultiProvider(
         providers: [
+          ChangeNotifierProvider(create: (_) => SearchProvider()),
           ChangeNotifierProvider.value(value: provider),
           ChangeNotifierProvider(
             create: (_) => ListingFavoriteProvider(api: api),
@@ -51,6 +53,7 @@ void main() {
     await tester.pumpWidget(
       MultiProvider(
         providers: [
+          ChangeNotifierProvider(create: (_) => SearchProvider()),
           ChangeNotifierProvider.value(value: provider),
           ChangeNotifierProvider(
             create: (_) => ListingFavoriteProvider(api: api),
@@ -105,6 +108,7 @@ void main() {
     await tester.pumpWidget(
       MultiProvider(
         providers: [
+          ChangeNotifierProvider(create: (_) => SearchProvider()),
           ChangeNotifierProvider(
             create: (_) => PublicListingProvider(api: api),
           ),
@@ -137,6 +141,7 @@ void main() {
     await tester.pumpWidget(
       MultiProvider(
         providers: [
+          ChangeNotifierProvider(create: (_) => SearchProvider()),
           ChangeNotifierProvider(
             create: (_) => PublicListingProvider(api: api),
           ),
@@ -172,6 +177,7 @@ void main() {
     await tester.pumpWidget(
       MultiProvider(
         providers: [
+          ChangeNotifierProvider(create: (_) => SearchProvider()),
           ChangeNotifierProvider.value(value: provider),
           ChangeNotifierProvider(
             create: (_) => ListingFavoriteProvider(api: api),
@@ -199,6 +205,7 @@ void main() {
     await tester.pumpWidget(
       MultiProvider(
         providers: [
+          ChangeNotifierProvider(create: (_) => SearchProvider()),
           ChangeNotifierProvider.value(value: provider),
           ChangeNotifierProvider(
             create: (_) => ListingFavoriteProvider(api: api),
