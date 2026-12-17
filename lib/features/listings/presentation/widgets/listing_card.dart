@@ -252,18 +252,18 @@ class _ListingImage extends StatelessWidget {
         width: width,
         height: height,
         child: photoUrl == null
-            ? _placeholder()
+            ? _placeholder(context)
             : Image.network(
                 photoUrl!,
                 fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => _placeholder(),
+                errorBuilder: (_, _, _) => _placeholder(context),
               ),
       ),
     );
   }
 
-  Widget _placeholder() {
-    return const ColoredBox(
+  Widget _placeholder(BuildContext context) {
+    return ColoredBox(
       color: Theme.of(context).colorScheme.surfaceContainerHigh,
       child: Icon(Icons.home_work_outlined, color: AppColors.primaryDark, size: 38),
     );
