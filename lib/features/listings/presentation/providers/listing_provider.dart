@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 
 import '../../data/listing_api.dart';
 import '../../domain/entities/listing.dart';
-import '../../domain/entities/owner_listings_page.dart';
 import '../../data/models/owner_listings_page_model.dart';
 
 class ListingProvider extends ChangeNotifier {
