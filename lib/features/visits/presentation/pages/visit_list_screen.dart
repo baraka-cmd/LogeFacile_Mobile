@@ -255,9 +255,10 @@ class _VisitListScreenState extends State<VisitListScreen> {
                   child: visits.isEmpty
                       ? _buildEmptyState()
                       : ListView.separated(
+                          controller: _scrollController,
                           physics: const AlwaysScrollableScrollPhysics(),
                           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                          itemCount: visits.length,
+                          itemCount: visits.length + (provider.hasMore ? 1 : 0),
                           separatorBuilder: (_, _) =>
                               const SizedBox(height: 12),
                           itemBuilder: (context, index) {
