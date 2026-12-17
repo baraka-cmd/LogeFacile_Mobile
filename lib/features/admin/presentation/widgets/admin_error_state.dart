@@ -83,7 +83,7 @@ class AdminErrorState extends StatelessWidget {
             width: 80,
             height: 80,
             decoration: BoxDecoration(
-              color: AppColors.errorLight,
+              color: Theme.of(context).colorScheme.errorContainer,
               shape: BoxShape.circle,
               boxShadow: AppColors.softShadow,
             ),
@@ -106,7 +106,7 @@ class AdminErrorState extends StatelessWidget {
               fontFamily: 'Poppins',
               fontSize: 18,
               fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
 
@@ -122,7 +122,7 @@ class AdminErrorState extends StatelessWidget {
               fontFamily: 'Poppins',
               fontSize: 14,
               fontWeight: FontWeight.w400,
-              color: AppColors.textTertiary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
               height: 1.5,
             ),
           ),
@@ -132,7 +132,7 @@ class AdminErrorState extends StatelessWidget {
           // ============================================
           if (onRetry != null) ...[
             const SizedBox(height: 24),
-            _buildRetryButton(),
+            _buildRetryButton(context),
           ],
         ],
       ),
@@ -144,7 +144,7 @@ class AdminErrorState extends StatelessWidget {
   // ============================================
 
   /// Construit le bouton de réessai.
-  Widget _buildRetryButton() {
+  Widget _buildRetryButton(BuildContext context) {
     return Material(
       color: AppColors.primary,
       borderRadius: BorderRadius.circular(8),
@@ -159,7 +159,7 @@ class AdminErrorState extends StatelessWidget {
               const Icon(
                 Icons.refresh,
                 size: 18,
-                color: Colors.white,
+                color: Theme.of(context).colorScheme.onPrimary,
               ),
               const SizedBox(width: 8),
               Text(
