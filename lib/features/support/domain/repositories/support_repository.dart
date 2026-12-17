@@ -63,6 +63,7 @@ abstract class SupportRepository {
     required String category,
     String priority = 'medium',
     int? orderId,
+    String? attachmentPath,
   });
 
   /// Fermer un ticket
