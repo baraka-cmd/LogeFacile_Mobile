@@ -35,6 +35,31 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('search screen displays live catalogue-based popular searches', (
+    tester,
+  ) async {
+    final api = _FakeListingApi();
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(
+            create: (_) => PublicListingProvider(api: api),
+          ),
+          ChangeNotifierProvider(
+            create: (_) => ListingFavoriteProvider(api: api),
+          ),
+        ],
+        child: const MaterialApp(home: SearchScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('RECHERCHES POPULAIRES'), findsOneWidget);
+    await tester.tap(find.text('Logements à Himbi · 2'));
+    await tester.pumpAndSettle();
+    expect(api.lastQuery, 'Himbi');
+  });
+
   testWidgets('search entry point forwards the initial query to the listing API', (
     tester,
   ) async {
@@ -68,6 +93,14 @@ class _FakeListingApi extends ListingApi {
     'neighborhoods': [],
     'property_types': [],
     'listings': [],
+    'popular_searches': [
+      {
+        'label': 'Logements à Himbi',
+        'query': 'Himbi',
+        'count': 2,
+        'type': 'neighborhood',
+      },
+    ],
   };
 
   @override
