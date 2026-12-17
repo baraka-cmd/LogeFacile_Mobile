@@ -537,7 +537,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
                       borderRadius: BorderRadius.circular(11),
                     ),
                     child: const Icon(
-                      Icons.shopping_bag_outlined,
+                      Icons.home_work_outlined,
                       color: Colors.white,
                       size: 19,
                     ),
@@ -548,7 +548,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'ShopPro',
+                          'LogeFacile',
                           style: TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 14,
@@ -559,7 +559,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
                         ),
                         SizedBox(height: 2),
                         Text(
-                          'ESPACE ADMIN',
+                          'ADMINISTRATION',
                           style: TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 8,
