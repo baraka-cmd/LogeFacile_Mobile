@@ -842,7 +842,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       );
       label = roles.map((item) => item.displayName).join(' · ');
       if (role == AdminUserRole.admin || role == AdminUserRole.adminStaff) {
-        color = const Color(0xFF6B21A8);
+        color = AppColors.textSecondary;
         bgColor = AppColors.surfaceMuted;
       } else if (role == AdminUserRole.seller) {
         color = AppColors.warningDark;
