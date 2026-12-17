@@ -114,7 +114,6 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   }
 
   Future<void> _submitSearch(String query) async {
-    _searchDebounce?.cancel();
     final normalized = query.trim();
     if (normalized.isEmpty) return;
     _ignoreNextSearchChange = normalized;
