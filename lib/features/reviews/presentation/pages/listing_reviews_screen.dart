@@ -55,10 +55,10 @@ class _ListingReviewsScreenState extends State<ListingReviewsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: AppColors.background,
+    backgroundColor: Theme.of(context).colorScheme.surface,
     appBar: AppBar(
       title: const Text('Tous les avis'),
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       foregroundColor: AppColors.textPrimary,
       elevation: 0,
     ),
@@ -204,7 +204,7 @@ class _ReviewSummaryPanel extends StatelessWidget {
                   fontFamily: 'Poppins',
                   fontSize: 30,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
               const Text('/5', style: TextStyle(color: AppColors.textTertiary)),
@@ -239,7 +239,7 @@ class _ReviewSummaryPanel extends StatelessWidget {
                           minHeight: 5,
                           borderRadius: BorderRadius.circular(5),
                           color: AppColors.ratingColor,
-                          backgroundColor: AppColors.surface,
+                          backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
                         ),
                       ),
                       SizedBox(
