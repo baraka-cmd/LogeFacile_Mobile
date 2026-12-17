@@ -127,7 +127,6 @@ class _DrawerHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(20, 22, 18, 20),
@@ -181,18 +180,31 @@ class _DrawerHeader extends StatelessWidget {
               CircleAvatar(
                 radius: 25,
                 backgroundColor: Colors.white,
-                foregroundImage: avatar != null && avatar!.isNotEmpty
-                    ? NetworkImage(avatar!)
-                    : null,
-                child: avatar == null || avatar!.isEmpty
-                    ? Text(
+                child: avatar != null && avatar!.isNotEmpty
+                    ? ClipOval(
+                        child: Image.network(
+                          avatar!,
+                          width: 50,
+                          height: 50,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => Center(
+                            child: Text(
+                              _initials(name),
+                              style: const TextStyle(
+                                color: AppColors.navigationPrimary,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ),
+                      )
+                    : Text(
                         _initials(name),
                         style: const TextStyle(
                           color: AppColors.navigationPrimary,
                           fontWeight: FontWeight.w700,
                         ),
-                      )
-                    : null,
+                      ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -262,7 +274,7 @@ class _DrawerHeader extends StatelessWidget {
   }
 
   String _initials(String value) {
-    final parts = value.trim().split(RegExp(r'\\s+')).where((p) => p.isNotEmpty);
+    final parts = value.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
     if (parts.isEmpty) return 'LF';
     if (parts.length == 1) return parts.first.substring(0, 1).toUpperCase();
     return '${parts.first.substring(0, 1)}${parts.last.substring(0, 1)}'
