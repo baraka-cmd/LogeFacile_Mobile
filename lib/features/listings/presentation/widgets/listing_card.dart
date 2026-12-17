@@ -65,7 +65,9 @@ class ListingCard extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Text(
-                  '${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency} / mois',
+                  listing.monthlyRent > 0
+                      ? '${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency} / mois'
+                      : 'Loyer à compléter',
                   style: AppTextStyles.body.copyWith(
                     color: AppColors.primary,
                     fontWeight: FontWeight.w600,
@@ -171,7 +173,9 @@ class ListingCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency} / mois',
+                  listing.monthlyRent > 0
+                      ? '${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency} / mois'
+                      : 'Loyer à compléter',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
