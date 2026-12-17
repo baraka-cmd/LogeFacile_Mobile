@@ -677,7 +677,7 @@ class _AdminUserCreateScreenState extends State<AdminUserCreateScreen> {
           'value': 'admin',
           'label': 'Admin',
           'icon': Icons.admin_panel_settings_outlined,
-          'color': const Color(AppColors.textSecondary),
+          'color': const AppColors.textSecondary,
         },
       if (canAssignAdmin)
         {
