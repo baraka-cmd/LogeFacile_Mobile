@@ -485,7 +485,7 @@ class _FavoriteListingCard extends StatelessWidget {
                           size: 7,
                           color: listing.isAvailable
                               ? AppColors.success
-                              : AppColors.textTertiary,
+                               : Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                         const SizedBox(width: AppSpacing.xs),
                         Text(
@@ -499,7 +499,7 @@ class _FavoriteListingCard extends StatelessWidget {
                             fontWeight: FontWeight.w600,
                             color: listing.isAvailable
                                 ? AppColors.success
-                                : AppColors.textSecondary,
+                                 : Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                         ),
                         const SizedBox(width: AppSpacing.sm),
