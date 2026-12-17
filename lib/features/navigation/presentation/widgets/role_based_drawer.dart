@@ -598,10 +598,10 @@ class RoleBasedDrawer extends StatelessWidget {
         width: 38,
         height: 38,
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.1),
+          color: AppColors.surfaceMuted,
           borderRadius: BorderRadius.circular(10),
         ),
-        child: Icon(icon, size: 18, color: color),
+        child: Icon(icon, size: 18, color: AppColors.textSecondary),
       ),
       title: Text(
         title,
@@ -616,7 +616,7 @@ class RoleBasedDrawer extends StatelessWidget {
           ? Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.1),
+                color: AppColors.accentSoft,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
@@ -625,7 +625,7 @@ class RoleBasedDrawer extends StatelessWidget {
                   fontFamily: 'Poppins',
                   fontSize: 10,
                   fontWeight: FontWeight.bold,
-                  color: color,
+                  color: AppColors.black,
                 ),
               ),
             )
@@ -639,7 +639,7 @@ class RoleBasedDrawer extends StatelessWidget {
         Navigator.of(context).pushNamed(route);
       },
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      hoverColor: color.withValues(alpha: 0.05),
+      hoverColor: AppColors.accentSoft,
     );
   }
 
