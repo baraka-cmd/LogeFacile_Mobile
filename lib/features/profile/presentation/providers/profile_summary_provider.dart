@@ -27,6 +27,7 @@ class ProfileSummaryProvider extends ChangeNotifier {
     if (!force && _status == ProfileSummaryStatus.loaded) return;
 
     _status = ProfileSummaryStatus.loading;
+    if (force) _summary = null;
     _errorMessage = null;
     notifyListeners();
 
