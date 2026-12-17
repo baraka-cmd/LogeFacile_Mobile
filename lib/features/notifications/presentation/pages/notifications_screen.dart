@@ -67,13 +67,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     return Scaffold(
       backgroundColor: AppColors.cream,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0,
         leading: IconButton(
           onPressed: () => Navigator.of(context).pop(),
           icon: const Icon(
             Icons.arrow_back_ios,
-            color: AppColors.textPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
             size: 20,
           ),
         ),
@@ -87,7 +87,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 fontFamily: 'Poppins',
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             );
           },
@@ -102,7 +102,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 onPressed: () => provider.markAllAsRead(),
                 icon: const Icon(
                   Icons.done_all,
-                  color: AppColors.primary,
+                  color: AppColors.primaryDark,
                   size: 22,
                 ),
                 tooltip: 'Tout marquer comme lu',
@@ -154,7 +154,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               Expanded(
                 child: RefreshIndicator(
                   onRefresh: _loadNotifications,
-                  color: AppColors.primary,
+                  color: AppColors.primaryDark,
                   child: filteredNotifications.isEmpty
                       ? const EmptyNotifications()
                       : ListView.builder(
@@ -365,7 +365,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          backgroundColor: Colors.white,
+          backgroundColor: Theme.of(context).colorScheme.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
@@ -375,7 +375,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               fontFamily: 'Poppins',
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
           content: const Text(
@@ -383,7 +383,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 14,
-              color: AppColors.textSecondary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
           actions: [
@@ -393,7 +393,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 'Annuler',
                 style: TextStyle(
                   fontFamily: 'Poppins',
-                  color: AppColors.textSecondary,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
