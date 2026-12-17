@@ -64,7 +64,7 @@ class PublicOwnerCard extends StatelessWidget {
                                   child: Icon(
                                     Icons.person_outline,
                                     size: 22,
-                                    color: AppColors.primary,
+                                    color: AppColors.black,
                                   ),
                                 )
                               : CachedNetworkImage(
@@ -72,7 +72,7 @@ class PublicOwnerCard extends StatelessWidget {
                                   fit: BoxFit.cover,
                                   errorWidget: (_, _, _) => const Icon(
                                     Icons.person_outline,
-                                    color: AppColors.primary,
+                                    color: AppColors.black,
                                   ),
                                 ),
                         ),
