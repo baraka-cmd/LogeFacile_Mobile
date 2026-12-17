@@ -141,15 +141,15 @@ class AppNotification {
   int get typeColorHex {
     switch (type) {
       case typeOrder:
-        return AppColorValues.textSecondary; // Bleu
+        return AppColorValues.textSecondary; // Neutre
       case typePromotion:
-        return AppColorValues.accent; // Gold
+        return AppColorValues.accent; // Accent
       case typePriceAlert:
-        return AppColorValues.danger; // Coral
+        return AppColorValues.danger; // Danger
       case typeStockAlert:
-        return AppColorValues.textSecondary; // Emerald
+        return AppColorValues.textSecondary; // Neutre
       case typeDelivery:
-        return 0xFF20C997; // Mint
+        return AppColorValues.textSecondary; // Accent ou neutre
       case typeListingPublished:
       case typeListingRestored:
       case typeFavoriteListingAvailable:
@@ -157,7 +157,7 @@ class AppNotification {
       case typeListingHidden:
         return AppColorValues.danger;
       case typeFavoriteListingRented:
-        return 0xFFF59E0B; // Mint
+        return AppColorValues.accent; // Accent ou neutre
       case typeSystem:
         return AppColorValues.textMuted; // Gris
       default:
