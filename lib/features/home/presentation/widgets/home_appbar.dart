@@ -192,6 +192,8 @@ class HomeAppBar extends StatelessWidget {
 
   Widget _buildProfileButton(BuildContext context) {
     final user = context.watch<AuthProvider>().user;
+    if (user == null) return const SizedBox.shrink();
+
     return IconButton(
       tooltip: 'Mon profil',
       visualDensity: VisualDensity.compact,
@@ -199,12 +201,12 @@ class HomeAppBar extends StatelessWidget {
       icon: CircleAvatar(
         radius: 14,
         backgroundColor: AppColors.navigationPrimary.withValues(alpha: 0.12),
-        foregroundImage: user?.avatar != null && user!.avatar!.isNotEmpty
-            ? NetworkImage(user!.avatar!)
+        foregroundImage: user.avatar != null && user.avatar!.isNotEmpty
+            ? NetworkImage(user.avatar!)
             : null,
-        child: user?.avatar == null || user!.avatar!.isEmpty
+        child: user.avatar == null || user.avatar!.isEmpty
             ? Text(
-                user?.initials ?? 'U',
+                user.initials,
                 style: const TextStyle(
                   fontFamily: 'Poppins',
                   color: AppColors.navigationPrimary,
