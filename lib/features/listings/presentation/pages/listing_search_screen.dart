@@ -273,7 +273,14 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
 
   Future<void> _applyFilters(BuildContext sheetContext) async {
     if (!_formKey.currentState!.validate()) return;
+    final query = _neighborhood.text.trim();
     setState(() => _searchSubmitted = true);
+    if (query.isNotEmpty) {
+      await SearchHistory.addToHistory(
+        query,
+        userScope: _currentHistoryScope,
+      );
+    }
     if (_scrollController.hasClients) _scrollController.jumpTo(0);
     await _search();
     if (mounted && sheetContext.mounted) Navigator.of(sheetContext).pop();
@@ -1021,6 +1028,12 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
       _selectedPropertyType = type;
       _searchSubmitted = true;
     });
+    if (type != null && _neighborhood.text.trim().isEmpty) {
+      await SearchHistory.addToHistory(
+        Listing.propertyTypeName(type),
+        userScope: _currentHistoryScope,
+      );
+    }
     if (_scrollController.hasClients) _scrollController.jumpTo(0);
     await _search();
   }
