@@ -69,7 +69,11 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(0), '100');
     await tester.enterText(find.byType(TextFormField).at(1), '200');
     await tester.enterText(find.byType(TextFormField).at(2), '3');
-    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.tap(find.byKey(const ValueKey('listing-currency-filter')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('USD').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DropdownButtonFormField<String>).last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Villa').last);
     await tester.pumpAndSettle();
@@ -79,6 +83,7 @@ void main() {
     expect(api.lastQueryText, 'Himbi');
     expect(api.lastMinRent, 100);
     expect(api.lastMaxRent, 200);
+    expect(api.lastCurrency, 'USD');
     expect(api.lastBedrooms, 3);
     expect(api.lastPropertyType, 'villa');
 
@@ -89,6 +94,7 @@ void main() {
 
     expect(api.lastNeighborhood, isNull);
     expect(api.lastMaxRent, isNull);
+    expect(api.lastCurrency, isNull);
     expect(api.lastBedrooms, isNull);
     expect(api.lastPropertyType, isNull);
     expect(
@@ -192,6 +198,7 @@ class _FakeListingApi extends ListingApi {
   String? lastNeighborhood;
   double? lastMinRent;
   double? lastMaxRent;
+  String? lastCurrency;
   int? lastBedrooms;
   String? lastPropertyType;
   String lastSort = 'recent';
@@ -203,6 +210,7 @@ class _FakeListingApi extends ListingApi {
     String? neighborhood,
     double? minRent,
     double? maxRent,
+    String? currency,
     int? bedrooms,
     String? propertyType,
     String sort = 'recent',
@@ -211,6 +219,7 @@ class _FakeListingApi extends ListingApi {
     lastNeighborhood = neighborhood;
     lastMinRent = minRent;
     lastMaxRent = maxRent;
+    lastCurrency = currency;
     lastBedrooms = bedrooms;
     lastPropertyType = propertyType;
     lastSort = sort;
