@@ -293,160 +293,6 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                     OwnerDashboardCountChip(label: 'Avis sans réponse', value: dashboard.statistics.unansweredReviews),
                   ],
                 ),
-                if (widget.showOnboarding || (!dashboard.onboarding.dismissed && dashboard.onboarding.completedCount < dashboard.onboarding.totalCount)) ...[
-                  const SizedBox(height: 24),
-                  Card(
-                    color: Theme.of(context).cardTheme.color,
-                    elevation: Theme.of(context).brightness == Brightness.dark
-                        ? 1
-                        : 2,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
-                      side: BorderSide(
-                        color: Theme.of(context).dividerColor.withValues(
-                          alpha: Theme.of(context).brightness == Brightness.dark
-                              ? 0.6
-                              : 0.8,
-                        ),
-                      ),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 18, 16, 12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Préparez votre espace propriétaire',
-                            style: Theme.of(context).textTheme.titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w700),
-                          ),
-                          const SizedBox(height: 8),
-                          LinearProgressIndicator(
-                            value: dashboard.onboarding.progress,
-                            minHeight: 8,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            '${dashboard.onboarding.completedCount}/${dashboard.onboarding.totalCount} étapes terminées',
-                          ),
-                          const SizedBox(height: 10),
-                          ...dashboard.onboarding.steps.map((step) {
-                            final colors = Theme.of(context).colorScheme;
-                            return InkWell(
-                              borderRadius: BorderRadius.circular(12),
-                              onTap: () {
-                                if (step.action == 'listing_detail' &&
-                                    step.listingId != null) {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute<void>(
-                                      builder: (_) => ListingDetailScreen(
-                                        listingId: step.listingId!,
-                                        ownerPreview: true,
-                                      ),
-                                    ),
-                                  );
-                                  return;
-                                }
-                                final route = _routeForOnboardingAction(step.action);
-                                if (route != null) {
-                                  Navigator.pushNamed(context, route);
-                                }
-                              },
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 9,
-                                  horizontal: 4,
-                                ),
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      width: 24,
-                                      height: 24,
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: step.completed
-                                            ? colors.primary
-                                            : Colors.transparent,
-                                        border: Border.all(
-                                          color: step.completed
-                                              ? colors.primary
-                                              : colors.outline,
-                                          width: 1.6,
-                                        ),
-                                      ),
-                                      child: step.completed
-                                          ? const Icon(
-                                              Icons.check,
-                                              size: 15,
-                                              color: Colors.white,
-                                            )
-                                          : null,
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      child: Text(
-                                        step.title,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodyMedium
-                                            ?.copyWith(
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                      ),
-                                    ),
-                                    Icon(
-                                      Icons.chevron_right,
-                                      color: colors.onSurfaceVariant,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          }),
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: TextButton(
-                              onPressed: widget.showOnboarding
-                                  ? () => Navigator.of(context).pop()
-                                  : () async {
-                                      if (!mounted) return;
-                                      final messenger = ScaffoldMessenger.of(context);
-                                      final provider = context.read<OwnerDashboardProvider>();
-                                      final success = await provider.dismissOnboarding();
-                                      if (!mounted) return;
-                                      if (success) {
-                                        messenger.showSnackBar(
-                                          const SnackBar(content: Text('Checklist masquée')),
-                                        );
-                                      }
-                                    },
-                              child: Text(widget.showOnboarding ? 'Fermer' : 'Masquer'),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ] else if (dashboard.onboarding.dismissed && dashboard.onboarding.completedCount < dashboard.onboarding.totalCount) ...[
-                  const SizedBox(height: 16),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: OutlinedButton.icon(
-                      onPressed: () async {
-                        final provider = context.read<OwnerDashboardProvider>();
-                        final messenger = ScaffoldMessenger.of(context);
-                        final success = await provider.reopenOnboarding();
-                        if (!mounted || !success) return;
-                        messenger.showSnackBar(
-                          const SnackBar(content: Text('Checklist réouverte')),
-                        );
-                      },
-                      icon: const Icon(Icons.visibility_outlined),
-                      label: const Text('Afficher la checklist'),
-                    ),
-                  ),
-                ],
                 if (dashboard.alerts.isNotEmpty) ...[
                   const SizedBox(height: 20),
                   Text(
@@ -697,6 +543,160 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                   ],
                 ),
                 const SizedBox(height: 24),
+                if (widget.showOnboarding || (!dashboard.onboarding.dismissed && dashboard.onboarding.completedCount < dashboard.onboarding.totalCount)) ...[
+                  const SizedBox(height: 24),
+                  Card(
+                    color: Theme.of(context).cardTheme.color,
+                    elevation: Theme.of(context).brightness == Brightness.dark
+                        ? 1
+                        : 2,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18),
+                      side: BorderSide(
+                        color: Theme.of(context).dividerColor.withValues(
+                          alpha: Theme.of(context).brightness == Brightness.dark
+                              ? 0.6
+                              : 0.8,
+                        ),
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 18, 16, 12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Préparez votre espace propriétaire',
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                          const SizedBox(height: 8),
+                          LinearProgressIndicator(
+                            value: dashboard.onboarding.progress,
+                            minHeight: 8,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            '${dashboard.onboarding.completedCount}/${dashboard.onboarding.totalCount} étapes terminées',
+                          ),
+                          const SizedBox(height: 10),
+                          ...dashboard.onboarding.steps.map((step) {
+                            final colors = Theme.of(context).colorScheme;
+                            return InkWell(
+                              borderRadius: BorderRadius.circular(12),
+                              onTap: () {
+                                if (step.action == 'listing_detail' &&
+                                    step.listingId != null) {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => ListingDetailScreen(
+                                        listingId: step.listingId!,
+                                        ownerPreview: true,
+                                      ),
+                                    ),
+                                  );
+                                  return;
+                                }
+                                final route = _routeForOnboardingAction(step.action);
+                                if (route != null) {
+                                  Navigator.pushNamed(context, route);
+                                }
+                              },
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 9,
+                                  horizontal: 4,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      width: 24,
+                                      height: 24,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: step.completed
+                                            ? colors.primary
+                                            : Colors.transparent,
+                                        border: Border.all(
+                                          color: step.completed
+                                              ? colors.primary
+                                              : colors.outline,
+                                          width: 1.6,
+                                        ),
+                                      ),
+                                      child: step.completed
+                                          ? const Icon(
+                                              Icons.check,
+                                              size: 15,
+                                              color: Colors.white,
+                                            )
+                                          : null,
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Text(
+                                        step.title,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodyMedium
+                                            ?.copyWith(
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                      ),
+                                    ),
+                                    Icon(
+                                      Icons.chevron_right,
+                                      color: colors.onSurfaceVariant,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          }),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton(
+                              onPressed: widget.showOnboarding
+                                  ? () => Navigator.of(context).pop()
+                                  : () async {
+                                      if (!mounted) return;
+                                      final messenger = ScaffoldMessenger.of(context);
+                                      final provider = context.read<OwnerDashboardProvider>();
+                                      final success = await provider.dismissOnboarding();
+                                      if (!mounted) return;
+                                      if (success) {
+                                        messenger.showSnackBar(
+                                          const SnackBar(content: Text('Checklist masquée')),
+                                        );
+                                      }
+                                    },
+                              child: Text(widget.showOnboarding ? 'Fermer' : 'Masquer'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ] else if (dashboard.onboarding.dismissed && dashboard.onboarding.completedCount < dashboard.onboarding.totalCount) ...[
+                  const SizedBox(height: 16),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: OutlinedButton.icon(
+                      onPressed: () async {
+                        final provider = context.read<OwnerDashboardProvider>();
+                        final messenger = ScaffoldMessenger.of(context);
+                        final success = await provider.reopenOnboarding();
+                        if (!mounted || !success) return;
+                        messenger.showSnackBar(
+                          const SnackBar(content: Text('Checklist réouverte')),
+                        );
+                      },
+                      icon: const Icon(Icons.visibility_outlined),
+                      label: const Text('Afficher la checklist'),
+                    ),
+                  ),
+                ],
                 Row(
                   children: [
                     Expanded(
