@@ -12,6 +12,7 @@ void main() {
       neighborhood: 'Himbi',
       minRent: 100,
       maxRent: 200,
+      currency: 'USD',
       bedrooms: 3,
       propertyType: 'villa',
       sort: 'popular',
@@ -24,6 +25,7 @@ void main() {
     expect(api.lastNeighborhood, 'Himbi');
     expect(api.lastMinRent, 100);
     expect(api.lastMaxRent, 200);
+    expect(api.lastCurrency, 'USD');
     expect(api.lastBedrooms, 3);
     expect(api.lastPropertyType, 'villa');
     expect(api.lastSort, 'popular');
@@ -34,6 +36,7 @@ void main() {
     expect(api.lastPage, 2);
     expect(api.lastNeighborhood, 'Himbi');
     expect(api.lastMaxRent, 200);
+    expect(api.lastCurrency, 'USD');
     expect(api.lastBedrooms, 3);
     expect(api.lastPropertyType, 'villa');
     expect(api.lastSort, 'popular');
@@ -45,6 +48,7 @@ void main() {
     expect(api.lastNeighborhood, isNull);
     expect(api.lastMinRent, isNull);
     expect(api.lastMaxRent, isNull);
+    expect(api.lastCurrency, isNull);
     expect(api.lastBedrooms, isNull);
     expect(api.lastPropertyType, isNull);
     expect(provider.hasActiveFilters, isFalse);
@@ -57,6 +61,7 @@ class _FakeListingApi extends ListingApi {
   String? lastNeighborhood;
   double? lastMinRent;
   double? lastMaxRent;
+  String? lastCurrency;
   int? lastBedrooms;
   String? lastPropertyType;
   String lastSort = 'recent';
@@ -68,6 +73,7 @@ class _FakeListingApi extends ListingApi {
     String? neighborhood,
     double? minRent,
     double? maxRent,
+    String? currency,
     int? bedrooms,
     String? propertyType,
     String sort = 'recent',
@@ -77,6 +83,7 @@ class _FakeListingApi extends ListingApi {
     lastNeighborhood = neighborhood;
     lastMinRent = minRent;
     lastMaxRent = maxRent;
+    lastCurrency = currency;
     lastBedrooms = bedrooms;
     lastPropertyType = propertyType;
     lastSort = sort;
