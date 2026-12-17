@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -44,7 +42,6 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   final _maxRent = TextEditingController();
   final _bedrooms = TextEditingController();
   final _scrollController = ScrollController();
-  Timer? _searchDebounce;
   String? _selectedPropertyType;
   String _selectedCurrency = 'USD';
   bool _currencyChanged = false;
@@ -66,7 +63,6 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
 
   @override
   void dispose() {
-    _searchDebounce?.cancel();
     _searchQuery.dispose();
     _neighborhood.dispose();
     _province.dispose();
@@ -113,10 +109,8 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
       return;
     }
     setState(() => _searchSubmitted = false);
-    _searchDebounce?.cancel();
-    _searchDebounce = Timer(const Duration(milliseconds: 350), () {
-      if (mounted) _search();
-    });
+    // CustomSearchBar applique déjà un debounce de 350 ms avant ce callback.
+    _search();
   }
 
   Future<void> _submitSearch(String query) async {
