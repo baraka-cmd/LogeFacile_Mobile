@@ -98,7 +98,8 @@ class _AdminStocksScreenState extends State<AdminStocksScreen> {
       floatingActionButton: FloatingActionButton(
         onPressed: _showCreateStockDialog,
         backgroundColor: AppColors.primary,
-        child: const Icon(Icons.add, color: Colors.white),
+        foregroundColor: AppColors.black,
+        child: const Icon(Icons.add, color: AppColors.black),
       ),
       child: _buildContent(),
     );
