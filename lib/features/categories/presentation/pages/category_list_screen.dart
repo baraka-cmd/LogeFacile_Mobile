@@ -10,6 +10,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
+import '../../../../shared/widgets/navigation/logefacile_drawer.dart';
+import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
+import '../../../../shared/widgets/navigation/logefacile_app_bar.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../listings/domain/entities/listing.dart';
 import '../../../listings/presentation/providers/public_listing_provider.dart';
@@ -83,7 +86,10 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
   Widget build(BuildContext context) {
     final isTenant = context.watch<AuthProvider>().isTenant;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      drawer: isTenant ? const LogeFacileDrawer() : null,
+      bottomNavigationBar: isTenant ? const LogeFacileBottomNavigation() : null,
+      appBar: isTenant ? const LogeFacileAppBar(title: 'Explorer les logements') : null,
       body: SafeArea(
         child: isTenant
             ? Consumer<PublicListingProvider>(
