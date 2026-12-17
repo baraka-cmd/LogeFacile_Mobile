@@ -8,6 +8,10 @@
 import '../entities/legal_document.dart';
 
 abstract class LegalRepository {
+  Future<Map<String, dynamic>> acceptDocument(
+    int documentId, {
+    String? context,
+  });
   // ============================================
   // LECTURE
   // ============================================

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shoppro/features/orders/domain/entities/order_item.dart';
-import 'package:shoppro/features/orders/domain/entities/order_item_return_request.dart';
+import 'package:logefacile/features/orders/domain/entities/order_item.dart';
+import 'package:logefacile/features/orders/domain/entities/order_item_return_request.dart';
 
 void main() {
   test(

@@ -10,6 +10,7 @@
 // ============================================
 
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../../domain/entities/user.dart';
 import '../../domain/repositories/auth_repository.dart';
@@ -42,6 +43,7 @@ class AuthRepositoryImpl implements AuthRepository {
     required String email,
     required String password,
     required String passwordConfirmation,
+    required String accountType,
     String? phone,
   }) async {
     try {
@@ -50,6 +52,7 @@ class AuthRepositoryImpl implements AuthRepository {
         email: email,
         password: password,
         passwordConfirmation: passwordConfirmation,
+        accountType: accountType,
         phone: phone,
       );
 
@@ -128,6 +131,12 @@ class AuthRepositoryImpl implements AuthRepository {
     return user;
   }
 
+  @override
+  Future<User> uploadAvatar(File image) async {
+    final response = await _authApi.uploadAvatar(image);
+    return _handleAuthResponse(response);
+  }
+
   // ============================================
   // MOT DE PASSE
   // ============================================
@@ -189,7 +198,33 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<bool> isLoggedIn() async {
     final token = await getToken();
-    return token != null && token.isNotEmpty;
+    if (token == null || token.isEmpty) return false;
+
+    final expiry = await _secureStorage.read(key: 'token_expiry');
+    final expiryDate = expiry == null ? null : DateTime.tryParse(expiry);
+    if (expiryDate == null || DateTime.now().isBefore(expiryDate)) {
+      return true;
+    }
+
+    return refreshSession();
+  }
+
+  @override
+  Future<bool> refreshSession() async {
+    final refreshToken = await _secureStorage.read(key: 'refresh_token');
+    if (refreshToken == null || refreshToken.isEmpty) return false;
+
+    try {
+      final response = await _authApi.refreshToken(refreshToken);
+      await _saveTokensFromResponse(response);
+      await getProfile();
+      return true;
+    } catch (error) {
+      debugPrint('Impossible de renouveler la session: $error');
+      await deleteToken();
+      await deleteStoredUser();
+      return false;
+    }
   }
 
   // ============================================
@@ -263,26 +298,11 @@ class AuthRepositoryImpl implements AuthRepository {
       expiresAt = DateTime.tryParse(response['expires_at'].toString());
     }
 
-    // Sauvegarder le token
-    if (token != null && token.isNotEmpty) {
-      await saveToken(token);
-      debugPrint('✅ Token sauvegardé.');
-    } else {
-      debugPrint('⚠️ Aucun token trouvé dans la réponse');
-    }
-
-    // Sauvegarder le refresh token si disponible
-    if (refreshToken != null && refreshToken.isNotEmpty) {
-      await _secureStorage.write(key: 'refresh_token', value: refreshToken);
-    }
-
-    // Sauvegarder l'expiration si disponible
-    if (expiresAt != null) {
-      await _secureStorage.write(
-        key: 'token_expiry',
-        value: expiresAt.toIso8601String(),
-      );
-    }
+    await _saveSessionTokens(
+      token: token,
+      refreshToken: refreshToken,
+      expiresAt: expiresAt,
+    );
 
     // ============================================
     // 2. EXTRAIRE L'UTILISATEUR
@@ -312,6 +332,41 @@ class AuthRepositoryImpl implements AuthRepository {
     throw Exception(
       response['message']?.toString() ?? 'Erreur d\'authentification',
     );
+  }
+
+  Future<void> _saveTokensFromResponse(Map<String, dynamic> response) async {
+    final data = response['data'];
+    if (data is! Map) {
+      throw Exception('Format de réponse de session invalide');
+    }
+
+    final token = data['token']?.toString();
+    final refreshToken = data['refresh_token']?.toString();
+    final expiresAt = DateTime.tryParse(data['expires_at']?.toString() ?? '');
+    await _saveSessionTokens(
+      token: token,
+      refreshToken: refreshToken,
+      expiresAt: expiresAt,
+    );
+  }
+
+  Future<void> _saveSessionTokens({
+    required String? token,
+    required String? refreshToken,
+    required DateTime? expiresAt,
+  }) async {
+    if (token != null && token.isNotEmpty) {
+      await saveToken(token);
+    }
+    if (refreshToken != null && refreshToken.isNotEmpty) {
+      await _secureStorage.write(key: 'refresh_token', value: refreshToken);
+    }
+    if (expiresAt != null) {
+      await _secureStorage.write(
+        key: 'token_expiry',
+        value: expiresAt.toIso8601String(),
+      );
+    }
   }
 
   /// Extrait les données utilisateur d'une réponse

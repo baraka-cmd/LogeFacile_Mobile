@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shoppro/features/auth/presentation/pages/seller_register_screen.dart';
+import 'package:logefacile/features/auth/presentation/pages/seller_register_screen.dart';
 
 void main() {
   testWidgets('shows required terms on the first registration step', (

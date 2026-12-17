@@ -5,14 +5,54 @@
 // En production, utilisez une configuration sécurisée.
 // ============================================
 
+import 'package:flutter/foundation.dart';
+
 class ApiConstants {
-  // 🖥️ URL de base de l'API
-  // ⚠️ Pour émulateur Android, utilisez 10.0.2.2 au lieu de localhost
-  // ⚠️ Pour appareil physique, utilisez l'IP de votre machine
-  static const String baseUrl = String.fromEnvironment(
-    'SHOPPRO_API_BASE_URL',
-    defaultValue: 'http://127.0.0.1:8001/api/v1',
+  static const String _configuredBaseUrl = String.fromEnvironment(
+    'LOGEFACILE_API_BASE_URL',
   );
+
+  static String get baseUrl => resolveBaseUrl(
+    configuredBaseUrl: _configuredBaseUrl,
+    isWeb: kIsWeb,
+    targetPlatform: defaultTargetPlatform,
+    browserUri: Uri.base,
+  );
+
+  @visibleForTesting
+  static String resolveBaseUrl({
+    required String configuredBaseUrl,
+    required bool isWeb,
+    required TargetPlatform targetPlatform,
+    required Uri browserUri,
+  }) {
+    if (configuredBaseUrl.isNotEmpty) {
+      return configuredBaseUrl;
+    }
+
+    if (isWeb) {
+      final browserHost = browserUri.host;
+      final host =
+          browserHost.isEmpty ||
+              browserHost == 'localhost' ||
+              browserHost == '::1'
+          ? '127.0.0.1'
+          : browserHost;
+      final scheme = browserUri.scheme == 'https' ? 'https' : 'http';
+      return Uri(
+        scheme: scheme,
+        host: host,
+        port: 8001,
+        path: '/api/v1',
+      ).toString();
+    }
+
+    if (targetPlatform == TargetPlatform.android) {
+      return 'http://127.0.0.1:8001/api/v1';
+    }
+
+    return 'http://127.0.0.1:8001/api/v1';
+  }
 
   // ⏱️ Timeouts
   static const int connectionTimeout = 30000; // 30 secondes

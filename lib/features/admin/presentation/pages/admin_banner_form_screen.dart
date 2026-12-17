@@ -18,6 +18,9 @@
 
 // Flutter
 import 'package:flutter/material.dart';
+import 'dart:io';
+import 'package:image_picker/image_picker.dart';
+import 'package:provider/provider.dart';
 
 // Core
 import '../../../../core/constants/app_colors.dart';
@@ -27,11 +30,6 @@ import '../../../../routes/app_routes.dart';
 import '../widgets/admin_scaffold.dart';
 import '../widgets/admin_confirm_dialog.dart';
 // Pour provider
-import 'package:provider/provider.dart';
-
-// Pour BannerProvider (dans admin_banner_form_screen.dart)
-import '../../../home/presentation/providers/banner_provider.dart';
-import 'package:provider/provider.dart';
 import '../../../home/presentation/providers/banner_provider.dart';
 
 // ============================================
@@ -79,8 +77,10 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
   bool _isActive = true;
   bool _isAnimated = false;
   String? _imagePath;
+  File? _selectedImage;
   String _selectedPosition = 'home_top';
   String _selectedTargetType = 'none';
+  String _selectedTargetKey = 'listings';
   DateTime? _startDate;
   DateTime? _endDate;
 
@@ -113,40 +113,41 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
   // ============================================
 
   Future<void> _loadBanner() async {
-  try {
-    final provider = context.read<BannerProvider>();
-    final bannerId = widget.bannerId;
+    try {
+      final provider = context.read<BannerProvider>();
+      final bannerId = widget.bannerId;
 
-    if (bannerId == null) return;
+      if (bannerId == null) return;
 
-    final banner = provider.banners.firstWhere(
-      (b) => b.id == bannerId,
-      orElse: () => throw Exception('Bannière introuvable'),
-    );
+      final banner = provider.banners.firstWhere(
+        (b) => b.id == bannerId,
+        orElse: () => throw Exception('Bannière introuvable'),
+      );
 
-    setState(() {
-      _titleController.text = banner.title ?? '';
-      _subtitleController.text = banner.subtitle ?? '';
-      _descriptionController.text = banner.description ?? '';
-      _externalUrlController.text = banner.externalUrl ?? '';
-      _selectedPosition = banner.position ?? 'home_top';
-      _selectedTargetType = banner.targetType ?? 'none';
-      _isActive = banner.isActive ?? true;
-      _isAnimated = banner.isAnimated ?? false;
-      _imagePath = banner.imageUrl;
-      if (banner.startDate != null) {
-        _startDate = DateTime.tryParse(banner.startDate.toString());
-        _startDateController.text = _formatDate(_startDate);
-      }
-      if (banner.endDate != null) {
-        _endDate = DateTime.tryParse(banner.endDate.toString());
-        _endDateController.text = _formatDate(_endDate);
-      }
-    });
-  } catch (e) {
-    debugPrint('Erreur _loadBanner: $e');
+      setState(() {
+        _titleController.text = banner.title;
+        _subtitleController.text = banner.subtitle ?? '';
+        _descriptionController.text = banner.description ?? '';
+        _externalUrlController.text = banner.externalUrl ?? '';
+        _selectedPosition = banner.position;
+        _selectedTargetType = banner.targetType;
+        _selectedTargetKey = banner.targetKey ?? 'listings';
+        _isActive = banner.isActive;
+        _isAnimated = banner.isAnimated;
+        _imagePath = banner.imageUrl;
+        if (banner.startDate != null) {
+          _startDate = DateTime.tryParse(banner.startDate.toString());
+          _startDateController.text = _formatDate(_startDate);
+        }
+        if (banner.endDate != null) {
+          _endDate = DateTime.tryParse(banner.endDate.toString());
+          _endDateController.text = _formatDate(_endDate);
+        }
+      });
+    } catch (e) {
+      debugPrint('Erreur _loadBanner: $e');
+    }
   }
-}
 
   // ============================================
   // BUILD
@@ -229,9 +230,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
           _buildSectionCard(
             title: 'Image',
             icon: Icons.image_outlined,
-            children: [
-              _buildImageUploader(),
-            ],
+            children: [_buildImageUploader()],
           ),
 
           const SizedBox(height: 12),
@@ -246,6 +245,38 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
               _buildPositionSelector(),
               const SizedBox(height: 12),
               _buildTargetTypeSelector(),
+              if (_selectedTargetType == 'internal_route') ...[
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  initialValue: _selectedTargetKey,
+                  decoration: const InputDecoration(
+                    labelText: 'Destination interne',
+                  ),
+                  items: const [
+                    DropdownMenuItem(
+                      value: 'owner_registration',
+                      child: Text('Inscription propriétaire'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'owner_dashboard',
+                      child: Text('Tableau de bord propriétaire'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'listings',
+                      child: Text('Liste des logements'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'safety_guidelines',
+                      child: Text('Conseils de sécurité'),
+                    ),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) {
+                      setState(() => _selectedTargetKey = value);
+                    }
+                  },
+                ),
+              ],
               if (_selectedTargetType == 'external_url') ...[
                 const SizedBox(height: 12),
                 _buildTextField(
@@ -321,13 +352,9 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
           // ============================================
           Row(
             children: [
-              Expanded(
-                child: _buildCancelButton(),
-              ),
+              Expanded(child: _buildCancelButton()),
               const SizedBox(width: 12),
-              Expanded(
-                child: _buildSaveButton(),
-              ),
+              Expanded(child: _buildSaveButton()),
             ],
           ),
         ],
@@ -391,8 +418,16 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
   Widget _buildPositionSelector() {
     final positions = [
       {'label': 'Haut', 'code': 'home_top', 'icon': Icons.vertical_align_top},
-      {'label': 'Milieu', 'code': 'home_middle', 'icon': Icons.vertical_align_center},
-      {'label': 'Bas', 'code': 'home_bottom', 'icon': Icons.vertical_align_bottom},
+      {
+        'label': 'Milieu',
+        'code': 'home_middle',
+        'icon': Icons.vertical_align_center,
+      },
+      {
+        'label': 'Bas',
+        'code': 'home_bottom',
+        'icon': Icons.vertical_align_bottom,
+      },
     ];
 
     return Column(
@@ -426,10 +461,14 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     decoration: BoxDecoration(
-                      color: isSelected ? AppColors.primary : AppColors.surfaceAlt,
+                      color: isSelected
+                          ? AppColors.primary
+                          : AppColors.surfaceAlt,
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
-                        color: isSelected ? AppColors.primary : AppColors.borderColor,
+                        color: isSelected
+                            ? AppColors.primary
+                            : AppColors.borderColor,
                       ),
                     ),
                     child: Column(
@@ -437,7 +476,9 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
                         Icon(
                           position['icon'] as IconData,
                           size: 18,
-                          color: isSelected ? Colors.white : AppColors.textTertiary,
+                          color: isSelected
+                              ? Colors.white
+                              : AppColors.textTertiary,
                         ),
                         const SizedBox(height: 4),
                         Text(
@@ -446,7 +487,9 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
                             fontFamily: 'Poppins',
                             fontSize: 10,
                             fontWeight: FontWeight.w600,
-                            color: isSelected ? Colors.white : AppColors.textTertiary,
+                            color: isSelected
+                                ? Colors.white
+                                : AppColors.textTertiary,
                           ),
                         ),
                       ],
@@ -468,9 +511,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
   Widget _buildTargetTypeSelector() {
     final targetTypes = [
       {'label': 'Aucun', 'code': 'none', 'icon': Icons.block},
-      {'label': 'Produit', 'code': 'product', 'icon': Icons.inventory_2_outlined},
-      {'label': 'Catégorie', 'code': 'category', 'icon': Icons.category_outlined},
-      {'label': 'Promotion', 'code': 'promotion', 'icon': Icons.local_offer_outlined},
+      {'label': 'Page interne', 'code': 'internal_route', 'icon': Icons.link},
       {'label': 'URL', 'code': 'external_url', 'icon': Icons.link},
     ];
 
@@ -500,12 +541,17 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
               },
               borderRadius: BorderRadius.circular(20),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 7,
+                ),
                 decoration: BoxDecoration(
                   color: isSelected ? AppColors.primary : AppColors.surfaceAlt,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: isSelected ? AppColors.primary : AppColors.borderColor,
+                    color: isSelected
+                        ? AppColors.primary
+                        : AppColors.borderColor,
                   ),
                 ),
                 child: Row(
@@ -523,7 +569,9 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
                         fontFamily: 'Poppins',
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
-                        color: isSelected ? Colors.white : AppColors.textTertiary,
+                        color: isSelected
+                            ? Colors.white
+                            : AppColors.textTertiary,
                       ),
                     ),
                   ],
@@ -551,7 +599,12 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
             borderRadius: BorderRadius.circular(8),
             border: Border.all(color: AppColors.borderColor),
           ),
-          child: _imagePath != null
+          child: _selectedImage != null
+              ? ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.file(_selectedImage!, fit: BoxFit.cover),
+                )
+              : _imagePath != null
               ? ClipRRect(
                   borderRadius: BorderRadius.circular(8),
                   child: Image.network(
@@ -634,7 +687,11 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
         children: [
           const Row(
             children: [
-              Icon(Icons.visibility_outlined, size: 16, color: AppColors.warning),
+              Icon(
+                Icons.visibility_outlined,
+                size: 16,
+                color: AppColors.warning,
+              ),
               SizedBox(width: 8),
               Text(
                 'Aperçu',
@@ -811,13 +868,19 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+              borderSide: const BorderSide(
+                color: AppColors.primary,
+                width: 1.5,
+              ),
             ),
             errorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
               borderSide: const BorderSide(color: AppColors.error, width: 1),
             ),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 12,
+            ),
           ),
         ),
       ],
@@ -865,7 +928,10 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+              borderSide: const BorderSide(
+                color: AppColors.primary,
+                width: 1.5,
+              ),
             ),
             contentPadding: const EdgeInsets.all(10),
           ),
@@ -895,7 +961,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
         Switch(
           value: value,
           onChanged: onChanged,
-          activeColor: AppColors.primary,
+          activeThumbColor: AppColors.primary,
         ),
       ],
     );
@@ -977,13 +1043,17 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
   // ============================================
 
   Future<void> _pickImage() async {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Sélection d\'image à implémenter'),
-        backgroundColor: AppColors.info,
-        behavior: SnackBarBehavior.floating,
-      ),
+    final picked = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 82,
+      maxWidth: 1600,
     );
+    if (picked != null) {
+      setState(() {
+        _selectedImage = File(picked.path);
+        _imagePath = null;
+      });
+    }
   }
 
   Future<void> _pickDate(bool isStartDate) async {
@@ -1028,95 +1098,113 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
   String _formatDate(DateTime? date) {
     if (date == null) return '';
     const months = [
-      'janvier', 'février', 'mars', 'avril', 'mai', 'juin',
-      'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre',
+      'janvier',
+      'février',
+      'mars',
+      'avril',
+      'mai',
+      'juin',
+      'juillet',
+      'août',
+      'septembre',
+      'octobre',
+      'novembre',
+      'décembre',
     ];
     return '${date.day} ${months[date.month - 1]} ${date.year}';
   }
 
-  
+  // ============================================
+  // MÉTHODE _save() CORRIGÉE
+  // ============================================
 
-// ============================================
-// MÉTHODE _save() CORRIGÉE
-// ============================================
-
-Future<void> _save() async {
-  if (!_formKey.currentState!.validate()) return;
-
-  setState(() => _isSaving = true);
-
-  try {
-    final provider = context.read<BannerProvider>();
-
-    // Créer les données de la bannière
-    final bannerData = {
-      'title': _titleController.text.trim(),
-      'subtitle': _subtitleController.text.trim().isEmpty 
-          ? null 
-          : _subtitleController.text.trim(),
-      'description': _descriptionController.text.trim().isEmpty 
-          ? null 
-          : _descriptionController.text.trim(),
-      'image': _imagePath,
-      'position': _selectedPosition,
-      'target_type': _selectedTargetType,
-      'external_url': _selectedTargetType == 'external_url' 
-          ? _externalUrlController.text.trim() 
-          : null,
-      'start_date': _startDate?.toIso8601String(),
-      'end_date': _endDate?.toIso8601String(),
-      'is_active': _isActive,
-      'is_animated': _isAnimated,
-    };
-
-    bool success;
-    if (_isEditMode) {
-      success = await provider.updateBanner(widget.bannerId ?? 0, bannerData);
-    } else {
-      success = await provider.createBanner(bannerData);
+  Future<void> _save() async {
+    if (!_formKey.currentState!.validate()) return;
+    if (!_isEditMode && _selectedImage == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Veuillez sélectionner une image.')),
+      );
+      return;
     }
 
-    if (!mounted) return;
+    setState(() => _isSaving = true);
 
-    setState(() => _isSaving = false);
+    try {
+      final provider = context.read<BannerProvider>();
 
-    if (success) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            _isEditMode ? 'Bannière modifiée avec succès' : 'Bannière créée avec succès',
-          ),
-          backgroundColor: AppColors.success,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-      Navigator.of(context).pop();
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            provider.errorMessage ?? 'Erreur lors de l\'enregistrement',
-          ),
-          backgroundColor: AppColors.error,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    }
-  } catch (e) {
-    debugPrint('Erreur _save: $e');
-    if (mounted) {
+      // Créer les données de la bannière
+      final bannerData = {
+        'title': _titleController.text.trim(),
+        'subtitle': _subtitleController.text.trim().isEmpty
+            ? null
+            : _subtitleController.text.trim(),
+        'description': _descriptionController.text.trim().isEmpty
+            ? null
+            : _descriptionController.text.trim(),
+        'image': _selectedImage,
+        'position': _selectedPosition,
+        'target_type': _selectedTargetType,
+        'target_key': _selectedTargetType == 'internal_route'
+            ? _selectedTargetKey
+            : null,
+        'external_url': _selectedTargetType == 'external_url'
+            ? _externalUrlController.text.trim()
+            : null,
+        'start_date': _startDate?.toIso8601String(),
+        'end_date': _endDate?.toIso8601String(),
+        'is_active': _isActive,
+        'is_animated': _isAnimated,
+      };
+
+      bool success;
+      if (_isEditMode) {
+        success = await provider.updateBanner(widget.bannerId ?? 0, bannerData);
+      } else {
+        success = await provider.createBanner(bannerData);
+      }
+
+      if (!mounted) return;
+
       setState(() => _isSaving = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Erreur: $e'),
-          backgroundColor: AppColors.error,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+
+      if (success) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              _isEditMode
+                  ? 'Bannière modifiée avec succès'
+                  : 'Bannière créée avec succès',
+            ),
+            backgroundColor: AppColors.success,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+        Navigator.of(context).pop();
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              provider.errorMessage ?? 'Erreur lors de l\'enregistrement',
+            ),
+            backgroundColor: AppColors.error,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } catch (e) {
+      debugPrint('Erreur _save: $e');
+      if (mounted) {
+        setState(() => _isSaving = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Erreur: $e'),
+            backgroundColor: AppColors.error,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
     }
   }
-}
-
 
   Future<void> _confirmCancel() async {
     final result = await AdminConfirmDialog.show(

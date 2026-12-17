@@ -22,7 +22,7 @@ class ApiClient {
   void init() {
     final apiUri = Uri.tryParse(ApiConstants.baseUrl);
     if (apiUri == null || !apiUri.hasAuthority) {
-      throw StateError('L’URL de l’API ShopPro est invalide.');
+      throw StateError('L’URL de l’API LogeFacile est invalide.');
     }
     if (!kDebugMode && apiUri.scheme != 'https') {
       throw StateError('Une URL HTTPS est obligatoire hors mode debug.');

@@ -1,0 +1,267 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_status_badge.dart';
+import '../../domain/entities/listing.dart';
+
+class ListingCard extends StatelessWidget {
+  const ListingCard({
+    super.key,
+    required this.listing,
+    required this.onTap,
+    this.trailing,
+    this.compact = false,
+  });
+
+  final Listing listing;
+  final VoidCallback onTap;
+  final Widget? trailing;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: EdgeInsets.zero,
+      color: AppColors.card,
+      clipBehavior: Clip.antiAlias,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: const BorderSide(color: AppColors.borderColor),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        child: compact ? _buildCompactCard() : _buildListCard(),
+      ),
+    );
+  }
+
+  Widget _buildListCard() {
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _ListingImage(photoUrl: listing.photoUrl, width: 96, height: 102),
+          const SizedBox(width: AppSpacing.lg),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  listing.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.sectionTitle,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  '${listing.propertyTypeLabel} · ${listing.neighborhood}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.caption,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  '${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency} / mois',
+                  style: AppTextStyles.body.copyWith(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: [
+                    Text(
+                      '${listing.bedrooms} chambre(s)',
+                      style: AppTextStyles.caption,
+                    ),
+                    AppStatusBadge(
+                      availabilityStatus: listing.availabilityStatus,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          if (trailing != null) ...[
+            const SizedBox(width: AppSpacing.sm),
+            trailing!,
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCompactCard() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          flex: 5,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              _ListingImage(
+                photoUrl: listing.photoUrl,
+                width: double.infinity,
+                height: double.infinity,
+              ),
+              if (trailing != null)
+                Positioned(
+                  top: 7,
+                  right: 7,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.12),
+                          blurRadius: 8,
+                        ),
+                      ],
+                    ),
+                    child: SizedBox(width: 36, height: 36, child: trailing!),
+                  ),
+                ),
+              Positioned(
+                left: 8,
+                bottom: 8,
+                child: AppStatusBadge(
+                  availabilityStatus: listing.availabilityStatus,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          flex: 6,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  listing.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                    height: 1.3,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '${listing.propertyTypeLabel} · ${listing.neighborhood}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  '${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency} / mois',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.primary,
+                  ),
+                ),
+                const Spacer(),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.bed_outlined,
+                      size: 13,
+                      color: AppColors.textSecondary,
+                    ),
+                    const SizedBox(width: 3),
+                    Expanded(
+                      child: Text(
+                        '${listing.bedrooms} chambre${listing.bedrooms == 1 ? '' : 's'}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 10,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                    if (listing.favoritesCount > 0) ...[
+                      const Icon(
+                        Icons.favorite,
+                        size: 12,
+                        color: AppColors.error,
+                      ),
+                      const SizedBox(width: 3),
+                      Text(
+                        '${listing.favoritesCount}',
+                        style: const TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 10,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ListingImage extends StatelessWidget {
+  const _ListingImage({
+    required this.photoUrl,
+    required this.width,
+    required this.height,
+  });
+
+  final String? photoUrl;
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: SizedBox(
+        width: width,
+        height: height,
+        child: photoUrl == null
+            ? _placeholder()
+            : Image.network(
+                photoUrl!,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => _placeholder(),
+              ),
+      ),
+    );
+  }
+
+  Widget _placeholder() {
+    return const ColoredBox(
+      color: AppColors.surface,
+      child: Icon(Icons.home_work_outlined, color: AppColors.primary, size: 38),
+    );
+  }
+}

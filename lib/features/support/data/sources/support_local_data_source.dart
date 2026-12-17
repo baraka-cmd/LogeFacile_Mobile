@@ -12,7 +12,8 @@ import '../models/faq_model.dart';
 import '../models/faq_category_model.dart';
 
 class SupportLocalDataSource {
-  static final SupportLocalDataSource _instance = SupportLocalDataSource._internal();
+  static final SupportLocalDataSource _instance =
+      SupportLocalDataSource._internal();
   factory SupportLocalDataSource() => _instance;
   SupportLocalDataSource._internal();
 
@@ -28,9 +29,7 @@ class SupportLocalDataSource {
   Future<void> saveFaqs(List<FaqModel> faqs) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final faqsJson = jsonEncode(
-        faqs.map((f) => f.toJson()).toList(),
-      );
+      final faqsJson = jsonEncode(faqs.map((f) => f.toJson()).toList());
       await prefs.setString(_faqsKey, faqsJson);
       await _updateLastSync();
     } catch (e) {
@@ -154,7 +153,8 @@ class SupportLocalDataSource {
   Future<bool> hasCachedData() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      return prefs.containsKey(_faqsKey) || prefs.containsKey(_faqCategoriesKey);
+      return prefs.containsKey(_faqsKey) ||
+          prefs.containsKey(_faqCategoriesKey);
     } catch (e) {
       return false;
     }

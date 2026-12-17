@@ -12,7 +12,6 @@ import '../../../auth/presentation/providers/auth_provider.dart';
 import '../widgets/edit_profile_form.dart';
 import '../widgets/profile_image_picker.dart';
 import 'dart:io';
-import '../../../../core/services/upload_service.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -29,6 +28,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   late final TextEditingController _lastNameController;
   late final TextEditingController _emailController;
   late final TextEditingController _phoneController;
+  late final TextEditingController _publicPhoneController;
   late final TextEditingController _countryController;
   late final TextEditingController _cityController;
   late final TextEditingController _addressController;
@@ -39,6 +39,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   String? _selectedImagePath;
   String? _selectedLanguage;
   String? _selectedCurrency;
+  bool _contactPhoneVisible = false;
 
   @override
   void initState() {
@@ -58,6 +59,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _lastNameController = TextEditingController();
     _emailController = TextEditingController();
     _phoneController = TextEditingController();
+    _publicPhoneController = TextEditingController();
     _countryController = TextEditingController(text: 'RDC');
     _cityController = TextEditingController();
     _addressController = TextEditingController();
@@ -73,6 +75,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         _lastNameController.text = user.lastName ?? '';
         _emailController.text = user.email;
         _phoneController.text = user.phone ?? '';
+        _publicPhoneController.text = user.publicPhone ?? '';
+        _contactPhoneVisible = user.contactPhoneVisible;
         _countryController.text = user.country ?? 'RDC';
         _cityController.text = user.city ?? '';
         _addressController.text = user.address ?? ''; // ✅ AJOUTÉ
@@ -88,6 +92,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _lastNameController.dispose();
     _emailController.dispose();
     _phoneController.dispose();
+    _publicPhoneController.dispose();
     _countryController.dispose();
     _cityController.dispose();
     _addressController.dispose();
@@ -111,24 +116,23 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     });
 
     try {
+      final authProvider = context.read<AuthProvider>();
+
       // ============================================
       // 1. UPLOADER LA PHOTO SI SÉLECTIONNÉE
       // ============================================
-      String? uploadedAvatarUrl;
-
       if (_selectedImagePath != null) {
-        final uploadService = UploadService();
-        uploadedAvatarUrl = await uploadService.uploadImage(
-          imageFile: File(_selectedImagePath!),
-          endpoint: '/auth/upload-avatar',
+        final uploaded = await authProvider.uploadAvatar(
+          File(_selectedImagePath!),
         );
 
         if (!mounted) return;
 
-        if (uploadedAvatarUrl == null) {
+        if (!uploaded) {
           setState(() {
             _isSaving = false;
-            _errorMessage = 'Échec de l\'upload de la photo';
+            _errorMessage =
+                authProvider.errorMessage ?? 'Échec de l\'upload de la photo';
           });
           return;
         }
@@ -137,12 +141,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       // ============================================
       // 2. METTRE À JOUR LE PROFIL
       // ============================================
-      final authProvider = context.read<AuthProvider>();
-
       final data = {
         'name':
             '${_firstNameController.text.trim()} ${_lastNameController.text.trim()}',
+        'first_name': _firstNameController.text.trim(),
+        'last_name': _lastNameController.text.trim(),
         'phone': _phoneController.text.trim(),
+        'public_phone': _publicPhoneController.text.trim(),
+        'contact_phone_visible': _contactPhoneVisible,
         'country': _countryController.text.trim(),
         'city': _cityController.text.trim(),
         'address': _addressController.text.trim(),
@@ -323,6 +329,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 lastNameController: _lastNameController,
                 emailController: _emailController,
                 phoneController: _phoneController,
+                publicPhoneController: _publicPhoneController,
+                contactPhoneVisible: _contactPhoneVisible,
+                onContactPhoneVisibleChanged: (value) {
+                  setState(() {
+                    _contactPhoneVisible = value ?? false;
+                  });
+                },
                 countryController: _countryController,
                 cityController: _cityController,
                 addressController: _addressController,

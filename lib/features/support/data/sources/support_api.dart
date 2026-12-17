@@ -6,7 +6,6 @@
 // ============================================
 
 import 'package:dio/dio.dart';
-import '../../../../core/constants/api_constants.dart';
 import '../../../../core/network/api_client.dart';
 import '../models/faq_model.dart';
 import '../models/faq_category_model.dart';
@@ -132,14 +131,14 @@ class SupportApi {
   }
 
   /// Marquer une FAQ comme utile
-  Future<FaqModel?> markFaqHelpful(int faqId) async {
+  Future<int?> markFaqHelpful(int faqId) async {
     try {
       final response = await _dio.post('/faqs/$faqId/helpful');
 
       if (response.statusCode == 200 && response.data['success'] == true) {
         final data = response.data['data'];
-        if (data is Map<String, dynamic>) {
-          return FaqModel.fromJson(data);
+        if (data is Map<String, dynamic> && data['helpful_count'] is num) {
+          return (data['helpful_count'] as num).toInt();
         }
       }
 
@@ -233,7 +232,7 @@ class SupportApi {
           'description': description,
           'category': category,
           'priority': priority,
-          'order_id': orderId,
+          'annonce_id': null,
         },
       );
 
@@ -298,10 +297,7 @@ class SupportApi {
     try {
       final response = await _dio.post(
         '/support/tickets/$ticketId/messages',
-        data: {
-          'message': message,
-          'attachment': attachment,
-        },
+        data: {'message': message, 'attachment': attachment},
       );
 
       if (response.statusCode == 201 && response.data['success'] == true) {
@@ -337,7 +333,7 @@ class SupportApi {
           'message': message,
           'category': category,
           'priority': priority,
-          'order_id': orderId,
+          'annonce_id': null,
         },
       );
 
@@ -363,7 +359,9 @@ class SupportApi {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.receiveTimeout:
       case DioExceptionType.sendTimeout:
-        return Exception('Connexion lente. Vérifiez votre réseau et réessayez.');
+        return Exception(
+          'Connexion lente. Vérifiez votre réseau et réessayez.',
+        );
 
       case DioExceptionType.connectionError:
         return Exception('Impossible de se connecter au serveur.');

@@ -1,0 +1,54 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:logefacile/features/auth/domain/entities/user.dart';
+import 'package:logefacile/features/auth/domain/repositories/auth_repository.dart';
+import 'package:logefacile/features/auth/presentation/providers/auth_provider.dart';
+import 'package:logefacile/routes/app_routes.dart';
+
+void main() {
+  group('AuthProvider post-login route', () {
+    test(
+      'sends LogeFacile customers to home and preserves owner/admin destinations',
+      () async {
+        final tenant = await _providerFor(['tenant']);
+        final client = await _providerFor(['client']);
+        final owner = await _providerFor(['owner']);
+        final admin = await _providerFor(['admin']);
+
+        expect(tenant.getRedirectRoute(), AppRoutes.home);
+        expect(client.getRedirectRoute(), AppRoutes.home);
+        expect(tenant.isTenant, isTrue);
+        expect(client.isTenant, isTrue);
+        expect(tenant.isRealEstateTenant, isTrue);
+        expect(client.isRealEstateTenant, isFalse);
+        expect(owner.getRedirectRoute(), AppRoutes.ownerDashboard);
+        expect(admin.getRedirectRoute(), AppRoutes.adminDashboard);
+      },
+    );
+  });
+}
+
+Future<AuthProvider> _providerFor(List<String> roles) async {
+  final provider = AuthProvider(
+    authRepository: _AuthRepositoryStub(
+      User(id: 1, name: 'Test', email: 'test@example.com', roles: roles),
+    ),
+  );
+  await provider.login(email: 'test@example.com', password: 'password');
+  return provider;
+}
+
+class _AuthRepositoryStub implements AuthRepository {
+  _AuthRepositoryStub(this.user);
+
+  final User user;
+
+  @override
+  Future<User> login({
+    required String email,
+    required String password,
+    bool rememberMe = false,
+  }) async => user;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}

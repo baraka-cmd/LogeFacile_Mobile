@@ -100,8 +100,9 @@ class NotificationCard extends StatelessWidget {
                             shape: BoxShape.circle,
                             boxShadow: [
                               BoxShadow(
-                                color:
-                                    Color(notification.typeColorHex).withValues(alpha: 0.4),
+                                color: Color(
+                                  notification.typeColorHex,
+                                ).withValues(alpha: 0.4),
                                 blurRadius: 3,
                               ),
                             ],
@@ -136,8 +137,9 @@ class NotificationCard extends StatelessWidget {
                           vertical: 3,
                         ),
                         decoration: BoxDecoration(
-                          color: Color(notification.typeColorHex)
-                              .withValues(alpha: 0.1),
+                          color: Color(
+                            notification.typeColorHex,
+                          ).withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(

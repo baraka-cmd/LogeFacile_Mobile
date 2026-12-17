@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shoppro/features/orders/domain/entities/shipping_method_quote.dart';
+import 'package:logefacile/features/orders/domain/entities/shipping_method_quote.dart';
 
 void main() {
   test('parses server totals and per-seller package fees', () {

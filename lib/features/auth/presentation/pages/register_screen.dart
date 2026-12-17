@@ -29,7 +29,9 @@ import '../widgets/social_button.dart';
 // ============================================
 
 class RegisterScreen extends StatefulWidget {
-  const RegisterScreen({super.key});
+  const RegisterScreen({super.key, required this.accountType});
+
+  final String accountType;
 
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
@@ -46,7 +48,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _confirmPasswordController = TextEditingController();
+  final TextEditingController _confirmPasswordController =
+      TextEditingController();
 
   bool _isLoading = false;
   bool _acceptTerms = false;
@@ -75,7 +78,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
     // ✅ Validation des CGU
     if (!_acceptTerms) {
       setState(() {
-        _errorMessage = 'Veuillez accepter les Conditions Générales d\'Utilisation.';
+        _errorMessage =
+            'Veuillez accepter les Conditions Générales d\'Utilisation.';
       });
       return;
     }
@@ -92,7 +96,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
       email: _emailController.text.trim(),
       password: _passwordController.text,
       passwordConfirmation: _confirmPasswordController.text,
-      phone: _phoneController.text.trim().isNotEmpty ? _phoneController.text.trim() : null,
+      accountType: widget.accountType,
+      phone: _phoneController.text.trim().isNotEmpty
+          ? _phoneController.text.trim()
+          : null,
     );
 
     if (!mounted) return;
@@ -103,7 +110,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
       _navigateToHome(authProvider);
     } else {
       setState(() {
-        _errorMessage = authProvider.errorMessage ?? 'Erreur lors de l\'inscription';
+        _errorMessage =
+            authProvider.errorMessage ?? 'Erreur lors de l\'inscription';
       });
     }
   }
@@ -127,63 +135,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.all(20),
         duration: const Duration(seconds: 2),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
 
     Navigator.of(context).pushNamedAndRemoveUntil(
       authProvider.getRedirectRoute(),
       (route) => false,
-    );
-  }
-
-  // ============================================
-  // AFFICHER LES CGU
-  // ============================================
-
-  void _showTerms() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Conditions Générales d\'Utilisation - Page en construction',
-          style: TextStyle(
-            fontFamily: 'Poppins',
-            fontSize: 13,
-            color: Colors.white,
-          ),
-        ),
-        backgroundColor: AppColors.info,
-        behavior: SnackBarBehavior.floating,
-        margin: EdgeInsets.all(20),
-        duration: Duration(seconds: 2),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(12)),
-        ),
-      ),
-    );
-  }
-
-  void _showPrivacy() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Politique de Confidentialité - Page en construction',
-          style: TextStyle(
-            fontFamily: 'Poppins',
-            fontSize: 13,
-            color: Colors.white,
-          ),
-        ),
-        backgroundColor: AppColors.info,
-        behavior: SnackBarBehavior.floating,
-        margin: EdgeInsets.all(20),
-        duration: Duration(seconds: 2),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(12)),
-        ),
-      ),
     );
   }
 
@@ -207,8 +165,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   alignment: Alignment.centerLeft,
                   child: IconButton(
                     tooltip: 'Retour au choix du compte',
-                    onPressed: () => Navigator.of(context)
-                        .pushReplacementNamed(AppRoutes.register),
+                    onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(Icons.arrow_back),
                   ),
                 ),
@@ -255,7 +212,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       const SizedBox(height: 6),
 
                       const Text(
-                        'Rejoignez ShopPro dès maintenant',
+                        'Rejoignez LogeFacile dès maintenant',
                         style: TextStyle(
                           fontFamily: 'Poppins',
                           fontSize: 13,
@@ -336,9 +293,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 // ============================================
                 // INDICATEUR DE FORCE (réactif)
                 // ============================================
-                PasswordStrengthIndicator(
-                  password: _passwordController.text,
-                ),
+                PasswordStrengthIndicator(password: _passwordController.text),
 
                 // ============================================
                 // CHAMP CONFIRMATION
@@ -433,7 +388,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     elevation: 3,
                     shadowColor: AppColors.primary.withValues(alpha: 0.3),
-                    disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.5),
+                    disabledBackgroundColor: AppColors.primary.withValues(
+                      alpha: 0.5,
+                    ),
                   ),
                   child: _isLoading
                       ? const SizedBox(
@@ -518,7 +475,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                       GestureDetector(
                         onTap: () {
-                          Navigator.of(context).pushReplacementNamed(AppRoutes.login);
+                          Navigator.of(
+                            context,
+                          ).pushReplacementNamed(AppRoutes.login);
                         },
                         child: const Text(
                           'Se connecter',

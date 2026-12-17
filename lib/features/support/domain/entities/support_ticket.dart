@@ -11,6 +11,7 @@ class SupportTicket {
   final String ticketNumber;
   final int userId;
   final int? orderId;
+  final int? annonceId;
   final String subject;
   final String description;
   final String category;
@@ -29,6 +30,7 @@ class SupportTicket {
     required this.ticketNumber,
     required this.userId,
     this.orderId,
+    this.annonceId,
     required this.subject,
     required this.description,
     this.category = 'other',
@@ -50,17 +52,17 @@ class SupportTicket {
   /// Label de la catégorie
   String get categoryLabel {
     switch (category) {
-      case 'order':
-        return 'Commande';
-      case 'payment':
-        return 'Paiement';
-      case 'delivery':
-        return 'Livraison';
-      case 'product':
-        return 'Produit';
-      case 'account':
+      case 'listing_problem':
+        return 'Problème avec une annonce';
+      case 'fraud_suspicion':
+        return 'Suspicion d’arnaque';
+      case 'owner_problem':
+        return 'Problème avec un propriétaire';
+      case 'account_problem':
         return 'Compte';
-      case 'technical':
+      case 'favorite_problem':
+        return 'Favoris';
+      case 'technical_problem':
         return 'Technique';
       case 'other':
         return 'Autre';
@@ -161,7 +163,8 @@ class SupportTicket {
   bool get isReopened => status == 'reopened';
 
   /// Le ticket est-il actif ?
-  bool get isActive => status == 'open' || status == 'pending' || status == 'reopened';
+  bool get isActive =>
+      status == 'open' || status == 'pending' || status == 'reopened';
 
   // ============================================
   // VALIDATION
@@ -218,6 +221,7 @@ class SupportTicket {
     String? ticketNumber,
     int? userId,
     int? orderId,
+    int? annonceId,
     String? subject,
     String? description,
     String? category,
@@ -236,6 +240,7 @@ class SupportTicket {
       ticketNumber: ticketNumber ?? this.ticketNumber,
       userId: userId ?? this.userId,
       orderId: orderId ?? this.orderId,
+      annonceId: annonceId ?? this.annonceId,
       subject: subject ?? this.subject,
       description: description ?? this.description,
       category: category ?? this.category,
@@ -261,6 +266,7 @@ class SupportTicket {
       'ticket_number': ticketNumber,
       'user_id': userId,
       'order_id': orderId,
+      'annonce_id': annonceId,
       'subject': subject,
       'description': description,
       'category': category,
@@ -282,6 +288,7 @@ class SupportTicket {
       ticketNumber: json['ticket_number'] as String? ?? '',
       userId: json['user_id'] as int? ?? 0,
       orderId: json['order_id'] as int?,
+      annonceId: json['annonce_id'] as int?,
       subject: json['subject'] as String? ?? '',
       description: json['description'] as String? ?? '',
       category: json['category'] as String? ?? 'other',

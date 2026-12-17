@@ -1,8 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shoppro/features/auth/data/models/onboarding_model.dart';
-import 'package:shoppro/features/auth/presentation/widgets/onboarding_slide.dart';
+import 'package:logefacile/features/auth/data/models/onboarding_model.dart';
+import 'package:logefacile/features/auth/presentation/widgets/onboarding_slide.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -15,8 +15,8 @@ void main() {
       await rootBundle.load(slide.imagePath);
     }
 
-    expect(slides[0].description, contains('vendeurs différents'));
-    expect(slides[2].description, isNot(contains('Mobile Money')));
+    expect(slides[0].description, contains('logements'));
+    expect(slides[2].title, contains('favoris'));
   });
 
   testWidgets('renders the illustration without a circular frame', (
@@ -33,16 +33,14 @@ void main() {
     expect(image.fit, BoxFit.contain);
     expect(find.byType(ClipRRect), findsNothing);
     expect(
-      find.byWidgetPredicate(
-        (widget) {
-          if (widget is! Container) {
-            return false;
-          }
-          final decoration = widget.decoration;
-          return decoration is BoxDecoration &&
-              decoration.shape == BoxShape.circle;
-        },
-      ),
+      find.byWidgetPredicate((widget) {
+        if (widget is! Container) {
+          return false;
+        }
+        final decoration = widget.decoration;
+        return decoration is BoxDecoration &&
+            decoration.shape == BoxShape.circle;
+      }),
       findsNothing,
     );
   });

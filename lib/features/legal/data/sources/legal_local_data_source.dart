@@ -11,7 +11,8 @@ import 'dart:convert';
 import '../models/legal_document_model.dart';
 
 class LegalLocalDataSource {
-  static final LegalLocalDataSource _instance = LegalLocalDataSource._internal();
+  static final LegalLocalDataSource _instance =
+      LegalLocalDataSource._internal();
   factory LegalLocalDataSource() => _instance;
   LegalLocalDataSource._internal();
 

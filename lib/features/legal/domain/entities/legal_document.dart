@@ -74,7 +74,9 @@ class LegalDocument {
 
   /// Le document est-il publié ?
   bool get isPublished {
-    return isActive && publishedAt != null && publishedAt!.isBefore(DateTime.now());
+    return isActive &&
+        publishedAt != null &&
+        publishedAt!.isBefore(DateTime.now());
   }
 
   // ============================================

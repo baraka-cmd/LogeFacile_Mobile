@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shoppro/features/admin/presentation/utils/admin_dashboard_chart_data.dart';
+import 'package:logefacile/features/admin/presentation/utils/admin_dashboard_chart_data.dart';
 
 void main() {
   test('builds annual totals from the API month and value fields', () {

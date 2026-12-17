@@ -8,7 +8,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../../routes/app_routes.dart';
 import '../providers/notification_provider.dart';
 import '../widgets/notification_card.dart';
 import '../widgets/empty_notifications.dart';
@@ -49,7 +48,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       case 'unread':
         return provider.unreadNotifications;
       case 'order':
-        return provider.getOrderNotifications();
+        return provider.getSystemNotifications();
       case 'promotion':
         return provider.getPromotionNotifications();
       case 'price_alert':
@@ -130,9 +129,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         builder: (context, provider, child) {
           if (provider.isLoading) {
             return const Center(
-              child: CircularProgressIndicator(
-                color: AppColors.primary,
-              ),
+              child: CircularProgressIndicator(color: AppColors.primary),
             );
           }
 
@@ -182,7 +179,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                   _handleDelete(provider, notification.id);
                                 },
                                 onMarkUnread: notification.isRead
-                                    ? () => provider.markAsUnread(notification.id)
+                                    ? () =>
+                                          provider.markAsUnread(notification.id)
                                     : null,
                               ),
                             );
@@ -230,42 +228,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               });
             },
           ),
-          const SizedBox(width: 8),
-          _buildChip(
-            label: '🛒 Commandes',
-            count: provider.getOrderNotifications().length,
-            isSelected: _selectedFilter == 'order',
-            color: const Color(0xFF3B82F6),
-            onTap: () {
-              setState(() {
-                _selectedFilter = 'order';
-              });
-            },
-          ),
-          const SizedBox(width: 8),
-          _buildChip(
-            label: '🎉 Promos',
-            count: provider.getPromotionNotifications().length,
-            isSelected: _selectedFilter == 'promotion',
-            color: AppColors.warning,
-            onTap: () {
-              setState(() {
-                _selectedFilter = 'promotion';
-              });
-            },
-          ),
-          const SizedBox(width: 8),
-          _buildChip(
-            label: '🔔 Alertes',
-            count: provider.getPriceAlertNotifications().length,
-            isSelected: _selectedFilter == 'price_alert',
-            color: AppColors.error,
-            onTap: () {
-              setState(() {
-                _selectedFilter = 'price_alert';
-              });
-            },
-          ),
         ],
       ),
     );
@@ -296,12 +258,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             width: 1.5,
           ),
           boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: color.withValues(alpha: 0.25),
-                    blurRadius: 5,
-                  ),
-                ]
+              ? [BoxShadow(color: color.withValues(alpha: 0.25), blurRadius: 5)]
               : null,
         ),
         child: Row(
@@ -352,10 +309,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
     final route = notification.navigationRoute;
     final arguments = {
-      if (notification.targetType == 'order' || notification.type == 'order')
-        'order_id': int.tryParse(notification.targetId ?? '') ?? 0,
-      if (notification.targetType == 'product' || notification.type == 'price_alert' || notification.type == 'stock_alert')
-        'product_id': int.tryParse(notification.targetId ?? '') ?? 0,
+      if (notification.targetType == 'listing')
+        'listingId': int.tryParse(notification.targetId ?? '') ?? 0,
     };
 
     if (arguments.isNotEmpty) {
@@ -370,7 +325,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   // ============================================
 
   Future<void> _handleDelete(
-      NotificationProvider provider, int notificationId) async {
+    NotificationProvider provider,
+    int notificationId,
+  ) async {
     final success = await provider.removeNotification(notificationId);
 
     if (!mounted || !success) return;

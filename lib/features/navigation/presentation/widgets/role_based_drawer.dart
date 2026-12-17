@@ -54,6 +54,10 @@ class RoleBasedDrawer extends StatelessWidget {
   // EN-TÊTE DU DRAWER
   // ============================================
   Widget _buildDrawerHeader(UserRole role, dynamic user) {
+    if (role == UserRole.owner) {
+      return _buildOwnerDrawerHeader(user);
+    }
+
     final roleColor = _getColorForRole(role);
 
     return Container(
@@ -166,6 +170,119 @@ class RoleBasedDrawer extends StatelessWidget {
     );
   }
 
+  Widget _buildOwnerDrawerHeader(dynamic user) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          colors: [AppColors.primary, AppColors.successDark],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 58,
+            height: 58,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.14),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: user?.avatar != null && user!.avatar!.isNotEmpty
+                ? ClipRRect(
+                    borderRadius: BorderRadius.circular(18),
+                    child: Image.network(
+                      user.avatar!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => const Icon(
+                        Icons.home_work_outlined,
+                        color: AppColors.primary,
+                        size: 30,
+                      ),
+                    ),
+                  )
+                : const Icon(
+                    Icons.home_work_outlined,
+                    color: AppColors.primary,
+                    size: 30,
+                  ),
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            'LogeFacile',
+            style: TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 21,
+              fontWeight: FontWeight.w800,
+              color: Colors.white,
+              letterSpacing: 0.2,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            user?.fullName ?? 'Propriétaire',
+            style: TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              color: Colors.white.withValues(alpha: 0.86),
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          if (user?.email != null && user.email!.isNotEmpty) ...[
+            const SizedBox(height: 2),
+            Text(
+              user.email!,
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 11,
+                color: Colors.white.withValues(alpha: 0.78),
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
+            ),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.home_work_outlined, size: 14, color: Colors.white),
+                SizedBox(width: 6),
+                Text(
+                  'Espace propriétaire',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   // ============================================
   // ITEMS DU MENU SELON LE RÔLE
   // ============================================
@@ -177,6 +294,13 @@ class RoleBasedDrawer extends StatelessWidget {
         return _buildAdminStaffMenu(context);
       case UserRole.seller:
         return _buildSellerMenu(context);
+      case UserRole.owner:
+        return _buildOwnerMenu(context);
+      case UserRole.tenant:
+        return _buildClientMenu(
+          context,
+          favoritesRoute: AppRoutes.listingFavorites,
+        );
       case UserRole.deliveryDriver:
         return [
           _buildSectionLabel('LIVRAISONS'),
@@ -189,7 +313,10 @@ class RoleBasedDrawer extends StatelessWidget {
           ),
         ];
       case UserRole.client:
-        return _buildClientMenu(context);
+        return _buildClientMenu(
+          context,
+          favoritesRoute: AppRoutes.listingFavorites,
+        );
       case UserRole.guest:
         return _buildGuestMenu(context);
     }
@@ -361,22 +488,103 @@ class RoleBasedDrawer extends StatelessWidget {
     ];
   }
 
+  List<Widget> _buildOwnerMenu(BuildContext context) {
+    return [
+      _buildSectionLabel('GESTION IMMOBILIÈRE'),
+      _buildDrawerItem(
+        context: context,
+        icon: Icons.dashboard_outlined,
+        title: 'Tableau de bord',
+        route: AppRoutes.ownerDashboard,
+        color: AppColors.primary,
+      ),
+      _buildDrawerItem(
+        context: context,
+        icon: Icons.home_work_outlined,
+        title: 'Mes logements',
+        route: AppRoutes.myListings,
+        color: AppColors.primary,
+      ),
+      _buildDrawerItem(
+        context: context,
+        icon: Icons.add_home_outlined,
+        title: 'Ajouter un logement',
+        route: AppRoutes.listingForm,
+        color: AppColors.primary,
+      ),
+      _buildDrawerItem(
+        context: context,
+        icon: Icons.event_note_outlined,
+        title: 'Visites reçues',
+        route: AppRoutes.ownerVisits,
+        color: AppColors.primary,
+      ),
+      _buildDrawerItem(
+        context: context,
+        icon: Icons.star_outline,
+        title: 'Avis de mes logements',
+        route: AppRoutes.ownerReviews,
+        color: AppColors.warning,
+      ),
+      _buildSectionLabel('MON COMPTE'),
+      _buildDrawerItem(
+        context: context,
+        icon: Icons.person_outline,
+        title: 'Mon profil',
+        route: AppRoutes.profile,
+        color: AppColors.primary,
+      ),
+      _buildDrawerItem(
+        context: context,
+        icon: Icons.notifications_none,
+        title: 'Notifications',
+        route: AppRoutes.notifications,
+        color: AppColors.info,
+      ),
+      _buildDrawerItem(
+        context: context,
+        icon: Icons.settings_outlined,
+        title: 'Paramètres',
+        route: AppRoutes.preferences,
+        color: AppColors.textSecondary,
+      ),
+      _buildSectionLabel('ASSISTANCE'),
+      _buildDrawerItem(
+        context: context,
+        icon: Icons.help_outline,
+        title: 'Aide & support',
+        route: AppRoutes.support,
+        color: AppColors.textSecondary,
+      ),
+      _buildDrawerItem(
+        context: context,
+        icon: Icons.description_outlined,
+        title: 'Conditions d’utilisation',
+        route: AppRoutes.termsConditions,
+        color: AppColors.textSecondary,
+      ),
+    ];
+  }
+
   // Menu Client
-  List<Widget> _buildClientMenu(BuildContext context) {
+  List<Widget> _buildClientMenu(
+    BuildContext context, {
+    String favoritesRoute = AppRoutes.favorites,
+  }) {
     return [
       _buildSectionLabel('MES ACTIVITÉS'),
       _buildDrawerItem(
         context: context,
-        icon: Icons.shopping_bag_outlined,
-        title: 'Mes commandes',
-        route: AppRoutes.orders,
+        icon: Icons.event_note_outlined,
+        title: 'Mes visites',
+        route: AppRoutes.visits,
         color: AppColors.primary,
       ),
       _buildDrawerItem(
         context: context,
         icon: Icons.favorite_outline,
         title: 'Mes favoris',
-        route: AppRoutes.favorites,
+        route: favoritesRoute,
         color: AppColors.error,
       ),
       _buildDrawerItem(
@@ -694,6 +902,9 @@ class RoleBasedDrawer extends StatelessWidget {
       return UserRole.guest;
     }
     final userRoles = authProvider.user?.roles ?? [];
+    if (userRoles.contains('owner')) {
+      return UserRole.owner;
+    }
     return UserRole.fromList(userRoles);
   }
 
@@ -707,6 +918,10 @@ class RoleBasedDrawer extends StatelessWidget {
         return AppColors.primaryDark;
       case UserRole.seller:
         return AppColors.warning;
+      case UserRole.owner:
+        return AppColors.primary;
+      case UserRole.tenant:
+        return AppColors.primary;
       case UserRole.deliveryDriver:
         return AppColors.primary;
       case UserRole.client:

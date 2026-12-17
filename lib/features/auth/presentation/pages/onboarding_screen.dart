@@ -75,6 +75,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(AppConstants.onboardingKey, true);
+      await prefs.setInt(
+        AppConstants.onboardingVersionKey,
+        AppConstants.onboardingVersion,
+      );
     } catch (e) {
       debugPrint('Erreur sauvegarde onboarding: $e');
     }
@@ -109,7 +113,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   Expanded(
                     child: Center(
                       child: Text(
-                        'ShopPro',
+                        'LogeFacile',
                         style: const TextStyle(
                           fontFamily: 'Poppins',
                           fontSize: 18,
@@ -129,7 +133,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             onPressed: _skipOnboarding,
                             style: TextButton.styleFrom(
                               foregroundColor: AppColors.textSecondary,
-                              padding: const EdgeInsets.symmetric(horizontal: 8),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                              ),
                             ),
                             child: const Text(
                               'Passer',

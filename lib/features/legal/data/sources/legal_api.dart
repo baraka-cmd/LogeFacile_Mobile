@@ -14,6 +14,24 @@ class LegalApi {
 
   LegalApi({Dio? dio}) : _dio = dio ?? ApiClient().dio;
 
+  Future<Map<String, dynamic>> acceptDocument(
+    int documentId, {
+    String? context,
+  }) async {
+    final response = await _dio.post(
+      '/legal/documents/$documentId/accept',
+      data: context != null && context.isNotEmpty ? {'context': context} : null,
+    );
+    final envelope = response.data;
+    if (response.statusCode == 200 &&
+        envelope is Map &&
+        envelope['success'] == true &&
+        envelope['data'] is Map) {
+      return _stringKeyedMap(envelope['data'] as Map);
+    }
+    throw Exception('Impossible d’enregistrer l’acceptation du document.');
+  }
+
   // ============================================
   // DOCUMENTS LÉGAUX
   // ============================================

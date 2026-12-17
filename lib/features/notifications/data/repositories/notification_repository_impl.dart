@@ -5,11 +5,9 @@
 // upsert, archivage et synchronisation.
 // ============================================
 
-import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import '../../domain/entities/app_notification.dart';
 import '../../domain/repositories/notification_repository.dart';
-import '../models/app_notification_model.dart';
 import '../sources/notification_api.dart';
 import '../sources/notification_local_data_source.dart';
 
@@ -31,7 +29,7 @@ class NotificationRepositoryImpl implements NotificationRepository {
   Future<List<AppNotification>> getNotifications() async {
     try {
       return await syncWithBackend();
-    } on DioException catch (error) {
+    } catch (error) {
       final cached = await _localDataSource.getNotifications();
       if (cached.isEmpty) rethrow;
       debugPrint(
@@ -327,16 +325,8 @@ class NotificationRepositoryImpl implements NotificationRepository {
               : notification.copyWith(isArchived: previous.isArchived);
         })
         .toList(growable: false);
-    final serverIds = serverNotifications.map((n) => n.id).toSet();
-    final localOnly = local.where(
-      (notification) =>
-          !notification.isServerNotification &&
-          !serverIds.contains(notification.id),
-    );
-    final notifications = <AppNotification>[
-      ...serverNotifications,
-      ...localOnly,
-    ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final notifications = <AppNotification>[...serverNotifications]
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
     await _localDataSource.saveNotifications(notifications);
     return notifications;

@@ -19,6 +19,7 @@ class FaqModel extends Faq {
     super.sortOrder,
     super.viewsCount,
     super.helpfulCount,
+    super.hasVoted,
     super.createdAt,
     super.updatedAt,
   });
@@ -36,6 +37,7 @@ class FaqModel extends Faq {
       sortOrder: _parseInt(json['sort_order']),
       viewsCount: _parseInt(json['views_count']),
       helpfulCount: _parseInt(json['helpful_count']),
+      hasVoted: _parseBool(json['has_voted']),
       createdAt: _parseDate(json['created_at']),
       updatedAt: _parseDate(json['updated_at']),
     );
@@ -55,6 +57,7 @@ class FaqModel extends Faq {
       'sort_order': sortOrder,
       'views_count': viewsCount,
       'helpful_count': helpfulCount,
+      'has_voted': hasVoted,
       'created_at': createdAt?.toIso8601String(),
       'updated_at': updatedAt?.toIso8601String(),
     };
@@ -73,6 +76,7 @@ class FaqModel extends Faq {
       sortOrder: faq.sortOrder,
       viewsCount: faq.viewsCount,
       helpfulCount: faq.helpfulCount,
+      hasVoted: faq.hasVoted,
       createdAt: faq.createdAt,
       updatedAt: faq.updatedAt,
     );

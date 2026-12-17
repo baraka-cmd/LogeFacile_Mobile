@@ -19,6 +19,8 @@ class AppRoutes {
   static const String register = '/register';
   static const String registerClient = '/register/client';
   static const String registerSeller = '/register/seller';
+  static const String registerTenant = '/register/tenant';
+  static const String registerOwner = '/register/owner';
   static const String forgotPassword = '/forgot-password';
   static const String resetPassword = '/reset-password';
 
@@ -36,6 +38,7 @@ class AppRoutes {
   // ============================================
   static const String editProfile = '/profile/edit';
   static const String changePassword = '/profile/change-password';
+  static const String preferences = '/profile/preferences';
 
   // ============================================
   // 🛒 COMMANDES
@@ -66,6 +69,19 @@ class AppRoutes {
   // 🔍 RECHERCHE
   // ============================================
   static const String search = '/search';
+
+  // ============================================
+  // 🏠 ANNONCES IMMOBILIÈRES
+  // ============================================
+  static const String listingList = '/listings';
+  static const String listingDetail = '/listings/detail';
+  static const String listingFavorites = '/listings/favorites';
+  static const String listingReviews = '/listings/reviews';
+  static const String owners = '/proprietaires';
+  static const String ownerDetail = '/proprietaires/detail';
+  static const String visits = '/visits';
+  static const String ownerVisits = '/owner/visits';
+  static const String visitDetail = '/visits/detail';
 
   // ============================================
   // 💳 PAIEMENT
@@ -103,6 +119,7 @@ class AppRoutes {
   // 👑 ROUTES ADMIN - DASHBOARD
   // ============================================
   static const String adminDashboard = '/admin/dashboard';
+  static const String adminListingDetail = '/admin/listings/detail';
   static const String adminStats = '/admin/stats';
   static const String adminSalesReport = '/admin/stats/sales-report';
   static const String adminMarketplaceReports = '/admin/reports/marketplace';
@@ -184,6 +201,8 @@ class AppRoutes {
   // 🏪 VENDEUR
   // ============================================
   static const String sellerDashboard = '/seller/dashboard';
+  static const String ownerDashboard = '/owner/dashboard';
+  static const String ownerReviews = '/owner/reviews';
   static const String sellerProducts = '/seller/products';
   static const String sellerProductDetail =
       '/seller/products/detail'; // 👈 NOUVEAU
@@ -201,6 +220,10 @@ class AppRoutes {
   static const String sellerAccountProfile = '/seller/account-profile';
   static const String sellerProfile = '/seller/profile';
   static const String sellerNotifications = '/seller/notifications';
+
+  // 🏠 PROPRIÉTAIRE - ANNONCES IMMOBILIÈRES
+  static const String myListings = '/owner/listings';
+  static const String listingForm = '/owner/listings/form';
 
   // 🚚 LIVREUR
   static const String driverDashboard = '/driver/dashboard';

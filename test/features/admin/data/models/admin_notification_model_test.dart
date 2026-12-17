@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shoppro/features/admin/data/models/admin_notification_model.dart';
+import 'package:logefacile/features/admin/data/models/admin_notification_model.dart';
 
 void main() {
   test('parses notification identifiers returned as numeric strings', () {

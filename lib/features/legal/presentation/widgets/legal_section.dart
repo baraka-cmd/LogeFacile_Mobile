@@ -32,9 +32,7 @@ class LegalSection extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.borderColor.withValues(alpha: 0.5),
-        ),
+        border: Border.all(color: AppColors.borderColor.withValues(alpha: 0.5)),
         boxShadow: AppColors.softShadow,
       ),
       child: Column(
@@ -50,7 +48,9 @@ class LegalSection extends StatelessWidget {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: (iconColor ?? AppColors.primary).withValues(alpha: 0.1),
+                    color: (iconColor ?? AppColors.primary).withValues(
+                      alpha: 0.1,
+                    ),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(

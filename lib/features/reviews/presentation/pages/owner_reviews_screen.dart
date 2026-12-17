@@ -1,0 +1,396 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../../../core/constants/app_colors.dart';
+import '../../../../routes/app_routes.dart';
+import '../../../auth/domain/entities/user_role.dart';
+import '../../../navigation/presentation/widgets/role_based_drawer.dart';
+import '../../../navigation/presentation/widgets/role_based_navigation.dart';
+import '../../domain/entities/listing_review.dart';
+import '../providers/owner_reviews_provider.dart';
+import '../widgets/listing_review_card.dart';
+
+class OwnerReviewsScreen extends StatefulWidget {
+  const OwnerReviewsScreen({super.key, this.listingId});
+
+  final int? listingId;
+
+  @override
+  State<OwnerReviewsScreen> createState() => _OwnerReviewsScreenState();
+}
+
+class _OwnerReviewsScreenState extends State<OwnerReviewsScreen> {
+  final _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_loadMore);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        context.read<OwnerReviewsProvider>().load(listingId: widget.listingId);
+      }
+    });
+  }
+
+  void _loadMore() {
+    if (_scrollController.hasClients &&
+        _scrollController.position.extentAfter < 250) {
+      context.read<OwnerReviewsProvider>().loadMore();
+    }
+  }
+
+  @override
+  void dispose() {
+    _scrollController
+      ..removeListener(_loadMore)
+      ..dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    drawer: widget.listingId == null ? const RoleBasedDrawer() : null,
+    bottomNavigationBar: widget.listingId == null
+        ? RoleBasedNavigation(
+            roleItems: {UserRole.owner: RoleNavigationItems.ownerItems},
+          )
+        : null,
+    backgroundColor: AppColors.background,
+    appBar: AppBar(
+      title: Text(
+        widget.listingId == null ? 'Avis de mes logements' : 'Avis du logement',
+      ),
+      backgroundColor: AppColors.background,
+      foregroundColor: AppColors.textPrimary,
+      elevation: 0,
+      leading: widget.listingId == null
+          ? null
+          : IconButton(
+              icon: const Icon(Icons.arrow_back),
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+    ),
+    body: Consumer<OwnerReviewsProvider>(
+      builder: (context, provider, _) {
+        if (provider.loading &&
+            provider.summary == null &&
+            provider.listings.isEmpty) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (provider.error != null &&
+            provider.summary == null &&
+            provider.listings.isEmpty) {
+          return Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(provider.error!),
+                TextButton(
+                  onPressed: () => provider.load(listingId: widget.listingId),
+                  child: const Text('Réessayer'),
+                ),
+              ],
+            ),
+          );
+        }
+        return RefreshIndicator(
+          onRefresh: () => provider.load(listingId: widget.listingId),
+          child: ListView(
+            controller: _scrollController,
+            padding: const EdgeInsets.all(16),
+            children: [
+              if (widget.listingId == null) ...[
+                _overview(provider.summary),
+                const SizedBox(height: 22),
+                Text(
+                  'Avis par logement',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 10),
+                if (provider.listings.isEmpty)
+                  const _EmptyReviews(
+                    message: 'Vos logements et leurs avis apparaîtront ici.',
+                  )
+                else
+                  ...provider.listings.map(
+                    (item) => _ListingReviewTile(
+                      summary: item,
+                      onTap: () => Navigator.of(context).pushNamed(
+                        AppRoutes.ownerReviews,
+                        arguments: {'listing_id': item.listing.id},
+                      ),
+                    ),
+                  ),
+              ] else ...[
+                _selectedListingSummary(provider),
+                const SizedBox(height: 16),
+                _filters(provider),
+                const SizedBox(height: 8),
+                if (provider.reviews.isEmpty)
+                  const _EmptyReviews(
+                    message:
+                        'Aucun avis n’a encore été publié pour ce logement.',
+                  )
+                else
+                  ...provider.reviews.map(
+                    (review) => _OwnerReviewCard(
+                      review: review,
+                      responding: provider.responding,
+                      onRespond: () => _respond(context, provider, review),
+                    ),
+                  ),
+                if (provider.loadingMore)
+                  const Center(child: CircularProgressIndicator()),
+              ],
+            ],
+          ),
+        );
+      },
+    ),
+  );
+
+  Widget _overview(OwnerReviewSummary? summary) {
+    final value = summary ?? const OwnerReviewSummary();
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppColors.warning.withValues(alpha: .08),
+        border: Border.all(color: AppColors.warning.withValues(alpha: .25)),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(
+        children: [
+          Column(
+            children: [
+              Text(
+                value.averageRating.toStringAsFixed(1),
+                style: const TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const Text('/5 · moyenne'),
+            ],
+          ),
+          const SizedBox(width: 20),
+          Expanded(
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                _Metric(label: 'Avis reçus', value: value.totalReviews),
+                _Metric(label: 'Publiés', value: value.publishedReviews),
+                _Metric(label: 'Sans réponse', value: value.unansweredReviews),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _selectedListingSummary(OwnerReviewsProvider provider) {
+    final selected = provider.listings
+        .where((entry) => entry.listing.id == widget.listingId)
+        .firstOrNull;
+    if (selected == null) return const SizedBox.shrink();
+    return _ListingReviewTile(summary: selected, onTap: () {});
+  }
+
+  Widget _filters(OwnerReviewsProvider provider) => Wrap(
+    spacing: 8,
+    children: [
+      DropdownButton<int?>(
+        value: provider.ratingFilter,
+        hint: const Text('Toutes les notes'),
+        items: [
+          const DropdownMenuItem<int?>(
+            value: null,
+            child: Text('Toutes les notes'),
+          ),
+          ...List.generate(
+            5,
+            (index) => DropdownMenuItem<int?>(
+              value: 5 - index,
+              child: Text('${5 - index} étoiles'),
+            ),
+          ),
+        ],
+        onChanged: (rating) => provider.setFilters(rating: rating),
+      ),
+      FilterChip(
+        label: const Text('Sans réponse'),
+        selected: provider.hasResponseFilter == false,
+        onSelected: (selected) =>
+            provider.setFilters(hasResponse: selected ? false : null),
+      ),
+      FilterChip(
+        label: const Text('Avec photos'),
+        selected: provider.withPhotosFilter,
+        onSelected: (selected) => provider.setFilters(withPhotos: selected),
+      ),
+    ],
+  );
+
+  Future<void> _respond(
+    BuildContext context,
+    OwnerReviewsProvider provider,
+    ListingReviewEntry review,
+  ) async {
+    final controller = TextEditingController(text: review.response ?? '');
+    final content = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(
+          review.response == null ? 'Répondre à l’avis' : 'Modifier la réponse',
+        ),
+        content: TextField(
+          controller: controller,
+          minLines: 3,
+          maxLines: 6,
+          maxLength: 2000,
+          decoration: const InputDecoration(
+            hintText: 'Votre réponse sera visible publiquement.',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            onPressed: () =>
+                Navigator.pop(dialogContext, controller.text.trim()),
+            child: const Text('Publier'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (content == null || content.length < 3) return;
+    final success = await provider.respond(review.id, content);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          success
+              ? 'Réponse publiée.'
+              : provider.responseError ?? 'Impossible de publier la réponse.',
+        ),
+      ),
+    );
+  }
+}
+
+class _ListingReviewTile extends StatelessWidget {
+  const _ListingReviewTile({required this.summary, required this.onTap});
+
+  final OwnerListingReviewSummary summary;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    margin: const EdgeInsets.only(bottom: 10),
+    child: ListTile(
+      onTap: onTap,
+      leading: const CircleAvatar(
+        backgroundColor: AppColors.surface,
+        child: Icon(Icons.home_work_outlined, color: AppColors.primary),
+      ),
+      title: Text(
+        summary.listing.title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontWeight: FontWeight.w600),
+      ),
+      subtitle: Text(
+        '${summary.listing.neighborhood} · ${summary.reviewsCount} avis · ${summary.unansweredReviewsCount} sans réponse',
+      ),
+      trailing: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.star, color: AppColors.ratingColor, size: 18),
+          Text(summary.averageRating.toStringAsFixed(1)),
+        ],
+      ),
+    ),
+  );
+}
+
+class _Metric extends StatelessWidget {
+  const _Metric({required this.label, required this.value});
+
+  final String label;
+  final int value;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(10),
+    ),
+    child: Column(
+      children: [
+        Text('$value', style: const TextStyle(fontWeight: FontWeight.bold)),
+        Text(label, style: const TextStyle(fontSize: 10)),
+      ],
+    ),
+  );
+}
+
+class _EmptyReviews extends StatelessWidget {
+  const _EmptyReviews({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(32),
+    child: Center(child: Text(message, textAlign: TextAlign.center)),
+  );
+}
+
+class _OwnerReviewCard extends StatelessWidget {
+  const _OwnerReviewCard({
+    required this.review,
+    required this.responding,
+    required this.onRespond,
+  });
+
+  final ListingReviewEntry review;
+  final bool responding;
+  final VoidCallback onRespond;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (review.listingTitle != null)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6, left: 4),
+          child: Text(
+            '${review.listingTitle} · ${review.listingNeighborhood ?? ''}',
+            style: const TextStyle(
+              fontWeight: FontWeight.w600,
+              color: AppColors.primary,
+            ),
+          ),
+        ),
+      ListingReviewCard(review: review),
+      Align(
+        alignment: Alignment.centerRight,
+        child: OutlinedButton.icon(
+          onPressed: responding ? null : onRespond,
+          icon: const Icon(Icons.reply_outlined, size: 18),
+          label: Text(
+            review.response == null ? 'Répondre' : 'Modifier la réponse',
+          ),
+        ),
+      ),
+      const SizedBox(height: 8),
+    ],
+  );
+}

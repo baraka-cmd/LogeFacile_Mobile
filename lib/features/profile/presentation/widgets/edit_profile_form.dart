@@ -15,6 +15,7 @@ class EditProfileForm extends StatefulWidget {
   final TextEditingController lastNameController;
   final TextEditingController emailController;
   final TextEditingController phoneController;
+  final TextEditingController publicPhoneController;
   final TextEditingController countryController;
   final TextEditingController cityController;
   final TextEditingController addressController;
@@ -22,6 +23,8 @@ class EditProfileForm extends StatefulWidget {
   final String? selectedCurrency;
   final ValueChanged<String?>? onLanguageChanged;
   final ValueChanged<String?>? onCurrencyChanged;
+  final bool contactPhoneVisible;
+  final ValueChanged<bool?>? onContactPhoneVisibleChanged;
 
   const EditProfileForm({
     super.key,
@@ -29,6 +32,7 @@ class EditProfileForm extends StatefulWidget {
     required this.lastNameController,
     required this.emailController,
     required this.phoneController,
+    required this.publicPhoneController,
     required this.countryController,
     required this.cityController,
     required this.addressController,
@@ -36,6 +40,8 @@ class EditProfileForm extends StatefulWidget {
     this.selectedCurrency,
     this.onLanguageChanged,
     this.onCurrencyChanged,
+    required this.contactPhoneVisible,
+    this.onContactPhoneVisibleChanged,
   });
 
   @override
@@ -110,6 +116,26 @@ class _EditProfileFormState extends State<EditProfileForm> {
           keyboardType: TextInputType.phone,
           textInputAction: TextInputAction.next,
           validator: Validators.validatePhone,
+        ),
+
+        AuthTextField(
+          controller: widget.publicPhoneController,
+          label: 'Téléphone public',
+          hint: 'Ex : +243 99 000 00 00',
+          icon: Icons.contact_phone_outlined,
+          keyboardType: TextInputType.phone,
+          textInputAction: TextInputAction.next,
+          validator: Validators.validatePhone,
+        ),
+
+        CheckboxListTile(
+          contentPadding: EdgeInsets.zero,
+          value: widget.contactPhoneVisible,
+          onChanged: widget.onContactPhoneVisibleChanged,
+          title: const Text('Afficher ce numéro aux locataires'),
+          subtitle: const Text(
+            'Votre numéro privé reste masqué dans les réponses publiques.',
+          ),
         ),
 
         const SizedBox(height: 25),
@@ -249,13 +275,10 @@ class _EditProfileFormState extends State<EditProfileForm> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: AppColors.borderColor,
-              width: 1.5,
-            ),
+            border: Border.all(color: AppColors.borderColor, width: 1.5),
           ),
           child: DropdownButtonFormField<String>(
-            value: value,
+            initialValue: value,
             decoration: InputDecoration(
               prefixIcon: Container(
                 margin: const EdgeInsets.all(8),
@@ -263,11 +286,7 @@ class _EditProfileFormState extends State<EditProfileForm> {
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(
-                  icon,
-                  size: 20,
-                  color: AppColors.primary,
-                ),
+                child: Icon(icon, size: 20, color: AppColors.primary),
               ),
               border: InputBorder.none,
               contentPadding: const EdgeInsets.symmetric(

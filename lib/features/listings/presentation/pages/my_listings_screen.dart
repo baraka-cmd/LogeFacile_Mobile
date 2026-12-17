@@ -1,0 +1,1063 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/widgets/app_state_widgets.dart';
+import '../../../../core/widgets/app_status_badge.dart';
+import '../../../../routes/app_routes.dart';
+import '../../../auth/domain/entities/user_role.dart';
+import '../../../navigation/presentation/widgets/role_based_drawer.dart';
+import '../../../navigation/presentation/widgets/role_based_navigation.dart';
+import '../../domain/entities/listing.dart';
+import '../providers/listing_provider.dart';
+import 'listing_detail_screen.dart';
+
+class MyListingsScreen extends StatefulWidget {
+  final String? availabilityStatus;
+
+  const MyListingsScreen({super.key, this.availabilityStatus});
+
+  @override
+  State<MyListingsScreen> createState() => _MyListingsScreenState();
+}
+
+class _MyListingsScreenState extends State<MyListingsScreen> {
+  final _searchController = TextEditingController();
+  final _scrollController = ScrollController();
+  Timer? _searchDebounce;
+  String _filter = 'all';
+  String _sort = 'recent';
+  String? _propertyType;
+
+  static const _filters = [
+    ('all', 'Toutes'),
+    ('available', 'Disponibles'),
+    ('draft', 'Brouillons'),
+    ('rented', 'Loués'),
+    ('flagged', 'À vérifier'),
+    ('archived', 'Archivées'),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.availabilityStatus == 'available' ||
+        widget.availabilityStatus == 'rented') {
+      _filter = widget.availabilityStatus!;
+    }
+    _scrollController.addListener(_onScroll);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  }
+
+  @override
+  void dispose() {
+    _searchDebounce?.cancel();
+    _searchController.dispose();
+    _scrollController
+      ..removeListener(_onScroll)
+      ..dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (_scrollController.position.extentAfter < 360) {
+      context.read<ListingProvider>().loadMore();
+    }
+  }
+
+  Future<void> _load() => context.read<ListingProvider>().load(
+    filter: _filter,
+    search: _searchController.text,
+    propertyType: _propertyType,
+    sort: _sort,
+  );
+
+  void _onSearchChanged(String _) {
+    setState(() {});
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 350), _load);
+  }
+
+  Future<void> _openForm([Listing? listing]) async {
+    await Navigator.pushNamed(
+      context,
+      AppRoutes.listingForm,
+      arguments: listing == null ? null : {'listing': listing},
+    );
+    if (mounted) await _load();
+  }
+
+  Future<void> _showActionMessage(
+    String message, {
+    bool isError = false,
+  }) async {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor: isError ? AppColors.error : null,
+        ),
+      );
+  }
+
+  Future<void> _confirmArchive(Listing listing) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Archiver cette annonce ?'),
+        content: Text(
+          '« ${listing.title} » sera retirée de votre liste active. '
+          'Ses visites, favoris et avis seront conservés.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Archiver'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    final provider = context.read<ListingProvider>();
+    final archived = await provider.delete(listing.id);
+    await _showActionMessage(
+      archived ? 'Annonce archivée.' : provider.error ?? 'Action impossible.',
+      isError: !archived,
+    );
+    if (archived) await _load();
+  }
+
+  Future<void> _restore(Listing listing) async {
+    final provider = context.read<ListingProvider>();
+    final restored = await provider.restore(listing.id);
+    await _showActionMessage(
+      restored ? 'Annonce restaurée.' : provider.error ?? 'Action impossible.',
+      isError: !restored,
+    );
+    if (restored) await _load();
+  }
+
+  Future<void> _changeAvailability(Listing listing) async {
+    final next = listing.isAvailable ? 'rented' : 'available';
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(
+          next == 'rented'
+              ? 'Marquer ce logement comme loué ?'
+              : 'Remettre ce logement en disponibilité ?',
+        ),
+        content: Text(
+          next == 'rented'
+              ? 'Il ne sera plus proposé aux locataires. Les demandes en attente et les visites confirmées à venir seront annulées, et les locataires concernés seront prévenus.'
+              : 'Le logement redeviendra disponible pour les locataires.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Confirmer'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    final provider = context.read<ListingProvider>();
+    final changed = await provider.updateAvailability(listing.id, next);
+    await _showActionMessage(
+      changed
+          ? 'Disponibilité mise à jour.'
+          : provider.error ?? 'Action impossible.',
+      isError: !changed,
+    );
+    if (changed) await _load();
+  }
+
+  Future<void> _togglePublication(
+    Listing listing, {
+    required bool publish,
+  }) async {
+    final provider = context.read<ListingProvider>();
+    final changed = publish
+        ? await provider.publish(listing.id)
+        : await provider.unpublish(listing.id);
+    await _showActionMessage(
+      changed
+          ? (publish ? 'Annonce publiée.' : 'Annonce remise en brouillon.')
+          : provider.error ?? 'Action impossible.',
+      isError: !changed,
+    );
+    if (changed) await _load();
+  }
+
+  void _preview(Listing listing) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            ListingDetailScreen(listingId: listing.id, ownerPreview: true),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      drawer: const RoleBasedDrawer(),
+      bottomNavigationBar: RoleBasedNavigation(
+        roleItems: {UserRole.owner: RoleNavigationItems.ownerItems},
+      ),
+      appBar: AppBar(
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              widget.availabilityStatus == 'rented'
+                  ? 'Logements loués'
+                  : widget.availabilityStatus == 'available'
+                  ? 'Logements disponibles'
+                  : 'Mes annonces',
+            ),
+            Text(
+              'Gérez vos logements en toute simplicité',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: AppColors.textSecondary,
+                fontSize: 11,
+              ),
+            ),
+          ],
+        ),
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _openForm(),
+        icon: const Icon(Icons.add),
+        label: const Text('Ajouter un logement'),
+      ),
+      body: Column(
+        children: [
+          _buildControls(),
+          Expanded(
+            child: Consumer<ListingProvider>(
+              builder: (context, provider, _) {
+                if (provider.loading && provider.listings.isEmpty) {
+                  return const AppLoadingState(
+                    message: 'Chargement de vos annonces…',
+                  );
+                }
+                if (provider.error != null && provider.listings.isEmpty) {
+                  return AppErrorState(
+                    message: provider.error!,
+                    onRetry: _load,
+                  );
+                }
+                if (provider.listings.isEmpty) {
+                  return AppEmptyState(
+                    title: _searchController.text.isEmpty
+                        ? 'Aucune annonce'
+                        : 'Aucun résultat',
+                    message: _searchController.text.isEmpty
+                        ? 'Publiez votre premier logement pour commencer à recevoir des demandes de visite.'
+                        : 'Essayez un autre titre ou quartier.',
+                    actionLabel: _searchController.text.isEmpty
+                        ? 'Ajouter un logement'
+                        : null,
+                    onAction: _searchController.text.isEmpty
+                        ? () => _openForm()
+                        : null,
+                  );
+                }
+                return RefreshIndicator(
+                  onRefresh: _load,
+                  child: ListView.separated(
+                    controller: _scrollController,
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 112),
+                    itemCount:
+                        provider.listings.length +
+                        (provider.loadingMore || provider.hasMore ? 1 : 0),
+                    separatorBuilder: (_, _) => const SizedBox(height: 14),
+                    itemBuilder: (context, index) {
+                      if (index >= provider.listings.length) {
+                        if (provider.loadingMore) {
+                          return const Padding(
+                            padding: EdgeInsets.all(18),
+                            child: Center(child: CircularProgressIndicator()),
+                          );
+                        }
+                        return TextButton(
+                          onPressed: provider.loadMore,
+                          child: const Text('Charger plus d’annonces'),
+                        );
+                      }
+                      final listing = provider.listings[index];
+                      return _OwnerListingCard(
+                        listing: listing,
+                        onTap: () => _preview(listing),
+                        onEdit: () => _openForm(listing),
+                        onPreview: () => _preview(listing),
+                        onArchive: () => _confirmArchive(listing),
+                        onAvailability: () => _changeAvailability(listing),
+                        onPublish: () =>
+                            _togglePublication(listing, publish: true),
+                        onUnpublish: () =>
+                            _togglePublication(listing, publish: false),
+                        onRestore: () => _restore(listing),
+                      );
+                    },
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildControls() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: AppColors.borderColor.withValues(alpha: .8),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.primaryDark.withValues(alpha: .035),
+              blurRadius: 16,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Votre parc immobilier',
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                'Retrouvez et suivez chacune de vos annonces.',
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+              ),
+              const SizedBox(height: 14),
+              TextField(
+                controller: _searchController,
+                onChanged: _onSearchChanged,
+                textInputAction: TextInputAction.search,
+                decoration: InputDecoration(
+                  hintText: 'Titre ou quartier',
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  suffixIcon: _searchController.text.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: 'Effacer',
+                          onPressed: () {
+                            _searchController.clear();
+                            _load();
+                          },
+                          icon: const Icon(Icons.close),
+                        ),
+                  filled: true,
+                  fillColor: AppColors.surfaceAlt,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(color: AppColors.borderColor),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(color: AppColors.borderColor),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(
+                      color: AppColors.primary,
+                      width: 1.4,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              SizedBox(
+                height: 40,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: _filters.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 8),
+                  itemBuilder: (context, index) {
+                    final (value, label) = _filters[index];
+                    return ChoiceChip(
+                      label: Text(label),
+                      selected: _filter == value,
+                      showCheckmark: false,
+                      selectedColor: AppColors.primary,
+                      backgroundColor: AppColors.surfaceAlt,
+                      side: BorderSide(
+                        color: _filter == value
+                            ? AppColors.primary
+                            : AppColors.borderColor,
+                      ),
+                      labelStyle: TextStyle(
+                        color: _filter == value
+                            ? Colors.white
+                            : AppColors.textSecondary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      onSelected: (_) {
+                        setState(() => _filter = value);
+                        _load();
+                      },
+                    );
+                  },
+                ),
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: DropdownButtonFormField<String?>(
+                      initialValue: _propertyType,
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        labelText: 'Type',
+                        isDense: true,
+                        filled: true,
+                        fillColor: AppColors.surfaceAlt,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(
+                            color: AppColors.borderColor,
+                          ),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(
+                            color: AppColors.borderColor,
+                          ),
+                        ),
+                      ),
+                      items: [
+                        const DropdownMenuItem<String?>(
+                          child: Text('Tous les types'),
+                        ),
+                        ...Listing.propertyTypes.map(
+                          (type) => DropdownMenuItem<String?>(
+                            value: type,
+                            child: Text(Listing.propertyTypeName(type)),
+                          ),
+                        ),
+                      ],
+                      onChanged: (value) {
+                        setState(() => _propertyType = value);
+                        _load();
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: DropdownButtonFormField<String>(
+                      initialValue: _sort,
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        labelText: 'Trier',
+                        isDense: true,
+                        filled: true,
+                        fillColor: AppColors.surfaceAlt,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(
+                            color: AppColors.borderColor,
+                          ),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(
+                            color: AppColors.borderColor,
+                          ),
+                        ),
+                      ),
+                      items: const [
+                        DropdownMenuItem(
+                          value: 'recent',
+                          child: Text('Récents'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'oldest',
+                          child: Text('Anciens'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'rent_asc',
+                          child: Text('Loyer croissant'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'rent_desc',
+                          child: Text('Loyer décroissant'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'favorites',
+                          child: Text('Plus de favoris'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'visits',
+                          child: Text('Plus de visites'),
+                        ),
+                      ],
+                      onChanged: (value) {
+                        if (value == null) return;
+                        setState(() => _sort = value);
+                        _load();
+                      },
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Consumer<ListingProvider>(
+                builder: (context, provider, _) => Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    '${provider.listings.length} annonce${provider.listings.length == 1 ? '' : 's'} chargée${provider.listings.length == 1 ? '' : 's'}'
+                    '${provider.hasMore ? ' · faites défiler pour en voir plus' : ''}',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _OwnerListingCard extends StatelessWidget {
+  const _OwnerListingCard({
+    required this.listing,
+    required this.onTap,
+    required this.onEdit,
+    required this.onPreview,
+    required this.onArchive,
+    required this.onAvailability,
+    required this.onPublish,
+    required this.onUnpublish,
+    required this.onRestore,
+  });
+
+  final Listing listing;
+  final VoidCallback onTap;
+  final VoidCallback onEdit;
+  final VoidCallback onPreview;
+  final VoidCallback onArchive;
+  final VoidCallback onAvailability;
+  final VoidCallback onPublish;
+  final VoidCallback onUnpublish;
+  final VoidCallback onRestore;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      margin: EdgeInsets.zero,
+      color: Colors.white,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22),
+        side: const BorderSide(color: AppColors.borderColor),
+      ),
+      child: InkWell(
+        onTap:
+            listing.isArchived ||
+                !listing.isPublished ||
+                listing.moderationStatus != 'normal'
+            ? null
+            : onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _cover(context),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 15, 16, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          listing.title.isEmpty
+                              ? 'Annonce sans titre'
+                              : listing.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            height: 1.25,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 7),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.location_on_outlined,
+                        size: 16,
+                        color: AppColors.textSecondary,
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          '${listing.neighborhood.isEmpty ? 'Localisation à compléter' : listing.neighborhood} · ${listing.propertyTypeLabel}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        '${listing.bedrooms} ch.',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: AppColors.textSecondary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              listing.monthlyRent > 0
+                                  ? '${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency}'
+                                  : 'Loyer à compléter',
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 1),
+                            Text(
+                              'par mois',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (listing.moderationStatus == 'flagged')
+                        const Tooltip(
+                          message: 'Cette annonce nécessite une vérification.',
+                          child: Icon(
+                            Icons.info_outline_rounded,
+                            color: AppColors.warning,
+                            size: 21,
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      _PublicationPill(listing: listing),
+                      if (listing.isPublished &&
+                          listing.moderationStatus == 'normal')
+                        AppStatusBadge(
+                          availabilityStatus: listing.availabilityStatus,
+                        ),
+                    ],
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 13),
+                    child: Divider(height: 1),
+                  ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _Stat(
+                          icon: Icons.favorite_border_rounded,
+                          label: 'Favoris',
+                          value: listing.favoritesCount,
+                        ),
+                      ),
+                      Expanded(
+                        child: _Stat(
+                          icon: Icons.event_available_outlined,
+                          label: 'Visites',
+                          value: listing.visitsCount,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (listing.moderationReason?.isNotEmpty == true)
+                    Container(
+                      width: double.infinity,
+                      margin: const EdgeInsets.only(top: 12),
+                      padding: const EdgeInsets.all(11),
+                      decoration: BoxDecoration(
+                        color: AppColors.warningLight,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        listing.moderationReason!,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: AppColors.warningDark,
+                        ),
+                      ),
+                    ),
+                  if (!listing.isArchived) ...[
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        if (listing.isPublished &&
+                            listing.moderationStatus == 'normal')
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: onPreview,
+                              icon: const Icon(
+                                Icons.visibility_outlined,
+                                size: 18,
+                              ),
+                              label: const Text('Aperçu'),
+                            ),
+                          ),
+                        if (listing.isPublished &&
+                            listing.moderationStatus == 'normal')
+                          const SizedBox(width: 10),
+                        Expanded(
+                          child: FilledButton.icon(
+                            onPressed: onEdit,
+                            icon: const Icon(Icons.tune_rounded, size: 18),
+                            label: const Text('Gérer l’annonce'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _actionsMenu() => PopupMenuButton<String>(
+    tooltip: 'Actions de l’annonce',
+    padding: EdgeInsets.zero,
+    icon: const Icon(Icons.more_horiz_rounded),
+    onSelected: (action) {
+      switch (action) {
+        case 'restore':
+          onRestore();
+        case 'preview':
+          onPreview();
+        case 'edit':
+          onEdit();
+        case 'publish':
+          onPublish();
+        case 'unpublish':
+          onUnpublish();
+        case 'availability':
+          onAvailability();
+        case 'archive':
+          onArchive();
+      }
+    },
+    itemBuilder: (_) => [
+      if (listing.isArchived)
+        const PopupMenuItem(
+          value: 'restore',
+          child: ListTile(
+            dense: true,
+            leading: Icon(Icons.unarchive_outlined),
+            title: Text('Restaurer'),
+          ),
+        ),
+      if (!listing.isArchived &&
+          listing.isPublished &&
+          listing.moderationStatus == 'normal')
+        const PopupMenuItem(
+          value: 'preview',
+          child: ListTile(
+            dense: true,
+            leading: Icon(Icons.visibility_outlined),
+            title: Text('Prévisualiser'),
+          ),
+        ),
+      if (!listing.isArchived)
+        const PopupMenuItem(
+          value: 'edit',
+          child: ListTile(
+            dense: true,
+            leading: Icon(Icons.edit_outlined),
+            title: Text('Modifier'),
+          ),
+        ),
+      if (!listing.isArchived &&
+          listing.isDraft &&
+          listing.moderationStatus == 'normal')
+        const PopupMenuItem(
+          value: 'publish',
+          child: ListTile(
+            dense: true,
+            leading: Icon(Icons.publish_outlined),
+            title: Text('Publier'),
+          ),
+        ),
+      if (!listing.isArchived &&
+          listing.isPublished &&
+          listing.moderationStatus == 'normal')
+        const PopupMenuItem(
+          value: 'unpublish',
+          child: ListTile(
+            dense: true,
+            leading: Icon(Icons.edit_note_outlined),
+            title: Text('Remettre en brouillon'),
+          ),
+        ),
+      if (!listing.isArchived && listing.isPublished)
+        PopupMenuItem(
+          value: 'availability',
+          child: ListTile(
+            dense: true,
+            leading: Icon(
+              listing.isAvailable
+                  ? Icons.key_outlined
+                  : Icons.home_work_outlined,
+            ),
+            title: Text(
+              listing.isAvailable
+                  ? 'Marquer comme loué'
+                  : 'Remettre disponible',
+            ),
+          ),
+        ),
+      if (!listing.isArchived)
+        const PopupMenuItem(
+          value: 'archive',
+          child: ListTile(
+            dense: true,
+            leading: Icon(Icons.archive_outlined),
+            title: Text('Archiver'),
+          ),
+        ),
+    ],
+  );
+
+  Widget _cover(BuildContext context) {
+    return SizedBox(
+      height: 190,
+      width: double.infinity,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (listing.photoUrl == null)
+            _coverPlaceholder(context)
+          else
+            Image.network(
+              listing.photoUrl!,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => _coverPlaceholder(context),
+            ),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color(0x35000000),
+                  Colors.transparent,
+                  Color(0x44000000),
+                ],
+                stops: [0, .45, 1],
+              ),
+            ),
+          ),
+          Positioned(
+            left: 12,
+            top: 12,
+            child: _PublicationPill(listing: listing),
+          ),
+          Positioned(
+            right: 6,
+            top: 5,
+            child: Material(
+              color: Colors.white.withValues(alpha: .95),
+              shape: const CircleBorder(),
+              child: _actionsMenu(),
+            ),
+          ),
+          Positioned(
+            left: 12,
+            bottom: 12,
+            child: Row(
+              children: [
+                _coverTag(
+                  Icons.bed_outlined,
+                  '${listing.bedrooms} chambre${listing.bedrooms == 1 ? '' : 's'}',
+                ),
+                const SizedBox(width: 7),
+                _coverTag(Icons.home_work_outlined, listing.propertyTypeLabel),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _coverPlaceholder(BuildContext context) => ColoredBox(
+    color: AppColors.primarySoft,
+    child: Center(
+      child: Icon(
+        Icons.home_work_outlined,
+        color: AppColors.primary.withValues(alpha: .75),
+        size: 54,
+      ),
+    ),
+  );
+
+  Widget _coverTag(IconData icon, String label) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+    decoration: BoxDecoration(
+      color: Colors.black.withValues(alpha: .55),
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 14, color: Colors.white),
+        const SizedBox(width: 5),
+        Text(
+          label,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _PublicationPill extends StatelessWidget {
+  const _PublicationPill({required this.listing});
+
+  final Listing listing;
+
+  @override
+  Widget build(BuildContext context) {
+    final (label, color) = listing.isArchived
+        ? ('Archivée', AppColors.textSecondary)
+        : switch (listing.moderationStatus) {
+            'flagged' => ('À vérifier', AppColors.warningDark),
+            'removed' => ('Retirée par modération', AppColors.error),
+            _ =>
+              listing.isPublished
+                  ? ('Publiée', AppColors.successDark)
+                  : ('Brouillon', AppColors.textSecondary),
+          };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: color,
+          fontSize: 10,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+}
+
+class _Stat extends StatelessWidget {
+  const _Stat({required this.icon, required this.label, required this.value});
+
+  final IconData icon;
+  final String label;
+  final int value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 18, color: AppColors.primary),
+        const SizedBox(width: 7),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '$value',
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            Text(
+              label,
+              style: Theme.of(
+                context,
+              ).textTheme.labelSmall?.copyWith(color: AppColors.textSecondary),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}

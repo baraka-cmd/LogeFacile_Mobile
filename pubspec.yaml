@@ -1,5 +1,5 @@
-name: shoppro
-description: "ShopPro - Application e-commerce professionnelle"
+name: logefacile
+description: "LogeFacile - Application mobile de location immobilière"
 publish_to: 'none'
 
 version: 1.0.0+1
@@ -23,6 +23,7 @@ dependencies:
   # RÉSEAU / API
   # ============================================
   dio: ^5.11.0
+  http: ^1.7.0
   connectivity_plus: ^7.3.1
 
   # ============================================

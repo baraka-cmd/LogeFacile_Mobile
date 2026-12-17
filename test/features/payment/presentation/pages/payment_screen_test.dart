@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shoppro/features/payment/presentation/pages/payment_screen.dart';
+import 'package:logefacile/features/payment/presentation/pages/payment_screen.dart';
 
 class _OrderForPaymentScreen {
   final double total = 2500;

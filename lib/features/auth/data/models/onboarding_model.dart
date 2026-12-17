@@ -53,14 +53,13 @@ class OnboardingModel {
 
   static List<OnboardingModel> get slides => [
     // ============================================
-    // SLIDE 1 : Découvrir plusieurs boutiques
+    // SLIDE 1 : Trouver un logement
     // ============================================
     const OnboardingModel(
       imagePath: 'assets/images/onboarding/shopping-multiple-stores.png',
-      title: 'Découvrez plusieurs\nboutiques',
-      description:
-          'Parcourez les produits de vendeurs différents,\nréunis sur ShopPro.',
-      accentColor: Color(0xFF2563EB), // Bleu Royal
+      title: 'Trouvez votre\nlogement',
+      description: 'Découvrez les logements disponibles dans votre quartier.',
+      accentColor: Color(0xFF087F5B),
     ),
 
     // ============================================
@@ -68,10 +67,10 @@ class OnboardingModel {
     // ============================================
     const OnboardingModel(
       imagePath: 'assets/images/onboarding/wishlist-favorites.png',
-      title: 'Gardez vos envies\nà portée de main',
+      title: 'Affinez votre\nrecherche',
       description:
-          'Ajoutez vos produits favoris pour les retrouver\nfacilement plus tard.',
-      accentColor: Color(0xFF7C3AED), // Violet
+          'Filtrez selon le quartier, le loyer et le nombre de chambres.',
+      accentColor: Color(0xFF1FA67A),
     ),
 
     // ============================================
@@ -79,10 +78,9 @@ class OnboardingModel {
     // ============================================
     const OnboardingModel(
       imagePath: 'assets/images/onboarding/product-discovery.png',
-      title: 'Trouvez le produit\nqui vous convient',
-      description:
-          'Explorez les produits et comparez les offres\navant de faire votre choix.',
-      accentColor: Color(0xFFA855F7), // Violet
+      title: 'Gardez vos logements\nfavoris',
+      description: 'Retrouvez facilement les annonces qui vous intéressent.',
+      accentColor: Color(0xFF087F5B),
     ),
 
     // ============================================
@@ -90,10 +88,10 @@ class OnboardingModel {
     // ============================================
     const OnboardingModel(
       imagePath: 'assets/images/onboarding/delivery-tracking.png',
-      title: 'Suivez vos commandes\njusqu’à la livraison',
+      title: 'Publiez votre\nlogement',
       description:
-          'Consultez l’avancement de chaque colis\ndans le détail de votre commande.',
-      accentColor: Color(0xFF4F46E5), // Indigo
+          'Présentez votre logement et gérez vos annonces depuis votre espace.',
+      accentColor: Color(0xFF087F5B),
     ),
   ];
 }

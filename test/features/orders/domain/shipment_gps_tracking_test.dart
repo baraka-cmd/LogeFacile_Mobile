@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shoppro/features/orders/domain/entities/shipment_gps_tracking.dart';
+import 'package:logefacile/features/orders/domain/entities/shipment_gps_tracking.dart';
 
 void main() {
   test('live GPS tracking parses only the location sent by the API', () {

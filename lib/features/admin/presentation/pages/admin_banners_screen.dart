@@ -56,7 +56,7 @@ class _AdminBannersScreenState extends State<AdminBannersScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<BannerProvider>().loadBanners();
+      context.read<BannerProvider>().loadAdminBanners();
     });
   }
 
@@ -98,10 +98,7 @@ class _AdminBannersScreenState extends State<AdminBannersScreen> {
         if (provider.isLoading) {
           return const SingleChildScrollView(
             padding: EdgeInsets.all(16),
-            child: AdminLoadingState(
-              type: AdminLoadingType.list,
-              itemCount: 5,
-            ),
+            child: AdminLoadingState(type: AdminLoadingType.list, itemCount: 5),
           );
         }
 
@@ -125,7 +122,11 @@ class _AdminBannersScreenState extends State<AdminBannersScreen> {
               color: AppColors.surface,
               child: Row(
                 children: [
-                  const Icon(Icons.image_outlined, size: 16, color: AppColors.textTertiary),
+                  const Icon(
+                    Icons.image_outlined,
+                    size: 16,
+                    color: AppColors.textTertiary,
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     '${provider.banners.length} bannières',
@@ -190,9 +191,7 @@ class _AdminBannersScreenState extends State<AdminBannersScreen> {
           Container(
             height: 150,
             width: double.infinity,
-            decoration: BoxDecoration(
-              color: AppColors.surfaceAlt,
-            ),
+            decoration: BoxDecoration(color: AppColors.surfaceAlt),
             child: banner.imageUrl != null
                 ? Image.network(
                     banner.imageUrl,
@@ -246,7 +245,11 @@ class _AdminBannersScreenState extends State<AdminBannersScreen> {
                     const Spacer(),
                     IconButton(
                       onPressed: () => _navigateToEdit(banner),
-                      icon: const Icon(Icons.edit_outlined, size: 16, color: AppColors.info),
+                      icon: const Icon(
+                        Icons.edit_outlined,
+                        size: 16,
+                        color: AppColors.info,
+                      ),
                       tooltip: 'Modifier',
                       visualDensity: VisualDensity.compact,
                     ),
@@ -421,13 +424,13 @@ class _AdminBannersScreenState extends State<AdminBannersScreen> {
   }
 
   void _navigateToEdit(dynamic banner) {
-    Navigator.of(context).pushNamed(
-      AppRoutes.adminBannerForm,
-      arguments: {'banner_id': banner.id},
-    );
+    Navigator.of(
+      context,
+    ).pushNamed(AppRoutes.adminBannerForm, arguments: {'banner_id': banner.id});
   }
 
   Future<void> _confirmDelete(dynamic banner) async {
+    final bannerProvider = context.read<BannerProvider>();
     final result = await AdminConfirmDialog.show(
       context: context,
       title: 'Supprimer cette bannière ?',
@@ -437,7 +440,7 @@ class _AdminBannersScreenState extends State<AdminBannersScreen> {
     );
 
     if (result == true) {
-      // Suppression de la bannière
+      await bannerProvider.deleteBanner(banner.id);
     }
   }
 }

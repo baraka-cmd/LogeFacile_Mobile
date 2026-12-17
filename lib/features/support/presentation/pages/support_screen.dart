@@ -99,9 +99,7 @@ class _SupportScreenState extends State<SupportScreen> {
         builder: (context, provider, child) {
           if (provider.isLoading && provider.faqs.isEmpty) {
             return const Center(
-              child: CircularProgressIndicator(
-                color: AppColors.primary,
-              ),
+              child: CircularProgressIndicator(color: AppColors.primary),
             );
           }
 
@@ -336,7 +334,9 @@ class _SupportScreenState extends State<SupportScreen> {
                           width: double.infinity,
                           child: ElevatedButton.icon(
                             onPressed: () {
-                              Navigator.of(context).pushNamed(AppRoutes.contactUs);
+                              Navigator.of(
+                                context,
+                              ).pushNamed(AppRoutes.contactUs);
                             },
                             icon: const Icon(Icons.chat_outlined, size: 18),
                             label: const Text(

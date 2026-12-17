@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shoppro/features/favorites/data/models/favorite_model.dart';
-import 'package:shoppro/features/favorites/domain/entities/favorite.dart';
-import 'package:shoppro/features/products/domain/entities/seller_summary.dart';
+import 'package:logefacile/features/favorites/data/models/favorite_model.dart';
+import 'package:logefacile/features/favorites/domain/entities/favorite.dart';
+import 'package:logefacile/features/products/domain/entities/seller_summary.dart';
 
 void main() {
   const seller = SellerSummary(

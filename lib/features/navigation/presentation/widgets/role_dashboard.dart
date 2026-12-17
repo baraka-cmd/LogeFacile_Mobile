@@ -52,6 +52,10 @@ class RoleDashboard extends StatelessWidget {
         return guestDashboard ?? const GuestDashboard();
       case UserRole.seller:
         return sellerDashboard ?? const SellerDashboard();
+      case UserRole.owner:
+        return sellerDashboard ?? const SellerDashboard();
+      case UserRole.tenant:
+        return clientDashboard ?? const ClientDashboard();
       case UserRole.deliveryDriver:
         return const DriverDashboardScreen();
       case UserRole.client:

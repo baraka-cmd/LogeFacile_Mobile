@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shoppro/features/orders/data/models/order_item_model.dart';
-import 'package:shoppro/features/orders/data/models/order_model.dart';
+import 'package:logefacile/features/orders/data/models/order_item_model.dart';
+import 'package:logefacile/features/orders/data/models/order_model.dart';
 
 void main() {
   group('Marketplace order parsing', () {

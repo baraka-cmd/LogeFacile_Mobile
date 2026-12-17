@@ -1,4 +1,4 @@
-package com.shoppro.shoppro
+package com.logefacile.app
 
 import io.flutter.embedding.android.FlutterActivity
 

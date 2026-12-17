@@ -60,10 +60,7 @@ class AppTheme {
         color: Colors.white,
         letterSpacing: 0.5,
       ),
-      iconTheme: IconThemeData(
-        color: Colors.white,
-        size: 22,
-      ),
+      iconTheme: IconThemeData(color: Colors.white, size: 22),
     ),
 
     // ============================================
@@ -74,9 +71,7 @@ class AppTheme {
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         elevation: 2,
         textStyle: const TextStyle(
           fontFamily: 'Poppins',
@@ -94,9 +89,7 @@ class AppTheme {
       style: TextButton.styleFrom(
         foregroundColor: AppColors.primary,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         textStyle: const TextStyle(
           fontFamily: 'Poppins',
           fontSize: 14,
@@ -113,9 +106,7 @@ class AppTheme {
         foregroundColor: AppColors.primary,
         side: const BorderSide(color: AppColors.primary, width: 1.5),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         textStyle: const TextStyle(
           fontFamily: 'Poppins',
           fontSize: 15,
@@ -177,9 +168,7 @@ class AppTheme {
       color: AppColors.card,
       elevation: 2,
       shadowColor: AppColors.textPrimary.withValues(alpha: 0.1),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
     ),
 
@@ -210,9 +199,7 @@ class AppTheme {
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: AppColors.textPrimary,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       contentTextStyle: const TextStyle(
         fontFamily: 'Poppins',
         fontSize: 13,
@@ -236,9 +223,7 @@ class AppTheme {
     checkboxTheme: CheckboxThemeData(
       fillColor: WidgetStateProperty.all(AppColors.primary),
       checkColor: WidgetStateProperty.all(Colors.white),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(4),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
     ),
 
     // ============================================
@@ -290,9 +275,7 @@ class AppTheme {
     dialogTheme: DialogThemeData(
       backgroundColor: AppColors.background,
       elevation: 8,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       titleTextStyle: const TextStyle(
         fontFamily: 'Poppins',
         fontSize: 18,
@@ -362,9 +345,7 @@ class AppTheme {
       backgroundColor: AppColors.primary,
       foregroundColor: Colors.white,
       elevation: 4,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
 
     // ============================================
@@ -372,14 +353,123 @@ class AppTheme {
     // ============================================
     popupMenuTheme: PopupMenuThemeData(
       color: AppColors.background,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       textStyle: const TextStyle(
         fontFamily: 'Poppins',
         fontSize: 13,
         color: AppColors.textPrimary,
       ),
+    ),
+  );
+
+  static final ThemeData darkTheme = ThemeData(
+    useMaterial3: true,
+    brightness: Brightness.dark,
+    colorScheme:
+        ColorScheme.fromSeed(
+          seedColor: AppColors.primary,
+          brightness: Brightness.dark,
+          surface: const Color(0xFF151B18),
+        ).copyWith(
+          primary: const Color(0xFF55C99A),
+          onPrimary: const Color(0xFF063D2C),
+          secondary: const Color(0xFFFFC66D),
+          onSecondary: const Color(0xFF382400),
+          error: const Color(0xFFFF8A80),
+          surface: const Color(0xFF151B18),
+          onSurface: const Color(0xFFE7EEE9),
+        ),
+    scaffoldBackgroundColor: const Color(0xFF101512),
+    fontFamily: 'Poppins',
+    appBarTheme: const AppBarTheme(
+      backgroundColor: Color(0xFF151B18),
+      foregroundColor: Color(0xFFE7EEE9),
+      elevation: 0,
+      centerTitle: true,
+      titleTextStyle: TextStyle(
+        fontFamily: 'Poppins',
+        fontSize: 18,
+        fontWeight: FontWeight.w600,
+        color: Color(0xFFE7EEE9),
+      ),
+    ),
+    cardTheme: CardThemeData(
+      color: const Color(0xFF1D2621),
+      elevation: 1,
+      shadowColor: Colors.black.withValues(alpha: 0.25),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: const Color(0xFF1D2621),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFF35423A)),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFF35423A)),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFF55C99A), width: 2),
+      ),
+      labelStyle: const TextStyle(color: Color(0xFFB4C0B8)),
+      hintStyle: const TextStyle(color: Color(0xFF87948B)),
+    ),
+    dividerTheme: const DividerThemeData(
+      color: Color(0xFF35423A),
+      thickness: 1,
+    ),
+    listTileTheme: const ListTileThemeData(
+      iconColor: Color(0xFFB4C0B8),
+      textColor: Color(0xFFE7EEE9),
+      subtitleTextStyle: TextStyle(
+        fontFamily: 'Poppins',
+        fontSize: 12,
+        color: Color(0xFFB4C0B8),
+      ),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: const Color(0xFF55C99A),
+        foregroundColor: const Color(0xFF063D2C),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(foregroundColor: const Color(0xFF55C99A)),
+    ),
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: Color(0xFF1D2621),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: const Color(0xFF1D2621),
+      titleTextStyle: const TextStyle(
+        fontFamily: 'Poppins',
+        fontSize: 18,
+        fontWeight: FontWeight.w600,
+        color: Color(0xFFE7EEE9),
+      ),
+      contentTextStyle: const TextStyle(
+        fontFamily: 'Poppins',
+        fontSize: 14,
+        color: Color(0xFFB4C0B8),
+      ),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      backgroundColor: const Color(0xFF29352E),
+      contentTextStyle: const TextStyle(
+        fontFamily: 'Poppins',
+        color: Color(0xFFE7EEE9),
+      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    ),
+    progressIndicatorTheme: const ProgressIndicatorThemeData(
+      color: Color(0xFF55C99A),
     ),
   );
 }

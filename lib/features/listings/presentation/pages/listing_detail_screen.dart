@@ -1,0 +1,845 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../../../core/constants/app_colors.dart';
+import '../../../../routes/app_routes.dart';
+import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_state_widgets.dart';
+import '../../../../core/widgets/app_status_badge.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../products/presentation/widgets/product_gallery.dart';
+import '../../../reviews/presentation/providers/listing_reviews_provider.dart';
+import '../../../reviews/presentation/widgets/add_listing_review_sheet.dart';
+import '../../../reviews/presentation/widgets/listing_reviews_section.dart';
+import '../../../visits/domain/entities/visit.dart';
+import '../../../visits/presentation/widgets/visit_request_sheet.dart';
+import '../../core/listing_contact_service.dart';
+import '../../data/listing_api.dart';
+import '../../domain/entities/listing.dart';
+import '../providers/listing_favorite_provider.dart';
+import '../providers/public_listing_provider.dart';
+import '../widgets/listing_favorite_button.dart';
+import '../widgets/listing_card.dart';
+
+class ListingDetailScreen extends StatefulWidget {
+  const ListingDetailScreen({
+    super.key,
+    required this.listingId,
+    this.api,
+    this.ownerPreview = false,
+  });
+
+  final int listingId;
+  final ListingApi? api;
+  final bool ownerPreview;
+
+  @override
+  State<ListingDetailScreen> createState() => _ListingDetailScreenState();
+}
+
+class _ListingDetailScreenState extends State<ListingDetailScreen> {
+  late final ListingApi _api;
+  final ListingContactService _contactService = const ListingContactService();
+  Listing? _listing;
+  String? _error;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _api = widget.api ?? ListingApi();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (!widget.ownerPreview) {
+        context.read<ListingFavoriteProvider>().loadFavorites();
+      }
+      _load();
+    });
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final listing = widget.ownerPreview
+          ? await _api.getById(widget.listingId)
+          : await _api.publicGetById(widget.listingId);
+      if (mounted) {
+        setState(() => _listing = listing);
+        if (!widget.ownerPreview) {
+          final auth = context.read<AuthProvider>();
+          await context.read<ListingReviewsProvider>().loadListing(
+            listing.id,
+            authenticated:
+                auth.isAuthenticated && (auth.isTenant || auth.isClient),
+          );
+        }
+      }
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString());
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _writeReview() async {
+    final provider = context.read<ListingReviewsProvider>();
+    final submitted = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) => Consumer<ListingReviewsProvider>(
+        builder: (context, reviewProvider, _) => AddListingReviewSheet(
+          isSubmitting: reviewProvider.submitting,
+          error: reviewProvider.submitError,
+          onSubmit:
+              ({
+                required rating,
+                required content,
+                required title,
+                required optionalRatings,
+                required imagePaths,
+              }) => reviewProvider.submit(
+                rating: rating,
+                content: content,
+                title: title,
+                optionalRatings: optionalRatings,
+                imagePaths: imagePaths,
+              ),
+        ),
+      ),
+    );
+    if (submitted == true && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Votre avis a été publié. Merci !')),
+      );
+    }
+    if (provider.submitError != null && mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(provider.submitError!)));
+    }
+  }
+
+  void _openLogin() {
+    Navigator.of(context).pushNamed(AppRoutes.login);
+  }
+
+  Future<void> _openUri(Uri uri) async {
+    if (!await _contactService.launch(uri)) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Application de contact indisponible.')),
+        );
+      }
+    }
+  }
+
+  Future<void> _openTelephone() async {
+    final uri = _contactService.telephoneUri(_listing?.ownerPhone);
+    if (uri == null) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Numéro de téléphone invalide.')),
+        );
+      }
+      return;
+    }
+    await _openUri(uri);
+  }
+
+  Future<void> _openWhatsApp() async {
+    final listing = _listing;
+    if (listing == null) return;
+    final uri = _contactService.whatsappUri(
+      listing.ownerPhone,
+      message:
+          'Bonjour, je suis intéressé par votre logement "${listing.title}" '
+          'à ${listing.neighborhood}, publié sur LogeFacile. Est-il toujours '
+          'disponible et serait-il possible d’organiser une visite ?',
+    );
+    if (uri == null) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Numéro WhatsApp invalide.')),
+        );
+      }
+      return;
+    }
+    await _openUri(uri);
+  }
+
+  Future<void> _requestVisit(Listing listing) async {
+    final auth = context.read<AuthProvider>();
+    if (!auth.isAuthenticated) {
+      Navigator.of(context).pushNamed(AppRoutes.login);
+      return;
+    }
+    if (auth.user?.isTenant != true || auth.user?.isOwner == true) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Cette action est réservée aux locataires.'),
+        ),
+      );
+      return;
+    }
+
+    final visit = await showModalBottomSheet<Visit>(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => VisitRequestSheet(listing: listing),
+    );
+    if (!mounted || visit == null) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Votre demande de visite a été envoyée.')),
+    );
+    Navigator.of(context).pushNamed(
+      AppRoutes.visitDetail,
+      arguments: {'visit_id': visit.id, 'owner_mode': false},
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loading) {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(),
+        body: const AppLoadingState(message: 'Chargement de l’annonce…'),
+      );
+    }
+    if (_error != null) {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(title: const Text('Annonce')),
+        body: AppErrorState(message: _error!, onRetry: _load),
+      );
+    }
+
+    final listing = _listing!;
+    final auth = context.watch<AuthProvider>();
+    final canUseTenantReview =
+        !widget.ownerPreview &&
+        auth.isAuthenticated &&
+        (auth.isTenant || auth.isClient);
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(child: _buildTopBar(listing)),
+          SliverToBoxAdapter(
+            child: ProductGallery(
+              imageUrls: listing.galleryUrls,
+              height: 360,
+              showThumbnails: listing.galleryUrls.length > 1,
+              showDots: true,
+              showCounter: listing.galleryUrls.length > 1,
+              enableZoom: true,
+              enableFloatingAnimation: false,
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(18, 20, 18, 28),
+            sliver: SliverList(
+              delegate: SliverChildListDelegate([
+                Text(
+                  listing.title,
+                  style: const TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 25,
+                    height: 1.2,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 7),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.location_on_outlined,
+                      size: 17,
+                      color: AppColors.primary,
+                    ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        '${listing.neighborhood} · ${listing.propertyTypeLabel}',
+                        style: const TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: AppColors.borderColor),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.primaryDark.withValues(alpha: .035),
+                        blurRadius: 14,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'LOYER MENSUEL',
+                              style: TextStyle(
+                                fontFamily: 'Poppins',
+                                fontSize: 10,
+                                letterSpacing: .7,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              '${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency}',
+                              style: const TextStyle(
+                                fontFamily: 'Poppins',
+                                fontSize: 22,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                            const Text(
+                              'par mois',
+                              style: TextStyle(
+                                fontFamily: 'Poppins',
+                                fontSize: 12,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      AppStatusBadge(
+                        availabilityStatus: listing.availabilityStatus,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+                _buildPropertyFacts(listing),
+                if (widget.ownerPreview) ...[
+                  const SizedBox(height: 16),
+                  _buildOwnerMetrics(listing),
+                ],
+                const SizedBox(height: 22),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(17),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: AppColors.borderColor),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'À propos de ce logement',
+                        style: TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        listing.description,
+                        style: const TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 14,
+                          height: 1.6,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (!widget.ownerPreview &&
+                    (listing.ownerName != null || listing.ownerPhone != null))
+                  _buildOwnerCard(listing),
+                const SizedBox(height: 24),
+                if (!widget.ownerPreview)
+                  Consumer<ListingReviewsProvider>(
+                    builder: (context, reviews, _) => ListingReviewsSection(
+                      provider: reviews,
+                      isAuthenticated: canUseTenantReview,
+                      onWriteReview: _writeReview,
+                      onLogin: _openLogin,
+                      onSeeAll: () => Navigator.of(context).pushNamed(
+                        AppRoutes.listingReviews,
+                        arguments: {
+                          'listingId': listing.id,
+                          'listingTitle': listing.title,
+                        },
+                      ),
+                    ),
+                  ),
+                if (!widget.ownerPreview) _buildSimilarListings(listing),
+                const SizedBox(height: 24),
+              ]),
+            ),
+          ),
+        ],
+      ),
+      bottomNavigationBar:
+          !widget.ownerPreview &&
+              listing.isAvailable &&
+              auth.user?.isOwner != true &&
+              (!auth.isAuthenticated || auth.isTenant || auth.isClient)
+          ? _buildContactBar(listing)
+          : null,
+    );
+  }
+
+  Widget _buildTopBar(Listing listing) {
+    return SafeArea(
+      bottom: false,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            _circleAction(
+              icon: Icons.arrow_back_ios_new,
+              onPressed: () => Navigator.of(context).maybePop(),
+              tooltip: 'Retour',
+            ),
+            widget.ownerPreview
+                ? Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Text(
+                      'Aperçu locataire',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  )
+                : _circleAction(
+                    icon: Icons.favorite_border,
+                    child: ListingFavoriteButton(listingId: listing.id),
+                    tooltip: 'Favoris',
+                  ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _circleAction({
+    required IconData icon,
+    required String tooltip,
+    VoidCallback? onPressed,
+    Widget? child,
+  }) {
+    return Container(
+      width: 42,
+      height: 42,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 5),
+        ],
+      ),
+      child:
+          child ??
+          IconButton(
+            tooltip: tooltip,
+            onPressed: onPressed,
+            padding: EdgeInsets.zero,
+            visualDensity: VisualDensity.compact,
+            constraints: const BoxConstraints.tightFor(width: 42, height: 42),
+            icon: Icon(icon, size: 18, color: AppColors.textPrimary),
+          ),
+    );
+  }
+
+  Widget _buildPropertyFacts(Listing listing) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 15),
+      decoration: BoxDecoration(
+        color: AppColors.primarySoft.withValues(alpha: .6),
+        borderRadius: BorderRadius.circular(17),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: _factColumn(
+              Icons.bed_outlined,
+              '${listing.bedrooms}',
+              listing.bedrooms == 1 ? 'Chambre' : 'Chambres',
+            ),
+          ),
+          Container(width: 1, height: 38, color: AppColors.borderColor),
+          Expanded(
+            child: _factColumn(
+              Icons.home_work_outlined,
+              listing.propertyTypeLabel,
+              'Type de logement',
+            ),
+          ),
+          Container(width: 1, height: 38, color: AppColors.borderColor),
+          Expanded(
+            child: _factColumn(
+              Icons.place_outlined,
+              listing.neighborhood,
+              'Quartier',
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _factColumn(IconData icon, String value, String label) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Column(
+        children: [
+          Icon(icon, size: 19, color: AppColors.primary),
+          const SizedBox(height: 6),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 9,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOwnerMetrics(Listing listing) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.borderColor),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: _ownerMetric(
+                  Icons.favorite_border,
+                  listing.favoritesCount,
+                  'Favoris',
+                ),
+              ),
+              Container(width: 1, height: 38, color: AppColors.borderColor),
+              Expanded(
+                child: _ownerMetric(
+                  Icons.event_available_outlined,
+                  listing.visitsCount,
+                  'Visites',
+                ),
+              ),
+            ],
+          ),
+          const Divider(height: 22),
+          Row(
+            children: [
+              Expanded(
+                child: TextButton.icon(
+                  onPressed: () => Navigator.of(context).pushNamed(
+                    AppRoutes.ownerVisits,
+                    arguments: {
+                      'listing_id': listing.id,
+                      'listing_title': listing.title,
+                    },
+                  ),
+                  icon: const Icon(Icons.event_note_outlined, size: 17),
+                  label: const Text(
+                    'Visites',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+              Expanded(
+                child: TextButton.icon(
+                  onPressed: () => Navigator.of(context).pushNamed(
+                    AppRoutes.ownerReviews,
+                    arguments: {'listing_id': listing.id},
+                  ),
+                  icon: const Icon(Icons.star_outline, size: 17),
+                  label: const Text(
+                    'Avis',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _ownerMetric(IconData icon, int value, String label) {
+    return Column(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 17, color: AppColors.primary),
+            const SizedBox(width: 6),
+            Text(
+              '$value',
+              style: const TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 2),
+        Text(
+          label,
+          style: const TextStyle(
+            fontFamily: 'Poppins',
+            fontSize: 11,
+            color: AppColors.textSecondary,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildOwnerCard(Listing listing) {
+    return Container(
+      margin: const EdgeInsets.only(top: 24),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceAlt,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.borderColor.withValues(alpha: 0.6)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Propriétaire',
+            style: TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            listing.ownerName ?? 'Contact de l’annonce',
+            style: const TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 13,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          if (listing.ownerPhone != null && listing.isAvailable) ...[
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: AppButton(
+                    onPressed: _openTelephone,
+                    icon: Icons.phone,
+                    label: 'Appeler',
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: AppButton(
+                    onPressed: _openWhatsApp,
+                    icon: Icons.chat,
+                    label: 'WhatsApp',
+                    isOutlined: true,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSimilarListings(Listing listing) {
+    final provider = context.watch<PublicListingProvider>();
+    final similar = provider.listings
+        .where(
+          (item) =>
+              item.id != listing.id &&
+              (item.propertyType == listing.propertyType ||
+                  item.neighborhood == listing.neighborhood),
+        )
+        .take(6)
+        .toList();
+    if (similar.isEmpty) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Logements similaires',
+            style: TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 17,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 270,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              itemCount: similar.length,
+              itemBuilder: (context, index) {
+                final item = similar[index];
+                return SizedBox(
+                  width: 176,
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 10),
+                    child: ListingCard(
+                      listing: item,
+                      compact: true,
+                      trailing: ListingFavoriteButton(listingId: item.id),
+                      onTap: () => Navigator.of(context).pushReplacementNamed(
+                        AppRoutes.listingDetail,
+                        arguments: {'listingId': item.id},
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildContactBar(Listing listing) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 12,
+            offset: const Offset(0, -2),
+          ),
+        ],
+      ),
+      child: SafeArea(
+        top: false,
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'LOYER MENSUEL',
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 9,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  Text(
+                    '${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency}',
+                    style: const TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              flex: 2,
+              child: ElevatedButton.icon(
+                onPressed: () => _requestVisit(listing),
+                icon: const Icon(Icons.event_available_outlined),
+                label: const Text('Demander une visite'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size.fromHeight(50),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

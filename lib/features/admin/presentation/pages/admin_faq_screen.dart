@@ -1289,14 +1289,13 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
                     decoration: const InputDecoration(labelText: 'Audience'),
                     items: const [
                       DropdownMenuItem(value: 'all', child: Text('Tous')),
-                      DropdownMenuItem(value: 'client', child: Text('Clients')),
                       DropdownMenuItem(
-                        value: 'seller',
-                        child: Text('Vendeurs'),
+                        value: 'tenant',
+                        child: Text('Locataires'),
                       ),
                       DropdownMenuItem(
-                        value: 'delivery_driver',
-                        child: Text('Livreurs'),
+                        value: 'owner',
+                        child: Text('Propriétaires'),
                       ),
                     ],
                     onChanged: (value) {
@@ -1494,9 +1493,8 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
 
   String _audienceLabel(String audience) {
     return switch (audience) {
-      'client' => 'Clients',
-      'seller' => 'Vendeurs',
-      'delivery_driver' => 'Livreurs',
+      'tenant' => 'Locataires',
+      'owner' => 'Propriétaires',
       _ => 'Tous',
     };
   }

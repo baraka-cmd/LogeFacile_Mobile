@@ -62,11 +62,7 @@ class RecommendedSection extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(
               children: [
-                const Icon(
-                  Icons.auto_awesome,
-                  size: 20,
-                  color: AppColors.info,
-                ),
+                const Icon(Icons.auto_awesome, size: 20, color: AppColors.info),
                 const SizedBox(width: 6),
                 const Text(
                   'Pour vous',
@@ -238,7 +234,9 @@ class RecommendedSection extends StatelessWidget {
                       child: Icon(
                         isFav ? Icons.favorite : Icons.favorite_border,
                         size: 15,
-                        color: isFav ? AppColors.error : AppColors.textSecondary,
+                        color: isFav
+                            ? AppColors.error
+                            : AppColors.textSecondary,
                       ),
                     ),
                   ),

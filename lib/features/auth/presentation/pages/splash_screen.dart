@@ -3,7 +3,7 @@
 // ============================================
 // Design épuré inspiré des meilleures pratiques :
 // - Fond lumineux avec dégradé subtil
-// - Logo officiel ShopPro
+// - Logo officiel LogeFacile
 // - Animations séquentielles
 // - Initialisation en parallèle
 // - Redirection intelligente par rôle
@@ -15,6 +15,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../routes/app_routes.dart';
@@ -37,11 +38,10 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
-  
   // ============================================
   // CONTRÔLEURS D'ANIMATION
   // ============================================
-  
+
   late AnimationController _animationController;
   late Animation<double> _logoScaleAnimation;
   late Animation<double> _logoOpacityAnimation;
@@ -155,8 +155,16 @@ class _SplashScreenState extends State<SplashScreen>
       route = authProvider.getRedirectRoute();
       debugPrint('✅ Splash: Redirection vers $route');
     } else {
-      route = AppRoutes.onboarding;
-      debugPrint('✅ Splash: Non authentifié → Onboarding');
+      final prefs = await SharedPreferences.getInstance();
+      final completedVersion =
+          prefs.getInt(AppConstants.onboardingVersionKey) ?? 0;
+      if (completedVersion < AppConstants.onboardingVersion) {
+        route = AppRoutes.onboarding;
+        debugPrint('✅ Splash: Première utilisation → Onboarding');
+      } else {
+        route = AppRoutes.login;
+        debugPrint('✅ Splash: Onboarding déjà terminé → Login');
+      }
     }
 
     // Petite pause pour laisser l'animation se terminer
@@ -190,11 +198,7 @@ class _SplashScreenState extends State<SplashScreen>
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Colors.white,
-              Color(0xFFF0F4F8),
-              Color(0xFFE8EDF2),
-            ],
+            colors: [Colors.white, Color(0xFFF0F4F8), Color(0xFFE8EDF2)],
           ),
         ),
         child: SafeArea(
@@ -205,7 +209,7 @@ class _SplashScreenState extends State<SplashScreen>
                 const Spacer(flex: 2),
 
                 // ============================================
-                // LOGO SHOPPRO (image officielle)
+                // LOGO LOGEFACILE (image officielle)
                 // ============================================
                 ScaleTransition(
                   scale: _logoScaleAnimation,
@@ -236,7 +240,7 @@ class _SplashScreenState extends State<SplashScreen>
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Votre boutique en ligne',
+                        'Votre logement, plus simplement',
                         style: TextStyle(
                           fontFamily: 'Poppins',
                           fontSize: 13,
@@ -351,7 +355,6 @@ class _LoadingDots extends StatefulWidget {
 
 class _LoadingDotsState extends State<_LoadingDots>
     with SingleTickerProviderStateMixin {
-  
   late AnimationController _controller;
   late List<Animation<double>> _animations;
 

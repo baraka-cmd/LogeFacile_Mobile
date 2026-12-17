@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shoppro/features/notifications/data/models/app_notification_model.dart';
+import 'package:logefacile/features/notifications/data/models/app_notification_model.dart';
 
 void main() {
   test('server notification identity survives local caching', () {

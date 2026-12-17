@@ -89,11 +89,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
             onPressed: () {
               Navigator.of(context).pushNamed(AppRoutes.contactUs);
             },
-            icon: const Icon(
-              Icons.add,
-              color: AppColors.primary,
-              size: 24,
-            ),
+            icon: const Icon(Icons.add, color: AppColors.primary, size: 24),
             tooltip: 'Nouvelle demande',
           ),
         ],
@@ -102,9 +98,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
         builder: (context, provider, child) {
           if (provider.isLoading && provider.tickets.isEmpty) {
             return const Center(
-              child: CircularProgressIndicator(
-                color: AppColors.primary,
-              ),
+              child: CircularProgressIndicator(color: AppColors.primary),
             );
           }
 
@@ -123,7 +117,10 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
                 height: 48,
                 child: ListView(
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 5,
+                  ),
                   children: [
                     _buildFilterChip(
                       label: 'Toutes',
@@ -211,7 +208,9 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
                                       margin: const EdgeInsets.all(20),
                                       duration: const Duration(seconds: 2),
                                       shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.all(Radius.circular(12)),
+                                        borderRadius: BorderRadius.all(
+                                          Radius.circular(12),
+                                        ),
                                       ),
                                     ),
                                   );
@@ -377,11 +376,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            Icons.inbox_outlined,
-            size: 50,
-            color: AppColors.textLight,
-          ),
+          Icon(Icons.inbox_outlined, size: 50, color: AppColors.textLight),
           const SizedBox(height: 15),
           const Text(
             'Aucune demande dans cette catégorie',

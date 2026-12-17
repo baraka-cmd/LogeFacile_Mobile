@@ -12,6 +12,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../auth/domain/entities/user_role.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../../routes/app_routes.dart';
 
 class RoleBasedNavigation extends StatefulWidget {
   final Map<UserRole, List<NavigationItem>> roleItems;
@@ -37,17 +38,19 @@ class _RoleBasedNavigationState extends State<RoleBasedNavigation> {
     final avatarUrl = authProvider.user?.avatar;
 
     final items = widget.roleItems[currentRole] ?? [];
+    final selectedIndex = _selectedIndex(items);
 
     if (items.isEmpty) {
       return const SizedBox.shrink();
     }
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(25),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFFE7ECE9)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.06),
@@ -67,7 +70,7 @@ class _RoleBasedNavigationState extends State<RoleBasedNavigation> {
         child: Row(
           children: List.generate(items.length, (index) {
             final item = items[index];
-            final isSelected = _currentIndex == index;
+            final isSelected = selectedIndex == index;
 
             return Expanded(
               child: _buildNavItem(
@@ -75,6 +78,15 @@ class _RoleBasedNavigationState extends State<RoleBasedNavigation> {
                 isSelected: isSelected,
                 avatarUrl: avatarUrl,
                 onTap: () {
+                  if (item.routeName != null &&
+                      item.routeName != AppRoutes.home) {
+                    if (item.routeName ==
+                        ModalRoute.of(context)?.settings.name) {
+                      return;
+                    }
+                    Navigator.of(context).pushNamed(item.routeName!);
+                    return;
+                  }
                   setState(() {
                     _currentIndex = index;
                   });
@@ -87,6 +99,28 @@ class _RoleBasedNavigationState extends State<RoleBasedNavigation> {
         ),
       ),
     );
+  }
+
+  int _selectedIndex(List<NavigationItem> items) {
+    final routeName = ModalRoute.of(context)?.settings.name;
+    if (routeName != null) {
+      for (var index = 0; index < items.length; index++) {
+        if (items[index].routeName == routeName) return index;
+      }
+
+      final targetRoute = switch (routeName) {
+        AppRoutes.listingForm => AppRoutes.myListings,
+        AppRoutes.visitDetail => AppRoutes.ownerVisits,
+        AppRoutes.preferences || AppRoutes.notifications => AppRoutes.profile,
+        _ => null,
+      };
+      if (targetRoute != null) {
+        final index = items.indexWhere((item) => item.routeName == targetRoute);
+        if (index >= 0) return index;
+      }
+    }
+
+    return _currentIndex.clamp(0, items.length - 1).toInt();
   }
 
   // ============================================
@@ -105,103 +139,114 @@ class _RoleBasedNavigationState extends State<RoleBasedNavigation> {
         label: item.label,
         selected: isSelected,
         button: true,
-        child: AnimatedScale(
-          scale: isSelected ? 1.08 : 1.0,
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOut,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  // ============================================
-                  // CAPSULE DE SÉLECTION
-                  // ============================================
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 250),
-                    curve: Curves.easeInOut,
-                    width: isSelected ? 52 : 44,
-                    height: 36,
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? item.selectedColor.withValues(alpha: 0.12)
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 200),
-                      transitionBuilder: (child, animation) {
-                        return ScaleTransition(scale: animation, child: child);
-                      },
-                      // ============================================
-                      // AVATAR OU ICÔNE
-                      // ============================================
-                      child:
-                          item.isProfile &&
-                              avatarUrl != null &&
-                              avatarUrl.isNotEmpty
-                          ? _buildProfileAvatar(
-                              avatarUrl: avatarUrl,
-                              isSelected: isSelected,
-                              selectedColor: item.selectedColor,
-                            )
-                          : Icon(
-                              isSelected ? item.selectedIcon : item.icon,
-                              key: ValueKey<bool>(isSelected),
-                              size: 22,
-                              color: isSelected
-                                  ? item.selectedColor
-                                  : item.unselectedColor,
-                            ),
-                    ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                // ============================================
+                // CAPSULE DE SÉLECTION
+                // ============================================
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOut,
+                  width: 42,
+                  height: 34,
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? item.selectedColor.withValues(alpha: 0.12)
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(14),
                   ),
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 200),
+                    transitionBuilder: (child, animation) {
+                      return ScaleTransition(scale: animation, child: child);
+                    },
+                    // ============================================
+                    // AVATAR OU ICÔNE
+                    // ============================================
+                    child:
+                        item.isProfile &&
+                            avatarUrl != null &&
+                            avatarUrl.isNotEmpty
+                        ? _buildProfileAvatar(
+                            avatarUrl: avatarUrl,
+                            isSelected: isSelected,
+                            selectedColor: item.selectedColor,
+                          )
+                        : Icon(
+                            isSelected ? item.selectedIcon : item.icon,
+                            key: ValueKey<bool>(isSelected),
+                            size: 21,
+                            color: isSelected
+                                ? item.selectedColor
+                                : item.unselectedColor,
+                          ),
+                  ),
+                ),
 
-                  // ============================================
-                  // BADGE
-                  // ============================================
-                  if (item.badgeCount != null && item.badgeCount! > 0)
-                    Positioned(
-                      right: -6,
-                      top: -6,
-                      child: TweenAnimationBuilder<double>(
-                        tween: Tween(begin: 0.8, end: 1.0),
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.elasticOut,
-                        builder: (context, scale, child) {
-                          return Transform.scale(scale: scale, child: child);
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.all(3),
-                          decoration: BoxDecoration(
-                            color: AppColors.error,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 1.5),
-                          ),
-                          constraints: const BoxConstraints(
-                            minWidth: 16,
-                            minHeight: 16,
-                          ),
-                          child: Text(
-                            item.badgeCount! > 99
-                                ? '99+'
-                                : '${item.badgeCount}',
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontFamily: 'Poppins',
-                              fontSize: 8,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
+                // ============================================
+                // BADGE
+                // ============================================
+                if (item.badgeCount != null && item.badgeCount! > 0)
+                  Positioned(
+                    right: -6,
+                    top: -6,
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween(begin: 0.8, end: 1.0),
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.elasticOut,
+                      builder: (context, scale, child) {
+                        return Transform.scale(scale: scale, child: child);
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                          color: AppColors.error,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 1.5),
+                        ),
+                        constraints: const BoxConstraints(
+                          minWidth: 16,
+                          minHeight: 16,
+                        ),
+                        child: Text(
+                          item.badgeCount! > 99 ? '99+' : '${item.badgeCount}',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 8,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
                           ),
                         ),
                       ),
                     ),
-                ],
+                  ),
+              ],
+            ),
+            const SizedBox(height: 3),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: Text(
+                item.label,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 9.5,
+                  height: 1.1,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                  color: isSelected ? item.selectedColor : item.unselectedColor,
+                ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -263,6 +308,10 @@ class _RoleBasedNavigationState extends State<RoleBasedNavigation> {
       return UserRole.guest;
     }
     final userRoles = authProvider.user?.roles ?? [];
+    if (widget.roleItems.containsKey(UserRole.owner) &&
+        userRoles.contains('owner')) {
+      return UserRole.owner;
+    }
     return UserRole.fromList(userRoles);
   }
 }
@@ -279,6 +328,7 @@ class NavigationItem {
   final int? badgeCount;
   final VoidCallback? onTap;
   final bool isProfile;
+  final String? routeName;
 
   const NavigationItem({
     required this.label,
@@ -289,6 +339,7 @@ class NavigationItem {
     this.badgeCount,
     this.onTap,
     this.isProfile = false,
+    this.routeName,
   });
 }
 
@@ -336,6 +387,51 @@ class RoleNavigationItems {
     ),
   ];
 
+  /// Items adaptés à la recherche immobilière du locataire.
+  static List<NavigationItem> get tenantItems => [
+    const NavigationItem(
+      label: 'Accueil',
+      icon: Icons.home_outlined,
+      selectedIcon: Icons.home,
+      selectedColor: Color(0xFF087F5B),
+      unselectedColor: Color(0xFF68756F),
+      routeName: AppRoutes.home,
+    ),
+    const NavigationItem(
+      label: 'Explorer',
+      icon: Icons.search_outlined,
+      selectedIcon: Icons.search,
+      selectedColor: Color(0xFF087F5B),
+      unselectedColor: Color(0xFF68756F),
+      routeName: AppRoutes.categoryList,
+    ),
+    const NavigationItem(
+      label: 'Favoris',
+      icon: Icons.favorite_outline,
+      selectedIcon: Icons.favorite,
+      selectedColor: Color(0xFF087F5B),
+      unselectedColor: Color(0xFF68756F),
+      routeName: AppRoutes.listingFavorites,
+    ),
+    const NavigationItem(
+      label: 'Visites',
+      icon: Icons.event_note_outlined,
+      selectedIcon: Icons.event_available,
+      selectedColor: Color(0xFF087F5B),
+      unselectedColor: Color(0xFF68756F),
+      routeName: AppRoutes.visits,
+    ),
+    const NavigationItem(
+      label: 'Profil',
+      icon: Icons.person_outline,
+      selectedIcon: Icons.person,
+      selectedColor: Color(0xFF087F5B),
+      unselectedColor: Color(0xFF68756F),
+      isProfile: true,
+      routeName: AppRoutes.profile,
+    ),
+  ];
+
   /// Items pour le vendeur
   static List<NavigationItem> get sellerItems => [
     const NavigationItem(
@@ -373,6 +469,50 @@ class RoleNavigationItems {
       selectedColor: AppColors.warning,
       unselectedColor: Color(0xFF68756F),
       isProfile: true,
+    ),
+  ];
+
+  /// Items dédiés à la gestion immobilière du propriétaire.
+  static List<NavigationItem> get ownerItems => [
+    const NavigationItem(
+      label: 'Accueil',
+      icon: Icons.dashboard_outlined,
+      selectedIcon: Icons.dashboard,
+      selectedColor: AppColors.primary,
+      unselectedColor: Color(0xFF68756F),
+      routeName: AppRoutes.ownerDashboard,
+    ),
+    const NavigationItem(
+      label: 'Annonces',
+      icon: Icons.home_work_outlined,
+      selectedIcon: Icons.home_work,
+      selectedColor: AppColors.primary,
+      unselectedColor: Color(0xFF68756F),
+      routeName: AppRoutes.myListings,
+    ),
+    const NavigationItem(
+      label: 'Visites',
+      icon: Icons.event_note_outlined,
+      selectedIcon: Icons.event_available,
+      selectedColor: AppColors.primary,
+      unselectedColor: Color(0xFF68756F),
+      routeName: AppRoutes.ownerVisits,
+    ),
+    const NavigationItem(
+      label: 'Avis',
+      icon: Icons.star_outline,
+      selectedIcon: Icons.star,
+      selectedColor: AppColors.primary,
+      unselectedColor: Color(0xFF68756F),
+      routeName: AppRoutes.ownerReviews,
+    ),
+    const NavigationItem(
+      label: 'Profil',
+      icon: Icons.person_outline,
+      selectedIcon: Icons.person,
+      selectedColor: AppColors.primary,
+      unselectedColor: Color(0xFF68756F),
+      routeName: AppRoutes.profile,
     ),
   ];
 
@@ -423,6 +563,7 @@ class RoleNavigationItems {
       selectedIcon: Icons.home,
       selectedColor: Color(0xFF087F5B),
       unselectedColor: Color(0xFF68756F),
+      routeName: AppRoutes.home,
     ),
     const NavigationItem(
       label: 'Explorer',
@@ -430,6 +571,7 @@ class RoleNavigationItems {
       selectedIcon: Icons.grid_view,
       selectedColor: Color(0xFF087F5B),
       unselectedColor: Color(0xFF68756F),
+      routeName: AppRoutes.categoryList,
     ),
     const NavigationItem(
       label: 'Favoris',
@@ -437,13 +579,7 @@ class RoleNavigationItems {
       selectedIcon: Icons.favorite,
       selectedColor: Color(0xFF087F5B),
       unselectedColor: Color(0xFF68756F),
-    ),
-    const NavigationItem(
-      label: 'Panier',
-      icon: Icons.shopping_bag_outlined,
-      selectedIcon: Icons.shopping_bag,
-      selectedColor: Color(0xFF087F5B),
-      unselectedColor: Color(0xFF68756F),
+      routeName: AppRoutes.listingFavorites,
     ),
     const NavigationItem(
       label: 'Connexion',
@@ -451,6 +587,7 @@ class RoleNavigationItems {
       selectedIcon: Icons.person,
       selectedColor: Color(0xFF087F5B),
       unselectedColor: Color(0xFF68756F),
+      routeName: AppRoutes.login,
     ),
   ];
 
@@ -462,6 +599,10 @@ class RoleNavigationItems {
         return adminItems;
       case UserRole.seller:
         return sellerItems;
+      case UserRole.owner:
+        return ownerItems;
+      case UserRole.tenant:
+        return tenantItems;
       case UserRole.deliveryDriver:
         return const [
           NavigationItem(
@@ -471,7 +612,7 @@ class RoleNavigationItems {
           ),
         ];
       case UserRole.client:
-        return clientItems;
+        return tenantItems;
       case UserRole.guest:
         return guestItems;
     }

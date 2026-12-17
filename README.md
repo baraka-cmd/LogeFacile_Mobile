@@ -1,37 +1,47 @@
-# ShopPro Mobile
+# LogeFacile Mobile
 
 ## API et suivi GPS
 
-L'URL de l'API est configurable au build. Pour le téléphone Android physique
-connecté en USB, l'application utilise par défaut `127.0.0.1:8001` sur le
-téléphone. Redirigez ce port vers le port 8000 du PC avec ADB, puis démarrez
-Laravel sur ce port depuis le dépôt API :
+L'URL de l'API est configurable avec `LOGEFACILE_API_BASE_URL`. Pour un
+téléphone Android physique connecté en USB, l'application utilise le port
+dédié de LogeFacile, `http://127.0.0.1:8001/api/v1`. Le port 8000 peut être
+utilisé par SHOPPRO : ne redirigez pas LogeFacile vers ce serveur. Dans une
+première fenêtre PowerShell, démarrez l'API depuis son propre dossier :
+
+```powershell
+Set-Location C:\Users\barak\LogeFacile_API
+php artisan serve --host=127.0.0.1 --port=8002
+```
+
+Dans une seconde fenêtre, redirigez le port USB du téléphone vers LogeFacile :
 
 ```powershell
 $adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
-& $adb reverse tcp:8001 tcp:8000
-php artisan serve --host=0.0.0.0 --port=8000
+& $adb reverse tcp:8002 tcp:8002
 ```
 
-Pour un émulateur Android, utilisez la passerelle de l'émulateur et le port
-8000 du PC :
+Vérifiez le transfert avec `& $adb reverse --list` (il doit afficher
+`tcp:8002 tcp:8002`). Après le changement de serveur, déconnectez-vous puis
+reconnectez-vous pour obtenir un jeton LogeFacile. Pour un émulateur Android,
+utilisez la passerelle de l'émulateur et le port 8002 :
 
 ```powershell
-flutter run --dart-define=SHOPPRO_API_BASE_URL=http://10.0.2.2:8000/api/v1
+flutter run --dart-define=LOGEFACILE_API_BASE_URL=http://10.0.2.2:8002/api/v1
 ```
 
 Pour un téléphone connecté au même réseau Wi-Fi sans redirection USB, utilisez
-l'adresse IPv4 du PC et le port 8000 :
+l'adresse IPv4 du PC et le port 8002 :
 
 ```powershell
-flutter run --dart-define=SHOPPRO_API_BASE_URL=http://<ip-du-pc>:8000/api/v1
+flutter run --dart-define=LOGEFACILE_API_BASE_URL=http://<ip-du-pc>:8002/api/v1
 ```
 
-Le pare-feu du PC doit autoriser les connexions entrantes sur le port 8000.
+Dans ce cas Wi-Fi, démarrez Laravel avec `--host=0.0.0.0` et autorisez le port
+8002 dans le pare-feu du PC.
 Pour un pilote ou une production, utilisez l'URL HTTPS publique de l'API :
 
 ```powershell
-flutter run --dart-define=SHOPPRO_API_BASE_URL=https://api.example.com/api/v1
+flutter run --dart-define=LOGEFACILE_API_BASE_URL=https://api.example.com/api/v1
 ```
 
 Le détail de commande interroge le suivi toutes les 30 secondes pendant le
@@ -73,7 +83,7 @@ volume prévu.
 Construisez chaque binaire de production avec l’URL HTTPS réelle de l’API :
 
 ```powershell
-flutter build appbundle --release --dart-define=SHOPPRO_API_BASE_URL=https://<api-host>/api/v1
+flutter build appbundle --release --dart-define=LOGEFACILE_API_BASE_URL=https://<api-host>/api/v1
 ```
 
 Le paiement électronique n’est pas encore intégré : le client accepte

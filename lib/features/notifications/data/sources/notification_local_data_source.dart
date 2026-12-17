@@ -12,7 +12,8 @@ import '../../domain/entities/app_notification.dart';
 import '../models/app_notification_model.dart';
 
 class NotificationLocalDataSource {
-  static final NotificationLocalDataSource _instance = NotificationLocalDataSource._internal();
+  static final NotificationLocalDataSource _instance =
+      NotificationLocalDataSource._internal();
   factory NotificationLocalDataSource() => _instance;
   NotificationLocalDataSource._internal();
 

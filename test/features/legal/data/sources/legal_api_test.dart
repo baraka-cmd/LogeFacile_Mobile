@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shoppro/features/legal/data/sources/legal_api.dart';
+import 'package:logefacile/features/legal/data/sources/legal_api.dart';
 
 void main() {
   group('LegalApi.getDocumentByType', () {

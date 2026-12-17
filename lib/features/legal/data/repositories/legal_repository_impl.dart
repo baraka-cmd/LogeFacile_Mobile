@@ -18,8 +18,16 @@ class LegalRepositoryImpl implements LegalRepository {
   LegalRepositoryImpl({
     LegalApi? legalApi,
     LegalLocalDataSource? localDataSource,
-  })  : _legalApi = legalApi ?? LegalApi(),
-        _localDataSource = localDataSource ?? LegalLocalDataSource();
+  }) : _legalApi = legalApi ?? LegalApi(),
+       _localDataSource = localDataSource ?? LegalLocalDataSource();
+
+  @override
+  Future<Map<String, dynamic>> acceptDocument(
+    int documentId, {
+    String? context,
+  }) {
+    return _legalApi.acceptDocument(documentId, context: context);
+  }
 
   // ============================================
   // DOCUMENTS LÉGAUX

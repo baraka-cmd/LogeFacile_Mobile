@@ -18,13 +18,13 @@ class RegistrationTypeScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const Icon(
-                  Icons.storefront_outlined,
+                  Icons.home_work_outlined,
                   size: 56,
                   color: AppColors.primary,
                 ),
                 const SizedBox(height: 20),
                 const Text(
-                  'Bienvenue sur ShopPro',
+                  'Bienvenue sur LogeFacile',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: 'Poppins',
@@ -35,7 +35,7 @@ class RegistrationTypeScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'Que souhaitez-vous faire sur ShopPro ?',
+                  'Quel est votre rôle ?',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: 'Poppins',
@@ -44,25 +44,24 @@ class RegistrationTypeScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 28),
                 _AccountTypeCard(
-                  icon: Icons.shopping_bag_outlined,
-                  title: 'Je suis client',
-                  description: 'Découvrez les produits et faites vos achats.',
-                  action: 'Créer mon compte client',
+                  icon: Icons.house_outlined,
+                  title: 'Je suis locataire',
+                  description:
+                      'Recherchez un logement et contactez son propriétaire.',
+                  action: 'Créer mon compte locataire',
                   color: AppColors.primary,
-                  onTap: () => Navigator.of(
-                    context,
-                  ).pushNamed(AppRoutes.registerClient),
+                  onTap: () =>
+                      Navigator.of(context).pushNamed(AppRoutes.registerTenant),
                 ),
                 const SizedBox(height: 14),
                 _AccountTypeCard(
-                  icon: Icons.store_mall_directory_outlined,
-                  title: 'Je suis vendeur',
-                  description: 'Créez votre boutique et vendez vos produits.',
-                  action: 'Créer ma boutique',
+                  icon: Icons.vpn_key_outlined,
+                  title: 'Je suis propriétaire',
+                  description: 'Publiez vos logements et gérez vos annonces.',
+                  action: 'Créer mon compte propriétaire',
                   color: AppColors.warningDark,
-                  onTap: () => Navigator.of(
-                    context,
-                  ).pushNamed(AppRoutes.registerSeller),
+                  onTap: () =>
+                      Navigator.of(context).pushNamed(AppRoutes.registerOwner),
                 ),
                 const SizedBox(height: 28),
                 Center(

@@ -24,7 +24,6 @@ import '../features/auth/presentation/pages/onboarding_screen.dart';
 import '../features/auth/presentation/pages/login_screen.dart';
 import '../features/auth/presentation/pages/register_screen.dart';
 import '../features/auth/presentation/pages/registration_type_screen.dart';
-import '../features/auth/presentation/pages/seller_register_screen.dart';
 import '../features/auth/presentation/pages/forgot_password_screen.dart';
 
 // ============================================
@@ -45,6 +44,8 @@ import '../features/products/domain/entities/product.dart';
 // ============================================
 import '../features/stores/presentation/pages/store_detail_screen.dart';
 import '../features/stores/presentation/pages/stores_screen.dart';
+import '../features/owners/presentation/pages/owner_detail_screen.dart';
+import '../features/owners/presentation/pages/owners_screen.dart';
 
 // ============================================
 // IMPORTS CATÉGORIES
@@ -72,6 +73,7 @@ import '../features/orders/presentation/pages/checkout_screen.dart';
 import '../features/profile/presentation/pages/profile_screen.dart';
 import '../features/profile/presentation/pages/edit_profile_screen.dart';
 import '../features/profile/presentation/pages/change_password_screen.dart';
+import '../features/preferences/presentation/pages/preferences_screen.dart';
 
 // ============================================
 // IMPORTS ADRESSES & PAIEMENT
@@ -89,7 +91,8 @@ import '../features/stock/presentation/pages/stock_detail_screen.dart';
 // ============================================
 // IMPORTS ADMIN - DASHBOARD
 // ============================================
-import '../features/admin/presentation/pages/admin_dashboard_screen.dart';
+import '../features/admin/presentation/pages/logefacile_admin_dashboard_screen.dart';
+import '../features/admin/presentation/pages/admin_listing_detail_screen.dart';
 import '../features/admin/presentation/pages/admin_stats_screen.dart';
 import '../features/admin/presentation/pages/admin_sales_report_screen.dart';
 import '../features/admin/presentation/pages/admin_marketplace_reports_screen.dart';
@@ -165,6 +168,17 @@ import '../features/seller/presentation/pages/seller_profile_screen.dart';
 import '../features/seller/presentation/pages/seller_notifications_screen.dart';
 import '../features/seller/presentation/pages/seller_payouts_screen.dart';
 import '../features/driver/presentation/pages/driver_dashboard_screen.dart';
+import '../features/listings/presentation/pages/my_listings_screen.dart';
+import '../features/listings/presentation/pages/listing_form_screen.dart';
+import '../features/listings/domain/entities/listing.dart';
+import '../features/listings/presentation/pages/listing_detail_screen.dart';
+import '../features/listings/presentation/pages/listing_favorites_screen.dart';
+import '../features/listings/presentation/pages/listing_search_screen.dart';
+import '../features/owner_dashboard/presentation/pages/owner_dashboard_screen.dart';
+import '../features/visits/presentation/pages/visit_list_screen.dart';
+import '../features/visits/presentation/pages/visit_detail_screen.dart';
+import '../features/reviews/presentation/pages/owner_reviews_screen.dart';
+import '../features/reviews/presentation/pages/listing_reviews_screen.dart';
 
 // ============================================
 // CLASSE PRINCIPALE
@@ -202,12 +216,27 @@ class RouteGenerator {
         );
 
       case AppRoutes.registerClient:
-        return _buildRoute(settings: settings, page: const RegisterScreen());
+        return _buildRoute(
+          settings: settings,
+          page: const RegisterScreen(accountType: 'tenant'),
+        );
 
       case AppRoutes.registerSeller:
         return _buildRoute(
           settings: settings,
-          page: const SellerRegisterScreen(),
+          page: const RegisterScreen(accountType: 'owner'),
+        );
+
+      case AppRoutes.registerTenant:
+        return _buildRoute(
+          settings: settings,
+          page: const RegisterScreen(accountType: 'tenant'),
+        );
+
+      case AppRoutes.registerOwner:
+        return _buildRoute(
+          settings: settings,
+          page: const RegisterScreen(accountType: 'owner'),
         );
 
       case AppRoutes.forgotPassword:
@@ -221,6 +250,19 @@ class RouteGenerator {
       // ============================================
       case AppRoutes.home:
         return _buildRoute(settings: settings, page: const HomeScreen());
+
+      case AppRoutes.listingList:
+        final propertyType = arguments?['propertyType'] as String?;
+        final sort = arguments?['sort'] as String? ?? 'recent';
+        final sectionTitle = arguments?['title'] as String?;
+        return RoleRouteGuard.clientRoute(
+          settings: settings,
+          page: ListingSearchScreen(
+            initialPropertyType: propertyType,
+            initialSort: sort,
+            sectionTitle: sectionTitle,
+          ),
+        );
 
       case AppRoutes.driverDashboard:
         return RoleRouteGuard.deliveryDriverRoute(
@@ -276,6 +318,9 @@ class RouteGenerator {
       // ============================================
       case AppRoutes.profile:
         return _buildRoute(settings: settings, page: const ProfileScreen());
+
+      case AppRoutes.preferences:
+        return _buildRoute(settings: settings, page: const PreferencesScreen());
 
       // ============================================
       // 👤 ROUTE ÉDITION PROFIL
@@ -468,9 +513,22 @@ class RouteGenerator {
       // 👑 ROUTE ADMIN - DASHBOARD
       // ============================================
       case AppRoutes.adminDashboard:
-        return _buildRoute(
+        return RoleRouteGuard.adminRoute(
           settings: settings,
-          page: const AdminDashboardScreen(),
+          page: const LogeFacileAdminDashboardScreen(),
+        );
+
+      case AppRoutes.adminListingDetail:
+        final listingId = arguments?['listingId'] as int?;
+        if (listingId == null) {
+          return _buildRoute(
+            settings: settings,
+            page: const Scaffold(body: Center(child: Text('Annonce invalide'))),
+          );
+        }
+        return RoleRouteGuard.adminRoute(
+          settings: settings,
+          page: AdminListingDetailScreen(listingId: listingId),
         );
 
       // ============================================
@@ -711,6 +769,124 @@ class RouteGenerator {
         return _buildRoute(
           settings: settings,
           page: const SellerProductsScreen(),
+        );
+
+      case AppRoutes.myListings:
+        final availabilityStatus = arguments?['availabilityStatus'] as String?;
+        return RoleRouteGuard.ownerRoute(
+          settings: settings,
+          page: MyListingsScreen(availabilityStatus: availabilityStatus),
+        );
+
+      case AppRoutes.listingForm:
+        final listing = arguments?['listing'] as Listing?;
+        return RoleRouteGuard.ownerRoute(
+          settings: settings,
+          page: ListingFormScreen(listing: listing),
+        );
+
+      case AppRoutes.listingDetail:
+        final listingId = arguments?['listingId'] as int?;
+        if (listingId == null) {
+          return _buildRoute(
+            settings: settings,
+            page: const Scaffold(body: Center(child: Text('Annonce invalide'))),
+          );
+        }
+        return RoleRouteGuard.clientRoute(
+          settings: settings,
+          page: ListingDetailScreen(listingId: listingId),
+        );
+
+      case AppRoutes.listingReviews:
+        final listingId = arguments?['listingId'] as int?;
+        final listingTitle = arguments?['listingTitle'] as String?;
+        if (listingId == null || listingId <= 0) {
+          return _buildRoute(
+            settings: settings,
+            page: const Scaffold(
+              body: Center(child: Text('Logement invalide')),
+            ),
+          );
+        }
+        return _buildRoute(
+          settings: settings,
+          page: ListingReviewsScreen(
+            listingId: listingId,
+            listingTitle: listingTitle ?? 'Logement',
+          ),
+        );
+
+      case AppRoutes.listingFavorites:
+        return RoleRouteGuard.clientRoute(
+          settings: settings,
+          page: const ListingFavoritesScreen(),
+        );
+
+      case AppRoutes.visits:
+        return RoleRouteGuard.clientRoute(
+          settings: settings,
+          page: const VisitListScreen(ownerMode: false),
+        );
+
+      case AppRoutes.ownerVisits:
+        final listingId = arguments?['listing_id'] as int?;
+        final listingTitle = arguments?['listing_title'] as String?;
+        return RoleRouteGuard.ownerRoute(
+          settings: settings,
+          page: VisitListScreen(
+            ownerMode: true,
+            listingId: listingId,
+            listingTitle: listingTitle,
+          ),
+        );
+
+      case AppRoutes.visitDetail:
+        final visitId = arguments?['visit_id'] as int?;
+        final ownerMode = arguments?['owner_mode'] as bool? ?? false;
+        if (visitId == null || visitId <= 0) {
+          return _buildRoute(
+            settings: settings,
+            page: const Scaffold(body: Center(child: Text('Visite invalide'))),
+          );
+        }
+        final page = VisitDetailScreen(visitId: visitId, ownerMode: ownerMode);
+        return ownerMode
+            ? RoleRouteGuard.ownerRoute(settings: settings, page: page)
+            : RoleRouteGuard.clientRoute(settings: settings, page: page);
+
+      case AppRoutes.owners:
+        return RoleRouteGuard.clientRoute(
+          settings: settings,
+          page: const OwnersScreen(),
+        );
+
+      case AppRoutes.ownerDetail:
+        final ownerId = arguments?['ownerId'] as int?;
+        if (ownerId == null || ownerId <= 0) {
+          return _buildRoute(
+            settings: settings,
+            page: const Scaffold(
+              body: Center(child: Text('Propriétaire invalide')),
+            ),
+          );
+        }
+        return RoleRouteGuard.clientRoute(
+          settings: settings,
+          page: OwnerDetailScreen(ownerId: ownerId),
+        );
+
+      case AppRoutes.ownerDashboard:
+        return RoleRouteGuard.ownerRoute(
+          settings: settings,
+          page: const OwnerDashboardScreen(),
+        );
+
+      case AppRoutes.ownerReviews:
+        final listingId = arguments?['listing_id'] as int?;
+        return RoleRouteGuard.ownerRoute(
+          settings: settings,
+          page: OwnerReviewsScreen(listingId: listingId),
         );
 
       case AppRoutes.sellerProductForm:

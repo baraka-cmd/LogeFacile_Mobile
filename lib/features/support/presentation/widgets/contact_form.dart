@@ -12,11 +12,7 @@ class ContactForm extends StatefulWidget {
   final bool isLoading;
   final ValueChanged<Map<String, dynamic>>? onSubmit;
 
-  const ContactForm({
-    super.key,
-    this.isLoading = false,
-    this.onSubmit,
-  });
+  const ContactForm({super.key, this.isLoading = false, this.onSubmit});
 
   @override
   State<ContactForm> createState() => _ContactFormState();
@@ -27,7 +23,7 @@ class _ContactFormState extends State<ContactForm> {
   final TextEditingController _subjectController = TextEditingController();
   final TextEditingController _messageController = TextEditingController();
 
-  String _selectedCategory = 'general';
+  String _selectedCategory = 'listing_problem';
   String _selectedPriority = 'medium';
 
   @override
@@ -86,48 +82,65 @@ class _ContactFormState extends State<ContactForm> {
               border: Border.all(color: AppColors.borderColor),
             ),
             child: DropdownButtonFormField<String>(
-              value: _selectedCategory,
+              initialValue: _selectedCategory,
               decoration: const InputDecoration(
                 border: InputBorder.none,
                 isDense: true,
               ),
               items: const [
                 DropdownMenuItem(
-                  value: 'general',
-                  child: Text('Question générale', style: TextStyle(fontFamily: 'Poppins', fontSize: 13)),
+                  value: 'listing_problem',
+                  child: Text(
+                    'Problème avec une annonce',
+                    style: TextStyle(fontFamily: 'Poppins', fontSize: 13),
+                  ),
                 ),
                 DropdownMenuItem(
-                  value: 'order',
-                  child: Text('Problème avec ma commande', style: TextStyle(fontFamily: 'Poppins', fontSize: 13)),
+                  value: 'fraud_suspicion',
+                  child: Text(
+                    'Suspicion d’arnaque',
+                    style: TextStyle(fontFamily: 'Poppins', fontSize: 13),
+                  ),
                 ),
                 DropdownMenuItem(
-                  value: 'payment',
-                  child: Text('Problème de paiement', style: TextStyle(fontFamily: 'Poppins', fontSize: 13)),
+                  value: 'owner_problem',
+                  child: Text(
+                    'Problème avec un propriétaire',
+                    style: TextStyle(fontFamily: 'Poppins', fontSize: 13),
+                  ),
                 ),
                 DropdownMenuItem(
-                  value: 'delivery',
-                  child: Text('Problème de livraison', style: TextStyle(fontFamily: 'Poppins', fontSize: 13)),
+                  value: 'account_problem',
+                  child: Text(
+                    'Problème avec mon compte',
+                    style: TextStyle(fontFamily: 'Poppins', fontSize: 13),
+                  ),
                 ),
                 DropdownMenuItem(
-                  value: 'return',
-                  child: Text('Retour / Remboursement', style: TextStyle(fontFamily: 'Poppins', fontSize: 13)),
+                  value: 'favorite_problem',
+                  child: Text(
+                    'Problème avec les favoris',
+                    style: TextStyle(fontFamily: 'Poppins', fontSize: 13),
+                  ),
                 ),
                 DropdownMenuItem(
-                  value: 'account',
-                  child: Text('Problème avec mon compte', style: TextStyle(fontFamily: 'Poppins', fontSize: 13)),
-                ),
-                DropdownMenuItem(
-                  value: 'technical',
-                  child: Text('Problème technique', style: TextStyle(fontFamily: 'Poppins', fontSize: 13)),
+                  value: 'technical_problem',
+                  child: Text(
+                    'Problème technique',
+                    style: TextStyle(fontFamily: 'Poppins', fontSize: 13),
+                  ),
                 ),
                 DropdownMenuItem(
                   value: 'other',
-                  child: Text('Autre', style: TextStyle(fontFamily: 'Poppins', fontSize: 13)),
+                  child: Text(
+                    'Autre',
+                    style: TextStyle(fontFamily: 'Poppins', fontSize: 13),
+                  ),
                 ),
               ],
               onChanged: (value) {
                 setState(() {
-                  _selectedCategory = value ?? 'general';
+                  _selectedCategory = value ?? 'listing_problem';
                 });
               },
               dropdownColor: Colors.white,
@@ -209,7 +222,10 @@ class _ContactFormState extends State<ContactForm> {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: AppColors.primary, width: 2),
+                borderSide: const BorderSide(
+                  color: AppColors.primary,
+                  width: 2,
+                ),
               ),
             ),
           ),
@@ -266,7 +282,10 @@ class _ContactFormState extends State<ContactForm> {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: AppColors.primary, width: 2),
+                borderSide: const BorderSide(
+                  color: AppColors.primary,
+                  width: 2,
+                ),
               ),
             ),
           ),

@@ -13,6 +13,7 @@
 // IMPORTS
 // ============================================
 import 'package:flutter/foundation.dart';
+import 'dart:io';
 import '../../../../routes/app_routes.dart';
 import '../../domain/entities/user.dart';
 import '../../domain/repositories/auth_repository.dart';
@@ -55,6 +56,9 @@ class AuthProvider extends ChangeNotifier {
   bool get isAdmin => _user?.isAdmin ?? false;
   bool get isSeller => _user?.isSeller ?? false;
   bool get isClient => _user?.isClient ?? false;
+  bool get isOwner => _user?.isOwner ?? false;
+  bool get isTenant => _user?.isTenant ?? false;
+  bool get isRealEstateTenant => _user?.isRealEstateTenant ?? false;
   bool get isDeliveryDriver => _user?.isDeliveryDriver ?? false;
 
   // ============================================
@@ -62,20 +66,19 @@ class AuthProvider extends ChangeNotifier {
   // ============================================
 
   /// Vrai si le compte est actif.
-  bool get isActiveUser =>
-      true; // Par défaut actif (à adapter si User a un statut)
+  bool get isActiveUser => _user?.canAccess ?? false;
 
   /// Vrai si le compte est banni.
-  bool get isBanned => false; // Par défaut non banni
+  bool get isBanned => _user?.isBanned ?? false;
 
   /// Vrai si le compte est suspendu.
-  bool get isSuspended => false; // Par défaut non suspendu
+  bool get isSuspended => _user?.isSuspended ?? false;
 
   /// Peut accéder aux routes admin ?
   bool canAccessAdmin() => isAdmin || (_user?.isAdminStaff ?? false);
 
-  /// Peut accéder aux routes vendeur ?
-  bool canAccessSeller() => (isSeller || isAdmin);
+  /// Peut accéder aux espaces de gestion propriétaire ?
+  bool canAccessOwner() => isOwner || isAdmin;
 
   /// Peut accéder aux routes client ?
   bool canAccessClient() => isAuthenticated;
@@ -88,9 +91,11 @@ class AuthProvider extends ChangeNotifier {
   String get roleName {
     if (_user?.isAdmin ?? false) return 'Administrateur';
     if (_user?.isAdminStaff ?? false) return 'Personnel administratif';
+    if (isOwner) return 'Propriétaire';
+    if (isClient) return 'Client';
+    if (isTenant) return 'Locataire';
     if (isSeller) return 'Vendeur';
     if (isDeliveryDriver) return 'Livreur';
-    if (isClient) return 'Client';
     return 'Invité';
   }
 
@@ -100,9 +105,9 @@ class AuthProvider extends ChangeNotifier {
 
   /// Retourne la route de redirection selon le rôle et le statut.
   ///
-  /// Priorité : Non authentifié → Login, Banni/Suspendu → Login,
-  /// Admin → /admin/dashboard, Vendeur → /seller/dashboard,
-  /// Livreur → /driver/dashboard, Client → /home.
+  /// Priorité : Non authentifié/Banni/Suspendu → Login,
+  /// Admin → dashboard admin, Propriétaire → dashboard propriétaire,
+  /// Locataire → accueil, Livreur → dashboard livreur.
   String getRedirectRoute() {
     // 1. Vérifier l'authentification
     if (!isAuthenticated) {
@@ -145,9 +150,9 @@ class AuthProvider extends ChangeNotifier {
       return AppRoutes.adminDashboard;
     }
 
-    if (isSeller) {
-      debugPrint('🟠 AuthProvider: Vendeur → /seller/dashboard');
-      return AppRoutes.sellerDashboard;
+    if (isOwner) {
+      debugPrint('🟠 AuthProvider: Propriétaire → tableau de bord');
+      return AppRoutes.ownerDashboard;
     }
 
     if (isDeliveryDriver) {
@@ -155,8 +160,8 @@ class AuthProvider extends ChangeNotifier {
       return AppRoutes.driverDashboard;
     }
 
-    if (isClient) {
-      debugPrint('🟢 AuthProvider: Client → /home');
+    if (isTenant) {
+      debugPrint('🟢 AuthProvider: Locataire → accueil');
       return AppRoutes.home;
     }
 
@@ -217,6 +222,7 @@ class AuthProvider extends ChangeNotifier {
     required String email,
     required String password,
     required String passwordConfirmation,
+    required String accountType,
     String? phone,
   }) async {
     _setLoading(true);
@@ -229,6 +235,7 @@ class AuthProvider extends ChangeNotifier {
         email: email,
         password: password,
         passwordConfirmation: passwordConfirmation,
+        accountType: accountType,
         phone: phone,
       );
 
@@ -256,9 +263,7 @@ class AuthProvider extends ChangeNotifier {
     debugPrint('🔄 AuthProvider: Inscription vendeur...');
 
     try {
-      final user = await _authRepository.registerSeller(
-        sellerData: sellerData,
-      );
+      final user = await _authRepository.registerSeller(sellerData: sellerData);
 
       _user = user;
       _status = AuthStatus.authenticated;
@@ -300,7 +305,7 @@ class AuthProvider extends ChangeNotifier {
       _status = AuthStatus.authenticated;
       _setLoading(false);
       notifyListeners();
-      debugPrint('✅ AuthProvider: Connexion réussie - ${roleName}');
+      debugPrint('✅ AuthProvider: Connexion réussie - $roleName');
       return true;
     } catch (e) {
       _setError(e.toString());
@@ -353,6 +358,24 @@ class AuthProvider extends ChangeNotifier {
       _setLoading(false);
       notifyListeners();
       debugPrint('❌ AuthProvider: Erreur updateProfile: $e');
+      return false;
+    }
+  }
+
+  Future<bool> uploadAvatar(File image) async {
+    _setLoading(true);
+    _clearError();
+
+    try {
+      final user = await _authRepository.uploadAvatar(image);
+      _user = user;
+      _setLoading(false);
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _setError(e.toString());
+      _setLoading(false);
+      notifyListeners();
       return false;
     }
   }

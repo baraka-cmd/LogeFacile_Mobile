@@ -35,6 +35,24 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
     await provider.loadTermsConditions();
   }
 
+  Future<void> _acceptDocument(int documentId) async {
+    final provider = context.read<LegalProvider>();
+    final accepted = await provider.acceptDocument(
+      documentId,
+      context: 'terms_conditions_screen',
+    );
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          accepted
+              ? 'Conditions acceptées.'
+              : provider.errorMessage ?? 'Erreur lors de l’acceptation.',
+        ),
+      ),
+    );
+  }
+
   // ============================================
   // BUILD
   // ============================================
@@ -68,9 +86,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
         builder: (context, provider, child) {
           if (provider.isLoading && provider.termsConditions == null) {
             return const Center(
-              child: CircularProgressIndicator(
-                color: AppColors.primary,
-              ),
+              child: CircularProgressIndicator(color: AppColors.primary),
             );
           }
 
@@ -164,6 +180,14 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
                   ),
                 ),
 
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () => _acceptDocument(document.id),
+                    child: const Text('J’accepte ces conditions'),
+                  ),
+                ),
                 const SizedBox(height: 30),
               ],
             ),

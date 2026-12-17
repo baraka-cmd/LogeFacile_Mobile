@@ -10,28 +10,57 @@ import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
+import '../../../auth/domain/entities/user_role.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../notifications/presentation/providers/notification_provider.dart';
-import '../../../favorites/presentation/providers/favorite_provider.dart';
-import '../../../orders/presentation/providers/order_provider.dart';
+import '../../../listings/presentation/providers/listing_favorite_provider.dart';
+import '../../../visits/presentation/providers/visit_provider.dart';
 import '../widgets/profile_header.dart';
 import '../widgets/profile_menu_item.dart';
-import '../widgets/profile_stats_card.dart';
+import '../../../navigation/presentation/widgets/role_based_drawer.dart';
+import '../../../navigation/presentation/widgets/role_based_navigation.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final isTenant = context.read<AuthProvider>().user?.isTenant == true;
+      final isOwner = context.read<AuthProvider>().user?.isOwner == true;
+      if (isTenant) {
+        context.read<ListingFavoriteProvider>().loadFavorites();
+      }
+      if (isTenant || isOwner) {
+        context.read<VisitProvider>().loadVisits(ownerMode: isOwner);
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
     final notificationProvider = context.watch<NotificationProvider>();
-    final favoriteProvider = context.watch<FavoriteProvider>();
-    final orderProvider = context.watch<OrderProvider>();
+    final listingFavoriteProvider = context.watch<ListingFavoriteProvider>();
+    final visitProvider = context.watch<VisitProvider>();
 
     final user = authProvider.user;
+    final ownerMode = user?.roles.contains('owner') == true;
 
     return Scaffold(
       backgroundColor: AppColors.cream,
+      drawer: ownerMode ? const RoleBasedDrawer() : null,
+      bottomNavigationBar: ownerMode
+          ? RoleBasedNavigation(
+              roleItems: {UserRole.owner: RoleNavigationItems.ownerItems},
+            )
+          : null,
 
       // ============================================
       // APP BAR
@@ -40,14 +69,22 @@ class ProfileScreen extends StatelessWidget {
         backgroundColor: Colors.white,
         elevation: 0,
 
-        leading: IconButton(
-          onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(
-            Icons.arrow_back_ios,
-            color: AppColors.textPrimary,
-            size: 20,
-          ),
-        ),
+        leading: ownerMode
+            ? Builder(
+                builder: (context) => IconButton(
+                  tooltip: 'Ouvrir le menu',
+                  onPressed: () => Scaffold.of(context).openDrawer(),
+                  icon: const Icon(Icons.menu),
+                ),
+              )
+            : IconButton(
+                onPressed: () => Navigator.of(context).pop(),
+                icon: const Icon(
+                  Icons.arrow_back_ios,
+                  color: AppColors.textPrimary,
+                  size: 20,
+                ),
+              ),
 
         title: const Text(
           'Mon Profil',
@@ -65,9 +102,7 @@ class ProfileScreen extends StatelessWidget {
         actions: [
           IconButton(
             onPressed: () {
-              Navigator.of(context).pushNamed(
-                AppRoutes.notifications,
-              );
+              Navigator.of(context).pushNamed(AppRoutes.notifications);
             },
             icon: Stack(
               clipBehavior: Clip.none,
@@ -87,10 +122,7 @@ class ProfileScreen extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: AppColors.error,
                         shape: BoxShape.circle,
-                        border: Border.all(
-                          color: Colors.white,
-                          width: 1.5,
-                        ),
+                        border: Border.all(color: Colors.white, width: 1.5),
                       ),
                       constraints: const BoxConstraints(
                         minWidth: 14,
@@ -120,10 +152,7 @@ class ProfileScreen extends StatelessWidget {
       // CONTENU
       // ============================================
       body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 20,
-          vertical: 10,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -134,90 +163,49 @@ class ProfileScreen extends StatelessWidget {
               name: user?.fullName ?? 'Utilisateur',
               email: user?.email ?? 'email@example.com',
               avatarUrl: user?.avatar,
-              role: user?.roles.isNotEmpty == true
-                  ? user!.roles.first
-                  : 'Client',
+              role: user?.roleName ?? 'Invité',
 
               onEdit: () {
-                Navigator.of(context).pushNamed(
-                  AppRoutes.editProfile,
-                );
+                Navigator.of(context).pushNamed(AppRoutes.editProfile);
               },
 
               onAvatarTap: () {
-                _showAvatarDialog(
-                  context,
-                  user?.avatar,
-                  user?.fullName ?? '',
-                );
+                _showAvatarDialog(context, user?.avatar, user?.fullName ?? '');
               },
             ),
 
             const SizedBox(height: 20),
 
-            // ============================================
-            // STATISTIQUES
-            // ============================================
-            Row(
-              children: [
-                // ========================================
-                // COMMANDES
-                // ========================================
-                Expanded(
-                  child: ProfileStatsCard(
-                    icon: Icons.shopping_bag_outlined,
-                    value: '${orderProvider.ordersCount}',
-                    label: 'Commandes',
-                    iconColor: AppColors.primary,
-                    iconBackgroundColor:
-                        AppColors.primary.withValues(alpha: 0.1),
-                    onTap: () {
-                      Navigator.of(context).pushNamed(
-                        AppRoutes.orders,
-                      );
-                    },
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppColors.primary.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    user?.isOwner == true
+                        ? Icons.vpn_key_outlined
+                        : Icons.house_outlined,
+                    color: AppColors.primary,
                   ),
-                ),
-
-                const SizedBox(width: 12),
-
-                // ========================================
-                // FAVORIS
-                // ========================================
-                Expanded(
-                  child: ProfileStatsCard(
-                    icon: Icons.favorite_outline,
-                    value: '${favoriteProvider.favoritesCount}',
-                    label: 'Favoris',
-                    iconColor: AppColors.error,
-                    iconBackgroundColor:
-                        AppColors.error.withValues(alpha: 0.1),
-                    onTap: () {
-                      Navigator.of(context).pushNamed(
-                        AppRoutes.favorites,
-                      );
-                    },
-                  ),
-                ),
-
-                const SizedBox(width: 12),
-
-                // ========================================
-                // TOTAL DÉPENSÉ
-                // ========================================
-                Expanded(
-                  child: ProfileStatsCard(
-                    icon: Icons.wallet_outlined,
-                    value: _formatAmount(
-                      user?.totalSpent ?? 0,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      user?.isOwner == true
+                          ? 'Espace propriétaire'
+                          : 'Espace locataire',
+                      style: const TextStyle(
+                        fontFamily: 'Poppins',
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
-                    label: 'Dépensé',
-                    iconColor: AppColors.success,
-                    iconBackgroundColor:
-                        AppColors.success.withValues(alpha: 0.1),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
 
             const SizedBox(height: 25),
@@ -238,60 +226,72 @@ class ProfileScreen extends StatelessWidget {
 
             const SizedBox(height: 12),
 
-            // ============================================
-            // MES COMMANDES
-            // ============================================
+            if (user?.isOwner == true)
+              ProfileMenuItem(
+                icon: Icons.home_work_outlined,
+                title: 'Mes annonces',
+                subtitle: 'Gérer vos logements',
+                iconColor: AppColors.primary,
+                iconBackgroundColor: AppColors.primary.withValues(alpha: 0.1),
+                onTap: () {
+                  Navigator.of(context).pushNamed(AppRoutes.myListings);
+                },
+              )
+            else
+              ProfileMenuItem(
+                icon: Icons.favorite_outline,
+                title: 'Mes favoris',
+                subtitle: 'Vos logements sauvegardés',
+                iconColor: AppColors.error,
+                iconBackgroundColor: AppColors.error.withValues(alpha: 0.1),
+                badge: '${listingFavoriteProvider.favorites.length}',
+                onTap: () {
+                  Navigator.of(context).pushNamed(AppRoutes.listingFavorites);
+                },
+              ),
+
+            const SizedBox(height: 10),
             ProfileMenuItem(
-              icon: Icons.shopping_bag_outlined,
-              title: 'Mes commandes',
-              subtitle: 'Voir l\'historique de vos achats',
+              icon: Icons.event_note_outlined,
+              title: user?.isOwner == true ? 'Visites reçues' : 'Mes visites',
+              subtitle: user?.isOwner == true
+                  ? 'Consulter les demandes de vos logements'
+                  : 'Suivre vos demandes de visite',
               iconColor: AppColors.primary,
-              iconBackgroundColor:
-                  AppColors.primary.withValues(alpha: 0.1),
-              badge: '${orderProvider.ordersCount}',
+              iconBackgroundColor: AppColors.primary.withValues(alpha: 0.1),
+              badge: '${visitProvider.visits.length}',
               onTap: () {
                 Navigator.of(context).pushNamed(
-                  AppRoutes.orders,
+                  user?.isOwner == true
+                      ? AppRoutes.ownerVisits
+                      : AppRoutes.visits,
                 );
               },
             ),
 
             const SizedBox(height: 10),
 
-            // ============================================
-            // MES FAVORIS
-            // ============================================
-            ProfileMenuItem(
-              icon: Icons.favorite_outline,
-              title: 'Mes favoris',
-              subtitle: 'Vos produits sauvegardés',
-              iconColor: AppColors.error,
-              iconBackgroundColor:
-                  AppColors.error.withValues(alpha: 0.1),
-              badge: '${favoriteProvider.favoritesCount}',
-              onTap: () {
-                Navigator.of(context).pushNamed(
-                  AppRoutes.favorites,
-                );
-              },
+            const SizedBox(height: 25),
+
+            const Text(
+              'PRÉFÉRENCES',
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textSecondary,
+                letterSpacing: 1.5,
+              ),
             ),
-
-            const SizedBox(height: 10),
-
-            // ============================================
-            // MES ADRESSES
-            // ============================================
+            const SizedBox(height: 12),
             ProfileMenuItem(
-              icon: Icons.location_on_outlined,
-              title: 'Mes adresses',
-              subtitle: 'Gérer vos adresses de livraison',
-              iconColor: AppColors.info,
-              iconBackgroundColor:
-                  AppColors.info.withValues(alpha: 0.1),
+              icon: Icons.tune,
+              title: 'Préférences',
+              subtitle: 'Thème et notifications',
+              iconColor: AppColors.primary,
+              iconBackgroundColor: AppColors.primary.withValues(alpha: 0.1),
               onTap: () {
-                Navigator.of(context).pushNamed(
-                  AppRoutes.addresses,
-                );
+                Navigator.of(context).pushNamed(AppRoutes.preferences);
               },
             ),
 
@@ -321,12 +321,9 @@ class ProfileScreen extends StatelessWidget {
               title: 'Changer mot de passe',
               subtitle: 'Modifier votre mot de passe',
               iconColor: AppColors.primary,
-              iconBackgroundColor:
-                  AppColors.primary.withValues(alpha: 0.1),
+              iconBackgroundColor: AppColors.primary.withValues(alpha: 0.1),
               onTap: () {
-                Navigator.of(context).pushNamed(
-                  AppRoutes.changePassword,
-                );
+                Navigator.of(context).pushNamed(AppRoutes.changePassword);
               },
             ),
 
@@ -342,15 +339,12 @@ class ProfileScreen extends StatelessWidget {
                   ? '${notificationProvider.unreadCount} non lue(s)'
                   : 'Gérer vos notifications',
               iconColor: AppColors.info,
-              iconBackgroundColor:
-                  AppColors.info.withValues(alpha: 0.1),
+              iconBackgroundColor: AppColors.info.withValues(alpha: 0.1),
               badge: notificationProvider.unreadCount > 0
                   ? '${notificationProvider.unreadCount}'
                   : null,
               onTap: () {
-                Navigator.of(context).pushNamed(
-                  AppRoutes.notifications,
-                );
+                Navigator.of(context).pushNamed(AppRoutes.notifications);
               },
             ),
 
@@ -380,12 +374,9 @@ class ProfileScreen extends StatelessWidget {
               title: 'Aide & Support',
               subtitle: 'FAQ, assistance et contact',
               iconColor: AppColors.info,
-              iconBackgroundColor:
-                  AppColors.info.withValues(alpha: 0.1),
+              iconBackgroundColor: AppColors.info.withValues(alpha: 0.1),
               onTap: () {
-                Navigator.of(context).pushNamed(
-                  AppRoutes.support,
-                );
+                Navigator.of(context).pushNamed(AppRoutes.support);
               },
             ),
 
@@ -397,13 +388,11 @@ class ProfileScreen extends StatelessWidget {
             ProfileMenuItem(
               icon: Icons.description_outlined,
               title: 'Conditions d\'utilisation',
-              subtitle: 'Consultez les conditions de ShopPro',
+              subtitle: 'Consultez les conditions de LogeFacile',
               iconColor: AppColors.textSecondary,
               iconBackgroundColor: AppColors.surface,
               onTap: () {
-                Navigator.of(context).pushNamed(
-                  AppRoutes.termsConditions,
-                );
+                Navigator.of(context).pushNamed(AppRoutes.termsConditions);
               },
             ),
 
@@ -419,9 +408,7 @@ class ProfileScreen extends StatelessWidget {
               iconColor: AppColors.textSecondary,
               iconBackgroundColor: AppColors.surface,
               onTap: () {
-                Navigator.of(context).pushNamed(
-                  AppRoutes.privacyPolicy,
-                );
+                Navigator.of(context).pushNamed(AppRoutes.privacyPolicy);
               },
             ),
 
@@ -432,14 +419,12 @@ class ProfileScreen extends StatelessWidget {
             // ============================================
             ProfileMenuItem(
               icon: Icons.info_outline,
-              title: 'À propos de ShopPro',
+              title: 'À propos de LogeFacile',
               subtitle: 'Version 1.0.0',
               iconColor: AppColors.textSecondary,
               iconBackgroundColor: AppColors.surface,
               onTap: () {
-                Navigator.of(context).pushNamed(
-                  AppRoutes.about,
-                );
+                Navigator.of(context).pushNamed(AppRoutes.about);
               },
             ),
 
@@ -452,15 +437,11 @@ class ProfileScreen extends StatelessWidget {
               icon: Icons.logout,
               title: 'Se déconnecter',
               iconColor: AppColors.error,
-              iconBackgroundColor:
-                  AppColors.error.withValues(alpha: 0.1),
+              iconBackgroundColor: AppColors.error.withValues(alpha: 0.1),
               isDestructive: true,
               showArrow: false,
               onTap: () {
-                _showLogoutDialog(
-                  context,
-                  authProvider,
-                );
+                _showLogoutDialog(context, authProvider);
               },
             ),
 
@@ -472,30 +453,10 @@ class ProfileScreen extends StatelessWidget {
   }
 
   // ============================================
-  // FORMATEUR DE MONTANT
-  // ============================================
-
-  String _formatAmount(double amount) {
-    if (amount >= 1000000) {
-      return '${(amount / 1000000).toStringAsFixed(1)}M';
-    }
-
-    if (amount >= 1000) {
-      return '${(amount / 1000).toStringAsFixed(0)}K';
-    }
-
-    return amount.toStringAsFixed(0);
-  }
-
-  // ============================================
   // DIALOG AVATAR
   // ============================================
 
-  void _showAvatarDialog(
-    BuildContext context,
-    String? avatarUrl,
-    String name,
-  ) {
+  void _showAvatarDialog(BuildContext context, String? avatarUrl, String name) {
     showDialog(
       context: context,
       builder: (dialogContext) {
@@ -514,10 +475,7 @@ class ProfileScreen extends StatelessWidget {
                     height: 200,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(
-                        color: Colors.white,
-                        width: 3,
-                      ),
+                      border: Border.all(color: Colors.white, width: 3),
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withValues(alpha: 0.2),
@@ -525,20 +483,13 @@ class ProfileScreen extends StatelessWidget {
                         ),
                       ],
                     ),
-                    child: avatarUrl != null &&
-                            avatarUrl.isNotEmpty
+                    child: avatarUrl != null && avatarUrl.isNotEmpty
                         ? ClipOval(
                             child: Image.network(
                               avatarUrl,
                               fit: BoxFit.cover,
-                              errorBuilder: (
-                                context,
-                                error,
-                                stackTrace,
-                              ) {
-                                return _buildAvatarFallback(
-                                  name,
-                                );
+                              errorBuilder: (context, error, stackTrace) {
+                                return _buildAvatarFallback(name);
                               },
                             ),
                           )
@@ -607,9 +558,7 @@ class ProfileScreen extends StatelessWidget {
       ),
       child: Center(
         child: Text(
-          name.isNotEmpty
-              ? name[0].toUpperCase()
-              : '?',
+          name.isNotEmpty ? name[0].toUpperCase() : '?',
           style: const TextStyle(
             fontFamily: 'Poppins',
             fontSize: 60,
@@ -625,10 +574,7 @@ class ProfileScreen extends StatelessWidget {
   // DIALOG DÉCONNEXION
   // ============================================
 
-  void _showLogoutDialog(
-    BuildContext context,
-    AuthProvider authProvider,
-  ) {
+  void _showLogoutDialog(BuildContext context, AuthProvider authProvider) {
     showDialog(
       context: context,
       builder: (dialogContext) {
@@ -697,10 +643,9 @@ class ProfileScreen extends StatelessWidget {
                 await authProvider.logout();
 
                 if (context.mounted) {
-                  Navigator.of(context).pushNamedAndRemoveUntil(
-                    AppRoutes.login,
-                    (route) => false,
-                  );
+                  Navigator.of(
+                    context,
+                  ).pushNamedAndRemoveUntil(AppRoutes.login, (route) => false);
                 }
               },
               style: ElevatedButton.styleFrom(

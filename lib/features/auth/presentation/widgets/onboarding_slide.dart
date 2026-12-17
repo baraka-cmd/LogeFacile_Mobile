@@ -119,7 +119,7 @@ class OnboardingSlide extends StatelessWidget {
           fit: BoxFit.contain,
           errorBuilder: (context, error, stackTrace) {
             return Icon(
-              Icons.shopping_bag_outlined,
+              Icons.home_work_outlined,
               size: 80,
               color: model.accentColor,
             );

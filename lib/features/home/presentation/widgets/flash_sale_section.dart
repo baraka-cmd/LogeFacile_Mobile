@@ -115,10 +115,7 @@ class _FlashSaleSectionState extends State<FlashSaleSection> {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            AppColors.promoLight,
-            AppColors.warningLight,
-          ],
+          colors: [AppColors.promoLight, AppColors.warningLight],
         ),
         borderRadius: BorderRadius.circular(14),
       ),
@@ -133,11 +130,7 @@ class _FlashSaleSectionState extends State<FlashSaleSection> {
             child: Row(
               children: [
                 // Titre
-                const Icon(
-                  Icons.bolt,
-                  size: 22,
-                  color: AppColors.promo,
-                ),
+                const Icon(Icons.bolt, size: 22, color: AppColors.promo),
                 const SizedBox(width: 6),
                 const Text(
                   'Flash Sale',
@@ -186,7 +179,10 @@ class _FlashSaleSectionState extends State<FlashSaleSection> {
               onPressed: widget.onSeeAllTap,
               style: TextButton.styleFrom(
                 foregroundColor: AppColors.promo,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 6,
+                ),
               ),
               child: const Row(
                 mainAxisSize: MainAxisSize.min,

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shoppro/features/orders/data/models/order_model.dart';
-import 'package:shoppro/features/orders/presentation/widgets/order_card.dart';
+import 'package:logefacile/features/orders/data/models/order_model.dart';
+import 'package:logefacile/features/orders/presentation/widgets/order_card.dart';
 
 void main() {
   testWidgets('shows when a customer order is prepared by several stores', (

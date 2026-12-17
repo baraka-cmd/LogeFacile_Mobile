@@ -15,6 +15,7 @@ class CategoryCard extends StatelessWidget {
   final VoidCallback? onTap;
   final double width;
   final double height;
+  final String countLabel;
 
   const CategoryCard({
     super.key,
@@ -22,6 +23,7 @@ class CategoryCard extends StatelessWidget {
     this.onTap,
     this.width = 160,
     this.height = 130,
+    this.countLabel = 'produits',
   });
 
   @override
@@ -50,9 +52,8 @@ class CategoryCard extends StatelessWidget {
                   CachedNetworkImage(
                     imageUrl: category.fullImageUrl,
                     fit: BoxFit.cover,
-                    placeholder: (context, url) => Container(
-                      color: AppColors.surface,
-                    ),
+                    placeholder: (context, url) =>
+                        Container(color: AppColors.surface),
                     errorWidget: (context, url, error) => _buildFallback(),
                   )
                 else
@@ -101,7 +102,7 @@ class CategoryCard extends StatelessWidget {
                       if (category.effectiveProductsCount > 0) ...[
                         const SizedBox(height: 3),
                         Text(
-                          '${category.effectiveProductsCount} produits',
+                          '${category.effectiveProductsCount} $countLabel',
                           style: TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 10,
@@ -159,8 +160,16 @@ class CategoryCard extends StatelessWidget {
       case 'checkroom':
       case 'fashion':
         return Icons.checkroom;
+      case 'apartment':
+        return Icons.apartment;
       case 'home':
         return Icons.home;
+      case 'home_work':
+        return Icons.home_work;
+      case 'studio':
+        return Icons.single_bed;
+      case 'villa':
+        return Icons.villa;
       case 'restaurant':
         return Icons.restaurant;
       case 'sports':

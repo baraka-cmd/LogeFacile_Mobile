@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:shoppro/features/admin/domain/entities/sales_report.dart';
-import 'package:shoppro/features/admin/domain/repositories/admin_stats_repository.dart';
-import 'package:shoppro/features/admin/presentation/pages/admin_sales_report_screen.dart';
-import 'package:shoppro/features/admin/presentation/providers/admin_stats_provider.dart';
-import 'package:shoppro/features/auth/domain/repositories/auth_repository.dart';
-import 'package:shoppro/features/auth/presentation/providers/auth_provider.dart';
+import 'package:logefacile/features/admin/domain/entities/sales_report.dart';
+import 'package:logefacile/features/admin/domain/repositories/admin_stats_repository.dart';
+import 'package:logefacile/features/admin/presentation/pages/admin_sales_report_screen.dart';
+import 'package:logefacile/features/admin/presentation/providers/admin_stats_provider.dart';
+import 'package:logefacile/features/auth/domain/repositories/auth_repository.dart';
+import 'package:logefacile/features/auth/presentation/providers/auth_provider.dart';
 
 void main() {
   testWidgets('renders revenue trend and ranked products from report data', (

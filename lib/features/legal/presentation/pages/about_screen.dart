@@ -307,7 +307,9 @@ class _AboutScreenState extends State<AboutScreen> {
                     icon: Icons.description_outlined,
                     label: 'Conditions d\'utilisation',
                     onTap: () {
-                      Navigator.of(context).pushNamed(AppRoutes.termsConditions);
+                      Navigator.of(
+                        context,
+                      ).pushNamed(AppRoutes.termsConditions);
                     },
                   ),
                   const SizedBox(height: 8),
@@ -407,10 +409,7 @@ class _AboutScreenState extends State<AboutScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            emoji,
-            style: const TextStyle(fontSize: 20),
-          ),
+          Text(emoji, style: const TextStyle(fontSize: 20)),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -455,11 +454,7 @@ class _AboutScreenState extends State<AboutScreen> {
       onTap: onTap,
       child: Row(
         children: [
-          Icon(
-            icon,
-            size: 16,
-            color: AppColors.primary,
-          ),
+          Icon(icon, size: 16, color: AppColors.primary),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -472,11 +467,7 @@ class _AboutScreenState extends State<AboutScreen> {
               ),
             ),
           ),
-          const Icon(
-            Icons.chevron_right,
-            size: 18,
-            color: AppColors.textLight,
-          ),
+          const Icon(Icons.chevron_right, size: 18, color: AppColors.textLight),
         ],
       ),
     );
@@ -486,17 +477,10 @@ class _AboutScreenState extends State<AboutScreen> {
   // LIGNE DE CONTACT
   // ============================================
 
-  Widget _buildContactRow({
-    required IconData icon,
-    required String label,
-  }) {
+  Widget _buildContactRow({required IconData icon, required String label}) {
     return Row(
       children: [
-        Icon(
-          icon,
-          size: 16,
-          color: AppColors.textSecondary,
-        ),
+        Icon(icon, size: 16, color: AppColors.textSecondary),
         const SizedBox(width: 8),
         Text(
           label,

@@ -2,27 +2,38 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
-import 'package:shoppro/core/network/api_client.dart';
-import 'package:shoppro/features/auth/presentation/providers/auth_provider.dart';
-import 'package:shoppro/main.dart';
+import 'package:logefacile/core/network/api_client.dart';
+import 'package:logefacile/features/auth/presentation/providers/auth_provider.dart';
+import 'package:logefacile/features/preferences/presentation/providers/preferences_provider.dart';
+import 'package:logefacile/main.dart';
 
 void main() {
-  testWidgets('Test de démarrage ShopPro', (WidgetTester tester) async {
+  testWidgets('Test de démarrage LogeFacile', (WidgetTester tester) async {
     // Construire l'application
     ApiClient().init();
     final authProvider = _TestAuthProvider();
+    final preferencesProvider = PreferencesProvider();
     addTearDown(authProvider.dispose);
+    addTearDown(preferencesProvider.dispose);
     await tester.pumpWidget(
-      ChangeNotifierProvider<AuthProvider>.value(
-        value: authProvider,
-        child: const ShopProApp(),
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<AuthProvider>.value(value: authProvider),
+          ChangeNotifierProvider<PreferencesProvider>.value(
+            value: preferencesProvider,
+          ),
+        ],
+        child: const LogeFacileApp(),
       ),
     );
+    await tester.pump(const Duration(milliseconds: 100));
 
     // Vérifier que le Splash Screen s'affiche
-    expect(find.text('ShopPro'), findsOneWidget);
+    expect(find.text('LogeFacile'), findsOneWidget);
     expect(find.byType(MaterialApp), findsOneWidget);
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
   });
 }
 

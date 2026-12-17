@@ -61,10 +61,7 @@ class AdBanner extends StatelessWidget {
         margin: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [
-              backgroundColor,
-              backgroundColor.withValues(alpha: 0.6),
-            ],
+            colors: [backgroundColor, backgroundColor.withValues(alpha: 0.6)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -185,11 +182,7 @@ class AdBanner extends StatelessWidget {
         color: Colors.white.withValues(alpha: 0.2),
         shape: BoxShape.circle,
       ),
-      child: Icon(
-        icon,
-        size: 24,
-        color: Colors.white,
-      ),
+      child: Icon(icon, size: 24, color: Colors.white),
     );
   }
 }

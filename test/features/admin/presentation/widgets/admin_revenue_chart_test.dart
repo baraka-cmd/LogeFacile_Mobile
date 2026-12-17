@@ -1,7 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shoppro/features/admin/presentation/widgets/admin_revenue_chart.dart';
+import 'package:logefacile/features/admin/presentation/widgets/admin_revenue_chart.dart';
 
 void main() {
   testWidgets('renders an interactive revenue chart when data is available', (

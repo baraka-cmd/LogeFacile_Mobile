@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shoppro/features/cart/data/models/cart_item_model.dart';
-import 'package:shoppro/features/cart/data/models/cart_model.dart';
-import 'package:shoppro/features/cart/domain/entities/cart.dart';
-import 'package:shoppro/features/cart/domain/entities/cart_item.dart';
-import 'package:shoppro/features/products/domain/entities/seller_summary.dart';
+import 'package:logefacile/features/cart/data/models/cart_item_model.dart';
+import 'package:logefacile/features/cart/data/models/cart_model.dart';
+import 'package:logefacile/features/cart/domain/entities/cart.dart';
+import 'package:logefacile/features/cart/domain/entities/cart_item.dart';
+import 'package:logefacile/features/products/domain/entities/seller_summary.dart';
 
 void main() {
   const seller = SellerSummary(

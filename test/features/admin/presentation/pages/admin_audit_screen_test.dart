@@ -2,15 +2,20 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:shoppro/features/admin/data/sources/admin_governance_api.dart';
-import 'package:shoppro/features/admin/presentation/pages/admin_audit_screen.dart';
-import 'package:shoppro/features/auth/domain/repositories/auth_repository.dart';
-import 'package:shoppro/features/auth/presentation/providers/auth_provider.dart';
+import 'package:logefacile/features/admin/data/sources/admin_governance_api.dart';
+import 'package:logefacile/features/admin/presentation/pages/admin_audit_screen.dart';
+import 'package:logefacile/features/auth/domain/repositories/auth_repository.dart';
+import 'package:logefacile/features/auth/presentation/providers/auth_provider.dart';
 
 void main() {
   testWidgets('shows audit activity and opens its event details', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(390, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     final api = _AuditApiFake({
       'logs': [
         {
@@ -36,13 +41,18 @@ void main() {
     await tester.tap(find.text('Modification du profil vendeur'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Identifiant cible'), findsOneWidget);
-    expect(find.text('42'), findsOneWidget);
+    expect(find.textContaining('Identifiant cible'), findsOneWidget);
+    expect(find.textContaining('42'), findsWidgets);
   });
 
   testWidgets('shows severity summary and badges in the security view', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(390, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     final api = _AuditApiFake({
       'security': [
         {

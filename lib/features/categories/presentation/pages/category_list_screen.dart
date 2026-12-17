@@ -10,11 +10,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../listings/domain/entities/listing.dart';
+import '../../../listings/presentation/providers/public_listing_provider.dart';
 import '../../../products/domain/entities/category.dart';
 import '../../../products/presentation/providers/category_provider.dart';
 import '../widgets/category_card.dart';
 import '../widgets/category_skeleton.dart';
-
 
 class CategoryListScreen extends StatefulWidget {
   const CategoryListScreen({super.key});
@@ -31,7 +33,11 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _loadCategories();
+      if (context.read<AuthProvider>().isTenant) {
+        context.read<PublicListingProvider>().search();
+      } else {
+        _loadCategories();
+      }
     });
   }
 
@@ -60,7 +66,10 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
     return categories.where((category) {
       return category.name.toLowerCase().contains(_searchQuery.toLowerCase()) ||
           category.slug.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-          (category.description?.toLowerCase().contains(_searchQuery.toLowerCase()) ?? false);
+          (category.description?.toLowerCase().contains(
+                _searchQuery.toLowerCase(),
+              ) ??
+              false);
     }).toList();
   }
 
@@ -70,138 +79,298 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isTenant = context.watch<AuthProvider>().isTenant;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: Consumer<CategoryProvider>(
-          builder: (context, provider, child) {
-            // Chargement
-            if (provider.isLoading && provider.categories.isEmpty) {
-              return const CategorySkeleton();
-            }
+        child: isTenant
+            ? Consumer<PublicListingProvider>(
+                builder: (context, provider, _) =>
+                    _buildListingExplorer(context, provider),
+              )
+            : Consumer<CategoryProvider>(
+                builder: (context, provider, child) {
+                  // Chargement
+                  if (provider.isLoading && provider.categories.isEmpty) {
+                    return const CategorySkeleton();
+                  }
 
-            // Erreur
-            if (provider.hasError && provider.categories.isEmpty) {
-              return _buildErrorState(provider.errorMessage);
-            }
+                  // Erreur
+                  if (provider.hasError && provider.categories.isEmpty) {
+                    return _buildErrorState(provider.errorMessage);
+                  }
 
-            // Vide
-            if (provider.categories.isEmpty) {
-              return _buildEmptyState();
-            }
+                  // Vide
+                  if (provider.categories.isEmpty) {
+                    return _buildEmptyState();
+                  }
 
-            final filteredCategories = _filterCategories(provider.categories);
-            final rootCategories = filteredCategories.where((c) => c.isRoot).toList();
-            final featuredCategories = rootCategories.where((c) => c.isFeatured).toList();
-            final popularCategories = rootCategories
-                .where((c) => c.effectiveProductsCount > 0)
-                .toList()
-              ..sort((a, b) => b.effectiveProductsCount.compareTo(a.effectiveProductsCount));
+                  final filteredCategories = _filterCategories(
+                    provider.categories,
+                  );
+                  final rootCategories = filteredCategories
+                      .where((c) => c.isRoot)
+                      .toList();
+                  final featuredCategories = rootCategories
+                      .where((c) => c.isFeatured)
+                      .toList();
+                  final popularCategories =
+                      rootCategories
+                          .where((c) => c.effectiveProductsCount > 0)
+                          .toList()
+                        ..sort(
+                          (a, b) => b.effectiveProductsCount.compareTo(
+                            a.effectiveProductsCount,
+                          ),
+                        );
 
-            return RefreshIndicator(
-              onRefresh: _loadCategories,
-              color: AppColors.primary,
-              child: CustomScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                slivers: [
-                  // ============================================
-                  // HEADER
-                  // ============================================
-                  SliverToBoxAdapter(
-                    child: _buildHeader(),
-                  ),
+                  return RefreshIndicator(
+                    onRefresh: _loadCategories,
+                    color: AppColors.primary,
+                    child: CustomScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      slivers: [
+                        // ============================================
+                        // HEADER
+                        // ============================================
+                        SliverToBoxAdapter(child: _buildHeader()),
 
-                  // ============================================
-                  // BARRE DE RECHERCHE
-                  // ============================================
-                  SliverToBoxAdapter(
-                    child: _buildSearchBar(),
-                  ),
+                        // ============================================
+                        // BARRE DE RECHERCHE
+                        // ============================================
+                        SliverToBoxAdapter(child: _buildSearchBar()),
 
-                  // ============================================
-                  // TENDANCES
-                  // ============================================
-                  if (featuredCategories.isNotEmpty) ...[
-                    SliverToBoxAdapter(
-                      child: _buildSectionHeader(
-                        icon: Icons.local_fire_department,
-                        title: 'Tendances',
-                        iconColor: AppColors.error,
-                      ),
+                        // ============================================
+                        // TENDANCES
+                        // ============================================
+                        if (featuredCategories.isNotEmpty) ...[
+                          SliverToBoxAdapter(
+                            child: _buildSectionHeader(
+                              icon: Icons.local_fire_department,
+                              title: 'Tendances',
+                              iconColor: AppColors.error,
+                            ),
+                          ),
+                          SliverToBoxAdapter(
+                            child: _buildHorizontalList(featuredCategories),
+                          ),
+                        ],
+
+                        // ============================================
+                        // CATÉGORIES POPULAIRES
+                        // ============================================
+                        if (popularCategories.isNotEmpty) ...[
+                          SliverToBoxAdapter(
+                            child: _buildSectionHeader(
+                              icon: Icons.star,
+                              title: 'Catégories populaires',
+                              iconColor: AppColors.warning,
+                            ),
+                          ),
+                          SliverPadding(
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            sliver: SliverGrid(
+                              gridDelegate:
+                                  const SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: 2,
+                                    mainAxisSpacing: 12,
+                                    crossAxisSpacing: 12,
+                                    childAspectRatio: 1.3,
+                                  ),
+                              delegate: SliverChildBuilderDelegate((
+                                context,
+                                index,
+                              ) {
+                                final category = popularCategories[index];
+                                return CategoryCard(
+                                  category: category,
+                                  onTap: () => _navigateToCategory(category),
+                                );
+                              }, childCount: popularCategories.length),
+                            ),
+                          ),
+                        ],
+
+                        // ============================================
+                        // TOUTES LES CATÉGORIES
+                        // ============================================
+                        if (rootCategories.isNotEmpty) ...[
+                          SliverToBoxAdapter(
+                            child: _buildSectionHeader(
+                              icon: Icons.grid_view,
+                              title: 'Toutes les catégories',
+                              iconColor: AppColors.primary,
+                            ),
+                          ),
+                          SliverPadding(
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            sliver: SliverList(
+                              delegate: SliverChildBuilderDelegate((
+                                context,
+                                index,
+                              ) {
+                                final category = rootCategories[index];
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 10),
+                                  child: _buildListTile(category),
+                                );
+                              }, childCount: rootCategories.length),
+                            ),
+                          ),
+                        ],
+
+                        const SliverToBoxAdapter(child: SizedBox(height: 100)),
+                      ],
                     ),
-                    SliverToBoxAdapter(
-                      child: _buildHorizontalList(featuredCategories),
-                    ),
-                  ],
-
-                  // ============================================
-                  // CATÉGORIES POPULAIRES
-                  // ============================================
-                  if (popularCategories.isNotEmpty) ...[
-                    SliverToBoxAdapter(
-                      child: _buildSectionHeader(
-                        icon: Icons.star,
-                        title: 'Catégories populaires',
-                        iconColor: AppColors.warning,
-                      ),
-                    ),
-                    SliverPadding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      sliver: SliverGrid(
-                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          mainAxisSpacing: 12,
-                          crossAxisSpacing: 12,
-                          childAspectRatio: 1.3,
-                        ),
-                        delegate: SliverChildBuilderDelegate(
-                          (context, index) {
-                            final category = popularCategories[index];
-                            return CategoryCard(
-                              category: category,
-                              onTap: () => _navigateToCategory(category),
-                            );
-                          },
-                          childCount: popularCategories.length,
-                        ),
-                      ),
-                    ),
-                  ],
-
-                  // ============================================
-                  // TOUTES LES CATÉGORIES
-                  // ============================================
-                  if (rootCategories.isNotEmpty) ...[
-                    SliverToBoxAdapter(
-                      child: _buildSectionHeader(
-                        icon: Icons.grid_view,
-                        title: 'Toutes les catégories',
-                        iconColor: AppColors.primary,
-                      ),
-                    ),
-                    SliverPadding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      sliver: SliverList(
-                        delegate: SliverChildBuilderDelegate(
-                          (context, index) {
-                            final category = rootCategories[index];
-                            return Padding(
-                              padding: const EdgeInsets.only(bottom: 10),
-                              child: _buildListTile(category),
-                            );
-                          },
-                          childCount: rootCategories.length,
-                        ),
-                      ),
-                    ),
-                  ],
-
-                  const SliverToBoxAdapter(child: SizedBox(height: 100)),
-                ],
+                  );
+                },
               ),
-            );
+      ),
+    );
+  }
+
+  Widget _buildListingExplorer(
+    BuildContext context,
+    PublicListingProvider provider,
+  ) {
+    final listings = provider.listings;
+    final categories = <Category>[
+      Category(
+        id: 0,
+        name: 'Tous les logements',
+        slug: 'all',
+        icon: 'home_work',
+        productsCount: listings.length,
+        isFeatured: true,
+        position: 0,
+      ),
+      for (var index = 0; index < Listing.propertyTypes.length; index++)
+        Category(
+          id: index + 1,
+          name: Listing.propertyTypeName(Listing.propertyTypes[index]),
+          slug: Listing.propertyTypes[index],
+          icon: switch (Listing.propertyTypes[index]) {
+            'apartment' => 'apartment',
+            'house' => 'home',
+            'studio' => 'studio',
+            'villa' => 'villa',
+            _ => 'home_work',
           },
+          productsCount: listings
+              .where(
+                (item) => item.propertyType == Listing.propertyTypes[index],
+              )
+              .length,
+          isFeatured: true,
+          position: index + 1,
         ),
+    ];
+    final filteredCategories = _filterCategories(categories);
+    final popularCategories =
+        filteredCategories
+            .where(
+              (category) =>
+                  category.slug != 'all' && category.effectiveProductsCount > 0,
+            )
+            .toList()
+          ..sort(
+            (a, b) =>
+                b.effectiveProductsCount.compareTo(a.effectiveProductsCount),
+          );
+
+    return RefreshIndicator(
+      onRefresh: provider.refresh,
+      color: AppColors.primary,
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          SliverToBoxAdapter(child: _buildHeader()),
+          SliverToBoxAdapter(
+            child: _buildSearchBar(hintText: 'Rechercher un logement...'),
+          ),
+          if (provider.error != null && listings.isEmpty)
+            SliverToBoxAdapter(
+              child: _buildErrorBanner(provider.error!, provider.refresh),
+            ),
+          if (provider.loading && listings.isEmpty)
+            const SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.all(20),
+                child: Center(child: CircularProgressIndicator()),
+              ),
+            ),
+          if (filteredCategories.isNotEmpty) ...[
+            SliverToBoxAdapter(
+              child: _buildSectionHeader(
+                icon: Icons.local_fire_department,
+                title: 'Types de logements',
+                iconColor: AppColors.error,
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: _buildHorizontalList(
+                filteredCategories,
+                countLabel: 'annonces',
+                isListingCategory: true,
+              ),
+            ),
+          ],
+          if (popularCategories.isNotEmpty) ...[
+            SliverToBoxAdapter(
+              child: _buildSectionHeader(
+                icon: Icons.star,
+                title: 'Types populaires',
+                iconColor: AppColors.warning,
+              ),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              sliver: SliverGrid(
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  childAspectRatio: 1.3,
+                ),
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  final category = popularCategories[index];
+                  return CategoryCard(
+                    category: category,
+                    countLabel: 'annonces',
+                    onTap: () => _navigateToListingCategory(category),
+                  );
+                }, childCount: popularCategories.length),
+              ),
+            ),
+          ],
+          if (filteredCategories.isNotEmpty) ...[
+            SliverToBoxAdapter(
+              child: _buildSectionHeader(
+                icon: Icons.grid_view,
+                title: 'Tous les logements',
+                iconColor: AppColors.primary,
+              ),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              sliver: SliverList(
+                delegate: SliverChildBuilderDelegate(
+                  (context, index) => Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: _buildListTile(
+                      filteredCategories[index],
+                      countLabel: 'annonces',
+                      onTap: () =>
+                          _navigateToListingCategory(filteredCategories[index]),
+                    ),
+                  ),
+                  childCount: filteredCategories.length,
+                ),
+              ),
+            ),
+          ],
+          const SliverToBoxAdapter(child: SizedBox(height: 100)),
+        ],
       ),
     );
   }
@@ -243,7 +412,7 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
   // BARRE DE RECHERCHE
   // ============================================
 
-  Widget _buildSearchBar() {
+  Widget _buildSearchBar({String hintText = 'Rechercher une catégorie...'}) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Container(
@@ -256,11 +425,7 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
         ),
         child: Row(
           children: [
-            const Icon(
-              Icons.search,
-              size: 20,
-              color: AppColors.textSecondary,
-            ),
+            const Icon(Icons.search, size: 20, color: AppColors.textSecondary),
             const SizedBox(width: 10),
             Expanded(
               child: TextField(
@@ -270,8 +435,8 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
                     _searchQuery = value.trim();
                   });
                 },
-                decoration: const InputDecoration(
-                  hintText: 'Rechercher une catégorie...',
+                decoration: InputDecoration(
+                  hintText: hintText,
                   hintStyle: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 13,
@@ -341,7 +506,11 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
   // LISTE HORIZONTALE
   // ============================================
 
-  Widget _buildHorizontalList(List<Category> categories) {
+  Widget _buildHorizontalList(
+    List<Category> categories, {
+    String countLabel = 'produits',
+    bool isListingCategory = false,
+  }) {
     return SizedBox(
       height: 140,
       child: ListView.builder(
@@ -356,7 +525,10 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
               width: 160,
               child: CategoryCard(
                 category: category,
-                onTap: () => _navigateToCategory(category),
+                countLabel: countLabel,
+                onTap: () => isListingCategory
+                    ? _navigateToListingCategory(category)
+                    : _navigateToCategory(category),
               ),
             ),
           );
@@ -369,9 +541,13 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
   // TUILE DE CATÉGORIE EN LISTE
   // ============================================
 
-  Widget _buildListTile(Category category) {
+  Widget _buildListTile(
+    Category category, {
+    String countLabel = 'produits',
+    VoidCallback? onTap,
+  }) {
     return GestureDetector(
-      onTap: () => _navigateToCategory(category),
+      onTap: onTap ?? () => _navigateToCategory(category),
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
@@ -413,7 +589,7 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
                   if (category.effectiveProductsCount > 0) ...[
                     const SizedBox(height: 2),
                     Text(
-                      '${category.effectiveProductsCount} produits',
+                      '${category.effectiveProductsCount} $countLabel',
                       style: const TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 11,
@@ -467,10 +643,35 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
   void _navigateToCategory(Category category) {
     Navigator.of(context).pushNamed(
       AppRoutes.categoryDetail,
-      arguments: {
-        'category_id': category.id,
-        'category_name': category.name,
-      },
+      arguments: {'category_id': category.id, 'category_name': category.name},
+    );
+  }
+
+  void _navigateToListingCategory(Category category) {
+    Navigator.of(context).pushNamed(
+      AppRoutes.listingList,
+      arguments: {if (category.slug != 'all') 'propertyType': category.slug},
+    );
+  }
+
+  Widget _buildErrorBanner(String message, VoidCallback onRetry) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              message,
+              style: const TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 12,
+                color: AppColors.error,
+              ),
+            ),
+          ),
+          TextButton(onPressed: onRetry, child: const Text('Réessayer')),
+        ],
+      ),
     );
   }
 

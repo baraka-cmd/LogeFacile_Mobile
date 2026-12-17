@@ -49,11 +49,13 @@ abstract class NotificationRepository {
 
   /// Ajouter plusieurs notifications (upsert)
   Future<List<AppNotification>> addNotifications(
-      List<AppNotification> notifications);
+    List<AppNotification> notifications,
+  );
 
   /// Upsert une notification (update si existe, insert sinon)
   Future<List<AppNotification>> upsertNotification(
-      AppNotification notification);
+    AppNotification notification,
+  );
 
   // ============================================
   // MARQUAGE
@@ -69,8 +71,7 @@ abstract class NotificationRepository {
   Future<void> markAllAsRead();
 
   /// Marquer plusieurs notifications comme lues
-  Future<List<AppNotification>> markMultipleAsRead(
-      List<int> notificationIds);
+  Future<List<AppNotification>> markMultipleAsRead(List<int> notificationIds);
 
   // ============================================
   // ARCHIVAGE
@@ -93,8 +94,7 @@ abstract class NotificationRepository {
   Future<List<AppNotification>> removeNotification(int notificationId);
 
   /// Supprimer plusieurs notifications
-  Future<List<AppNotification>> removeNotifications(
-      List<int> notificationIds);
+  Future<List<AppNotification>> removeNotifications(List<int> notificationIds);
 
   /// Supprimer toutes les notifications
   Future<void> clearAllNotifications();

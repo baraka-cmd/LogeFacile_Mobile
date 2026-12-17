@@ -35,6 +35,24 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
     await provider.loadPrivacyPolicy();
   }
 
+  Future<void> _acceptDocument(int documentId) async {
+    final provider = context.read<LegalProvider>();
+    final accepted = await provider.acceptDocument(
+      documentId,
+      context: 'privacy_policy_screen',
+    );
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          accepted
+              ? 'Politique acceptée.'
+              : provider.errorMessage ?? 'Erreur lors de l’acceptation.',
+        ),
+      ),
+    );
+  }
+
   // ============================================
   // BUILD
   // ============================================
@@ -68,9 +86,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
         builder: (context, provider, child) {
           if (provider.isLoading && provider.privacyPolicy == null) {
             return const Center(
-              child: CircularProgressIndicator(
-                color: AppColors.primary,
-              ),
+              child: CircularProgressIndicator(color: AppColors.primary),
             );
           }
 
@@ -164,6 +180,14 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                   ),
                 ),
 
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () => _acceptDocument(document.id),
+                    child: const Text('J’ai pris connaissance'),
+                  ),
+                ),
                 const SizedBox(height: 30),
               ],
             ),

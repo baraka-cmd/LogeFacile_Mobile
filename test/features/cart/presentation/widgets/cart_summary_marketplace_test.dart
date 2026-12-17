@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shoppro/features/cart/domain/entities/cart.dart';
-import 'package:shoppro/features/cart/domain/entities/cart_item.dart';
-import 'package:shoppro/features/cart/presentation/widgets/cart_summary.dart';
-import 'package:shoppro/features/orders/domain/entities/shipping_method_quote.dart';
-import 'package:shoppro/features/products/domain/entities/seller_summary.dart';
+import 'package:logefacile/features/cart/domain/entities/cart.dart';
+import 'package:logefacile/features/cart/domain/entities/cart_item.dart';
+import 'package:logefacile/features/cart/presentation/widgets/cart_summary.dart';
+import 'package:logefacile/features/orders/domain/entities/shipping_method_quote.dart';
+import 'package:logefacile/features/products/domain/entities/seller_summary.dart';
 
 void main() {
   testWidgets(

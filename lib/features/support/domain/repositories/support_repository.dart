@@ -7,6 +7,7 @@
 
 import '../entities/faq.dart';
 import '../entities/faq_category.dart';
+import '../entities/faq_catalog_snapshot.dart';
 import '../entities/support_ticket.dart';
 import '../entities/ticket_message.dart';
 
@@ -17,6 +18,8 @@ abstract class SupportRepository {
 
   /// Récupérer toutes les FAQs
   Future<List<Faq>> getFaqs();
+
+  Future<FaqCatalogSnapshot> getFaqCatalog();
 
   /// Récupérer une FAQ par ID
   Future<Faq?> getFaqById(int faqId);
@@ -31,7 +34,7 @@ abstract class SupportRepository {
   Future<List<Faq>> getFaqsByCategory(int categoryId);
 
   /// Marquer une FAQ comme utile
-  Future<Faq> markFaqHelpful(int faqId);
+  Future<int> markFaqHelpful(int faqId);
 
   // ============================================
   // CATÉGORIES DE FAQ

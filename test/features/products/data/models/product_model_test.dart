@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shoppro/features/products/data/models/product_model.dart';
+import 'package:logefacile/features/products/data/models/product_model.dart';
 
 void main() {
   group('ProductModel seller contract', () {

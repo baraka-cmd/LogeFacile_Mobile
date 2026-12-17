@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shoppro/features/orders/data/models/order_model.dart';
-import 'package:shoppro/features/orders/data/repositories/order_repository_impl.dart';
-import 'package:shoppro/features/orders/data/sources/order_api.dart';
+import 'package:logefacile/features/orders/data/models/order_model.dart';
+import 'package:logefacile/features/orders/data/repositories/order_repository_impl.dart';
+import 'package:logefacile/features/orders/data/sources/order_api.dart';
 
 void main() {
   test('does not invent timestamps for order timeline milestones', () async {

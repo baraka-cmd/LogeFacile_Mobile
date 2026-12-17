@@ -7,13 +7,12 @@
 
 import '../../domain/entities/faq.dart';
 import '../../domain/entities/faq_category.dart';
+import '../../domain/entities/faq_catalog_snapshot.dart';
 import '../../domain/entities/support_ticket.dart';
 import '../../domain/entities/ticket_message.dart';
 import '../../domain/repositories/support_repository.dart';
 import '../models/faq_model.dart';
 import '../models/faq_category_model.dart';
-import '../models/support_ticket_model.dart';
-import '../models/ticket_message_model.dart';
 import '../sources/support_api.dart';
 import '../sources/support_local_data_source.dart';
 
@@ -24,8 +23,8 @@ class SupportRepositoryImpl implements SupportRepository {
   SupportRepositoryImpl({
     SupportApi? supportApi,
     SupportLocalDataSource? localDataSource,
-  })  : _supportApi = supportApi ?? SupportApi(),
-        _localDataSource = localDataSource ?? SupportLocalDataSource();
+  }) : _supportApi = supportApi ?? SupportApi(),
+       _localDataSource = localDataSource ?? SupportLocalDataSource();
 
   // ============================================
   // FAQ
@@ -47,6 +46,38 @@ class SupportRepositoryImpl implements SupportRepository {
         return cachedFaqs;
       }
       rethrow;
+    }
+  }
+
+  @override
+  Future<FaqCatalogSnapshot> getFaqCatalog() async {
+    try {
+      final results = await Future.wait([
+        _supportApi.getFaqs(),
+        _supportApi.getFaqCategories(),
+      ]);
+      final faqs = results[0] as List<FaqModel>;
+      final categories = results[1] as List<FaqCategoryModel>;
+      await _localDataSource.saveFaqs(faqs);
+      await _localDataSource.saveFaqCategories(categories);
+      return FaqCatalogSnapshot(
+        faqs: faqs,
+        categories: categories,
+        isStale: false,
+      );
+    } catch (_) {
+      final cached = await Future.wait([
+        _localDataSource.getCachedFaqs(),
+        _localDataSource.getCachedFaqCategories(),
+      ]);
+      final faqs = cached[0] as List<FaqModel>;
+      final categories = cached[1] as List<FaqCategoryModel>;
+      if (faqs.isEmpty && categories.isEmpty) rethrow;
+      return FaqCatalogSnapshot(
+        faqs: faqs,
+        categories: categories,
+        isStale: true,
+      );
     }
   }
 
@@ -110,12 +141,10 @@ class SupportRepositoryImpl implements SupportRepository {
   }
 
   @override
-  Future<Faq> markFaqHelpful(int faqId) async {
-    final faq = await _supportApi.markFaqHelpful(faqId);
-    if (faq == null) {
-      throw Exception('FAQ introuvable');
-    }
-    return faq;
+  Future<int> markFaqHelpful(int faqId) async {
+    final helpfulCount = await _supportApi.markFaqHelpful(faqId);
+    if (helpfulCount == null) throw Exception('Vote non enregistré.');
+    return helpfulCount;
   }
 
   // ============================================
@@ -258,9 +287,7 @@ class SupportRepositoryImpl implements SupportRepository {
 
   @override
   Future<void> saveFaqs(List<Faq> faqs) async {
-    final faqModels = faqs
-        .map((faq) => FaqModel.fromEntity(faq))
-        .toList();
+    final faqModels = faqs.map((faq) => FaqModel.fromEntity(faq)).toList();
     await _localDataSource.saveFaqs(faqModels);
   }
 

@@ -1,0 +1,252 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/constants/app_colors.dart';
+import '../../domain/entities/listing_review.dart';
+import '../providers/listing_reviews_provider.dart';
+import 'listing_review_card.dart';
+
+class ListingReviewsSection extends StatelessWidget {
+  const ListingReviewsSection({
+    super.key,
+    required this.provider,
+    required this.onWriteReview,
+    required this.onSeeAll,
+    required this.onLogin,
+    required this.isAuthenticated,
+  });
+
+  final ListingReviewsProvider provider;
+  final VoidCallback onWriteReview;
+  final VoidCallback onSeeAll;
+  final VoidCallback onLogin;
+  final bool isAuthenticated;
+
+  @override
+  Widget build(BuildContext context) {
+    final summary = provider.summary;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Expanded(
+              child: Text(
+                'AVIS SUR CE LOGEMENT',
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textSecondary,
+                  letterSpacing: 1.2,
+                ),
+              ),
+            ),
+            if (provider.eligibility?.canReview == true)
+              TextButton.icon(
+                onPressed: onWriteReview,
+                icon: const Icon(Icons.edit_outlined, size: 15),
+                label: const Text('Donner un avis'),
+              )
+            else if (!isAuthenticated)
+              TextButton(
+                onPressed: onLogin,
+                child: const Text('Se connecter pour donner un avis'),
+              ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: AppColors.borderColor.withValues(alpha: .5),
+            ),
+            boxShadow: AppColors.softShadow,
+          ),
+          child: Row(
+            children: [
+              Column(
+                children: [
+                  Text(
+                    summary.averageRating.toStringAsFixed(1),
+                    style: const TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 32,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const Text(
+                    '/5',
+                    style: TextStyle(color: AppColors.textTertiary),
+                  ),
+                  Text(
+                    '${summary.totalReviews} avis',
+                    style: const TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 11,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(width: 20),
+              Expanded(
+                child: Column(
+                  children: List.generate(5, (index) {
+                    final stars = 5 - index;
+                    final count = summary.distribution[stars] ?? 0;
+                    final fraction = summary.totalReviews == 0
+                        ? 0.0
+                        : count / summary.totalReviews;
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 2),
+                      child: Row(
+                        children: [
+                          Text(
+                            '$stars',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                          const Icon(
+                            Icons.star,
+                            size: 12,
+                            color: AppColors.ratingColor,
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: LinearProgressIndicator(
+                              value: fraction,
+                              minHeight: 5,
+                              borderRadius: BorderRadius.circular(5),
+                              color: AppColors.ratingColor,
+                              backgroundColor: AppColors.surface,
+                            ),
+                          ),
+                          SizedBox(
+                            width: 24,
+                            child: Text(
+                              '$count',
+                              textAlign: TextAlign.end,
+                              style: const TextStyle(
+                                fontSize: 10,
+                                color: AppColors.textTertiary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (provider.loading && provider.reviews.isEmpty)
+          const Center(child: CircularProgressIndicator())
+        else if (provider.error != null && provider.reviews.isEmpty)
+          Text(
+            provider.error!,
+            style: const TextStyle(color: AppColors.error, fontSize: 12),
+          )
+        else if (provider.reviews.isEmpty)
+          _emptyState()
+        else ...[
+          ...provider.reviews
+              .take(3)
+              .map((review) => ListingReviewCard(review: review)),
+          if (summary.totalReviews > 3)
+            Center(
+              child: TextButton(
+                onPressed: onSeeAll,
+                child: Text('Voir tous les avis (${summary.totalReviews})'),
+              ),
+            ),
+        ],
+        if (provider.eligibility != null) ...[
+          const SizedBox(height: 8),
+          _eligibilityMessage(provider.eligibility!),
+        ] else if (!isAuthenticated) ...[
+          const SizedBox(height: 8),
+          const Text(
+            'Connectez-vous après une visite vérifiée pour donner votre avis.',
+            style: TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 11,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _emptyState() => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(18),
+    decoration: BoxDecoration(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(14),
+    ),
+    child: const Column(
+      children: [
+        Icon(Icons.rate_review_outlined, color: AppColors.textTertiary),
+        SizedBox(height: 8),
+        Text(
+          'Aucun avis pour le moment',
+          style: TextStyle(
+            fontFamily: 'Poppins',
+            fontWeight: FontWeight.w600,
+            color: AppColors.textSecondary,
+          ),
+        ),
+        Text(
+          'Les avis sont réservés aux personnes ayant terminé une visite vérifiée.',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontFamily: 'Poppins',
+            fontSize: 11,
+            color: AppColors.textTertiary,
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _eligibilityMessage(ReviewEligibility eligibility) {
+    if (eligibility.status == 'already_reviewed') {
+      return const Text(
+        'Vous avez déjà donné votre avis sur ce logement.',
+        style: TextStyle(
+          fontFamily: 'Poppins',
+          fontSize: 11,
+          color: AppColors.textSecondary,
+        ),
+      );
+    }
+    if (!eligibility.canReview) {
+      return const Text(
+        'Vous pourrez donner votre avis après une visite marquée comme terminée par le propriétaire.',
+        style: TextStyle(
+          fontFamily: 'Poppins',
+          fontSize: 11,
+          color: AppColors.textSecondary,
+        ),
+      );
+    }
+    return const Text(
+      'Votre visite est vérifiée : partagez votre expérience.',
+      style: TextStyle(
+        fontFamily: 'Poppins',
+        fontSize: 11,
+        color: AppColors.success,
+      ),
+    );
+  }
+}

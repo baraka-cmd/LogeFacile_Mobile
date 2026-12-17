@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shoppro/features/orders/data/models/order_model.dart';
-import 'package:shoppro/features/orders/domain/entities/order.dart';
-import 'package:shoppro/features/orders/domain/repositories/order_repository.dart';
-import 'package:shoppro/features/orders/presentation/providers/order_provider.dart';
+import 'package:logefacile/features/orders/data/models/order_model.dart';
+import 'package:logefacile/features/orders/domain/entities/order.dart';
+import 'package:logefacile/features/orders/domain/repositories/order_repository.dart';
+import 'package:logefacile/features/orders/presentation/providers/order_provider.dart';
 
 void main() {
   test('shows cached orders while refreshing them from the API', () async {

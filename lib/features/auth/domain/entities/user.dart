@@ -15,6 +15,8 @@ class User {
   final String email;
   final String? avatar;
   final String? phone;
+  final String? publicPhone;
+  final bool contactPhoneVisible;
   final String? address;
 
   // ============================================
@@ -62,6 +64,8 @@ class User {
     required this.email,
     this.avatar,
     this.phone,
+    this.publicPhone,
+    this.contactPhoneVisible = false,
     this.address,
     this.roles = const [],
     this.permissions = const [],
@@ -111,15 +115,20 @@ class User {
   bool get isAdminStaff => roles.contains('admin_staff');
   bool get isSeller => roles.contains('seller');
   bool get isClient => roles.contains('client');
+  bool get isOwner => roles.contains('owner') || isSeller;
+  bool get isTenant => roles.contains('tenant') || isClient;
+  bool get isRealEstateTenant => roles.contains('tenant');
   bool get isDeliveryDriver => roles.contains('delivery_driver');
 
   /// Nom du rôle principal pour l'affichage
   String get roleName {
     if (isAdmin) return 'Administrateur';
     if (isAdminStaff) return 'Personnel administratif';
+    if (isOwner) return 'Propriétaire';
+    if (isClient) return 'Client';
+    if (isTenant) return 'Locataire';
     if (isSeller) return 'Vendeur';
     if (isDeliveryDriver) return 'Livreur';
-    if (isClient) return 'Client';
     return 'Invité';
   }
 
@@ -164,6 +173,8 @@ class User {
     String? email,
     String? avatar,
     String? phone,
+    String? publicPhone,
+    bool? contactPhoneVisible,
     String? address,
     String? firstName,
     String? lastName,
@@ -187,6 +198,8 @@ class User {
       email: email ?? this.email,
       avatar: avatar ?? this.avatar,
       phone: phone ?? this.phone,
+      publicPhone: publicPhone ?? this.publicPhone,
+      contactPhoneVisible: contactPhoneVisible ?? this.contactPhoneVisible,
       address: address ?? this.address,
       firstName: firstName ?? this.firstName,
       lastName: lastName ?? this.lastName,
@@ -217,6 +230,8 @@ class User {
       'email': email,
       'avatar': avatar,
       'phone': phone,
+      'public_phone': publicPhone,
+      'contact_phone_visible': contactPhoneVisible,
       'address': address,
       'first_name': firstName,
       'last_name': lastName,

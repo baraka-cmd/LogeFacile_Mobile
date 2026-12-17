@@ -15,7 +15,8 @@ class EmptyNotifications extends StatelessWidget {
   const EmptyNotifications({
     super.key,
     this.title = 'Aucune notification',
-    this.message = 'Vous recevrez des notifications\nsur vos commandes et promotions !',
+    this.message =
+        'Vous recevrez des notifications\nsur vos commandes et promotions !',
   });
 
   @override
@@ -104,10 +105,7 @@ class EmptyNotifications extends StatelessWidget {
             // ASTUCE
             // ============================================
             Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 15,
-                vertical: 10,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
               decoration: BoxDecoration(
                 color: AppColors.primary.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(12),

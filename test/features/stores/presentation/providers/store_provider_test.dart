@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:shoppro/features/products/data/models/product_model.dart';
-import 'package:shoppro/features/products/domain/entities/product.dart';
-import 'package:shoppro/features/products/domain/entities/seller_summary.dart';
-import 'package:shoppro/routes/app_routes.dart';
-import 'package:shoppro/routes/route_generator.dart';
-import 'package:shoppro/features/stores/presentation/pages/store_detail_screen.dart';
-import 'package:shoppro/features/stores/presentation/pages/stores_screen.dart';
-import 'package:shoppro/features/stores/domain/entities/store_page.dart';
-import 'package:shoppro/features/stores/domain/repositories/store_repository.dart';
-import 'package:shoppro/features/stores/presentation/providers/store_provider.dart';
+import 'package:logefacile/features/products/data/models/product_model.dart';
+import 'package:logefacile/features/products/domain/entities/product.dart';
+import 'package:logefacile/features/products/domain/entities/seller_summary.dart';
+import 'package:logefacile/routes/app_routes.dart';
+import 'package:logefacile/routes/route_generator.dart';
+import 'package:logefacile/features/stores/presentation/pages/store_detail_screen.dart';
+import 'package:logefacile/features/stores/presentation/pages/stores_screen.dart';
+import 'package:logefacile/features/stores/domain/entities/store_page.dart';
+import 'package:logefacile/features/stores/domain/repositories/store_repository.dart';
+import 'package:logefacile/features/stores/presentation/providers/store_provider.dart';
 
 void main() {
   group('StoreProvider', () {

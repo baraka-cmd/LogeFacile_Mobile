@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shoppro/features/admin/data/sources/admin_category_api.dart';
-import 'package:shoppro/features/admin/presentation/providers/admin_category_provider.dart';
+import 'package:logefacile/features/admin/data/sources/admin_category_api.dart';
+import 'package:logefacile/features/admin/presentation/providers/admin_category_provider.dart';
 
 void main() {
   test('preserves product counts and image on load and refresh', () async {

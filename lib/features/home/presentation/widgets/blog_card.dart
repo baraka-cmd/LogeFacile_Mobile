@@ -62,10 +62,7 @@ class BlogCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.card,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: AppColors.borderColor,
-            width: 1,
-          ),
+          border: Border.all(color: AppColors.borderColor, width: 1),
           boxShadow: AppColors.cardShadow,
         ),
         child: Column(
@@ -219,11 +216,7 @@ class BlogCard extends StatelessWidget {
           ),
         ],
         if (date != null) ...[
-          const Icon(
-            Icons.schedule,
-            size: 9,
-            color: AppColors.textLight,
-          ),
+          const Icon(Icons.schedule, size: 9, color: AppColors.textLight),
           const SizedBox(width: 2),
           Text(
             '${_formatDate(date!)} · $readTime min',

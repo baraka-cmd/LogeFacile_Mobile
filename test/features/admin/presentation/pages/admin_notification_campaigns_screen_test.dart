@@ -2,11 +2,11 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:shoppro/features/admin/data/models/admin_notification_campaign_model.dart';
-import 'package:shoppro/features/admin/data/sources/admin_notification_campaign_api.dart';
-import 'package:shoppro/features/admin/presentation/pages/admin_notification_campaigns_screen.dart';
-import 'package:shoppro/features/auth/domain/repositories/auth_repository.dart';
-import 'package:shoppro/features/auth/presentation/providers/auth_provider.dart';
+import 'package:logefacile/features/admin/data/models/admin_notification_campaign_model.dart';
+import 'package:logefacile/features/admin/data/sources/admin_notification_campaign_api.dart';
+import 'package:logefacile/features/admin/presentation/pages/admin_notification_campaigns_screen.dart';
+import 'package:logefacile/features/auth/domain/repositories/auth_repository.dart';
+import 'package:logefacile/features/auth/presentation/providers/auth_provider.dart';
 
 void main() {
   testWidgets('search and status filters narrow the campaign list', (

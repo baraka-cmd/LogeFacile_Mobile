@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shoppro/features/products/data/models/product_model.dart';
-import 'package:shoppro/features/products/domain/entities/product.dart';
-import 'package:shoppro/features/products/domain/repositories/product_repository.dart';
-import 'package:shoppro/features/products/presentation/providers/product_provider.dart';
+import 'package:logefacile/features/products/data/models/product_model.dart';
+import 'package:logefacile/features/products/domain/entities/product.dart';
+import 'package:logefacile/features/products/domain/repositories/product_repository.dart';
+import 'package:logefacile/features/products/presentation/providers/product_provider.dart';
 
 void main() {
   test(

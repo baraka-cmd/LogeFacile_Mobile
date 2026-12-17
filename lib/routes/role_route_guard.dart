@@ -212,6 +212,18 @@ class RoleRouteGuard {
     );
   }
 
+  static Route<dynamic> ownerRoute({
+    required RouteSettings settings,
+    required Widget page,
+  }) {
+    return protectedRoute(
+      settings: settings,
+      page: page,
+      requiredRole: UserRole.owner,
+      redirectRoute: AppRoutes.home,
+    );
+  }
+
   /// Route client (tous les connectés)
   static Route<dynamic> clientRoute({
     required RouteSettings settings,
@@ -259,6 +271,12 @@ class RoleRouteGuard {
       case UserRole.seller:
         Navigator.of(context).pushReplacementNamed(AppRoutes.sellerDashboard);
         break;
+      case UserRole.owner:
+        Navigator.of(context).pushReplacementNamed(AppRoutes.ownerDashboard);
+        break;
+      case UserRole.tenant:
+        Navigator.of(context).pushReplacementNamed(AppRoutes.home);
+        break;
       case UserRole.deliveryDriver:
         Navigator.of(context).pushReplacementNamed(AppRoutes.driverDashboard);
         break;
@@ -294,6 +312,12 @@ class RoleRouteGuard {
         break;
       case UserRole.seller:
         Navigator.of(context).pushReplacementNamed(AppRoutes.sellerDashboard);
+        break;
+      case UserRole.owner:
+        Navigator.of(context).pushReplacementNamed(AppRoutes.ownerDashboard);
+        break;
+      case UserRole.tenant:
+        Navigator.of(context).pushReplacementNamed(AppRoutes.home);
         break;
       case UserRole.deliveryDriver:
         Navigator.of(context).pushReplacementNamed(AppRoutes.driverDashboard);
@@ -332,13 +356,16 @@ class RoleRouteGuard {
   /// Vérifier si l'utilisateur est vendeur
   static bool isSeller(BuildContext context) {
     final role = getCurrentRole(context);
-    return role == UserRole.seller || role == UserRole.admin;
+    return role == UserRole.seller ||
+        role == UserRole.owner ||
+        role == UserRole.admin;
   }
 
   /// Vérifier si l'utilisateur est client
   static bool isClient(BuildContext context) {
     final role = getCurrentRole(context);
     return role == UserRole.client ||
+        role == UserRole.tenant ||
         role == UserRole.seller ||
         role == UserRole.admin;
   }

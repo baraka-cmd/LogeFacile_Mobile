@@ -94,7 +94,9 @@ class DynamicSections extends StatelessWidget {
         if (flashSaleProducts.isNotEmpty) ...[
           FlashSaleSection(
             products: flashSaleProducts.take(6).toList(),
-            endTime: flashSaleEndTime ?? DateTime.now().add(const Duration(hours: 5)),
+            endTime:
+                flashSaleEndTime ??
+                DateTime.now().add(const Duration(hours: 5)),
             onSeeAllTap: onFlashSaleSeeAll,
             onProductTap: onProductTap,
           ),
@@ -120,7 +122,8 @@ class DynamicSections extends StatelessWidget {
         if (recommendedProducts.isNotEmpty) ...[
           RecommendedSection(
             products: recommendedProducts.take(4).toList(),
-            contextMessage: 'Parce que vous avez consulté des produits similaires',
+            contextMessage:
+                'Parce que vous avez consulté des produits similaires',
             onSeeAllTap: onRecommendedSeeAll,
             onProductTap: onProductTap,
             onToggleFavorite: onToggleFavorite,

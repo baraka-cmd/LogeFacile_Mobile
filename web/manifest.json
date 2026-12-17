@@ -1,11 +1,11 @@
 {
-    "name": "shoppro",
-    "short_name": "shoppro",
+    "name": "LogeFacile",
+    "short_name": "LogeFacile",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Application mobile de recherche et de location immobilière.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

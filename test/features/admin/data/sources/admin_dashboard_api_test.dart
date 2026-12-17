@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shoppro/features/admin/data/sources/admin_dashboard_api.dart';
+import 'package:logefacile/features/admin/data/sources/admin_dashboard_api.dart';
 
 void main() {
   test('sends date-only boundaries for dashboard period requests', () async {

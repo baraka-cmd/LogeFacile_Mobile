@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.shoppro.shoppro"
+    namespace = "com.logefacile.app"
     compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
@@ -14,7 +14,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.shoppro.shoppro"
+        applicationId = "com.logefacile.app"
         minSdk = flutter.minSdkVersion
         targetSdk = 37
         versionCode = flutter.versionCode

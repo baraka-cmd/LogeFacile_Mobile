@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shoppro/features/admin/presentation/widgets/admin_sales_chart.dart';
-import 'package:shoppro/features/admin/presentation/widgets/admin_stat_card.dart';
+import 'package:logefacile/features/admin/presentation/widgets/admin_sales_chart.dart';
+import 'package:logefacile/features/admin/presentation/widgets/admin_stat_card.dart';
 
 void main() {
   testWidgets('KPI card keeps long values readable on a narrow screen', (

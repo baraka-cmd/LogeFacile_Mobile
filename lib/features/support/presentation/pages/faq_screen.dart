@@ -8,9 +8,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/widgets/app_state_widgets.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../providers/support_provider.dart';
 import '../widgets/faq_card.dart';
-import '../widgets/support_option_card.dart';
 import 'dart:async';
 
 class FaqScreen extends StatefulWidget {
@@ -55,6 +56,7 @@ class _FaqScreenState extends State<FaqScreen> {
   void _onSearchChanged(String query) {
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 350), () {
+      if (!mounted) return;
       final provider = context.read<SupportProvider>();
       if (query.trim().isNotEmpty) {
         provider.searchFaqs(query);
@@ -71,36 +73,30 @@ class _FaqScreenState extends State<FaqScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
-      backgroundColor: AppColors.cream,
+      backgroundColor: theme.colorScheme.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
         leading: IconButton(
           onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_ios,
-            color: AppColors.textPrimary,
+            color: theme.colorScheme.onSurface,
             size: 20,
           ),
         ),
-        title: const Text(
-          'FAQ',
-          style: TextStyle(
-            fontFamily: 'Poppins',
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
-          ),
-        ),
+        title: const Text('Aide et questions fréquentes'),
       ),
       body: Consumer<SupportProvider>(
         builder: (context, provider, child) {
+          final isAuthenticated = context.watch<AuthProvider>().isAuthenticated;
           if (provider.isLoading && provider.faqs.isEmpty) {
-            return const Center(
-              child: CircularProgressIndicator(
-                color: AppColors.primary,
-              ),
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (provider.hasError && provider.faqs.isEmpty) {
+            return AppErrorState(
+              message: provider.errorMessage ?? 'Chargement impossible.',
+              onRetry: provider.loadFaqs,
             );
           }
 
@@ -116,36 +112,36 @@ class _FaqScreenState extends State<FaqScreen> {
                   height: 48,
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: theme.colorScheme.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: AppColors.borderColor),
+                    border: Border.all(color: theme.colorScheme.outlineVariant),
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.search,
                         size: 20,
-                        color: AppColors.textSecondary,
+                        color: theme.colorScheme.onSurfaceVariant,
                       ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: TextField(
                           controller: _searchController,
                           onChanged: _onSearchChanged,
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             hintText: 'Rechercher dans les questions...',
                             hintStyle: TextStyle(
                               fontFamily: 'Poppins',
                               fontSize: 13,
-                              color: AppColors.textLight,
+                              color: theme.colorScheme.onSurfaceVariant,
                             ),
                             border: InputBorder.none,
                             isDense: true,
                           ),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 13,
-                            color: AppColors.textPrimary,
+                            color: theme.colorScheme.onSurface,
                           ),
                         ),
                       ),
@@ -155,17 +151,33 @@ class _FaqScreenState extends State<FaqScreen> {
                             _searchController.clear();
                             provider.clearSearch();
                             provider.loadFaqs();
+                            setState(() {});
                           },
-                          child: const Icon(
+                          child: Icon(
                             Icons.close,
                             size: 18,
-                            color: AppColors.textLight,
+                            color: theme.colorScheme.onSurfaceVariant,
                           ),
                         ),
                     ],
                   ),
                 ),
               ),
+
+              if (provider.isCacheStale)
+                MaterialBanner(
+                  content: Text(
+                    provider.errorMessage ??
+                        'Connexion indisponible : affichage du contenu enregistré.',
+                  ),
+                  leading: const Icon(Icons.cloud_off_outlined),
+                  actions: [
+                    TextButton(
+                      onPressed: provider.refreshFaqs,
+                      child: const Text('Réessayer'),
+                    ),
+                  ],
+                ),
 
               // ============================================
               // CHIPS DE CATÉGORIES
@@ -188,7 +200,9 @@ class _FaqScreenState extends State<FaqScreen> {
                         padding: const EdgeInsets.only(left: 8),
                         child: _buildCategoryChip(
                           label: category.name,
-                          isSelected: provider.currentFaqFilter == category.id.toString(),
+                          isSelected:
+                              provider.currentFaqFilter ==
+                              category.id.toString(),
                           onTap: () {
                             provider.setFaqFilter(category.id.toString());
                           },
@@ -219,7 +233,9 @@ class _FaqScreenState extends State<FaqScreen> {
                               padding: const EdgeInsets.only(bottom: 10),
                               child: FaqCard(
                                 faq: faq,
-                                onHelpful: () => provider.markFaqHelpful(faq.id),
+                                onHelpful: isAuthenticated && !faq.hasVoted
+                                    ? () => provider.markFaqHelpful(faq.id)
+                                    : null,
                               ),
                             );
                           },
@@ -242,16 +258,17 @@ class _FaqScreenState extends State<FaqScreen> {
     required bool isSelected,
     required VoidCallback onTap,
   }) {
+    final colors = Theme.of(context).colorScheme;
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 250),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary : Colors.white,
+          color: isSelected ? colors.primary : colors.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? AppColors.primary : AppColors.borderColor,
+            color: isSelected ? colors.primary : colors.outlineVariant,
             width: 1.5,
           ),
         ),
@@ -261,7 +278,7 @@ class _FaqScreenState extends State<FaqScreen> {
             fontFamily: 'Poppins',
             fontSize: 12,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-            color: isSelected ? Colors.white : AppColors.textPrimary,
+            color: isSelected ? colors.onPrimary : colors.onSurface,
           ),
         ),
       ),
@@ -273,6 +290,7 @@ class _FaqScreenState extends State<FaqScreen> {
   // ============================================
 
   Widget _buildEmptyState() {
+    final colors = Theme.of(context).colorScheme;
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -281,32 +299,32 @@ class _FaqScreenState extends State<FaqScreen> {
             width: 80,
             height: 80,
             decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.08),
+              color: colors.primary.withValues(alpha: 0.08),
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.help_outline,
               size: 40,
-              color: AppColors.textLight,
+              color: colors.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: 20),
-          const Text(
+          Text(
             'Aucune question trouvée',
             style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
+              color: colors.onSurface,
             ),
           ),
           const SizedBox(height: 5),
-          const Text(
+          Text(
             'Essayez avec d\'autres mots-clés',
             style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 13,
-              color: AppColors.textSecondary,
+              color: colors.onSurfaceVariant,
             ),
           ),
         ],

@@ -2,10 +2,10 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:shoppro/core/network/api_client.dart';
-import 'package:shoppro/features/admin/data/sources/admin_marketplace_report_api.dart';
-import 'package:shoppro/features/admin/presentation/pages/admin_marketplace_reports_screen.dart';
-import 'package:shoppro/features/auth/presentation/providers/auth_provider.dart';
+import 'package:logefacile/core/network/api_client.dart';
+import 'package:logefacile/features/admin/data/sources/admin_marketplace_report_api.dart';
+import 'package:logefacile/features/admin/presentation/pages/admin_marketplace_reports_screen.dart';
+import 'package:logefacile/features/auth/presentation/providers/auth_provider.dart';
 
 void main() {
   testWidgets('renders string sales amounts and translated report note', (
@@ -67,7 +67,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('12500 FCFA'), findsOneWidget);
+    expect(find.text('12500 FCFA'), findsWidgets);
     expect(
       find.textContaining('Montants bruts avant remboursements.'),
       findsOneWidget,

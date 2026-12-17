@@ -17,6 +17,7 @@ class Faq {
   final int sortOrder;
   final int viewsCount;
   final int helpfulCount;
+  final bool hasVoted;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -31,6 +32,7 @@ class Faq {
     this.sortOrder = 0,
     this.viewsCount = 0,
     this.helpfulCount = 0,
+    this.hasVoted = false,
     this.createdAt,
     this.updatedAt,
   });
@@ -89,6 +91,7 @@ class Faq {
     int? sortOrder,
     int? viewsCount,
     int? helpfulCount,
+    bool? hasVoted,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -103,6 +106,7 @@ class Faq {
       sortOrder: sortOrder ?? this.sortOrder,
       viewsCount: viewsCount ?? this.viewsCount,
       helpfulCount: helpfulCount ?? this.helpfulCount,
+      hasVoted: hasVoted ?? this.hasVoted,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -124,6 +128,7 @@ class Faq {
       'sort_order': sortOrder,
       'views_count': viewsCount,
       'helpful_count': helpfulCount,
+      'has_voted': hasVoted,
       'created_at': createdAt?.toIso8601String(),
       'updated_at': updatedAt?.toIso8601String(),
     };
@@ -141,6 +146,7 @@ class Faq {
       sortOrder: json['sort_order'] as int? ?? 0,
       viewsCount: json['views_count'] as int? ?? 0,
       helpfulCount: json['helpful_count'] as int? ?? 0,
+      hasVoted: json['has_voted'] as bool? ?? false,
       createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),
       updatedAt: DateTime.tryParse(json['updated_at'] as String? ?? ''),
     );

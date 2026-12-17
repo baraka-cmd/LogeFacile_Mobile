@@ -1,6 +1,8 @@
 // Modèle Banner (Data)
 // Gère la sérialisation/désérialisation JSON de la bannière
 
+import '../../../../core/services/api_media_url_resolver.dart';
+
 class BannerModel {
   final int id;
   final String title;
@@ -11,6 +13,7 @@ class BannerModel {
   final String? thumbnailUrl;
   final String targetType;
   final String? targetId;
+  final String? targetKey;
   final String? externalUrl;
   final String position;
   final int sortOrder;
@@ -29,6 +32,7 @@ class BannerModel {
     this.thumbnailUrl,
     this.targetType = 'none',
     this.targetId,
+    this.targetKey,
     this.externalUrl,
     this.position = 'home_top',
     this.sortOrder = 0,
@@ -40,17 +44,29 @@ class BannerModel {
 
   /// Créer depuis JSON
   factory BannerModel.fromJson(Map<String, dynamic> json) {
+    final target = json['target'] is Map
+        ? Map<String, dynamic>.from(json['target'] as Map)
+        : null;
     return BannerModel(
       id: json['id'] as int? ?? 0,
       title: json['title'] as String? ?? '',
       subtitle: json['subtitle'] as String?,
       description: json['description'] as String?,
-      imageUrl: json['image'] as String?,
-      imageMobileUrl: json['image_mobile'] as String?,
-      thumbnailUrl: json['thumbnail'] as String?,
-      targetType: json['target_type'] as String? ?? 'none',
-      targetId: json['target_id'] as String?,
-      externalUrl: json['external_url'] as String?,
+      imageUrl: ApiMediaUrlResolver.resolve(
+        (json['image_url'] ?? json['image']) as String?,
+      ),
+      imageMobileUrl: ApiMediaUrlResolver.resolve(
+        (json['image_mobile_url'] ?? json['image_mobile']) as String?,
+      ),
+      thumbnailUrl: ApiMediaUrlResolver.resolve(
+        (json['thumbnail_url'] ?? json['thumbnail']) as String?,
+      ),
+      targetType:
+          (target?['type'] ?? json['target_type'])?.toString() ?? 'none',
+      targetId: json['target_id']?.toString(),
+      targetKey: (target?['key'] ?? json['target_key'])?.toString(),
+      externalUrl: (target?['external_url'] ?? json['external_url'])
+          ?.toString(),
       position: json['position'] as String? ?? 'home_top',
       sortOrder: json['sort_order'] as int? ?? 0,
       isActive: json['is_active'] as bool? ?? true,
@@ -72,6 +88,7 @@ class BannerModel {
       'thumbnail': thumbnailUrl,
       'target_type': targetType,
       'target_id': targetId,
+      'target_key': targetKey,
       'external_url': externalUrl,
       'position': position,
       'sort_order': sortOrder,

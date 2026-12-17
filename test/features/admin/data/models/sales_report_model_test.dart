@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:shoppro/features/admin/data/models/sales_report_model.dart';
+import 'package:logefacile/features/admin/data/models/sales_report_model.dart';
 
 void main() {
   test('preserves the report currency in formatting and CSV export', () {

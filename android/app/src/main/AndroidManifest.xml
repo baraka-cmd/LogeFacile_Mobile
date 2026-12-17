@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- ============================================ -->
-    <!-- PERMISSIONS SHOPPRO -->
+    <!-- PERMISSIONS LOGEFACILE -->
     <!-- ============================================ -->
 
     <!-- Internet (obligatoire pour l'API) -->
@@ -20,7 +20,7 @@
     <!-- ============================================ -->
 
     <application
-        android:label="shoppro"
+        android:label="LogeFacile"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:enableOnBackInvokedCallback="true">

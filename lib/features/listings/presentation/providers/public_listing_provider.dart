@@ -1,0 +1,133 @@
+import 'package:flutter/foundation.dart';
+
+import '../../domain/entities/listing.dart';
+import '../../domain/repositories/public_listing_repository.dart';
+import '../../data/repositories/public_listing_repository_impl.dart';
+import '../../data/listing_api.dart';
+
+class PublicListingProvider extends ChangeNotifier {
+  PublicListingProvider({PublicListingRepository? repository, ListingApi? api})
+    : _repository =
+          repository ?? PublicListingRepositoryImpl(api: api ?? ListingApi());
+
+  final PublicListingRepository _repository;
+  List<Listing> _listings = [];
+  bool _loading = false;
+  bool _loadingMore = false;
+  bool _hasMore = false;
+  int _currentPage = 1;
+  int _searchRevision = 0;
+  String? _error;
+  String? _neighborhood;
+  double? _maxRent;
+  int? _bedrooms;
+  String? _propertyType;
+  String _sort = 'recent';
+
+  List<Listing> get listings => List.unmodifiable(_listings);
+  bool get loading => _loading;
+  bool get loadingMore => _loadingMore;
+  bool get hasMore => _hasMore;
+  String? get error => _error;
+  bool get hasActiveFilters =>
+      (_neighborhood?.isNotEmpty ?? false) ||
+      _maxRent != null ||
+      _bedrooms != null ||
+      _propertyType != null;
+
+  Future<void> refresh() => search(
+    neighborhood: _neighborhood,
+    maxRent: _maxRent,
+    bedrooms: _bedrooms,
+    propertyType: _propertyType,
+    sort: _sort,
+  );
+
+  Future<void> search({
+    String? neighborhood,
+    double? maxRent,
+    int? bedrooms,
+    String? propertyType,
+    String sort = 'recent',
+  }) async {
+    final normalizedNeighborhood = neighborhood?.trim();
+    _neighborhood =
+        normalizedNeighborhood == null || normalizedNeighborhood.isEmpty
+        ? null
+        : normalizedNeighborhood;
+    _maxRent = maxRent;
+    _bedrooms = bedrooms;
+    final normalizedPropertyType = propertyType?.trim();
+    _propertyType =
+        normalizedPropertyType == null || normalizedPropertyType.isEmpty
+        ? null
+        : normalizedPropertyType;
+    _sort = sort;
+    final revision = ++_searchRevision;
+    _listings = [];
+    _loading = true;
+    _loadingMore = false;
+    _hasMore = false;
+    _currentPage = 1;
+    _error = null;
+    notifyListeners();
+
+    try {
+      final result = await _repository.fetchPage(
+        neighborhood: _neighborhood,
+        maxRent: _maxRent,
+        bedrooms: _bedrooms,
+        propertyType: _propertyType,
+        sort: _sort,
+      );
+      if (revision != _searchRevision) return;
+      _listings = result.listings;
+      _currentPage = result.currentPage;
+      _hasMore = result.hasMore;
+    } catch (error) {
+      if (revision != _searchRevision) return;
+      _error = error.toString();
+    } finally {
+      if (revision == _searchRevision) {
+        _loading = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  Future<void> loadMore() async {
+    if (_loading || _loadingMore || !_hasMore) return;
+    final revision = _searchRevision;
+
+    _loadingMore = true;
+    _error = null;
+    notifyListeners();
+
+    try {
+      final result = await _repository.fetchPage(
+        page: _currentPage + 1,
+        neighborhood: _neighborhood,
+        maxRent: _maxRent,
+        bedrooms: _bedrooms,
+        propertyType: _propertyType,
+        sort: _sort,
+      );
+      if (revision != _searchRevision) return;
+      final listingIds = _listings.map((listing) => listing.id).toSet();
+      _listings = [
+        ..._listings,
+        ...result.listings.where((listing) => listingIds.add(listing.id)),
+      ];
+      _currentPage = result.currentPage;
+      _hasMore = result.hasMore;
+    } catch (error) {
+      if (revision != _searchRevision) return;
+      _error = error.toString();
+    } finally {
+      if (revision == _searchRevision) {
+        _loadingMore = false;
+        notifyListeners();
+      }
+    }
+  }
+}

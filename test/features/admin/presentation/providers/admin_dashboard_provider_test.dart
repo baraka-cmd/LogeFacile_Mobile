@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shoppro/features/admin/domain/entities/dashboard_stats.dart';
-import 'package:shoppro/features/admin/domain/repositories/admin_dashboard_repository.dart';
-import 'package:shoppro/features/admin/presentation/providers/admin_dashboard_provider.dart';
+import 'package:logefacile/features/admin/domain/entities/dashboard_stats.dart';
+import 'package:logefacile/features/admin/domain/repositories/admin_dashboard_repository.dart';
+import 'package:logefacile/features/admin/presentation/providers/admin_dashboard_provider.dart';
 
 void main() {
   group('AdminDashboardProvider', () {

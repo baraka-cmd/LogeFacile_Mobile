@@ -30,7 +30,7 @@ class SupportProvider extends ChangeNotifier {
   final SupportRepository _supportRepository;
 
   SupportProvider({SupportRepository? supportRepository})
-      : _supportRepository = supportRepository ?? SupportRepositoryImpl();
+    : _supportRepository = supportRepository ?? SupportRepositoryImpl();
 
   // ============================================
   // ÉTAT
@@ -42,6 +42,8 @@ class SupportProvider extends ChangeNotifier {
   String _searchQuery = '';
   int _updatingFaqId = -1;
   int _activeTicketId = -1;
+  int _faqRequestRevision = 0;
+  bool _isCacheStale = false;
 
   // ============================================
   // DONNÉES
@@ -63,6 +65,7 @@ class SupportProvider extends ChangeNotifier {
   String get searchQuery => _searchQuery;
   int get updatingFaqId => _updatingFaqId;
   int get activeTicketId => _activeTicketId;
+  bool get isCacheStale => _isCacheStale;
 
   bool get isLoading => _status == SupportStatus.loading;
   bool get isRefreshing => _status == SupportStatus.refreshing;
@@ -140,62 +143,59 @@ class SupportProvider extends ChangeNotifier {
   // ============================================
 
   /// Charger les FAQs et catégories
-  Future<void> loadFaqs() async {
-    _setStatus(SupportStatus.loading);
+  Future<void> loadFaqs() => _loadFaqCatalog(refreshing: false);
+
+  Future<void> refreshFaqs() => _loadFaqCatalog(refreshing: true);
+
+  Future<void> _loadFaqCatalog({required bool refreshing}) async {
+    final revision = ++_faqRequestRevision;
+    _setStatus(refreshing ? SupportStatus.refreshing : SupportStatus.loading);
     _clearError();
 
     try {
-      final results = await Future.wait([
-        _supportRepository.getFaqs(),
-        _supportRepository.getFaqCategories(),
-      ]);
-
-      _faqs = results[0] as List<Faq>;
-      _faqCategories = results[1] as List<FaqCategory>;
+      final catalog = await _supportRepository.getFaqCatalog();
+      if (revision != _faqRequestRevision) return;
+      _faqs = catalog.faqs;
+      _faqCategories = catalog.categories;
+      _isCacheStale = catalog.isStale;
+      if (_isCacheStale) {
+        _setError('Hors ligne : les données en cache peuvent être anciennes.');
+      }
       _setStatus(_faqs.isEmpty ? SupportStatus.empty : SupportStatus.loaded);
     } catch (e) {
+      if (revision != _faqRequestRevision) return;
       _setError(e.toString());
       _setStatus(SupportStatus.error);
+    } finally {
+      if (revision == _faqRequestRevision) notifyListeners();
     }
-
-    notifyListeners();
-  }
-
-  /// Rafraîchir les FAQs
-  Future<void> refreshFaqs() async {
-    _setStatus(SupportStatus.refreshing);
-
-    try {
-      final results = await Future.wait([
-        _supportRepository.getFaqs(),
-        _supportRepository.getFaqCategories(),
-      ]);
-
-      _faqs = results[0] as List<Faq>;
-      _faqCategories = results[1] as List<FaqCategory>;
-      _setStatus(_faqs.isEmpty ? SupportStatus.empty : SupportStatus.loaded);
-    } catch (e) {
-      _setError(e.toString());
-      _setStatus(SupportStatus.error);
-    }
-
-    notifyListeners();
   }
 
   /// Rechercher des FAQs
   Future<void> searchFaqs(String query) async {
     _searchQuery = query.trim();
+    final revision = ++_faqRequestRevision;
     _setStatus(SupportStatus.searching);
 
     try {
-      _faqs = await _supportRepository.searchFaqs(_searchQuery);
+      final results = await _supportRepository.searchFaqs(_searchQuery);
+      if (revision != _faqRequestRevision) return;
+      _faqs = results;
+      _isCacheStale = false;
+      _clearError();
       _setStatus(_faqs.isEmpty ? SupportStatus.empty : SupportStatus.loaded);
     } catch (e) {
-      _setError(e.toString());
-      _setStatus(SupportStatus.error);
+      if (revision != _faqRequestRevision) return;
+      _isCacheStale = _faqs.isNotEmpty;
+      _setError(
+        _isCacheStale
+            ? 'Recherche hors ligne : les réponses en cache sont affichées.'
+            : e.toString(),
+      );
+      _setStatus(_faqs.isEmpty ? SupportStatus.error : SupportStatus.loaded);
+    } finally {
+      if (revision == _faqRequestRevision) notifyListeners();
     }
-
-    notifyListeners();
   }
 
   /// Synchroniser avec le backend
@@ -244,10 +244,13 @@ class SupportProvider extends ChangeNotifier {
     _updatingFaqId = faqId;
 
     try {
-      final updatedFaq = await _supportRepository.markFaqHelpful(faqId);
+      final helpfulCount = await _supportRepository.markFaqHelpful(faqId);
       final index = _faqs.indexWhere((f) => f.id == faqId);
       if (index >= 0) {
-        _faqs[index] = updatedFaq;
+        _faqs[index] = _faqs[index].copyWith(
+          helpfulCount: helpfulCount,
+          hasVoted: true,
+        );
       }
       _updatingFaqId = -1;
       notifyListeners();

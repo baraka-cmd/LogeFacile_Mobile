@@ -1,9 +1,10 @@
 // Interface du repository d'authentification
-// 
+//
 // Cette interface définit le contrat que le repository doit respecter.
 // La couche domaine dépend de cette abstraction, pas de l'implémentation.
 
 import '../entities/user.dart';
+import 'dart:io';
 
 abstract class AuthRepository {
   // Inscription d'un utilisateur
@@ -12,12 +13,11 @@ abstract class AuthRepository {
     required String email,
     required String password,
     required String passwordConfirmation,
+    required String accountType,
     String? phone,
   });
 
-  Future<User> registerSeller({
-    required Map<String, dynamic> sellerData,
-  });
+  Future<User> registerSeller({required Map<String, dynamic> sellerData});
 
   // Connexion d'un utilisateur
   Future<User> login({
@@ -34,6 +34,8 @@ abstract class AuthRepository {
 
   // Mettre à jour le profil
   Future<User> updateProfile(Map<String, dynamic> data);
+
+  Future<User> uploadAvatar(File image);
 
   // Changer le mot de passe
   Future<void> changePassword({
@@ -56,6 +58,8 @@ abstract class AuthRepository {
 
   // Vérifier si un utilisateur est connecté
   Future<bool> isLoggedIn();
+
+  Future<bool> refreshSession();
 
   // Récupérer le token
   Future<String?> getToken();

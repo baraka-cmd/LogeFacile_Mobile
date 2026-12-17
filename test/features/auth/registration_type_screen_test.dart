@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shoppro/features/auth/presentation/pages/registration_type_screen.dart';
-import 'package:shoppro/routes/app_routes.dart';
+import 'package:logefacile/features/auth/presentation/pages/registration_type_screen.dart';
+import 'package:logefacile/routes/app_routes.dart';
 
 void main() {
-  testWidgets('registration choice offers client and seller paths', (
+  testWidgets('registration choice offers tenant and owner paths', (
     tester,
   ) async {
     String? selectedRoute;
@@ -22,17 +22,17 @@ void main() {
       ),
     );
 
-    expect(find.text('Je suis client'), findsOneWidget);
-    expect(find.text('Je suis vendeur'), findsOneWidget);
+    expect(find.text('Je suis locataire'), findsOneWidget);
+    expect(find.text('Je suis propriétaire'), findsOneWidget);
 
-    await tester.tap(find.text('Créer mon compte client'));
+    await tester.tap(find.text('Créer mon compte locataire'));
     await tester.pumpAndSettle();
-    expect(selectedRoute, AppRoutes.registerClient);
+    expect(selectedRoute, AppRoutes.registerTenant);
 
     Navigator.of(tester.element(find.text('Registration form'))).pop();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Créer ma boutique'));
+    await tester.tap(find.text('Créer mon compte propriétaire'));
     await tester.pumpAndSettle();
-    expect(selectedRoute, AppRoutes.registerSeller);
+    expect(selectedRoute, AppRoutes.registerOwner);
   });
 }

@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shoppro/features/home/data/models/banner_model.dart';
-import 'package:shoppro/features/home/data/sources/banner_api.dart';
-import 'package:shoppro/features/home/presentation/providers/banner_provider.dart';
+import 'package:logefacile/features/home/data/models/banner_model.dart';
+import 'package:logefacile/features/home/data/sources/banner_api.dart';
+import 'package:logefacile/features/home/presentation/providers/banner_provider.dart';
 
 void main() {
   test('retries a failed first banner request during home startup', () async {

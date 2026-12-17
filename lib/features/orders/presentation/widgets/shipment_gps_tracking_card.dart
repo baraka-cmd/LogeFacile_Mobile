@@ -257,7 +257,7 @@ class _ShipmentGpsTrackingCardState extends State<ShipmentGpsTrackingCard>
               children: [
                 TileLayer(
                   urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                  userAgentPackageName: 'com.shoppro.shoppro',
+                  userAgentPackageName: 'com.logefacile.app',
                 ),
                 MarkerLayer(
                   markers: [

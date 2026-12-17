@@ -85,6 +85,8 @@ import 'features/admin/presentation/providers/admin_review_provider.dart';
 import 'features/admin/presentation/providers/admin_setting_provider.dart';
 import 'features/admin/presentation/providers/admin_stats_provider.dart';
 import 'features/admin/presentation/providers/admin_notification_provider.dart';
+import 'features/admin/presentation/providers/logefacile_admin_provider.dart';
+import 'features/owner_dashboard/presentation/providers/owner_dashboard_provider.dart';
 
 // ============================================
 // IMPORTS PROVIDERS - SELLER (VENDEUR)
@@ -100,12 +102,20 @@ import 'features/seller/presentation/providers/seller_payout_provider.dart';
 import 'features/seller/presentation/providers/seller_stats_provider.dart';
 import 'features/seller/presentation/providers/seller_order_provider.dart';
 import 'features/driver/presentation/providers/driver_provider.dart';
+import 'features/listings/presentation/providers/listing_provider.dart';
+import 'features/listings/presentation/providers/public_listing_provider.dart';
+import 'features/listings/presentation/providers/listing_favorite_provider.dart';
+import 'features/owners/presentation/providers/public_owner_provider.dart';
+import 'features/preferences/presentation/providers/preferences_provider.dart';
+import 'features/reviews/presentation/providers/listing_reviews_provider.dart';
+import 'features/reviews/presentation/providers/owner_reviews_provider.dart';
+import 'features/visits/presentation/providers/visit_provider.dart';
 
 // ============================================
 // POINT D'ENTRÉE
 // ============================================
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // ============================================
@@ -117,6 +127,8 @@ void main() {
   // INITIALISATION DU PROVIDER D'AUTHENTIFICATION
   // ============================================
   final authProvider = AuthProvider();
+  final preferencesProvider = PreferencesProvider();
+  await preferencesProvider.initializeLocal();
 
   // ============================================
   // LANCEMENT DE L'APPLICATION
@@ -128,6 +140,17 @@ void main() {
         // AUTHENTIFICATION
         // ============================================
         ChangeNotifierProvider<AuthProvider>.value(value: authProvider),
+        ChangeNotifierProxyProvider<AuthProvider, PreferencesProvider>(
+          create: (_) => preferencesProvider,
+          update: (_, auth, preferences) {
+            final provider = preferences ?? preferencesProvider;
+            provider.onAuthenticationChanged(
+              authenticated: auth.isAuthenticated,
+              userId: auth.user?.id,
+            );
+            return provider;
+          },
+        ),
         ChangeNotifierProvider<DriverProvider>(create: (_) => DriverProvider()),
 
         // ============================================
@@ -197,6 +220,9 @@ void main() {
         ChangeNotifierProvider<AdminDashboardProvider>(
           create: (_) => AdminDashboardProvider(),
         ),
+        ChangeNotifierProvider<LogeFacileAdminProvider>(
+          create: (_) => LogeFacileAdminProvider(),
+        ),
         ChangeNotifierProvider<AdminProductProvider>(
           create: (_) => AdminProductProvider(),
         ),
@@ -261,12 +287,38 @@ void main() {
         ChangeNotifierProvider<SellerNotificationProvider>(
           create: (_) => SellerNotificationProvider(),
         ),
+        ChangeNotifierProvider<ListingProvider>(
+          create: (_) => ListingProvider(),
+        ),
+        ChangeNotifierProvider<PublicListingProvider>(
+          create: (_) => PublicListingProvider(),
+        ),
+        ChangeNotifierProvider<PublicOwnerProvider>(
+          create: (_) => PublicOwnerProvider(),
+        ),
+        ChangeNotifierProvider<OwnerDashboardProvider>(
+          create: (_) => OwnerDashboardProvider(),
+        ),
+        ChangeNotifierProvider<VisitProvider>(create: (_) => VisitProvider()),
+        ChangeNotifierProvider<ListingReviewsProvider>(
+          create: (_) => ListingReviewsProvider(),
+        ),
+        ChangeNotifierProvider<OwnerReviewsProvider>(
+          create: (_) => OwnerReviewsProvider(),
+        ),
+        ChangeNotifierProxyProvider<AuthProvider, ListingFavoriteProvider>(
+          create: (_) => ListingFavoriteProvider(),
+          update: (_, auth, favorites) {
+            if (!auth.isAuthenticated) favorites?.clear();
+            return favorites ?? ListingFavoriteProvider();
+          },
+        ),
       ],
 
       // ============================================
       // APPLICATION SHOPPRO
       // ============================================
-      child: const ShopProApp(),
+      child: const LogeFacileApp(),
     ),
   );
 }
@@ -275,17 +327,22 @@ void main() {
 // APPLICATION PRINCIPALE
 // ============================================
 
-class ShopProApp extends StatelessWidget {
-  const ShopProApp({super.key});
+class LogeFacileApp extends StatelessWidget {
+  const LogeFacileApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'ShopPro',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      initialRoute: AppRoutes.splash,
-      onGenerateRoute: RouteGenerator.generate,
+    return Consumer<PreferencesProvider>(
+      builder: (context, preferences, _) => MaterialApp(
+        title: 'LogeFacile',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.lightTheme,
+        darkTheme: AppTheme.darkTheme,
+        themeMode: preferences.themeMode,
+        locale: Locale(preferences.preferences.locale),
+        initialRoute: AppRoutes.splash,
+        onGenerateRoute: RouteGenerator.generate,
+      ),
     );
   }
 }

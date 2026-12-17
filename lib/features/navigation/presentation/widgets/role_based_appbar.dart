@@ -264,6 +264,10 @@ class RoleBasedAppBar extends StatelessWidget implements PreferredSizeWidget {
         return AppColors.primaryDark;
       case UserRole.seller:
         return AppColors.warning;
+      case UserRole.owner:
+        return AppColors.warning;
+      case UserRole.tenant:
+        return AppColors.primary;
       case UserRole.deliveryDriver:
         return AppColors.primary;
       case UserRole.client:

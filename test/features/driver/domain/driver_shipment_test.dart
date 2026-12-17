@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shoppro/features/auth/domain/entities/user_role.dart';
-import 'package:shoppro/features/driver/domain/entities/driver_shipment.dart';
+import 'package:logefacile/features/auth/domain/entities/user_role.dart';
+import 'package:logefacile/features/driver/domain/entities/driver_shipment.dart';
 
 void main() {
   test('parses only the assigned shipment contract', () {

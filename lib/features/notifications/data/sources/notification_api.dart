@@ -1,57 +1,116 @@
-import 'package:dio/dio.dart';
-import '../../../../core/network/api_client.dart';
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+import '../../../../core/constants/api_constants.dart';
+import '../../../../core/services/token_service.dart';
 import '../models/app_notification_model.dart';
 
 class NotificationApi {
-  final Dio _dio;
+  NotificationApi({http.Client? client, TokenService? tokenService})
+    : _client = client ?? http.Client(),
+      _tokens = tokenService ?? TokenService();
 
-  NotificationApi({Dio? dio}) : _dio = dio ?? ApiClient().dio;
+  final http.Client _client;
+  final TokenService _tokens;
 
   Future<List<AppNotificationModel>> getNotifications() async {
-    final response = await _dio.get('/notifications');
-    final body = _body(response);
-    final data = body['data'];
+    final response = await _request(method: 'GET', path: '/me/notifications');
+    final data = _decode(response)['data'];
     if (data is! List) {
       throw const FormatException('Réponse de notifications invalide.');
     }
-
     return data
         .whereType<Map>()
         .map(
-          (entry) => AppNotificationModel.fromJson({
-            ...Map<String, dynamic>.from(entry),
-            'is_server_notification': true,
-          }),
+          (entry) =>
+              AppNotificationModel.fromJson(Map<String, dynamic>.from(entry)),
         )
         .toList(growable: false);
   }
 
-  Future<void> markAsRead(int id) => _post('/notifications/$id/read');
-
-  Future<void> markAsUnread(int id) => _post('/notifications/$id/unread');
-
-  Future<void> markAllAsRead() => _post('/notifications/mark-all-read');
-
-  Future<void> remove(int id) => _delete('/notifications/$id');
-
-  Future<void> restore(int id) => _post('/notifications/$id/restore');
-
-  Future<void> clearAll() => _delete('/notifications');
-
-  Future<void> _post(String path) async {
-    _body(await _dio.post(path));
+  Future<int> getUnreadCount() async {
+    final response = await _request(
+      method: 'GET',
+      path: '/me/notifications/unread-count',
+    );
+    final body = _decode(response);
+    final data = body['data'];
+    if (data is! Map) return 0;
+    return int.tryParse(data['unread_count']?.toString() ?? '0') ?? 0;
   }
 
-  Future<void> _delete(String path) async {
-    _body(await _dio.delete(path));
+  Future<void> markAsRead(int id) async {
+    await _request(method: 'PATCH', path: '/me/notifications/$id/read');
   }
 
-  Map<String, dynamic> _body(Response<dynamic> response) {
-    if (response.data is! Map) {
-      throw const FormatException('Réponse de notifications invalide.');
+  Future<void> markAsUnread(int id) async {
+    await _request(method: 'PATCH', path: '/me/notifications/$id/unread');
+  }
+
+  Future<void> markAllAsRead() async {
+    await _request(method: 'PATCH', path: '/me/notifications/read-all');
+  }
+
+  Future<void> remove(int id) async {
+    await _request(method: 'DELETE', path: '/me/notifications/$id');
+  }
+
+  Future<void> clearAll() async {
+    await _request(method: 'DELETE', path: '/me/notifications');
+  }
+
+  Future<void> restore(int id) async {
+    await _request(method: 'POST', path: '/notifications/$id/restore');
+  }
+
+  Future<http.Response> _request({
+    required String method,
+    required String path,
+  }) async {
+    final token = await _tokens.getAccessToken();
+    final headers = <String, String>{
+      'Accept': 'application/json',
+      'Content-Type': 'application/json',
+      if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+    };
+    final uri = Uri.parse(
+      '${ApiConstants.baseUrl}${path.startsWith('/') ? path : '/$path'}',
+    );
+
+    try {
+      switch (method) {
+        case 'PATCH':
+          return await _client.patch(uri, headers: headers);
+        case 'DELETE':
+          return await _client.delete(uri, headers: headers);
+        case 'POST':
+          return await _client.post(uri, headers: headers);
+        default:
+          return await _client.get(uri, headers: headers);
+      }
+    } on http.ClientException {
+      throw Exception(
+        'Impossible de se connecter au serveur. Vérifiez votre connexion.',
+      );
     }
-    final body = Map<String, dynamic>.from(response.data as Map);
-    if (body['success'] != true) {
+  }
+
+  Map<String, dynamic> _decode(http.Response response) {
+    Map<String, dynamic> body = const <String, dynamic>{};
+    if (response.body.isNotEmpty) {
+      final decoded = jsonDecode(response.body);
+      if (decoded is Map) {
+        body = Map<String, dynamic>.from(decoded);
+      }
+    }
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw Exception(
+        body['message']?.toString() ??
+            'Erreur ${response.statusCode} sur les notifications.',
+      );
+    }
+    if (body['success'] == false) {
       throw Exception(
         body['message']?.toString() ?? 'Action sur la notification impossible.',
       );

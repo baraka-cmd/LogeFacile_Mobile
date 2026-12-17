@@ -13,11 +13,7 @@ class TicketCard extends StatelessWidget {
   final SupportTicket ticket;
   final VoidCallback? onTap;
 
-  const TicketCard({
-    super.key,
-    required this.ticket,
-    this.onTap,
-  });
+  const TicketCard({super.key, required this.ticket, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -131,7 +127,9 @@ class TicketCard extends StatelessWidget {
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: Color(ticket.priorityColorHex).withValues(alpha: 0.1),
+                    color: Color(
+                      ticket.priorityColorHex,
+                    ).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Row(
@@ -162,11 +160,7 @@ class TicketCard extends StatelessWidget {
                 const Spacer(),
 
                 // Date
-                Icon(
-                  Icons.access_time,
-                  size: 11,
-                  color: AppColors.textLight,
-                ),
+                Icon(Icons.access_time, size: 11, color: AppColors.textLight),
                 const SizedBox(width: 3),
                 Text(
                   ticket.relativeTime,

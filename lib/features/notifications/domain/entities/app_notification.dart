@@ -45,6 +45,12 @@ class AppNotification {
   static const String typePriceAlert = 'price_alert';
   static const String typeStockAlert = 'stock_alert';
   static const String typeDelivery = 'delivery';
+  static const String typeListingPublished = 'listing_published';
+  static const String typeListingHidden = 'listing_hidden';
+  static const String typeFavoriteListingRented = 'favorite_listing_rented';
+  static const String typeFavoriteListingAvailable =
+      'favorite_listing_available';
+  static const String typeListingRestored = 'listing_restored';
   static const String typeSystem = 'system';
 
   /// Liste des types valides
@@ -55,6 +61,11 @@ class AppNotification {
     typeStockAlert,
     typeDelivery,
     typeSystem,
+    typeListingPublished,
+    typeListingHidden,
+    typeFavoriteListingRented,
+    typeFavoriteListingAvailable,
+    typeListingRestored,
   ];
 
   // ============================================
@@ -73,6 +84,15 @@ class AppNotification {
         return 'Retour en stock';
       case typeDelivery:
         return 'Livraison';
+      case typeListingPublished:
+      case typeListingRestored:
+        return 'Annonce';
+      case typeListingHidden:
+        return 'Modération';
+      case typeFavoriteListingRented:
+        return 'Logement loué';
+      case typeFavoriteListingAvailable:
+        return 'Logement disponible';
       case typeSystem:
         return 'Système';
       default:
@@ -96,6 +116,15 @@ class AppNotification {
         return '📦';
       case typeDelivery:
         return '🚚';
+      case typeListingPublished:
+      case typeListingRestored:
+        return '🏠';
+      case typeListingHidden:
+        return '🛡️';
+      case typeFavoriteListingRented:
+        return '🔑';
+      case typeFavoriteListingAvailable:
+        return '✅';
       case typeSystem:
         return '⚙️';
       default:
@@ -119,6 +148,14 @@ class AppNotification {
         return 0xFF087F5B; // Emerald
       case typeDelivery:
         return 0xFF20C997; // Mint
+      case typeListingPublished:
+      case typeListingRestored:
+      case typeFavoriteListingAvailable:
+        return 0xFF087F5B;
+      case typeListingHidden:
+        return 0xFFEF4444;
+      case typeFavoriteListingRented:
+        return 0xFFF59E0B; // Mint
       case typeSystem:
         return 0xFF68756F; // Gris
       default:
@@ -141,6 +178,12 @@ class AppNotification {
         return '/product/detail';
       case typePromotion:
         return '/product/list';
+      case typeListingPublished:
+      case typeListingHidden:
+      case typeListingRestored:
+      case typeFavoriteListingRented:
+      case typeFavoriteListingAvailable:
+        return '/listings/detail';
       case typeSystem:
       default:
         return '/profile';
@@ -218,18 +261,12 @@ class AppNotification {
 
   /// Marquer comme lue
   AppNotification markAsRead() {
-    return copyWith(
-      isRead: true,
-      readAt: DateTime.now(),
-    );
+    return copyWith(isRead: true, readAt: DateTime.now());
   }
 
   /// Marquer comme non lue
   AppNotification markAsUnread() {
-    return copyWith(
-      isRead: false,
-      readAt: null,
-    );
+    return copyWith(isRead: false, readAt: null);
   }
 
   /// Archiver
@@ -269,8 +306,7 @@ class AppNotification {
       readAt: readAt ?? this.readAt,
       createdAt: createdAt ?? this.createdAt,
       isArchived: isArchived ?? this.isArchived,
-      isServerNotification:
-          isServerNotification ?? this.isServerNotification,
+      isServerNotification: isServerNotification ?? this.isServerNotification,
     );
   }
 
@@ -307,10 +343,10 @@ class AppNotification {
       isRead: json['is_read'] as bool? ?? false,
       readAt: DateTime.tryParse(json['read_at'] as String? ?? ''),
       createdAt:
-          DateTime.tryParse(json['created_at'] as String? ?? '') ?? DateTime.now(),
+          DateTime.tryParse(json['created_at'] as String? ?? '') ??
+          DateTime.now(),
       isArchived: json['is_archived'] as bool? ?? false,
-      isServerNotification:
-          json['is_server_notification'] as bool? ?? false,
+      isServerNotification: json['is_server_notification'] as bool? ?? false,
     );
   }
 

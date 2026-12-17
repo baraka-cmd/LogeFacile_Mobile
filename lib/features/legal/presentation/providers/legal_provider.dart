@@ -10,19 +10,13 @@ import '../../domain/entities/legal_document.dart';
 import '../../domain/repositories/legal_repository.dart';
 import '../../data/repositories/legal_repository_impl.dart';
 
-enum LegalStatus {
-  initial,
-  loading,
-  loaded,
-  syncing,
-  error,
-}
+enum LegalStatus { initial, loading, loaded, syncing, error }
 
 class LegalProvider extends ChangeNotifier {
   final LegalRepository _legalRepository;
 
   LegalProvider({LegalRepository? legalRepository})
-      : _legalRepository = legalRepository ?? LegalRepositoryImpl();
+    : _legalRepository = legalRepository ?? LegalRepositoryImpl();
 
   // ============================================
   // ÉTAT
@@ -52,6 +46,22 @@ class LegalProvider extends ChangeNotifier {
   bool get isLoading => _status == LegalStatus.loading;
   bool get isSyncing => _status == LegalStatus.syncing;
   bool get hasError => _status == LegalStatus.error;
+
+  Future<bool> acceptDocument(int documentId, {String? context}) async {
+    _setStatus(LegalStatus.loading);
+    _clearError();
+    try {
+      await _legalRepository.acceptDocument(documentId, context: context);
+      _setStatus(LegalStatus.loaded);
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _setError(e.toString());
+      _setStatus(LegalStatus.error);
+      notifyListeners();
+      return false;
+    }
+  }
 
   List<LegalDocument> get documents => _documents;
   LegalDocument? get termsConditions => _termsConditions;

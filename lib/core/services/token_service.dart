@@ -106,12 +106,14 @@ class TokenService {
     }
     await saveIssuedAt(now);
 
-    await saveTokenData(TokenData(
-      accessToken: accessToken,
-      refreshToken: refreshToken,
-      expiresAt: expiresAt,
-      issuedAt: now,
-    ));
+    await saveTokenData(
+      TokenData(
+        accessToken: accessToken,
+        refreshToken: refreshToken,
+        expiresAt: expiresAt,
+        issuedAt: now,
+      ),
+    );
   }
 
   // ============================================
@@ -194,6 +196,7 @@ class TokenService {
     if (!await hasToken()) {
       return false;
     }
+
     return !await isTokenExpired();
   }
 

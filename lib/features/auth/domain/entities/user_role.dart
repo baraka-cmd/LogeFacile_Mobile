@@ -8,6 +8,8 @@ enum UserRole {
   admin,
   adminStaff,
   seller,
+  owner,
+  tenant,
   deliveryDriver,
   client,
   guest;
@@ -22,6 +24,13 @@ enum UserRole {
       case 'seller':
       case 'vendeur':
         return UserRole.seller;
+      case 'owner':
+      case 'proprietaire':
+      case 'propriétaire':
+        return UserRole.owner;
+      case 'tenant':
+      case 'locataire':
+        return UserRole.tenant;
       case 'delivery_driver':
       case 'deliverydriver':
       case 'driver':
@@ -50,6 +59,12 @@ enum UserRole {
     if (roles.contains('seller')) {
       return UserRole.seller;
     }
+    if (roles.contains('owner')) {
+      return UserRole.owner;
+    }
+    if (roles.contains('tenant')) {
+      return UserRole.tenant;
+    }
 
     if (roles.contains('delivery_driver')) {
       return UserRole.deliveryDriver;
@@ -71,6 +86,10 @@ enum UserRole {
         return 'Personnel administratif';
       case UserRole.seller:
         return 'Vendeur';
+      case UserRole.owner:
+        return 'Propriétaire';
+      case UserRole.tenant:
+        return 'Locataire';
       case UserRole.deliveryDriver:
         return 'Livreur';
       case UserRole.client:
@@ -89,6 +108,10 @@ enum UserRole {
         return 'Personnel';
       case UserRole.seller:
         return 'Vendeur';
+      case UserRole.owner:
+        return 'Propriétaire';
+      case UserRole.tenant:
+        return 'Locataire';
       case UserRole.deliveryDriver:
         return 'Livreur';
       case UserRole.client:
@@ -107,6 +130,10 @@ enum UserRole {
         return Icons.support_agent;
       case UserRole.seller:
         return Icons.storefront;
+      case UserRole.owner:
+        return Icons.home_work_outlined;
+      case UserRole.tenant:
+        return Icons.person_search_outlined;
       case UserRole.deliveryDriver:
         return Icons.delivery_dining;
       case UserRole.client:
@@ -125,6 +152,10 @@ enum UserRole {
         return AppColors.info;
       case UserRole.seller:
         return AppColors.warning;
+      case UserRole.owner:
+        return AppColors.primary;
+      case UserRole.tenant:
+        return AppColors.primary;
       case UserRole.deliveryDriver:
         return AppColors.primary;
       case UserRole.client:
@@ -143,6 +174,10 @@ enum UserRole {
         return AppColors.info.withValues(alpha: 0.1);
       case UserRole.seller:
         return AppColors.warning.withValues(alpha: 0.1);
+      case UserRole.owner:
+        return AppColors.primary.withValues(alpha: 0.1);
+      case UserRole.tenant:
+        return AppColors.primary.withValues(alpha: 0.1);
       case UserRole.deliveryDriver:
         return AppColors.primary.withValues(alpha: 0.1);
       case UserRole.client:
@@ -161,6 +196,10 @@ enum UserRole {
         return 80;
       case UserRole.seller:
         return 50;
+      case UserRole.owner:
+        return 50;
+      case UserRole.tenant:
+        return 10;
       case UserRole.deliveryDriver:
         return 5;
       case UserRole.client:
@@ -232,6 +271,15 @@ enum UserRole {
           'read-order',
           'update-order',
         ];
+      case UserRole.owner:
+        return [
+          'create-listing',
+          'read-listing',
+          'update-listing',
+          'delete-listing',
+        ];
+      case UserRole.tenant:
+        return ['read-listing'];
       case UserRole.deliveryDriver:
         return [
           'read-assigned-shipments',

@@ -64,7 +64,7 @@ class _CustomSearchBarState extends State<CustomSearchBar>
     _pulseController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 900),
-    )..repeat(reverse: true);
+    );
 
     _pulseAnimation = Tween<double>(begin: 1.0, end: 1.25).animate(
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
@@ -117,6 +117,9 @@ class _CustomSearchBarState extends State<CustomSearchBar>
     if (_isListening) {
       await _voice.stopListening();
       if (mounted) {
+        _pulseController
+          ..stop()
+          ..value = 0;
         setState(() => _isListening = false);
       }
       return;
@@ -143,6 +146,9 @@ class _CustomSearchBarState extends State<CustomSearchBar>
 
     _voice.onDone = () {
       if (mounted) {
+        _pulseController
+          ..stop()
+          ..value = 0;
         setState(() => _isListening = false);
         // Lancer la recherche avec le texte final
         final finalText = widget.controller.text.trim();
@@ -154,6 +160,9 @@ class _CustomSearchBarState extends State<CustomSearchBar>
 
     _voice.onError = (error) {
       if (mounted) {
+        _pulseController
+          ..stop()
+          ..value = 0;
         setState(() => _isListening = false);
         _showSnack(error);
       }
@@ -167,6 +176,13 @@ class _CustomSearchBarState extends State<CustomSearchBar>
 
     if (mounted) {
       setState(() => _isListening = started);
+      if (started) {
+        _pulseController.repeat(reverse: true);
+      } else {
+        _pulseController
+          ..stop()
+          ..value = 0;
+      }
     }
   }
 
@@ -179,9 +195,7 @@ class _CustomSearchBarState extends State<CustomSearchBar>
           style: const TextStyle(fontFamily: 'Poppins', fontSize: 13),
         ),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         duration: const Duration(seconds: 2),
       ),
     );
@@ -198,7 +212,7 @@ class _CustomSearchBarState extends State<CustomSearchBar>
       height: 48,
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: _isFocused ? Colors.white : AppColors.surface,
+        color: Colors.white,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: _isListening
@@ -281,7 +295,7 @@ class _CustomSearchBarState extends State<CustomSearchBar>
                     fontSize: 13,
                     color: _isListening
                         ? AppColors.error
-                        : AppColors.textLight,
+                        : AppColors.textSecondary,
                   ),
                   border: InputBorder.none,
                   isDense: true,
@@ -353,10 +367,7 @@ class _CustomSearchBarState extends State<CustomSearchBar>
                       ),
                     ),
                   )
-                : const SizedBox(
-                    width: 24,
-                    height: 24,
-                  ),
+                : const SizedBox(width: 24, height: 24),
           ),
         ],
       ),

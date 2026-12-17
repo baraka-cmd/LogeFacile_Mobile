@@ -28,8 +28,8 @@ class NotificationProvider extends ChangeNotifier {
   final NotificationRepository _notificationRepository;
 
   NotificationProvider({NotificationRepository? notificationRepository})
-      : _notificationRepository =
-            notificationRepository ?? NotificationRepositoryImpl();
+    : _notificationRepository =
+          notificationRepository ?? NotificationRepositoryImpl();
 
   // ============================================
   // ÉTAT
@@ -40,6 +40,7 @@ class NotificationProvider extends ChangeNotifier {
   String? _errorMessage;
   int _updatingNotificationId = -1;
   String _currentFilter = 'all';
+  int _serverUnreadCount = 0;
 
   // ============================================
   // GETTERS DE BASE
@@ -68,7 +69,7 @@ class NotificationProvider extends ChangeNotifier {
 
   /// Notifications non lues
   int get unreadCount {
-    return _notifications.where((n) => !n.isRead && !n.isArchived).length;
+    return _serverUnreadCount;
   }
 
   /// Notifications non archivées
@@ -124,8 +125,9 @@ class NotificationProvider extends ChangeNotifier {
       .where((n) => n.type == AppNotification.typeStockAlert)
       .toList();
 
-  List<AppNotification> getSystemNotifications() =>
-      _notifications.where((n) => n.type == AppNotification.typeSystem).toList();
+  List<AppNotification> getSystemNotifications() => _notifications
+      .where((n) => n.type == AppNotification.typeSystem)
+      .toList();
 
   // ============================================
   // CHARGEMENT
@@ -138,9 +140,12 @@ class NotificationProvider extends ChangeNotifier {
 
     try {
       _notifications = await _notificationRepository.getNotifications();
-      _setStatus(_notifications.isEmpty
-          ? NotificationStatus.empty
-          : NotificationStatus.loaded);
+      _serverUnreadCount = await _notificationRepository.getUnreadCount();
+      _setStatus(
+        _notifications.isEmpty
+            ? NotificationStatus.empty
+            : NotificationStatus.loaded,
+      );
     } catch (e) {
       _setError(e.toString());
       _setStatus(NotificationStatus.error);
@@ -155,9 +160,12 @@ class NotificationProvider extends ChangeNotifier {
 
     try {
       _notifications = await _notificationRepository.getNotifications();
-      _setStatus(_notifications.isEmpty
-          ? NotificationStatus.empty
-          : NotificationStatus.loaded);
+      _serverUnreadCount = await _notificationRepository.getUnreadCount();
+      _setStatus(
+        _notifications.isEmpty
+            ? NotificationStatus.empty
+            : NotificationStatus.loaded,
+      );
     } catch (e) {
       _setError(e.toString());
       _setStatus(NotificationStatus.error);
@@ -172,9 +180,12 @@ class NotificationProvider extends ChangeNotifier {
 
     try {
       _notifications = await _notificationRepository.syncWithBackend();
-      _setStatus(_notifications.isEmpty
-          ? NotificationStatus.empty
-          : NotificationStatus.loaded);
+      _serverUnreadCount = await _notificationRepository.getUnreadCount();
+      _setStatus(
+        _notifications.isEmpty
+            ? NotificationStatus.empty
+            : NotificationStatus.loaded,
+      );
     } catch (e) {
       _setError(e.toString());
       _setStatus(NotificationStatus.error);
@@ -193,8 +204,9 @@ class NotificationProvider extends ChangeNotifier {
 
     try {
       await _notificationRepository.saveNotificationsSnapshot();
-      _notifications =
-          await _notificationRepository.addNotification(notification);
+      _notifications = await _notificationRepository.addNotification(
+        notification,
+      );
       _setStatus(NotificationStatus.loaded);
       notifyListeners();
       return true;
@@ -216,8 +228,8 @@ class NotificationProvider extends ChangeNotifier {
     _setStatus(NotificationStatus.markingAsRead);
 
     try {
-      _notifications =
-          await _notificationRepository.markAsRead(notificationId);
+      _notifications = await _notificationRepository.markAsRead(notificationId);
+      _serverUnreadCount = await _notificationRepository.getUnreadCount();
       _updatingNotificationId = -1;
       _setStatus(NotificationStatus.loaded);
       notifyListeners();
@@ -236,8 +248,10 @@ class NotificationProvider extends ChangeNotifier {
     _updatingNotificationId = notificationId;
 
     try {
-      _notifications =
-          await _notificationRepository.markAsUnread(notificationId);
+      _notifications = await _notificationRepository.markAsUnread(
+        notificationId,
+      );
+      _serverUnreadCount = await _notificationRepository.getUnreadCount();
       _updatingNotificationId = -1;
       notifyListeners();
       return true;
@@ -256,6 +270,7 @@ class NotificationProvider extends ChangeNotifier {
     try {
       await _notificationRepository.markAllAsRead();
       _notifications = await _notificationRepository.getNotifications();
+      _serverUnreadCount = await _notificationRepository.getUnreadCount();
       _setStatus(NotificationStatus.loaded);
     } catch (e) {
       _setError(e.toString());
@@ -274,8 +289,9 @@ class NotificationProvider extends ChangeNotifier {
     _updatingNotificationId = notificationId;
 
     try {
-      _notifications =
-          await _notificationRepository.archiveNotification(notificationId);
+      _notifications = await _notificationRepository.archiveNotification(
+        notificationId,
+      );
       _updatingNotificationId = -1;
       notifyListeners();
       return true;
@@ -292,8 +308,9 @@ class NotificationProvider extends ChangeNotifier {
     _updatingNotificationId = notificationId;
 
     try {
-      _notifications =
-          await _notificationRepository.unarchiveNotification(notificationId);
+      _notifications = await _notificationRepository.unarchiveNotification(
+        notificationId,
+      );
       _updatingNotificationId = -1;
       notifyListeners();
       return true;
@@ -316,8 +333,10 @@ class NotificationProvider extends ChangeNotifier {
 
     try {
       await _notificationRepository.saveNotificationsSnapshot();
-      _notifications =
-          await _notificationRepository.removeNotification(notificationId);
+      _notifications = await _notificationRepository.removeNotification(
+        notificationId,
+      );
+      _serverUnreadCount = await _notificationRepository.getUnreadCount();
       _updatingNotificationId = -1;
       _setStatus(NotificationStatus.loaded);
       notifyListeners();
@@ -335,6 +354,7 @@ class NotificationProvider extends ChangeNotifier {
   Future<void> clearAll() async {
     await _notificationRepository.clearAllNotifications();
     _notifications = [];
+    _serverUnreadCount = 0;
     notifyListeners();
   }
 
@@ -361,9 +381,9 @@ class NotificationProvider extends ChangeNotifier {
   /// Annuler la dernière action
   Future<bool> undoLastAction() async {
     try {
-      final restored =
-          await _notificationRepository.restoreNotificationsSnapshot();
-      if (restored != null) {
+      final restored = await _notificationRepository
+          .restoreNotificationsSnapshot();
+      if (restored.isNotEmpty) {
         _notifications = restored;
         notifyListeners();
         return true;

@@ -7,18 +7,17 @@
 // ============================================
 
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../data/search_history_store.dart';
 
 class SearchHistory extends StatefulWidget {
   final ValueChanged<String>? onSearchSelected;
   final VoidCallback? onClearAll;
 
-  const SearchHistory({
-    super.key,
-    this.onSearchSelected,
-    this.onClearAll,
-  });
+  const SearchHistory({super.key, this.onSearchSelected, this.onClearAll});
+
+  static Future<void> addToHistory(String query) =>
+      SearchHistoryStore.add(query);
 
   @override
   State<SearchHistory> createState() => _SearchHistoryState();
@@ -26,8 +25,6 @@ class SearchHistory extends StatefulWidget {
 
 class _SearchHistoryState extends State<SearchHistory> {
   List<String> _history = [];
-  static const String _historyKey = 'search_history';
-
   @override
   void initState() {
     super.initState();
@@ -39,8 +36,7 @@ class _SearchHistoryState extends State<SearchHistory> {
   // ============================================
 
   Future<void> _loadHistory() async {
-    final prefs = await SharedPreferences.getInstance();
-    final history = prefs.getStringList(_historyKey) ?? [];
+    final history = await SearchHistoryStore.load();
     if (mounted) {
       setState(() {
         _history = history;
@@ -49,34 +45,11 @@ class _SearchHistoryState extends State<SearchHistory> {
   }
 
   // ============================================
-  // AJOUTER À L'HISTORIQUE (statique)
-  // ============================================
-
-  static Future<void> addToHistory(String query) async {
-    if (query.trim().isEmpty) return;
-
-    final prefs = await SharedPreferences.getInstance();
-    final history = prefs.getStringList(_historyKey) ?? [];
-
-    history.removeWhere((item) => item.toLowerCase() == query.toLowerCase());
-    history.insert(0, query);
-
-    if (history.length > 10) {
-      history.removeRange(10, history.length);
-    }
-
-    await prefs.setStringList(_historyKey, history);
-  }
-
-  // ============================================
   // SUPPRESSION INDIVIDUELLE
   // ============================================
 
   Future<void> _removeFromHistory(String query) async {
-    final prefs = await SharedPreferences.getInstance();
-    final history = prefs.getStringList(_historyKey) ?? [];
-    history.removeWhere((item) => item == query);
-    await prefs.setStringList(_historyKey, history);
+    final history = await SearchHistoryStore.remove(query);
 
     if (mounted) {
       setState(() {
@@ -90,8 +63,7 @@ class _SearchHistoryState extends State<SearchHistory> {
   // ============================================
 
   Future<void> _clearAllHistory() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_historyKey);
+    await SearchHistoryStore.clear();
 
     if (mounted) {
       setState(() {
@@ -125,11 +97,7 @@ class _SearchHistoryState extends State<SearchHistory> {
             children: [
               const Row(
                 children: [
-                  Icon(
-                    Icons.history,
-                    size: 16,
-                    color: AppColors.textSecondary,
-                  ),
+                  Icon(Icons.history, size: 16, color: AppColors.textSecondary),
                   SizedBox(width: 6),
                   Text(
                     'RECHERCHES RÉCENTES',
@@ -164,10 +132,7 @@ class _SearchHistoryState extends State<SearchHistory> {
         // ============================================
         // LISTE DE L'HISTORIQUE (avec animations)
         // ============================================
-        ..._history.asMap().entries.map((entry) {
-          final index = entry.key;
-          final query = entry.value;
-
+        ..._history.map((query) {
           return AnimatedOpacity(
             duration: const Duration(milliseconds: 250),
             opacity: 1.0,

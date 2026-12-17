@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:shoppro/features/admin/presentation/widgets/admin_scaffold.dart';
-import 'package:shoppro/features/auth/domain/repositories/auth_repository.dart';
-import 'package:shoppro/features/auth/presentation/providers/auth_provider.dart';
+import 'package:logefacile/features/admin/presentation/widgets/admin_scaffold.dart';
+import 'package:logefacile/features/auth/domain/repositories/auth_repository.dart';
+import 'package:logefacile/features/auth/presentation/providers/auth_provider.dart';
 
 void main() {
   testWidgets('admin navigation and drawer fit a compact mobile viewport', (

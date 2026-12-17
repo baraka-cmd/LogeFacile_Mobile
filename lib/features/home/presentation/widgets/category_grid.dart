@@ -23,11 +23,7 @@ class CategoryGrid extends StatelessWidget {
   final List<Category> categories;
   final ValueChanged<Category>? onCategoryTap;
 
-  const CategoryGrid({
-    super.key,
-    required this.categories,
-    this.onCategoryTap,
-  });
+  const CategoryGrid({super.key, required this.categories, this.onCategoryTap});
 
   // ============================================
   // COULEURS PASTEL POUR LES ICÔNES
@@ -89,11 +85,7 @@ class CategoryGrid extends StatelessWidget {
   // ITEM DE CATÉGORIE
   // ============================================
 
-  Widget _buildCategoryItem(
-    Category category,
-    Color bgColor,
-    Color iconColor,
-  ) {
+  Widget _buildCategoryItem(Category category, Color bgColor, Color iconColor) {
     return GestureDetector(
       onTap: () => onCategoryTap?.call(category),
       child: Container(
@@ -155,8 +147,32 @@ class CategoryGrid extends StatelessWidget {
   // ============================================
 
   IconData _getCategoryIcon(Category category) {
+    switch (category.icon) {
+      case 'apartment':
+        return Icons.apartment_outlined;
+      case 'home':
+      case 'home_work':
+        return Icons.home_work_outlined;
+      case 'studio':
+        return Icons.single_bed_outlined;
+      case 'villa':
+        return Icons.villa_outlined;
+    }
+
     final name = category.name.toLowerCase();
 
+    if (name.contains('appartement') || name.contains('apartment')) {
+      return Icons.apartment_outlined;
+    }
+    if (name.contains('villa')) {
+      return Icons.villa_outlined;
+    }
+    if (name.contains('studio')) {
+      return Icons.single_bed_outlined;
+    }
+    if (name.contains('maison') || name.contains('house')) {
+      return Icons.home_outlined;
+    }
     if (name.contains('tech') || name.contains('electron')) {
       return Icons.devices_outlined;
     }

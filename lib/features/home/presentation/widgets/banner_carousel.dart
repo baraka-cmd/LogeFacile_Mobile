@@ -182,7 +182,8 @@ class _BannerCarouselState extends State<BannerCarousel> {
                   imageUrl: banner.imageUrl!,
                   fit: BoxFit.cover,
                   placeholder: (context, url) => _buildPlaceholder(banner),
-                  errorWidget: (context, url, error) => _buildPlaceholder(banner),
+                  errorWidget: (context, url, error) =>
+                      _buildPlaceholder(banner),
                 )
               else
                 _buildPlaceholder(banner),
@@ -276,9 +277,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
 
   Widget _buildPlaceholder(BannerModel banner) {
     return Container(
-      decoration: BoxDecoration(
-        gradient: AppColors.primaryGradient,
-      ),
+      decoration: BoxDecoration(gradient: AppColors.primaryGradient),
       child: Center(
         child: Icon(
           Icons.shopping_bag_outlined,

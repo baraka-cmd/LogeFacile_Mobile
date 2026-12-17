@@ -266,6 +266,12 @@ class ProfileHeader extends StatelessWidget {
         return Icons.admin_panel_settings_outlined;
       case 'seller':
         return Icons.storefront_outlined;
+      case 'owner':
+      case 'proprietaire':
+        return Icons.home_work_outlined;
+      case 'tenant':
+      case 'locataire':
+        return Icons.person_search_outlined;
       case 'client':
         return Icons.person_outline;
       default:

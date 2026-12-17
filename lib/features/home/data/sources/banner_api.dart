@@ -1,161 +1,136 @@
-// ============================================
-// SERVICE API DES BANNIÈRES
-// ============================================
-// Contient les requêtes HTTP vers le backend Laravel.
-// Inclut le CRUD complet (GET, POST, PUT, DELETE).
-// ============================================
-
-// ============================================
-// IMPORTS
-// ============================================
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
-import '../../../../core/network/api_client.dart';
+import 'package:http/http.dart' as http;
+
+import '../../../../core/constants/api_constants.dart';
+import '../../../../core/services/token_service.dart';
 import '../models/banner_model.dart';
 
-// ============================================
-// CLASSE PRINCIPALE
-// ============================================
-
 class BannerApi {
-  final Dio _dio;
+  BannerApi({Dio? dio});
 
-  BannerApi({Dio? dio}) : _dio = dio ?? ApiClient().dio;
+  final TokenService _tokens = TokenService();
 
-  // ============================================
-  // LECTURE
-  // ============================================
-
-  /// Récupérer les bannières actives
   Future<List<BannerModel>> getBanners({String? position}) async {
-    try {
-      final response = await _dio.get(
-        '/banners',
-        queryParameters: position != null ? {'position': position} : null,
-      );
-
-      if (response.statusCode == 200 && response.data['success'] == true) {
-        final data = response.data['data'] as List<dynamic>;
-        return data
-            .whereType<Map<String, dynamic>>()
-            .map((json) => BannerModel.fromJson(json))
-            .where((banner) => banner.isValid)
-            .toList();
-      }
-
-      return [];
-    } on DioException catch (e) {
-      throw _handleError(e);
-    }
+    final query = position == null
+        ? null
+        : <String, String>{'position': position};
+    final uri = Uri.parse(
+      '${ApiConstants.baseUrl}/banners',
+    ).replace(queryParameters: query);
+    final response = await http.get(uri, headers: await _headers());
+    final decoded = _decode(response);
+    final data = decoded['data'] as List<dynamic>? ?? [];
+    return data
+        .whereType<Map>()
+        .map((json) => BannerModel.fromJson(Map<String, dynamic>.from(json)))
+        .where((banner) => banner.isValid)
+        .toList();
   }
 
-  /// Récupérer les bannières par position
   Future<List<BannerModel>> getBannersByPosition(String position) async {
-    return await getBanners(position: position);
+    return getBanners(position: position);
   }
 
-  /// Récupérer une bannière par ID
+  Future<List<BannerModel>> getAdminBanners() async {
+    final response = await http.get(
+      Uri.parse('${ApiConstants.baseUrl}/admin/banners'),
+      headers: await _headers(),
+    );
+    final decoded = _decode(response);
+    final data = decoded['data'] as List<dynamic>? ?? [];
+    return data
+        .whereType<Map>()
+        .map((json) => BannerModel.fromJson(Map<String, dynamic>.from(json)))
+        .toList();
+  }
+
   Future<BannerModel?> getBannerById(int id) async {
-    try {
-      final response = await _dio.get('/banners/$id');
-
-      if (response.statusCode == 200 && response.data['success'] == true) {
-        return BannerModel.fromJson(
-          Map<String, dynamic>.from(response.data['data']),
-        );
-      }
-
-      return null;
-    } on DioException catch (e) {
-      throw _handleError(e);
-    }
+    final response = await http.get(
+      Uri.parse('${ApiConstants.baseUrl}/banners/$id'),
+      headers: await _headers(),
+    );
+    final decoded = _decode(response);
+    final data = decoded['data'];
+    return data is Map
+        ? BannerModel.fromJson(Map<String, dynamic>.from(data))
+        : null;
   }
 
-  // ============================================
-  // CRÉATION
-  // ============================================
-
-  /// Créer une nouvelle bannière
   Future<Map<String, dynamic>> createBanner(Map<String, dynamic> data) async {
-    try {
-      final response = await _dio.post(
-        '/admin/banners',
-        data: data,
-      );
-      return _parseResponse(response);
-    } on DioException catch (e) {
-      throw _handleError(e);
-    }
+    final response = await _sendMultipart(
+      'POST',
+      Uri.parse('${ApiConstants.baseUrl}/admin/banners'),
+      data,
+    );
+    return _decode(response);
   }
 
-  // ============================================
-  // MISE À JOUR
-  // ============================================
-
-  /// Mettre à jour une bannière existante
-  Future<Map<String, dynamic>> updateBanner(int id, Map<String, dynamic> data) async {
-    try {
-      final response = await _dio.put(
-        '/admin/banners/$id',
-        data: data,
-      );
-      return _parseResponse(response);
-    } on DioException catch (e) {
-      throw _handleError(e);
-    }
+  Future<Map<String, dynamic>> updateBanner(
+    int id,
+    Map<String, dynamic> data,
+  ) async {
+    final payload = Map<String, dynamic>.from(data)..['_method'] = 'PUT';
+    final response = await _sendMultipart(
+      'POST',
+      Uri.parse('${ApiConstants.baseUrl}/admin/banners/$id'),
+      payload,
+    );
+    return _decode(response);
   }
 
-  // ============================================
-  // SUPPRESSION
-  // ============================================
-
-  /// Supprimer une bannière
   Future<Map<String, dynamic>> deleteBanner(int id) async {
-    try {
-      final response = await _dio.delete(
-        '/admin/banners/$id',
+    final response = await http.delete(
+      Uri.parse('${ApiConstants.baseUrl}/admin/banners/$id'),
+      headers: await _headers(),
+    );
+    return _decode(response);
+  }
+
+  Future<Map<String, String>> _headers() async {
+    final authorization = await _tokens.getAuthorizationHeader();
+    final headers = <String, String>{'Accept': 'application/json'};
+    if (authorization != null) {
+      headers['Authorization'] = authorization;
+    }
+    return headers;
+  }
+
+  Future<http.Response> _sendMultipart(
+    String method,
+    Uri uri,
+    Map<String, dynamic> data,
+  ) async {
+    final request = http.MultipartRequest(method, uri);
+    request.headers.addAll(await _headers());
+    for (final entry in data.entries) {
+      final value = entry.value;
+      if (value == null) continue;
+      if (value is File) {
+        request.files.add(
+          await http.MultipartFile.fromPath(entry.key, value.path),
+        );
+      } else {
+        request.fields[entry.key] = value.toString();
+      }
+    }
+    final streamed = await request.send();
+    return http.Response.fromStream(streamed);
+  }
+
+  Map<String, dynamic> _decode(http.Response response) {
+    final decoded = jsonDecode(response.body);
+    if (decoded is! Map) {
+      throw Exception('Réponse API invalide.');
+    }
+    final result = Map<String, dynamic>.from(decoded);
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw Exception(
+        result['message']?.toString() ?? 'Erreur lors de la requête bannières.',
       );
-      return _parseResponse(response);
-    } on DioException catch (e) {
-      throw _handleError(e);
     }
-  }
-
-  // ============================================
-  // HELPERS PRIVÉS
-  // ============================================
-
-  /// Parse la réponse HTTP en Map<String, dynamic>
-  Map<String, dynamic> _parseResponse(Response response) {
-    final data = response.data;
-    if (data is Map<String, dynamic>) return data;
-    if (data is Map) return Map<String, dynamic>.from(data);
-    return {'data': data};
-  }
-
-  /// Gérer les erreurs Dio
-  Exception _handleError(DioException e) {
-    switch (e.type) {
-      case DioExceptionType.connectionTimeout:
-      case DioExceptionType.receiveTimeout:
-      case DioExceptionType.sendTimeout:
-        return Exception('Délai de connexion dépassé');
-
-      case DioExceptionType.connectionError:
-        return Exception('Impossible de se connecter au serveur');
-
-      case DioExceptionType.badResponse:
-        final statusCode = e.response?.statusCode;
-        final data = e.response?.data;
-
-        if (data is Map<String, dynamic> && data['message'] != null) {
-          return Exception(data['message'].toString());
-        }
-
-        return Exception('Erreur ${statusCode ?? 'inconnue'}');
-
-      default:
-        return Exception('Une erreur est survenue');
-    }
+    return result;
   }
 }

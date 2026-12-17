@@ -18,11 +18,14 @@
 // ============================================
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../auth/domain/entities/user_role.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../products/domain/entities/category.dart';
 import '../../../products/domain/entities/product.dart';
 import '../../../products/presentation/providers/product_provider.dart';
 import '../../../products/presentation/providers/category_provider.dart';
@@ -31,6 +34,13 @@ import '../../../cart/presentation/providers/cart_provider.dart';
 import '../../../favorites/presentation/providers/favorite_provider.dart';
 import '../../../favorites/domain/entities/favorite.dart';
 import '../../../notifications/presentation/providers/notification_provider.dart';
+import '../../../listings/domain/entities/listing.dart';
+import '../../../listings/presentation/providers/listing_favorite_provider.dart';
+import '../../../listings/presentation/providers/public_listing_provider.dart';
+import '../../../listings/presentation/widgets/listing_card.dart';
+import '../../../listings/presentation/widgets/listing_favorite_button.dart';
+import '../../../owners/presentation/providers/public_owner_provider.dart';
+import '../../../owners/presentation/widgets/featured_owners_section.dart';
 import '../../../navigation/presentation/widgets/role_based_navigation.dart';
 import '../providers/banner_provider.dart';
 import '../widgets/home_appbar.dart';
@@ -78,6 +88,17 @@ class _HomeScreenState extends State<HomeScreen> {
   // ============================================
 
   Future<void> _loadAllData() async {
+    final authProvider = context.read<AuthProvider>();
+    if (authProvider.isTenant || !authProvider.isAuthenticated) {
+      await Future.wait<void>([
+        context.read<BannerProvider>().loadBanners(),
+        context.read<PublicListingProvider>().search(),
+        context.read<ListingFavoriteProvider>().loadFavorites().then((_) {}),
+        context.read<PublicOwnerProvider>().loadOwners(refresh: true),
+      ]);
+      return;
+    }
+
     // Charger en parallèle pour plus de rapidité
     await Future.wait([
       context.read<BannerProvider>().loadBanners(),
@@ -135,6 +156,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final categoryProvider = context.watch<CategoryProvider>();
     final bannerProvider = context.watch<BannerProvider>();
     final favoriteProvider = context.watch<FavoriteProvider>();
+    final isLogeFacileCustomer =
+        authProvider.isTenant || !authProvider.isAuthenticated;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -158,6 +181,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     SliverToBoxAdapter(
                       child: HomeAppBar(
                         userName: authProvider.user?.fullName ?? 'Client',
+                        isTenant: isLogeFacileCustomer,
                       ),
                     ),
 
@@ -165,12 +189,18 @@ class _HomeScreenState extends State<HomeScreen> {
                     // CONTENU PRINCIPAL
                     // ============================================
                     SliverToBoxAdapter(
-                      child: _buildContent(
-                        productProvider,
-                        categoryProvider,
-                        bannerProvider,
-                        favoriteProvider,
-                      ),
+                      child: isLogeFacileCustomer
+                          ? _buildTenantContent(
+                              context,
+                              context.watch<PublicListingProvider>(),
+                              bannerProvider,
+                            )
+                          : _buildContent(
+                              productProvider,
+                              categoryProvider,
+                              bannerProvider,
+                              favoriteProvider,
+                            ),
                     ),
 
                     // ============================================
@@ -197,39 +227,18 @@ class _HomeScreenState extends State<HomeScreen> {
   // ============================================
 
   Widget _buildBottomNavigation(BuildContext context) {
-    final cartProvider = context.watch<CartProvider>();
-    final favoriteProvider = context.watch<FavoriteProvider>();
-
-    final items = RoleNavigationItems.clientItems.map((item) {
-      // Mettre à jour les badges dynamiquement
-      if (item.label == 'Panier') {
-        return NavigationItem(
-          label: item.label,
-          icon: item.icon,
-          selectedIcon: item.selectedIcon,
-          selectedColor: item.selectedColor,
-          unselectedColor: item.unselectedColor,
-          badgeCount: cartProvider.totalQuantity,
-          onTap: item.onTap,
-        );
-      }
-      if (item.label == 'Favoris') {
-        return NavigationItem(
-          label: item.label,
-          icon: item.icon,
-          selectedIcon: item.selectedIcon,
-          selectedColor: item.selectedColor,
-          unselectedColor: item.unselectedColor,
-          badgeCount: favoriteProvider.favoritesCount,
-          onTap: item.onTap,
-        );
-      }
-      return item;
-    }).toList();
+    final authProvider = context.watch<AuthProvider>();
+    final isLogeFacileCustomer =
+        authProvider.isTenant || !authProvider.isAuthenticated;
 
     return RoleBasedNavigation(
-      roleItems: {UserRole.client: items, UserRole.guest: items},
-      onItemSelected: _onNavItemSelected,
+      roleItems: {
+        UserRole.tenant: RoleNavigationItems.tenantItems,
+        UserRole.client: RoleNavigationItems.tenantItems,
+        UserRole.owner: RoleNavigationItems.ownerItems,
+        UserRole.guest: RoleNavigationItems.guestItems,
+      },
+      onItemSelected: isLogeFacileCustomer ? null : _onNavItemSelected,
     );
   }
   // ============================================
@@ -387,6 +396,300 @@ class _HomeScreenState extends State<HomeScreen> {
       ],
     );
   }
+
+  Widget _buildTenantContent(
+    BuildContext context,
+    PublicListingProvider listingProvider,
+    BannerProvider bannerProvider,
+  ) {
+    final listings = listingProvider.listings;
+    final categories = _propertyCategories(listings);
+    final popularListings = [...listings]
+      ..sort((a, b) => b.favoritesCount.compareTo(a.favoritesCount));
+    final affordableListings = [...listings]
+      ..sort((a, b) => a.monthlyRent.compareTo(b.monthlyRent));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 8),
+        if (bannerProvider.homeTopBanners.isNotEmpty)
+          BannerCarousel(
+            banners: bannerProvider.homeTopBanners,
+            height: 170,
+            onBannerTap: _handleBannerTap,
+          ),
+        if (categories.isNotEmpty)
+          CategoryGrid(
+            categories: categories,
+            onCategoryTap: (category) => Navigator.of(context).pushNamed(
+              AppRoutes.listingList,
+              arguments: {
+                if (category.slug != 'all') 'propertyType': category.slug,
+              },
+            ),
+          ),
+        const FeaturedOwnersSection(),
+        const SizedBox(height: 15),
+        if (listingProvider.loading && listings.isEmpty)
+          const Padding(
+            padding: EdgeInsets.all(32),
+            child: Center(child: CircularProgressIndicator()),
+          )
+        else if (listingProvider.error != null && listings.isEmpty)
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                Text(
+                  'Impossible de charger les logements : ${listingProvider.error}',
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton(
+                  onPressed: listingProvider.refresh,
+                  child: const Text('Réessayer'),
+                ),
+              ],
+            ),
+          )
+        else if (listings.isEmpty)
+          const Padding(
+            padding: EdgeInsets.all(24),
+            child: Center(
+              child: Text('Aucun logement disponible pour le moment.'),
+            ),
+          )
+        else ...[
+          _buildListingCarouselSection(
+            context,
+            title: 'Nouveautés',
+            subtitle: 'Les logements ajoutés récemment',
+            icon: Icons.new_releases_outlined,
+            listings: listings,
+            sort: 'recent',
+          ),
+          _buildListingCarouselSection(
+            context,
+            title: 'Les plus populaires',
+            subtitle: 'Les annonces les plus enregistrées',
+            icon: Icons.local_fire_department_outlined,
+            listings: popularListings,
+            sort: 'popular',
+          ),
+          const SizedBox(height: 12),
+          AdBanner(
+            title: 'Trouvez votre prochain logement',
+            subtitle: 'Des annonces immobilières à Goma',
+            icon: Icons.home_work_outlined,
+            backgroundColor: AppColors.primary,
+            buttonText: 'Explorer',
+            onTap: () => Navigator.of(context).pushNamed(AppRoutes.listingList),
+          ),
+          const SizedBox(height: 10),
+          _buildListingGridSection(
+            context,
+            title: 'Pour vous',
+            subtitle: 'Des logements à découvrir selon votre budget',
+            icon: Icons.auto_awesome_outlined,
+            listings: affordableListings,
+            sort: 'rent_asc',
+          ),
+        ],
+        const SizedBox(height: 24),
+      ],
+    );
+  }
+
+  List<Category> _propertyCategories(List<Listing> listings) {
+    final types = ['all', ...Listing.propertyTypes];
+    return [
+      for (var index = 0; index < types.length; index++)
+        Category(
+          id: index + 1,
+          name: types[index] == 'all'
+              ? 'Tous'
+              : Listing.propertyTypeName(types[index]),
+          slug: types[index],
+          icon: switch (types[index]) {
+            'apartment' => 'apartment',
+            'house' => 'home',
+            'studio' => 'studio',
+            'villa' => 'villa',
+            _ => 'home_work',
+          },
+          productsCount: types[index] == 'all'
+              ? listings.length
+              : listings
+                    .where((item) => item.propertyType == types[index])
+                    .length,
+          isFeatured: true,
+          position: index,
+        ),
+    ];
+  }
+
+  Widget _buildListingCarouselSection(
+    BuildContext context, {
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required List<Listing> listings,
+    required String sort,
+  }) {
+    if (listings.isEmpty) return const SizedBox.shrink();
+
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                Icon(icon, size: 20, color: AppColors.primary),
+                const SizedBox(width: 6),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const Spacer(),
+                TextButton(
+                  onPressed: () => Navigator.of(context).pushNamed(
+                    AppRoutes.listingList,
+                    arguments: {'sort': sort, 'title': title},
+                  ),
+                  child: const Text('Voir tout'),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Text(
+              subtitle,
+              style: const TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 11,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 270,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              itemCount: listings.length > 6 ? 6 : listings.length,
+              itemBuilder: (context, index) {
+                final listing = listings[index];
+                return SizedBox(
+                  width: 176,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: ListingCard(
+                      listing: listing,
+                      compact: true,
+                      trailing: ListingFavoriteButton(listingId: listing.id),
+                      onTap: () => _openListing(context, listing),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildListingGridSection(
+    BuildContext context, {
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required List<Listing> listings,
+    required String sort,
+  }) {
+    if (listings.isEmpty) return const SizedBox.shrink();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+          child: Row(
+            children: [
+              Icon(icon, size: 20, color: AppColors.primary),
+              const SizedBox(width: 6),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const Spacer(),
+              TextButton(
+                onPressed: () => Navigator.of(context).pushNamed(
+                  AppRoutes.listingList,
+                  arguments: {'sort': sort, 'title': title},
+                ),
+                child: const Text('Voir tout'),
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Text(
+            subtitle,
+            style: const TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 11,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+            childAspectRatio: 0.64,
+          ),
+          itemCount: listings.length > 4 ? 4 : listings.length,
+          itemBuilder: (context, index) {
+            final listing = listings[index];
+            return ListingCard(
+              listing: listing,
+              compact: true,
+              trailing: ListingFavoriteButton(listingId: listing.id),
+              onTap: () => _openListing(context, listing),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  void _openListing(BuildContext context, Listing listing) {
+    Navigator.of(
+      context,
+    ).pushNamed(AppRoutes.listingDetail, arguments: {'listingId': listing.id});
+  }
   // ============================================
   // NAVIGATION
   // ============================================
@@ -398,22 +701,48 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void _navigateToProductById(int productId) {
-    Navigator.of(
-      context,
-    ).pushNamed(AppRoutes.productDetail, arguments: {'product_id': productId});
+  Future<void> _handleBannerTap(dynamic banner) async {
+    switch (banner.targetType) {
+      case 'internal_route':
+        switch (banner.targetKey) {
+          case 'owner_registration':
+            Navigator.of(context).pushNamed(AppRoutes.registerOwner);
+            break;
+          case 'owner_dashboard':
+            Navigator.of(context).pushNamed(AppRoutes.ownerDashboard);
+            break;
+          case 'listings':
+            Navigator.of(context).pushNamed(AppRoutes.listingList);
+            break;
+          case 'safety_guidelines':
+            Navigator.of(context).pushNamed(AppRoutes.support);
+            break;
+        }
+        break;
+      case 'external_url':
+        final url = Uri.tryParse(banner.externalUrl?.toString() ?? '');
+        if (url == null || url.scheme != 'https' || url.host.isEmpty) {
+          _showBannerLaunchError();
+          break;
+        }
+        try {
+          final opened = await launchUrl(
+            url,
+            mode: LaunchMode.externalApplication,
+          );
+          if (!opened) _showBannerLaunchError();
+        } on PlatformException {
+          _showBannerLaunchError();
+        }
+        break;
+    }
   }
 
-  void _handleBannerTap(dynamic banner) {
-    // Navigation selon le type de cible du banner
-    if (banner.targetType == 'product' && banner.targetId != null) {
-      _navigateToProductById(banner.targetId as int);
-    } else if (banner.targetType == 'category' && banner.targetId != null) {
-      Navigator.of(context).pushNamed(
-        AppRoutes.categoryDetail,
-        arguments: {'category_id': banner.targetId},
-      );
-    }
+  void _showBannerLaunchError() {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Impossible d’ouvrir ce lien.')),
+    );
   }
 
   Future<void> _toggleFavorite(dynamic product) async {

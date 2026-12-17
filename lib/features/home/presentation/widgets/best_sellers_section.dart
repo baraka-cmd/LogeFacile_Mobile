@@ -73,11 +73,7 @@ class BestSellersSection extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(
               children: [
-                const Icon(
-                  Icons.star,
-                  size: 20,
-                  color: AppColors.warning,
-                ),
+                const Icon(Icons.star, size: 20, color: AppColors.warning),
                 const SizedBox(width: 6),
                 const Text(
                   'Meilleures ventes',
@@ -91,7 +87,10 @@ class BestSellersSection extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.warningLight,
                     borderRadius: BorderRadius.circular(6),
@@ -302,7 +301,9 @@ class BestSellersSection extends StatelessWidget {
                       child: Icon(
                         isFav ? Icons.favorite : Icons.favorite_border,
                         size: 14,
-                        color: isFav ? AppColors.error : AppColors.textSecondary,
+                        color: isFav
+                            ? AppColors.error
+                            : AppColors.textSecondary,
                       ),
                     ),
                   ),

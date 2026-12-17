@@ -83,19 +83,24 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                 ContactForm(
                   isLoading: provider.isSending,
                   onSubmit: (data) async {
-                    final success = await provider.sendContactMessage(
+                    final supportProvider = provider;
+                    final success = await supportProvider.sendContactMessage(
                       subject: data['subject'] as String,
                       message: data['message'] as String,
                       category: data['category'] as String,
                       priority: data['priority'] as String,
                     );
 
-                    if (success != null && mounted) {
+                    if (!mounted) return;
+                    if (success != null) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
                           content: Text(
                             'Message envoyé avec succès !',
-                            style: TextStyle(fontFamily: 'Poppins', fontSize: 13),
+                            style: TextStyle(
+                              fontFamily: 'Poppins',
+                              fontSize: 13,
+                            ),
                           ),
                           backgroundColor: AppColors.success,
                           behavior: SnackBarBehavior.floating,
@@ -107,12 +112,16 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                         ),
                       );
                       Navigator.of(context).pop();
-                    } else if (mounted) {
+                    } else {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text(
-                            provider.errorMessage ?? 'Erreur lors de l\'envoi',
-                            style: const TextStyle(fontFamily: 'Poppins', fontSize: 13),
+                            supportProvider.errorMessage ??
+                                'Erreur lors de l\'envoi',
+                            style: const TextStyle(
+                              fontFamily: 'Poppins',
+                              fontSize: 13,
+                            ),
                           ),
                           backgroundColor: AppColors.error,
                           behavior: SnackBarBehavior.floating,
@@ -188,17 +197,10 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
   // LIGNE D'INFO CONTACT
   // ============================================
 
-  Widget _buildContactInfo({
-    required IconData icon,
-    required String label,
-  }) {
+  Widget _buildContactInfo({required IconData icon, required String label}) {
     return Row(
       children: [
-        Icon(
-          icon,
-          size: 16,
-          color: AppColors.primary,
-        ),
+        Icon(icon, size: 16, color: AppColors.primary),
         const SizedBox(width: 8),
         Text(
           label,
