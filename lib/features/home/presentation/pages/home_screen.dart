@@ -231,9 +231,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildBottomNavigation(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
-    final isLogeFacileCustomer =
-        authProvider.isTenant || authProvider.isClient || !authProvider.isAuthenticated;
-
     if (authProvider.isSeller && !authProvider.isOwner) {
       return RoleBasedNavigation(
         roleItems: {UserRole.seller: RoleNavigationItems.sellerItems},
