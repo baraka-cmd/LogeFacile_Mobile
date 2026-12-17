@@ -129,7 +129,10 @@ class _ListingReviewsScreenState extends State<ListingReviewsScreen> {
                         ),
                       ),
                     ],
-                    onChanged: (rating) => provider.setFilters(rating: rating),
+                    onChanged: (rating) => provider.setFilters(
+                      rating: rating,
+                      resetRating: rating == null,
+                    ),
                   ),
                   FilterChip(
                     label: const Text('Avec photos'),
