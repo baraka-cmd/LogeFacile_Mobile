@@ -65,6 +65,8 @@ class _FakeOwnerReviewsApi extends ListingReviewsApi {
     int? listingId,
     int page = 1,
     int? rating,
+    int? minRating,
+    int? maxRating,
     bool? hasResponse,
     bool withPhotos = false,
     String? search,
