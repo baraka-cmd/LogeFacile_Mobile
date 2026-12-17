@@ -7,7 +7,6 @@ import '../../../../routes/app_routes.dart';
 import '../../../auth/domain/entities/user_role.dart';
 import '../../../navigation/presentation/widgets/role_based_drawer.dart';
 import '../../../navigation/presentation/widgets/role_based_navigation.dart';
-import '../../domain/entities/visit.dart';
 import '../providers/visit_provider.dart';
 import '../widgets/visit_card.dart';
 
