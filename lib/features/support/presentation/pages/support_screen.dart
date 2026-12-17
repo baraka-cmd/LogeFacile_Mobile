@@ -77,6 +77,30 @@ class _SupportScreenState extends State<SupportScreen> {
     _ => Icons.help_outline,
   };
 
+  Widget _safetyTip(IconData icon, String text) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 18, color: AppColors.primary),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              text,
+              style: const TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 12,
+                color: AppColors.textSecondary,
+                height: 1.45,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   // ============================================
   // BUILD
   // ============================================
@@ -137,6 +161,16 @@ class _SupportScreenState extends State<SupportScreen> {
                     ),
                   ),
 
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Retrouvez rapidement les réponses à vos questions ou contactez notre équipe si vous avez besoin d’assistance.',
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 13,
+                      color: AppColors.textSecondary,
+                      height: 1.5,
+                    ),
+                  ),
                   const SizedBox(height: 15),
 
                   // ============================================
@@ -347,13 +381,13 @@ class _SupportScreenState extends State<SupportScreen> {
                           width: double.infinity,
                           child: ElevatedButton.icon(
                             onPressed: () {
-                              Navigator.of(
-                                context,
-                              ).pushNamed(AppRoutes.contactUs);
+                              Navigator.of(context).pushNamed(
+                                isAuthenticated ? AppRoutes.contactUs : AppRoutes.login,
+                              );
                             },
                             icon: const Icon(Icons.chat_outlined, size: 18),
                             label: const Text(
-                              'CONTACTER SHOPPRO',
+                              'CONTACTER LOGEFACILE',
                               style: TextStyle(
                                 fontFamily: 'Poppins',
                                 fontSize: 14,
@@ -371,6 +405,35 @@ class _SupportScreenState extends State<SupportScreen> {
                             ),
                           ),
                         ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 15),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: AppColors.borderColor),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Conseils pour louer en toute sécurité',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        _safetyTip(Icons.home_outlined, 'Visitez le logement et vérifiez son état avant tout engagement.'),
+                        _safetyTip(Icons.verified_user_outlined, 'Vérifiez l’identité et l’autorisation de votre interlocuteur.'),
+                        _safetyTip(Icons.lock_outline, 'Ne partagez jamais vos codes et ne versez pas d’argent sans vérification.'),
                       ],
                     ),
                   ),
