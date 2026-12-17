@@ -69,6 +69,10 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(0), '100');
     await tester.enterText(find.byType(TextFormField).at(1), '200');
     await tester.enterText(find.byType(TextFormField).at(2), '3');
+    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Villa').last);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Appliquer'));
     await tester.pumpAndSettle();
 
@@ -76,6 +80,7 @@ void main() {
     expect(api.lastMinRent, 100);
     expect(api.lastMaxRent, 200);
     expect(api.lastBedrooms, 3);
+    expect(api.lastPropertyType, 'villa');
 
     await tester.tap(find.byTooltip('Filtres'));
     await tester.pumpAndSettle();
@@ -85,6 +90,7 @@ void main() {
     expect(api.lastNeighborhood, isNull);
     expect(api.lastMaxRent, isNull);
     expect(api.lastBedrooms, isNull);
+    expect(api.lastPropertyType, isNull);
     expect(
       find.text(
         'Aucun logement disponible pour le moment. Réessayez plus tard.',
@@ -92,6 +98,38 @@ void main() {
       findsNothing,
     );
     expect(find.text('Maison Himbi'), findsOneWidget);
+  });
+
+  testWidgets('resetting an empty search keeps the explorer route open', (
+    tester,
+  ) async {
+    final api = _FakeListingApi(empty: true);
+    final provider = PublicListingProvider(api: api);
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: provider),
+          ChangeNotifierProvider(
+            create: (_) => ListingFavoriteProvider(api: api),
+          ),
+        ],
+        child: const MaterialApp(home: ListingSearchScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).first, 'Katindo');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Réinitialiser les filtres'), findsOneWidget);
+    await tester.tap(find.text('Réinitialiser les filtres'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Explorer les logements'), findsOneWidget);
+    expect(find.text('Aucun logement trouvé'), findsOneWidget);
+    expect(api.lastQueryText, isEmpty);
   });
 
   testWidgets('empty catalog is distinct from an API error', (tester) async {
