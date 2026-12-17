@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/theme/app_spacing.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../providers/preferences_provider.dart';
 
 class PreferencesScreen extends StatelessWidget {
@@ -14,6 +15,9 @@ class PreferencesScreen extends StatelessWidget {
       body: Consumer<PreferencesProvider>(
         builder: (context, provider, _) {
           final preferences = provider.preferences;
+          final user = context.watch<AuthProvider>().user;
+          final isOwner = user?.isOwner == true;
+          final isTenant = user?.isTenant == true;
           return ListView(
             padding: const EdgeInsets.all(AppSpacing.lg),
             children: [
@@ -73,21 +77,23 @@ class PreferencesScreen extends StatelessWidget {
                       ),
                     ),
                     const Divider(height: 1),
-                    _NotificationSetting(
-                      title: 'Mises à jour de mes annonces',
-                      subtitle:
-                          'Confirmations de publication de vos logements.',
-                      value: preferences.listingUpdates,
-                      enabled: !provider.saving && !provider.loading,
-                      onChanged: (value) => _save(
-                        context,
-                        provider.setNotificationPreference(
-                          'listing_updates',
-                          value,
+                    if (isOwner) ...[
+                      _NotificationSetting(
+                        title: 'Mises à jour de mes annonces',
+                        subtitle:
+                            'Confirmations et décisions de modération de vos logements.',
+                        value: preferences.listingUpdates,
+                        enabled: !provider.saving && !provider.loading,
+                        onChanged: (value) => _save(
+                          context,
+                          provider.setNotificationPreference(
+                            'listing_updates',
+                            value,
+                          ),
                         ),
                       ),
-                    ),
-                    const Divider(height: 1),
+                      const Divider(height: 1),
+                    ],
                     _NotificationSetting(
                       title: 'Avis et réponses',
                       subtitle:
@@ -100,21 +106,23 @@ class PreferencesScreen extends StatelessWidget {
                       ),
                     ),
                     const Divider(height: 1),
-                    _NotificationSetting(
-                      title: 'Disponibilité de mes favoris',
-                      subtitle:
-                          'Lorsqu’un logement favori est loué ou redevient libre.',
-                      value: preferences.favoriteAvailability,
-                      enabled: !provider.saving && !provider.loading,
-                      onChanged: (value) => _save(
-                        context,
-                        provider.setNotificationPreference(
-                          'favorite_availability',
-                          value,
+                    if (isTenant) ...[
+                      _NotificationSetting(
+                        title: 'Disponibilité de mes favoris',
+                        subtitle:
+                            'Lorsqu’un logement favori est loué ou redevient libre.',
+                        value: preferences.favoriteAvailability,
+                        enabled: !provider.saving && !provider.loading,
+                        onChanged: (value) => _save(
+                          context,
+                          provider.setNotificationPreference(
+                            'favorite_availability',
+                            value,
+                          ),
                         ),
                       ),
-                    ),
-                    const Divider(height: 1),
+                      const Divider(height: 1),
+                    ],
                     _NotificationSetting(
                       title: 'Informations de LogeFacile',
                       subtitle:
@@ -163,7 +171,8 @@ class PreferencesScreen extends StatelessWidget {
               const SizedBox(height: AppSpacing.sm),
               Text(
                 'Les alertes de sécurité et les informations nécessaires au '
-                'suivi de votre compte restent activées.',
+                'suivi de votre compte restent activées. Les autorisations '
+                'Android/iOS se gèrent séparément dans les paramètres du téléphone.',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: AppSpacing.md),
