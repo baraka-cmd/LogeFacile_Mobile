@@ -32,7 +32,7 @@ class Listing {
     required this.id,
     this.ownerId,
     required this.title,
-    this.propertyType,
+    this.propertyType = 'apartment',
     required this.neighborhood,
     required this.monthlyRent,
     required this.currency,
