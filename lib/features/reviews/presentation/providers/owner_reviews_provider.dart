@@ -13,6 +13,8 @@ class OwnerReviewsProvider extends ChangeNotifier {
   List<ListingReviewEntry> _reviews = [];
   int? _selectedListingId;
   int? _ratingFilter;
+  int? _minRatingFilter;
+  int? _maxRatingFilter;
   bool? _hasResponseFilter;
   bool _withPhotosFilter = false;
   int _currentPage = 1;
@@ -35,6 +37,8 @@ class OwnerReviewsProvider extends ChangeNotifier {
   List<ListingReviewEntry> get reviews => List.unmodifiable(_reviews);
   int? get selectedListingId => _selectedListingId;
   int? get ratingFilter => _ratingFilter;
+  int? get minRatingFilter => _minRatingFilter;
+  int? get maxRatingFilter => _maxRatingFilter;
   bool? get hasResponseFilter => _hasResponseFilter;
   bool get withPhotosFilter => _withPhotosFilter;
   bool get loading => _loading;
@@ -66,6 +70,8 @@ class OwnerReviewsProvider extends ChangeNotifier {
         _api.ownerReviews(
           listingId: listingId,
           rating: _ratingFilter,
+          minRating: _minRatingFilter,
+          maxRating: _maxRatingFilter,
           hasResponse: _hasResponseFilter,
           withPhotos: _withPhotosFilter,
           search: _searchQuery,
@@ -110,6 +116,8 @@ class OwnerReviewsProvider extends ChangeNotifier {
         listingId: listingId,
         page: nextPage,
         rating: _ratingFilter,
+        minRating: _minRatingFilter,
+        maxRating: _maxRatingFilter,
         hasResponse: _hasResponseFilter,
         withPhotos: _withPhotosFilter,
         search: _searchQuery,
@@ -131,12 +139,20 @@ class OwnerReviewsProvider extends ChangeNotifier {
   Future<void> setFilters({
     int? rating,
     bool resetRating = false,
+    int? minRating,
+    int? maxRating,
+    bool resetRatingRange = false,
     bool? hasResponse,
     bool resetHasResponse = false,
     bool? withPhotos,
     String? search,
   }) async {
     if (rating != null || resetRating) _ratingFilter = rating;
+    if (minRating != null || maxRating != null || resetRatingRange) {
+      _minRatingFilter = minRating;
+      _maxRatingFilter = maxRating;
+      _ratingFilter = null;
+    }
     if (hasResponse != null || resetHasResponse) {
       _hasResponseFilter = hasResponse;
     }
