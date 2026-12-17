@@ -1,4 +1,5 @@
 import '../../domain/entities/visit.dart';
+import '../../domain/entities/visit_page.dart';
 import '../../domain/repositories/visit_repository.dart';
 import '../sources/visit_api.dart';
 
@@ -8,8 +9,23 @@ class VisitRepositoryImpl implements VisitRepository {
   final VisitApi _api;
 
   @override
-  Future<List<Visit>> getVisits({required bool ownerMode, int? listingId}) =>
-      _api.getVisits(ownerMode: ownerMode, listingId: listingId);
+  Future<VisitPage> getVisits({
+    required bool ownerMode,
+    int page = 1,
+    int perPage = 20,
+    int? listingId,
+    String? status,
+    String? search,
+    String? period,
+  }) => _api.getVisits(
+    ownerMode: ownerMode,
+    page: page,
+    perPage: perPage,
+    listingId: listingId,
+    status: status,
+    search: search,
+    period: period,
+  );
 
   @override
   Future<Visit> getVisit({required int id, required bool ownerMode}) =>
