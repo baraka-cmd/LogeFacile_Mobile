@@ -5,8 +5,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../features/auth/presentation/providers/auth_provider.dart';
 import '../../../features/notifications/presentation/providers/notification_provider.dart';
 import '../../../routes/app_routes.dart';
-
-enum _ProfileAction { profile, settings, help, logout }
+import 'logefacile_profile_menu.dart';
 
 /// AppBar commune aux écrans LogeFacile (propriétaire et locataire).
 /// Le titre est fourni par l'écran courant ; les actions restent cohérentes.
@@ -81,50 +80,13 @@ class LogeFacileAppBar extends StatelessWidget implements PreferredSizeWidget {
             icon: _NotificationIcon(count: unreadCount),
           ),
         if (showProfileMenu && user != null)
-          PopupMenuButton<_ProfileAction>(
-            tooltip: 'Menu du compte',
-            onSelected: (action) => _handleProfileAction(context, action),
-            offset: const Offset(0, 48),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
-            itemBuilder: (context) => const [
-              PopupMenuItem(
-                value: _ProfileAction.profile,
-                child: _ProfileMenuLabel(
-                  icon: Icons.person_outline,
-                  label: 'Mon profil',
-                ),
-              ),
-              PopupMenuItem(
-                value: _ProfileAction.settings,
-                child: _ProfileMenuLabel(
-                  icon: Icons.settings_outlined,
-                  label: 'Paramètres',
-                ),
-              ),
-              PopupMenuItem(
-                value: _ProfileAction.help,
-                child: _ProfileMenuLabel(
-                  icon: Icons.help_outline,
-                  label: 'Aide et assistance',
-                ),
-              ),
-              PopupMenuDivider(),
-              PopupMenuItem(
-                value: _ProfileAction.logout,
-                child: _ProfileMenuLabel(
-                  icon: Icons.logout,
-                  label: 'Se déconnecter',
-                  destructive: true,
-                ),
-              ),
-            ],
+          LogeFacileProfileMenu(
             child: Padding(
               padding: const EdgeInsets.only(left: 4, right: 14),
               child: CircleAvatar(
                 radius: 17,
-                backgroundColor: AppColors.navigationPrimary.withValues(alpha: 0.12),
+                backgroundColor:
+                    AppColors.navigationPrimary.withValues(alpha: 0.12),
                 child: user.avatar != null && user.avatar!.isNotEmpty
                     ? ClipOval(
                         child: Image.network(
@@ -160,53 +122,7 @@ class LogeFacileAppBar extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 
-  void _handleProfileAction(BuildContext context, _ProfileAction action) {
-    switch (action) {
-      case _ProfileAction.profile:
-        Navigator.of(context).pushNamed(AppRoutes.profile);
-        break;
-      case _ProfileAction.settings:
-        Navigator.of(context).pushNamed(AppRoutes.preferences);
-        break;
-      case _ProfileAction.help:
-        Navigator.of(context).pushNamed(AppRoutes.support);
-        break;
-      case _ProfileAction.logout:
-        _confirmLogout(context);
-        break;
-    }
-  }
 
-  Future<void> _confirmLogout(BuildContext context) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Se déconnecter ?'),
-        content: const Text('Votre session sera fermée sur cet appareil.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Annuler'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.error,
-            ),
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Déconnexion'),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true || !context.mounted) return;
-    await context.read<AuthProvider>().logout();
-    if (!context.mounted) return;
-    Navigator.of(context).pushNamedAndRemoveUntil(
-      AppRoutes.login,
-      (route) => false,
-    );
-  }
 }
 
 class _NotificationIcon extends StatelessWidget {
@@ -251,36 +167,3 @@ class _NotificationIcon extends StatelessWidget {
   }
 }
 
-class _ProfileMenuLabel extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool destructive;
-
-  const _ProfileMenuLabel({
-    required this.icon,
-    required this.label,
-    this.destructive = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final color = destructive
-        ? Theme.of(context).colorScheme.error
-        : Theme.of(context).colorScheme.onSurface;
-    return Row(
-      children: [
-        Icon(icon, size: 19, color: color),
-        const SizedBox(width: 12),
-        Text(
-          label,
-          style: TextStyle(
-            fontFamily: 'Poppins',
-            fontSize: 12,
-            color: color,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ],
-    );
-  }
-}
