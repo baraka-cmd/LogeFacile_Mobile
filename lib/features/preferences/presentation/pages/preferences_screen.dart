@@ -67,6 +67,28 @@ class PreferencesScreen extends StatelessWidget {
                   children: [
                     if (isOwner)
                       _NotificationSetting(
+                        title: 'Nouvelles demandes de visite',
+                        subtitle: 'Être averti lorsqu’un locataire demande une visite de l’un de vos logements.',
+                        value: preferences.visitRequests,
+                        enabled: !provider.saving && !provider.loading,
+                        onChanged: (value) => _save(
+                          context,
+                          provider.setNotificationPreference('visit_requests', value),
+                        ),
+                      ),
+                    if (isOwner)
+                      _NotificationSetting(
+                        title: 'Mises à jour des visites',
+                        subtitle: 'Être averti des changements concernant les rendez-vous.',
+                        value: preferences.visitUpdates,
+                        enabled: !provider.saving && !provider.loading,
+                        onChanged: (value) => _save(
+                          context,
+                          provider.setNotificationPreference('visit_updates', value),
+                        ),
+                      ),
+                    if (isOwner)
+                      _NotificationSetting(
                         title: 'Mises à jour de mes annonces',
                         subtitle: 'Publication et changements de statut de vos logements.',
                         value: preferences.listingUpdates,
@@ -77,6 +99,17 @@ class PreferencesScreen extends StatelessWidget {
                         ),
                       ),
                     if (isOwner && isTenant) const Divider(height: 1),
+                    if (isTenant)
+                      _NotificationSetting(
+                        title: 'Mises à jour de mes visites',
+                        subtitle: 'Réponses, confirmations, propositions et annulations de rendez-vous.',
+                        value: preferences.visitUpdates,
+                        enabled: !provider.saving && !provider.loading,
+                        onChanged: (value) => _save(
+                          context,
+                          provider.setNotificationPreference('visit_updates', value),
+                        ),
+                      ),
                     if (isTenant)
                       _NotificationSetting(
                         title: 'Disponibilité de mes favoris',
