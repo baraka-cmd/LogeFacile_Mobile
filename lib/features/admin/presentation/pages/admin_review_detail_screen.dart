@@ -1209,7 +1209,7 @@ class _AdminReviewDetailScreenState extends State<AdminReviewDetailScreen>
       actions.add(_buildPrimaryAction(
         label: 'Marquer comme spam',
         icon: Icons.block,
-        color: const Color(AppColors.textSecondary),
+        color: const AppColors.textSecondary,
         onTap: () => _executeAction('spam'),
       ));
     }
