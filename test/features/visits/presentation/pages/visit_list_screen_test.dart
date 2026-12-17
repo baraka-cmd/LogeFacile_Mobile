@@ -30,6 +30,12 @@ void main() {
 
     expect(find.text('Visites reçues'), findsOneWidget);
     expect(find.text('À traiter'), findsWidgets);
+    await tester.scrollUntilVisible(
+      find.text('Patrick K.'),
+      240,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
     expect(find.text('Patrick K.'), findsOneWidget);
     expect(find.text('Maison Himbi'), findsOneWidget);
     expect(find.text('Nouvelle demande'), findsOneWidget);
