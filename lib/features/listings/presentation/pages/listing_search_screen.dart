@@ -275,6 +275,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 DropdownButtonFormField<String>(
+                  key: const ValueKey('listing-property-type-filter'),
                   value: _selectedPropertyType,
                   isExpanded: true,
                   decoration: const InputDecoration(
