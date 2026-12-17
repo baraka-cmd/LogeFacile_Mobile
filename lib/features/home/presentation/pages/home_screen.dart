@@ -41,6 +41,8 @@ import '../../../listings/presentation/widgets/listing_favorite_button.dart';
 import '../../../owners/presentation/providers/public_owner_provider.dart';
 import '../../../owners/presentation/widgets/featured_owners_section.dart';
 import '../../../navigation/presentation/widgets/role_based_navigation.dart';
+import '../../../../shared/widgets/navigation/logefacile_drawer.dart';
+import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
 import '../providers/banner_provider.dart';
 import '../widgets/home_appbar.dart';
 import '../widgets/banner_carousel.dart';
@@ -159,6 +161,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
+      drawer: const LogeFacileDrawer(),
       body: SafeArea(
         child: Column(
           children: [
@@ -217,7 +220,7 @@ class _HomeScreenState extends State<HomeScreen> {
       // ============================================
       // BOTTOM NAVIGATION FLOTTANTE
       // ============================================
-      bottomNavigationBar: _buildBottomNavigation(context),
+      bottomNavigationBar: const LogeFacileBottomNavigation(),
     );
   }
 
