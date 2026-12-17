@@ -31,7 +31,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final isTenant = context.read<AuthProvider>().user?.isTenant == true;
+      if (!mounted) return;
+      final authProvider = context.read<AuthProvider>();
+      authProvider.refreshProfile();
+
+      final isTenant = authProvider.user?.isTenant == true;
       if (isTenant) {
         context.read<ListingFavoriteProvider>().loadFavorites();
       }
