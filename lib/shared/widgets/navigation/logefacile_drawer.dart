@@ -71,9 +71,10 @@ class LogeFacileDrawer extends StatelessWidget {
   }
 
   void _navigate(BuildContext context, String route) {
+    final currentRoute = ModalRoute.of(context)?.settings.name;
     final navigator = Navigator.of(context);
     navigator.pop();
-    if (ModalRoute.of(context)?.settings.name == route) return;
+    if (currentRoute == route) return;
     if (route == AppRoutes.home || route == AppRoutes.ownerDashboard) {
       navigator.popUntil((current) => current.isFirst);
       return;
