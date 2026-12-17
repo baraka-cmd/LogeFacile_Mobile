@@ -24,11 +24,13 @@ class ListingReviewsApi {
     int page = 1,
     int? rating,
     bool withPhotos = false,
+    String sortBy = 'recent',
   }) async {
     final uri = Uri.parse('$_baseUrl/annonces/$listingId/reviews').replace(
       queryParameters: {
         'page': '$page',
         'per_page': '10',
+        'sort_by': sortBy,
         if (rating != null) 'rating': '$rating',
         if (withPhotos) 'with_photos': 'true',
       },
