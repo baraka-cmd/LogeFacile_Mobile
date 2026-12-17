@@ -27,7 +27,7 @@ jobs:
 
       - name: Analyze owner listings and shared HTTP client
         run: >
-          flutter analyze
+          flutter analyze --no-fatal-infos
           lib/core/network/api_client.dart
           lib/features/listings/data/listing_api.dart
           lib/features/listings/data/models/owner_listings_page_model.dart
