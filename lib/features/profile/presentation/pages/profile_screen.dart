@@ -36,6 +36,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (user?.isTenant == true || user?.isOwner == true) {
         context.read<ProfileSummaryProvider>().load(force: true);
       }
+      context.read<NotificationProvider>().refreshUnreadCount();
     });
   }
 
@@ -48,8 +49,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     final user = authProvider.user;
     final ownerMode = user?.isOwner == true;
-    final unreadNotificationCount =
-        summary?.notificationsUnread ?? notificationProvider.unreadCount;
 
     return Scaffold(
       backgroundColor: AppColors.cream,
@@ -111,7 +110,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   size: 22,
                 ),
 
-                if (unreadNotificationCount > 0)
+                if (notificationProvider.unreadCount > 0)
                   Positioned(
                     right: -3,
                     top: -3,
