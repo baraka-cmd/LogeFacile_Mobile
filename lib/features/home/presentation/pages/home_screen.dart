@@ -41,6 +41,7 @@ import '../../../listings/presentation/widgets/listing_favorite_button.dart';
 import '../../../owners/presentation/providers/public_owner_provider.dart';
 import '../../../owners/presentation/widgets/featured_owners_section.dart';
 import '../../../navigation/presentation/widgets/role_based_navigation.dart';
+import '../../../navigation/presentation/widgets/role_based_drawer.dart';
 import '../../../../shared/widgets/navigation/logefacile_drawer.dart';
 import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
 import '../providers/banner_provider.dart';
@@ -161,7 +162,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      drawer: const LogeFacileDrawer(),
+      drawer: authProvider.isSeller && !authProvider.isOwner
+          ? const RoleBasedDrawer()
+          : const LogeFacileDrawer(),
       body: SafeArea(
         child: Column(
           children: [
@@ -220,7 +223,7 @@ class _HomeScreenState extends State<HomeScreen> {
       // ============================================
       // BOTTOM NAVIGATION FLOTTANTE
       // ============================================
-      bottomNavigationBar: const LogeFacileBottomNavigation(),
+      bottomNavigationBar: _buildBottomNavigation(context),
     );
   }
 
@@ -233,15 +236,12 @@ class _HomeScreenState extends State<HomeScreen> {
     final isLogeFacileCustomer =
         authProvider.isTenant || authProvider.isClient || !authProvider.isAuthenticated;
 
-    return RoleBasedNavigation(
-      roleItems: {
-        UserRole.tenant: RoleNavigationItems.tenantItems,
-        UserRole.client: RoleNavigationItems.tenantItems,
-        UserRole.owner: RoleNavigationItems.ownerItems,
-        UserRole.guest: RoleNavigationItems.guestItems,
-      },
-      onItemSelected: isLogeFacileCustomer ? null : _onNavItemSelected,
-    );
+    if (authProvider.isSeller && !authProvider.isOwner) {
+      return RoleBasedNavigation(
+        roleItems: {UserRole.seller: RoleNavigationItems.sellerItems},
+      );
+    }
+    return const LogeFacileBottomNavigation();
   }
   // ============================================
   // CONTENU PRINCIPAL
