@@ -19,6 +19,13 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
   String _selectedFilter = 'all';
   String _currentSort = 'recent';
   String _searchQuery = '';
+  final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -59,7 +66,10 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
               : b.monthlyRent.compareTo(a.monthlyRent);
         });
       default:
-        filtered.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+        filtered.sort(
+          (a, b) => (b.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0))
+              .compareTo(a.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0)),
+        );
     }
     return filtered;
   }
@@ -274,6 +284,7 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
                 ),
                 child: TextField(
                   key: const ValueKey('favorites-search'),
+                  controller: _searchController,
                   onChanged: (value) => setState(() => _searchQuery = value),
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
@@ -283,7 +294,10 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
                         ? null
                         : IconButton(
                             tooltip: 'Effacer la recherche',
-                            onPressed: () => setState(() => _searchQuery = ''),
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() => _searchQuery = '');
+                            },
                             icon: const Icon(Icons.close, size: 18),
                           ),
                     filled: true,
