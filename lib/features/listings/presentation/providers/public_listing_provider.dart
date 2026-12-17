@@ -104,6 +104,7 @@ class PublicListingProvider extends ChangeNotifier {
     _loading = true;
     _loadingMore = false;
     _hasMore = false;
+    _totalResults = 0;
     _currentPage = 1;
     _error = null;
     notifyListeners();
