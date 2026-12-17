@@ -15,6 +15,16 @@ abstract final class AppTheme {
   static Color mutedSurfaceOf(BuildContext context) =>
       Theme.of(context).colorScheme.surfaceContainerHighest;
 
+  static Color accentSurfaceOf(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark
+          ? AppColors.darkAccentSoft
+          : AppColors.accentSoft;
+
+  static Color borderOf(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark
+          ? AppColors.darkBorder
+          : AppColors.border;
+
   static Color textPrimaryOf(BuildContext context) =>
       Theme.of(context).colorScheme.onSurface;
 
