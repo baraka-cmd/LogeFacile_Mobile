@@ -42,7 +42,7 @@ class ListingApi {
     String sort = 'recent',
     int perPage = 15,
   }) async {
-    final query = <String, String>{
+    final queryParameters = <String, String>{
       'page': '$page',
       'per_page': '$perPage',
       'sort': sort,
@@ -54,7 +54,7 @@ class ListingApi {
     };
     final uri = Uri.parse(
       '${ApiConstants.baseUrl}/owner/listings',
-    ).replace(queryParameters: query);
+    ).replace(queryParameters: queryParameters);
     final response = await _client.get(uri, headers: await _headers());
     return _decodeResponse(response);
   }
