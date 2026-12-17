@@ -29,7 +29,7 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
         elevation: 0,
         leading: IconButton(
           onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_ios,
             color: AppColors.textPrimary,
             size: 20,
@@ -54,7 +54,7 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.lock_outline, size: 42),
+                    Icon(Icons.lock_outline, size: 42),
                     const SizedBox(height: 12),
                     const Text('Connectez-vous pour envoyer une demande d’assistance.'),
                     const SizedBox(height: 12),
@@ -140,7 +140,7 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                           content: Text(
                             supportProvider.errorMessage ??
                                 'Erreur lors de l\'envoi',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontFamily: 'Poppins',
                               fontSize: 13,
                             ),
@@ -190,7 +190,7 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
         const SizedBox(width: 8),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: 'Poppins',
             fontSize: 12,
             color: AppColors.textPrimary,
