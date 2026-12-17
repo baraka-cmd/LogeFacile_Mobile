@@ -14,6 +14,7 @@ void main() {
     await tester.pumpWidget(
       MultiProvider(
         providers: [
+          ChangeNotifierProvider(create: (_) => AuthProvider()),
           ChangeNotifierProvider(
             create: (_) => PublicListingProvider(api: api),
           ),
