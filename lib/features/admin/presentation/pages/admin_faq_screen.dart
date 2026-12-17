@@ -263,8 +263,8 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
                 'Votes utiles',
                 _stats['helpful_count'],
                 Icons.thumb_up_alt_outlined,
-                const Color(0xFF7C3AED),
-                const Color(0xFFF3E8FF),
+                const Color(AppColors.textSecondary),
+                const Color(AppColors.surfaceMuted),
               ),
             ),
           ],
@@ -1119,7 +1119,7 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
       question: '${faq['question'] ?? ''}',
       valueLabel: '$helpful votes utiles · $views vues',
       progress: rate,
-      color: const Color(0xFF7C3AED),
+      color: const Color(AppColors.textSecondary),
     );
   }
 
