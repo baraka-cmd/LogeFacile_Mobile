@@ -38,10 +38,11 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Votre espace propriétaire'), findsOneWidget);
+        expect(find.text('Bonjour Propriétaire Test'), findsOneWidget);
         expect(find.text('Logements disponibles'), findsOneWidget);
         expect(find.text('Demandes en attente'), findsOneWidget);
-        expect(find.text('Visites à venir'), findsOneWidget);
+        expect(find.text('Visites aujourd’hui'), findsOneWidget);
+        expect(find.text('Pas encore d’avis'), findsOneWidget);
         expect(find.text('Note moyenne'), findsOneWidget);
         await tester.drag(find.byType(ListView).first, const Offset(0, -3000));
         await tester.pumpAndSettle();
