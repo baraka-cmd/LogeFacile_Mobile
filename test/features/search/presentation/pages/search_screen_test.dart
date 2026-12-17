@@ -49,7 +49,7 @@ void main() {
             create: (_) => ListingFavoriteProvider(api: api),
           ),
         ],
-        child: const MaterialApp(home: SearchScreen()),
+        child: const MaterialApp(home: SearchScreen(api: api)),
       ),
     );
     await tester.pumpAndSettle();
