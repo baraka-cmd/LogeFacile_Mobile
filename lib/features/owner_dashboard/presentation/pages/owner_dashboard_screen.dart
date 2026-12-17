@@ -300,13 +300,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                                 }
                                 final route = _routeForOnboardingAction(step.action);
                                 if (route != null) {
-                                  Navigator.pushNamed(
-                              context,
-                              route,
-                              arguments: alert.action == 'owner_listings_attention'
-                                  ? {'initialFilter': 'flagged'}
-                                  : null,
-                            );
+                                  Navigator.pushNamed(context, route);
                                 }
                               },
                               child: Padding(
@@ -616,13 +610,13 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                       onTap: () =>
                           Navigator.pushNamed(context, AppRoutes.listingForm),
                     ),
-                    _ActionButton(
+                    OwnerDashboardActionButton(
                       label: 'Mes annonces',
                       icon: Icons.list_alt_outlined,
                       onTap: () =>
                           Navigator.pushNamed(context, AppRoutes.myListings),
                     ),
-                    _ActionButton(
+                    OwnerDashboardActionButton(
                       label: 'Disponibles',
                       icon: Icons.home_outlined,
                       onTap: () => Navigator.pushNamed(
@@ -631,7 +625,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                         arguments: {'availabilityStatus': 'available'},
                       ),
                     ),
-                    _ActionButton(
+                    OwnerDashboardActionButton(
                       label: 'Loués',
                       icon: Icons.key_outlined,
                       onTap: () => Navigator.pushNamed(
@@ -640,13 +634,13 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                         arguments: {'availabilityStatus': 'rented'},
                       ),
                     ),
-                    _ActionButton(
+                    OwnerDashboardActionButton(
                       label: 'Visites reçues',
                       icon: Icons.event_note_outlined,
                       onTap: () =>
                           Navigator.pushNamed(context, AppRoutes.ownerVisits),
                     ),
-                    _ActionButton(
+                    OwnerDashboardActionButton(
                       label: 'Avis reçus',
                       icon: Icons.star_outline_rounded,
                       onTap: () =>
