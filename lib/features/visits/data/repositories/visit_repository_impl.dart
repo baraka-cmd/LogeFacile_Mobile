@@ -46,6 +46,10 @@ class VisitRepositoryImpl implements VisitRepository {
       _api.confirmVisit(id: id, ownerMode: ownerMode);
 
   @override
+  Future<Visit> declineProposal({required int id, required bool ownerMode, String? reason}) =>
+      _api.declineProposal(id: id, ownerMode: ownerMode, reason: reason);
+
+  @override
   Future<Visit> proposeTime({
     required int id,
     required bool ownerMode,
