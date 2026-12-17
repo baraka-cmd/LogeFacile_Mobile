@@ -93,7 +93,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
       currency: _currency,
       bedrooms: int.tryParse(_bedrooms.text.trim()),
       propertyType: _selectedPropertyType,
-      sort: widget.initialSort,
+      sort: _selectedSort,
     );
   }
 
@@ -194,7 +194,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
     });
     if (_scrollController.hasClients) _scrollController.jumpTo(0);
     await context.read<PublicListingProvider>().search(
-      sort: widget.initialSort,
+      sort: _selectedSort,
     );
     if (mounted) Navigator.of(context).pop();
   }
