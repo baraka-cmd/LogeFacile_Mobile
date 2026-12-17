@@ -187,7 +187,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
               const SizedBox(height: 8),
 
-              const Center(
+              Center(
                 child: Text(
                   'Protégez votre compte avec un mot de passe fort',
                   textAlign: TextAlign.center,
