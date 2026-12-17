@@ -176,6 +176,10 @@ class _FakeVisitRepository implements VisitRepository {
   }) => throw UnimplementedError();
 
   @override
-  Future<Visit> completeVisit(int id, {required bool noShow}) =>
-      throw UnimplementedError();
+  Future<Visit> completeVisit(
+    int id, {
+    required bool noShow,
+    String? noShowBy,
+    String? reason,
+  }) => throw UnimplementedError();
 }
