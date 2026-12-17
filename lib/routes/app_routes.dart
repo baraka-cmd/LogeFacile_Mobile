@@ -205,6 +205,7 @@ class AppRoutes {
   static const String sellerDashboard = '/seller/dashboard';
   static const String ownerDashboard = '/owner/dashboard';
   static const String ownerReviews = '/owner/reviews';
+  static const String ownerReviewDetail = '/owner/reviews/detail';
   static const String sellerProducts = '/seller/products';
   static const String sellerProductDetail =
       '/seller/products/detail'; // 👈 NOUVEAU
