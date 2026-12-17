@@ -126,7 +126,7 @@ class _SupportScreenState extends State<SupportScreen> {
                   // TITRE
                   // ============================================
                   const Text(
-                    'Comment pouvons-nous vous aider ?',
+                    'Bienvenue dans le centre d’aide LogeFacile',
                     style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 18,
@@ -228,7 +228,7 @@ class _SupportScreenState extends State<SupportScreen> {
                     }),
                   const SizedBox(height: 12),
                   SupportOptionCard(
-                    icon: Icons.support_agent_outlined,
+                    icon: Icons.support_agent,
                     title: 'Envoyer une demande',
                     subtitle: 'Décrire un problème ou signaler une situation.',
                     color: AppColors.warning,
