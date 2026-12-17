@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
 import '../../domain/entities/owner_dashboard.dart';
 
@@ -14,9 +13,21 @@ class OwnerDashboardVisitTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final date = visit.scheduledAt?.toLocal();
+    final statusLabel = switch (visit.status) {
+      'pending' => 'En attente',
+      'reschedule_pending' => 'Nouvelle date proposée',
+      'awaiting_tenant_confirmation' => 'En attente du locataire',
+      'confirmed' => 'Confirmée',
+      'completed' => 'Terminée',
+      'rejected' => 'Refusée',
+      'cancelled' => 'Annulée',
+      'no_show' => 'Absence constatée',
+      'expired' => 'Expirée',
+      _ => visit.status,
+    };
     final dateLabel = date == null
-        ? visit.status
-        : '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')} à ${date.hour.toString().padLeft(2, '0')}h${date.minute.toString().padLeft(2, '0')}';
+        ? statusLabel
+        : '$statusLabel · ${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')} à ${date.hour.toString().padLeft(2, '0')}h${date.minute.toString().padLeft(2, '0')}';
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
