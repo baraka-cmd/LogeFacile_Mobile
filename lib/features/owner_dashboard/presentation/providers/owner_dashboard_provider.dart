@@ -33,7 +33,8 @@ class OwnerDashboardProvider extends ChangeNotifier {
   String? get error => _error;
 
   Future<void> load({bool refresh = false}) async {
-    if (loading) return;
+    // Chaque chargement invalide les réponses précédentes : un changement de
+    // session propriétaire ne peut pas réafficher les données du compte précédent.
     final generation = ++_requestGeneration;
     _status = refresh && _dashboard != null
         ? OwnerDashboardStatus.refreshing
