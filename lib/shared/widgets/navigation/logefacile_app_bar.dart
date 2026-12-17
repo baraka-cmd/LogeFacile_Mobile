@@ -11,6 +11,7 @@ import 'logefacile_profile_menu.dart';
 /// Le titre est fourni par l'écran courant ; les actions restent cohérentes.
 class LogeFacileAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
+  final Widget? titleWidget;
   final bool showMenuButton;
   final bool showNotifications;
   final bool showProfileMenu;
@@ -19,6 +20,7 @@ class LogeFacileAppBar extends StatelessWidget implements PreferredSizeWidget {
   const LogeFacileAppBar({
     super.key,
     required this.title,
+    this.titleWidget,
     this.showMenuButton = true,
     this.showNotifications = true,
     this.showProfileMenu = true,
