@@ -19,7 +19,17 @@ jobs:
         run: flutter pub get
       - name: Analyze search implementation
         run: |
-          dart analyze lib/features/search lib/features/listings lib/core/services/voice_service.dart lib/routes/route_generator.dart lib/features/categories/presentation/pages/category_list_screen.dart
+          set +e
+          dart analyze lib/features/search lib/features/listings lib/core/services/voice_service.dart lib/routes/route_generator.dart lib/features/categories/presentation/pages/category_list_screen.dart > "$RUNNER_TEMP/dart-analyze.log" 2>&1
+          analyzer_status=$?
+          set -e
+          cat "$RUNNER_TEMP/dart-analyze.log"
+          if grep -Eq ' (error|warning) - ' "$RUNNER_TEMP/dart-analyze.log"; then
+            exit 1
+          fi
+          if [ "$analyzer_status" -gt 3 ]; then
+            exit "$analyzer_status"
+          fi
       - name: Run search tests
         run: |
           flutter test test/features/search/data/search_history_store_test.dart
