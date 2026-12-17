@@ -133,6 +133,16 @@ class NotificationProvider extends ChangeNotifier {
   // CHARGEMENT
   // ============================================
 
+  /// Rafraîchir uniquement le compteur serveur sans charger toute la liste.
+  Future<void> refreshUnreadCount() async {
+    try {
+      _serverUnreadCount = await _notificationRepository.getUnreadCount();
+      notifyListeners();
+    } catch (_) {
+      // Keep the last known count when the network is temporarily unavailable.
+    }
+  }
+
   /// Charger les notifications
   Future<void> loadNotifications() async {
     _setStatus(NotificationStatus.loading);
