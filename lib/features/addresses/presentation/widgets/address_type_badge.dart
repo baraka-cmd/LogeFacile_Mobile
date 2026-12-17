@@ -92,7 +92,7 @@ class AddressTypeBadge extends StatelessWidget {
       case 'shop':
         return AppColors.warning;
       case 'parents':
-        return const Color(AppColors.textSecondary);
+        return const AppColors.textSecondary;
       case 'other':
         return AppColors.textSecondary;
       default:
