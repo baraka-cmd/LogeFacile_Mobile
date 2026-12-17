@@ -12,8 +12,10 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
 import '../../../../shared/widgets/navigation/logefacile_app_bar.dart';
-import '../../../../shared/widgets/navigation/logefacile_drawer.dart';import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../../shared/widgets/navigation/logefacile_drawer.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../listings/presentation/providers/listing_favorite_provider.dart';
+import '../../../notifications/presentation/providers/notification_provider.dart';
 import '../../../visits/presentation/providers/visit_provider.dart';
 import '../widgets/profile_header.dart';
 import '../widgets/profile_menu_item.dart';
@@ -42,6 +44,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
     final listingFavoriteProvider = context.watch<ListingFavoriteProvider>();
+    final notificationProvider = context.watch<NotificationProvider>();
     final visitProvider = context.watch<VisitProvider>();
 
     final user = authProvider.user;
