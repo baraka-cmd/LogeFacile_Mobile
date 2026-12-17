@@ -57,7 +57,7 @@ class _ListingReviewsScreenState extends State<ListingReviewsScreen> {
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: Theme.of(context).colorScheme.surface,
     appBar: AppBar(
-      title: const Text('Tous les avis'),
+      title: Text('Tous les avis'),
       backgroundColor: Theme.of(context).colorScheme.surface,
       foregroundColor: AppColors.textPrimary,
       elevation: 0,
@@ -75,7 +75,7 @@ class _ListingReviewsScreenState extends State<ListingReviewsScreen> {
                 Text(provider.error!),
                 TextButton(
                   onPressed: () => _loadListing(provider),
-                  child: const Text('Réessayer'),
+                  child: Text('Réessayer'),
                 ),
               ],
             ),
@@ -99,7 +99,7 @@ class _ListingReviewsScreenState extends State<ListingReviewsScreen> {
                 runSpacing: 8,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  const Text('Trier :'),
+                  Text('Trier :'),
                   DropdownButton<String>(
                     value: provider.sortBy,
                     underline: const SizedBox.shrink(),
@@ -114,7 +114,7 @@ class _ListingReviewsScreenState extends State<ListingReviewsScreen> {
                   ),
                   DropdownButton<int?>(
                     value: provider.ratingFilter,
-                    hint: const Text('Toutes les notes'),
+                    hint: Text('Toutes les notes'),
                     underline: const SizedBox.shrink(),
                     items: [
                       const DropdownMenuItem<int?>(
@@ -135,7 +135,7 @@ class _ListingReviewsScreenState extends State<ListingReviewsScreen> {
                     ),
                   ),
                   FilterChip(
-                    label: const Text('Avec photos'),
+                    label: Text('Avec photos'),
                     selected: provider.withPhotosFilter,
                     onSelected: (selected) =>
                         provider.setFilters(withPhotos: selected),
@@ -144,7 +144,7 @@ class _ListingReviewsScreenState extends State<ListingReviewsScreen> {
               ),
               const SizedBox(height: 8),
               if (provider.reviews.isEmpty)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.all(32),
                   child: Center(child: Text('Aucun avis pour ce filtre.')),
                 )
@@ -158,8 +158,8 @@ class _ListingReviewsScreenState extends State<ListingReviewsScreen> {
                 Center(
                   child: TextButton.icon(
                     onPressed: provider.loadMore,
-                    icon: const Icon(Icons.refresh),
-                    label: const Text('Réessayer le chargement'),
+                    icon: Icon(Icons.refresh),
+                    label: Text('Réessayer le chargement'),
                   ),
                 ),
             ],
@@ -200,17 +200,17 @@ class _ReviewSummaryPanel extends StatelessWidget {
             children: [
               Text(
                 summary.averageRating.toStringAsFixed(1),
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 30,
                   fontWeight: FontWeight.bold,
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
-              const Text('/5', style: TextStyle(color: AppColors.textTertiary)),
+              Text('/5', style: TextStyle(color: AppColors.textTertiary)),
               Text(
                 '${summary.totalReviews} avis',
-                style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
               ),
             ],
           ),
@@ -229,9 +229,9 @@ class _ReviewSummaryPanel extends StatelessWidget {
                     children: [
                       SizedBox(
                         width: 12,
-                        child: Text('$stars', style: const TextStyle(fontSize: 10)),
+                        child: Text('$stars', style: TextStyle(fontSize: 10)),
                       ),
-                      const Icon(Icons.star, size: 11, color: AppColors.ratingColor),
+                      Icon(Icons.star, size: 11, color: AppColors.ratingColor),
                       const SizedBox(width: 6),
                       Expanded(
                         child: LinearProgressIndicator(
@@ -247,7 +247,7 @@ class _ReviewSummaryPanel extends StatelessWidget {
                         child: Text(
                           '$count',
                           textAlign: TextAlign.end,
-                          style: const TextStyle(fontSize: 10, color: AppColors.textTertiary),
+                          style: TextStyle(fontSize: 10, color: AppColors.textTertiary),
                         ),
                       ),
                     ],
