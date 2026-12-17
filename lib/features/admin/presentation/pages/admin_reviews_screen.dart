@@ -1191,6 +1191,7 @@ class _AdminReviewsScreenState extends State<AdminReviewsScreen> {
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
+                        foregroundColor: AppColors.black,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 16,
                           vertical: 10,
@@ -1204,7 +1205,7 @@ class _AdminReviewsScreenState extends State<AdminReviewsScreen> {
                         style: TextStyle(
                           fontFamily: 'Poppins',
                           fontSize: 12,
-                          color: Colors.white,
+                          color: AppColors.black,
                         ),
                       ),
                     ),
