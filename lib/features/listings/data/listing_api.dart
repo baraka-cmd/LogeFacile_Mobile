@@ -401,6 +401,9 @@ extension ListingCopyWith on Listing {
       updatedAt: updatedAt,
       favoritesCount: favoritesCount,
       visitsCount: visitsCount,
+      visitRequestsCount: visitRequestsCount,
+      confirmedVisitsCount: confirmedVisitsCount,
+      completedVisitsCount: completedVisitsCount,
       photoUrls: photoUrls,
       propertyType: propertyType,
     );
