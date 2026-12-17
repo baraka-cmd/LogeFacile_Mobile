@@ -3,10 +3,10 @@ import 'package:provider/provider.dart';
 
 import '../../../../core/widgets/app_state_widgets.dart';
 import '../../../../routes/app_routes.dart';
-import '../../../auth/domain/entities/user_role.dart';
 import '../../../listings/presentation/pages/listing_detail_screen.dart';
-import '../../../navigation/presentation/widgets/role_based_navigation.dart';
-import '../../../navigation/presentation/widgets/role_based_drawer.dart';
+import '../../../../shared/widgets/navigation/logefacile_drawer.dart';
+import '../../../../shared/widgets/navigation/logefacile_app_bar.dart';
+import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
 import '../providers/owner_dashboard_provider.dart';
 import '../widgets/owner_dashboard_components.dart';
 
