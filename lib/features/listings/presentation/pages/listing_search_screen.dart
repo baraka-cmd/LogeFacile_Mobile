@@ -359,6 +359,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                       child: shop_search.CustomSearchBar(
                         controller: _neighborhood,
                         autoFocus: false,
+                        debounceDuration: Duration.zero,
                         hintText: 'Rechercher un logement, un quartier…',
                         onChanged: _onQueryChanged,
                         onSubmitted: _submitSearch,
