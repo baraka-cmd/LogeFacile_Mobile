@@ -141,6 +141,7 @@ class PreferencesProvider extends ChangeNotifier {
       'favorite_availability',
       'visit_requests',
       'visit_updates',
+      'platform_announcements',
     };
     if (!allowedKeys.contains(eventKey)) {
       throw ArgumentError.value(
@@ -157,6 +158,9 @@ class PreferencesProvider extends ChangeNotifier {
         ),
       'visit_requests' => _preferences.copyWith(visitRequests: enabled),
       'visit_updates' => _preferences.copyWith(visitUpdates: enabled),
+      'platform_announcements' => _preferences.copyWith(
+          platformAnnouncements: enabled,
+        ),
       _ => _preferences,
     };
 
