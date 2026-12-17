@@ -59,7 +59,7 @@ class PreferencesProvider extends ChangeNotifier {
       _loading = true;
       notifyListeners();
       if (_pendingUserId == userId && _pendingPayload != null) {
-        unawaited(_flushPendingChanges(userId));
+        unawaited(_flushPendingOnLogin(userId));
       } else {
         unawaited(_restoreAccountPreferences(userId));
       }
@@ -82,6 +82,22 @@ class PreferencesProvider extends ChangeNotifier {
       _error = error.toString();
     } finally {
       if (!_authenticated) {
+        _loading = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  Future<void> _flushPendingOnLogin(int userId) async {
+    try {
+      await _flushPendingChanges(userId);
+      _error = null;
+    } catch (error) {
+      if (_authenticated && userId == _activeUserId) {
+        _error = error.toString();
+      }
+    } finally {
+      if (_authenticated && userId == _activeUserId) {
         _loading = false;
         notifyListeners();
       }
