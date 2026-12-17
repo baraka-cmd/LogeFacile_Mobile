@@ -82,11 +82,11 @@ class ProfileHeader extends StatelessWidget {
                           return _buildInitialsAvatar(context);
                         },
                         errorBuilder: (context, error, stackTrace) {
-                          return _buildInitialsAvatar();
+                          return _buildInitialsAvatar(context);
                         },
                       ),
                     )
-                  : _buildInitialsAvatar(),
+                  : _buildInitialsAvatar(context),
             ),
           ),
 
@@ -244,7 +244,7 @@ class ProfileHeader extends StatelessWidget {
                     color: Theme.of(context).colorScheme.primary,
                   ),
                   const SizedBox(width: 8),
-                  const Text(
+                  Text(
                     'Modifier le profil',
                     style: TextStyle(
                       fontFamily: 'Poppins',
