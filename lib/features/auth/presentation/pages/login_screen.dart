@@ -174,7 +174,7 @@ class _LoginScreenState extends State<LoginScreen> {
     SnackBar(
       content: Text(
         'Bienvenue ${authProvider.user?.name ?? ""} !',
-        style: const TextStyle(
+        style: TextStyle(
           fontFamily: 'Poppins',
           fontSize: 13,
           color: Colors.white,
@@ -236,7 +236,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             height: 80,
                             fit: BoxFit.cover,
                             errorBuilder: (context, error, stackTrace) {
-                              return const Icon(
+                              return Icon(
                                 Icons.shopping_bag,
                                 size: 38,
                                 color: Colors.white,
@@ -248,7 +248,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                       const SizedBox(height: 18),
 
-                      const Text(
+                      Text(
                         'Bon retour !',
                         style: TextStyle(
                           fontFamily: 'Poppins',
@@ -261,7 +261,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                       const SizedBox(height: 8),
 
-                      const Text(
+                      Text(
                         'Connectez-vous pour continuer',
                         style: TextStyle(
                           fontFamily: 'Poppins',
@@ -337,7 +337,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 : AppColors.textTertiary,
                           ),
                           const SizedBox(width: 7),
-                          const Text(
+                          Text(
                             'Se souvenir',
                             style: TextStyle(
                               fontFamily: 'Poppins',
@@ -355,7 +355,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       onTap: () {
                         Navigator.of(context).pushNamed(AppRoutes.forgotPassword);
                       },
-                      child: const Text(
+                      child: Text(
                         'Mot de passe oublié ?',
                         style: TextStyle(
                           fontFamily: 'Poppins',
@@ -395,7 +395,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             strokeWidth: 2.5,
                           ),
                         )
-                      : const Text(
+                      : Text(
                           'SE CONNECTER',
                           style: TextStyle(
                             fontFamily: 'Poppins',
@@ -419,7 +419,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         color: AppColors.borderColor,
                       ),
                     ),
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.symmetric(horizontal: 12),
                       child: Text(
                         'ou continuer avec',
@@ -470,7 +470,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Text(
+                      Text(
                         'Pas de compte ? ',
                         style: TextStyle(
                           fontFamily: 'Poppins',
@@ -483,7 +483,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         onTap: () {
                           Navigator.of(context).pushReplacementNamed(AppRoutes.register);
                         },
-                        child: const Text(
+                        child: Text(
                           'S\'inscrire',
                           style: TextStyle(
                             fontFamily: 'Poppins',
@@ -523,7 +523,7 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
       child: Row(
         children: [
-          const Icon(
+          Icon(
             Icons.error_outline,
             color: AppColors.error,
             size: 20,
@@ -532,7 +532,7 @@ class _LoginScreenState extends State<LoginScreen> {
           Expanded(
             child: Text(
               _errorMessage!,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
@@ -546,7 +546,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 _errorMessage = null;
               });
             },
-            child: const Icon(
+            child: Icon(
               Icons.close,
               color: AppColors.error,
               size: 16,
