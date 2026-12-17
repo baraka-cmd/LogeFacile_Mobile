@@ -79,6 +79,14 @@ class VisitApi {
   Future<VisitModel> confirmVisit({required int id, required bool ownerMode}) =>
       _post('${_basePath(ownerMode)}/$id/confirm');
 
+  Future<VisitModel> declineProposal({
+    required int id,
+    required bool ownerMode,
+    String? reason,
+  }) => _post('${_basePath(ownerMode)}/$id/decline-proposal', data: {
+    if (reason != null && reason.trim().isNotEmpty) 'reason': reason.trim(),
+  });
+
   Future<VisitModel> proposeTime({
     required int id,
     required bool ownerMode,
