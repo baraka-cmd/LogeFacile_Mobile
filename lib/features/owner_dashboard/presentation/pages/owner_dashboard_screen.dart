@@ -673,4 +673,12 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
 
   String? _routeForOnboardingAction(String action) {
     return switch (action) {
-      'owner_profile
+      'owner_profile' || 'owner_email_verification' => AppRoutes.profile,
+      'create_listing' => AppRoutes.listingForm,
+      'manage_listings' => AppRoutes.myListings,
+      'owner_visits_pending' || 'owner_visits_today' => AppRoutes.ownerVisits,
+      'owner_reviews' => AppRoutes.ownerReviews,
+      _ => null,
+    };
+  }
+}
