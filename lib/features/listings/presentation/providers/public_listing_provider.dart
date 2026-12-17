@@ -18,7 +18,9 @@ class PublicListingProvider extends ChangeNotifier {
   int _currentPage = 1;
   int _searchRevision = 0;
   String? _error;
+  String? _queryText;
   String? _neighborhood;
+  double? _minRent;
   double? _maxRent;
   int? _bedrooms;
   String? _propertyType;
@@ -30,13 +32,17 @@ class PublicListingProvider extends ChangeNotifier {
   bool get hasMore => _hasMore;
   String? get error => _error;
   bool get hasActiveFilters =>
+      (_queryText?.isNotEmpty ?? false) ||
       (_neighborhood?.isNotEmpty ?? false) ||
+      _minRent != null ||
       _maxRent != null ||
       _bedrooms != null ||
       _propertyType != null;
 
   Future<void> refresh() => search(
+    queryText: _queryText,
     neighborhood: _neighborhood,
+    minRent: _minRent,
     maxRent: _maxRent,
     bedrooms: _bedrooms,
     propertyType: _propertyType,
@@ -44,17 +50,24 @@ class PublicListingProvider extends ChangeNotifier {
   );
 
   Future<void> search({
+    String? queryText,
     String? neighborhood,
+    double? minRent,
     double? maxRent,
     int? bedrooms,
     String? propertyType,
     String sort = 'recent',
   }) async {
     final normalizedNeighborhood = neighborhood?.trim();
+    final normalizedQuery = queryText?.trim();
+    _queryText = normalizedQuery == null || normalizedQuery.isEmpty
+        ? null
+        : normalizedQuery;
     _neighborhood =
         normalizedNeighborhood == null || normalizedNeighborhood.isEmpty
         ? null
         : normalizedNeighborhood;
+    _minRent = minRent;
     _maxRent = maxRent;
     _bedrooms = bedrooms;
     final normalizedPropertyType = propertyType?.trim();
@@ -74,7 +87,9 @@ class PublicListingProvider extends ChangeNotifier {
 
     try {
       final result = await _repository.fetchPage(
+        queryText: _queryText,
         neighborhood: _neighborhood,
+        minRent: _minRent,
         maxRent: _maxRent,
         bedrooms: _bedrooms,
         propertyType: _propertyType,
