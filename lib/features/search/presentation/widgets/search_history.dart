@@ -3,7 +3,7 @@
 // ============================================
 // Affiche les recherches récentes avec suppression
 // individuelle animée et effacement global.
-// Design ShopPro.
+// Design adapté à l'expérience de recherche LogeFacile.
 // ============================================
 
 import 'package:flutter/material.dart';
