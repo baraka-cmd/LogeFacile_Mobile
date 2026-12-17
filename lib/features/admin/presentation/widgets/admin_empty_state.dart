@@ -171,7 +171,7 @@ class AdminEmptyState extends StatelessWidget {
               const Icon(
                 Icons.add,
                 size: 18,
-                color: Colors.white,
+                color: AppColors.black,
               ),
               const SizedBox(width: 8),
               Text(
@@ -180,7 +180,7 @@ class AdminEmptyState extends StatelessWidget {
                   fontFamily: 'Poppins',
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white,
+                  color: AppColors.black,
                 ),
               ),
             ],
