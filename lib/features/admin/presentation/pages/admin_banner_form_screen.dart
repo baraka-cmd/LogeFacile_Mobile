@@ -639,7 +639,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
                     fontFamily: 'Poppins',
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: Colors.white,
+                    color: AppColors.black,
                   ),
                 ),
               ],
