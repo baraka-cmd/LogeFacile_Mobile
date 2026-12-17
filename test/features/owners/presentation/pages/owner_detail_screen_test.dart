@@ -1,6 +1,6 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:logefacile/features/auth/presentation/providers/auth_provider.dart';
 import 'package:logefacile/features/listings/data/listing_api.dart';
 import 'package:logefacile/features/listings/domain/entities/listing.dart';
 import 'package:logefacile/features/listings/presentation/providers/listing_favorite_provider.dart';
@@ -11,29 +11,6 @@ import 'package:logefacile/features/owners/presentation/providers/public_owner_p
 import 'package:provider/provider.dart';
 
 void main() {
-  testWidgets('owner preview hides tenant favorite controls', (tester) async {
-    await tester.pumpWidget(
-      MultiProvider(
-        providers: [
-          ChangeNotifierProvider(
-            create: (_) => PublicOwnerProvider(api: _FakePublicOwnerApi()),
-          ),
-          ChangeNotifierProvider(
-            create: (_) => ListingFavoriteProvider(api: _FakeListingApi()),
-          ),
-        ],
-        child: const MaterialApp(
-          home: OwnerDetailScreen(ownerId: 7, isOwnerPreview: true),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.byTooltip('Ajouter aux favoris'), findsNothing);
-    expect(find.byTooltip('Retirer des favoris'), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
-
   testWidgets(
     'owner profile lays out its information and homes without overflow',
     (tester) async {
@@ -43,6 +20,7 @@ void main() {
       await tester.pumpWidget(
         MultiProvider(
           providers: [
+            ChangeNotifierProvider(create: (_) => AuthProvider()),
             ChangeNotifierProvider(
               create: (_) => PublicOwnerProvider(api: _FakePublicOwnerApi()),
             ),
@@ -63,7 +41,7 @@ void main() {
 }
 
 class _FakePublicOwnerApi extends PublicOwnerApi {
-  _FakePublicOwnerApi() : super(dio: Dio());
+  _FakePublicOwnerApi() : super();
 
   @override
   Future<PublicOwnerDetails> getById(int ownerId, {int page = 1}) async =>

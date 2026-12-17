@@ -79,6 +79,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
   String? _imagePath;
   File? _selectedImage;
   String _selectedPosition = 'home_top';
+  String _selectedAudience = 'all';
   String _selectedTargetType = 'none';
   String _selectedTargetKey = 'listings';
   DateTime? _startDate;
@@ -130,6 +131,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
         _descriptionController.text = banner.description ?? '';
         _externalUrlController.text = banner.externalUrl ?? '';
         _selectedPosition = banner.position;
+        _selectedAudience = banner.audience;
         _selectedTargetType = banner.targetType;
         _selectedTargetKey = banner.targetKey ?? 'listings';
         _isActive = banner.isActive;
@@ -243,6 +245,8 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
             icon: Icons.place_outlined,
             children: [
               _buildPositionSelector(),
+              const SizedBox(height: 12),
+              _buildAudienceSelector(),
               const SizedBox(height: 12),
               _buildTargetTypeSelector(),
               if (_selectedTargetType == 'internal_route') ...[
@@ -477,7 +481,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
                           position['icon'] as IconData,
                           size: 18,
                           color: isSelected
-                              ? AppColors.black
+                              ? Colors.white
                               : AppColors.textTertiary,
                         ),
                         const SizedBox(height: 4),
@@ -488,7 +492,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
                             fontSize: 10,
                             fontWeight: FontWeight.w600,
                             color: isSelected
-                                ? AppColors.black
+                                ? Colors.white
                                 : AppColors.textTertiary,
                           ),
                         ),
@@ -501,6 +505,29 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
           }).toList(),
         ),
       ],
+    );
+  }
+
+  // ============================================
+  // SÉLECTEUR DU PUBLIC CIBLE
+  // ============================================
+
+  Widget _buildAudienceSelector() {
+    return DropdownButtonFormField<String>(
+      key: ValueKey(_selectedAudience),
+      initialValue: _selectedAudience,
+      decoration: const InputDecoration(
+        labelText: 'Public cible',
+        helperText: 'Les bannières communes sont visibles par tous.',
+      ),
+      items: const [
+        DropdownMenuItem(value: 'all', child: Text('Tous les utilisateurs')),
+        DropdownMenuItem(value: 'tenant', child: Text('Locataires')),
+        DropdownMenuItem(value: 'owner', child: Text('Propriétaires')),
+      ],
+      onChanged: (value) {
+        if (value != null) setState(() => _selectedAudience = value);
+      },
     );
   }
 
@@ -560,7 +587,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
                     Icon(
                       type['icon'] as IconData,
                       size: 13,
-                      color: isSelected ? AppColors.black : AppColors.textTertiary,
+                      color: isSelected ? Colors.white : AppColors.textTertiary,
                     ),
                     const SizedBox(width: 4),
                     Text(
@@ -570,7 +597,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                         color: isSelected
-                            ? AppColors.black
+                            ? Colors.white
                             : AppColors.textTertiary,
                       ),
                     ),
@@ -631,7 +658,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
             child: const Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.upload, size: 16, color: AppColors.black),
+                Icon(Icons.upload, size: 16, color: Colors.white),
                 SizedBox(width: 6),
                 Text(
                   'Choisir une image',
@@ -639,7 +666,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
                     fontFamily: 'Poppins',
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.black,
+                    color: Colors.white,
                   ),
                 ),
               ],
@@ -709,7 +736,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
             height: 100,
             width: double.infinity,
             decoration: BoxDecoration(
-              gradient: AppColors.heroGradient,
+              gradient: AppColors.primaryGradient,
               borderRadius: BorderRadius.circular(8),
             ),
             child: Stack(
@@ -736,11 +763,11 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
                         const SizedBox(height: 4),
                         Text(
                           _subtitleController.text,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 12,
                             fontWeight: FontWeight.w400,
-                            color: AppColors.white.withValues(alpha: 0.86),
+                            color: Colors.white70,
                           ),
                           textAlign: TextAlign.center,
                           maxLines: 1,
@@ -1016,11 +1043,11 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
                   height: 16,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: AppColors.black,
+                    color: Colors.white,
                   ),
                 )
               else
-                const Icon(Icons.save_outlined, size: 16, color: AppColors.black),
+                const Icon(Icons.save_outlined, size: 16, color: Colors.white),
               const SizedBox(width: 6),
               Text(
                 _isSaving ? 'Enregistrement...' : 'Enregistrer',
@@ -1028,7 +1055,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
                   fontFamily: 'Poppins',
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.black,
+                  color: Colors.white,
                 ),
               ),
             ],
@@ -1072,7 +1099,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
           data: ThemeData.light().copyWith(
             colorScheme: const ColorScheme.light(
               primary: AppColors.primary,
-              onPrimary: AppColors.black,
+              onPrimary: Colors.white,
               surface: AppColors.surface,
               onSurface: AppColors.textPrimary,
             ),
@@ -1143,6 +1170,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
             : _descriptionController.text.trim(),
         'image': _selectedImage,
         'position': _selectedPosition,
+        'audience': _selectedAudience,
         'target_type': _selectedTargetType,
         'target_key': _selectedTargetType == 'internal_route'
             ? _selectedTargetKey

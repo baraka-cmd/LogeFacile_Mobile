@@ -29,8 +29,27 @@ class CategoryGrid extends StatelessWidget {
   // COULEURS PASTEL POUR LES ICÔNES
   // ============================================
 
-  static const List<Color> _pastelColors = [AppColors.accentSoft];
-  static const List<Color> _iconColors = [AppColors.black];
+  static const List<Color> _pastelColors = [
+    Color(0xFFDBEAFE), // Bleu pastel
+    Color(0xFFD1FAE5), // Vert pastel
+    Color(0xFFFEF3C7), // Orange pastel
+    Color(0xFFFFE4E4), // Corail pastel
+    Color(0xFFF3E8FF), // Violet pastel
+    Color(0xFFE0F2FE), // Cyan pastel
+    Color(0xFFFCE7F3), // Rose pastel
+    Color(0xFFFEF9C3), // Jaune pastel
+  ];
+
+  static const List<Color> _iconColors = [
+    Color(0xFF2563EB), // Bleu Royal
+    Color(0xFF10B981), // Vert succès
+    Color(0xFFF59E0B), // Orange/Or
+    Color(0xFFFF6B6B), // Corail
+    Color(0xFF8B5CF6), // Violet
+    Color(0xFF06B6D4), // Cyan
+    Color(0xFFEC4899), // Rose
+    Color(0xFFCA8A04), // Jaune foncé
+  ];
 
   // ============================================
   // BUILD
@@ -43,7 +62,7 @@ class CategoryGrid extends StatelessWidget {
     }
 
     return Container(
-      height: 95,
+      height: 108,
       margin: const EdgeInsets.symmetric(vertical: 5),
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
@@ -70,7 +89,7 @@ class CategoryGrid extends StatelessWidget {
     return GestureDetector(
       onTap: () => onCategoryTap?.call(category),
       child: Container(
-        width: 68,
+        width: 76,
         margin: const EdgeInsets.only(right: 10),
         child: Column(
           children: [
@@ -115,6 +134,16 @@ class CategoryGrid extends StatelessWidget {
                 fontSize: 10,
                 fontWeight: FontWeight.w500,
                 color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              '${category.productsCount}',
+              maxLines: 1,
+              style: const TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 9,
+                color: AppColors.textLight,
               ),
             ),
           ],

@@ -32,16 +32,20 @@ class PublicOwnerProvider extends ChangeNotifier {
     final normalizedQuery = trimmedQuery == null || trimmedQuery.isEmpty
         ? null
         : trimmedQuery;
-    if (refresh || normalizedQuery != _query) {
+    final queryChanged = normalizedQuery != _query;
+    if (queryChanged) {
       _query = normalizedQuery;
       _owners = [];
       _currentPage = 1;
       _hasMore = false;
-    } else if (_loading || _loadingMore || !_hasMore) {
+    } else if (
+      !refresh &&
+      (_loading || _loadingMore || (!_hasMore && _owners.isNotEmpty))
+    ) {
       return;
     }
     final revision = ++_requestRevision;
-    final page = _owners.isEmpty ? 1 : _currentPage + 1;
+    final page = refresh || _owners.isEmpty ? 1 : _currentPage + 1;
     _loading = page == 1;
     _loadingMore = page > 1;
     _error = null;
@@ -49,11 +53,15 @@ class PublicOwnerProvider extends ChangeNotifier {
     try {
       final result = await _api.list(page: page, query: _query);
       if (revision != _requestRevision) return;
-      final ids = _owners.map((owner) => owner.id).toSet();
-      _owners = [
-        ..._owners,
-        ...result.owners.where((owner) => ids.add(owner.id)),
-      ];
+      if (page == 1) {
+        _owners = result.owners;
+      } else {
+        final ids = _owners.map((owner) => owner.id).toSet();
+        _owners = [
+          ..._owners,
+          ...result.owners.where((owner) => ids.add(owner.id)),
+        ];
+      }
       _currentPage = result.currentPage;
       _hasMore = result.hasMore;
     } catch (error) {

@@ -11,27 +11,33 @@ class PublicListingRepositoryImpl implements PublicListingRepository {
   @override
   Future<ListingPage> fetchPage({
     int page = 1,
+    int perPage = 15,
     String? query,
     String? neighborhood,
+    String? province,
+    String? city,
+    String? territory,
+    String? commune,
     double? minRent,
     double? maxRent,
     String? currency,
     int? bedrooms,
-    int? bedroomsMin,
-    String bedroomsMode = 'exact',
     String? propertyType,
     String sort = 'recent',
   }) async {
     final response = await _api.publicList(
       page: page,
+      perPage: perPage,
       query: query,
       neighborhood: neighborhood,
+      province: province,
+      city: city,
+      territory: territory,
+      commune: commune,
       minRent: minRent,
       maxRent: maxRent,
       currency: currency,
       bedrooms: bedrooms,
-      bedroomsMin: bedroomsMin,
-      bedroomsMode: bedroomsMode,
       propertyType: propertyType,
       sort: sort,
     );
@@ -42,15 +48,13 @@ class PublicListingRepositoryImpl implements PublicListingRepository {
       throw const FormatException('Réponse catalogue invalide.');
     }
 
-    int readInt(String key, int fallback) {
-      final value = pagination[key];
-      return value is num ? value.toInt() : fallback;
-    }
-
-    final currentPage = readInt('current_page', page);
+    final currentPage = pagination['current_page'];
     final hasMore = pagination['has_more'];
-    if (hasMore is! bool || currentPage != page) {
+    if (currentPage is! num || hasMore is! bool) {
       throw const FormatException('Pagination du catalogue invalide.');
+    }
+    if (currentPage.toInt() != page) {
+      throw const FormatException('Page de catalogue inattendue.');
     }
 
     return ListingPage(
@@ -60,11 +64,11 @@ class PublicListingRepositoryImpl implements PublicListingRepository {
         }
         return Listing.fromJson(Map<String, dynamic>.from(item));
       }).toList(),
-      currentPage: currentPage,
+      currentPage: currentPage.toInt(),
       hasMore: hasMore,
-      total: readInt('total', 0),
-      perPage: readInt('per_page', 15),
-      lastPage: readInt('last_page', 1),
     );
   }
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchCategories() => _api.publicCategories();
 }

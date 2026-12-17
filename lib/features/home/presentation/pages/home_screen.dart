@@ -35,8 +35,6 @@ import '../../../favorites/presentation/providers/favorite_provider.dart';
 import '../../../favorites/domain/entities/favorite.dart';
 import '../../../notifications/presentation/providers/notification_provider.dart';
 import '../../../listings/domain/entities/listing.dart';
-import '../../../owner_dashboard/presentation/pages/owner_dashboard_screen.dart';
-import '../../../admin/presentation/pages/logefacile_admin_dashboard_screen.dart';
 import '../../../listings/presentation/providers/listing_favorite_provider.dart';
 import '../../../listings/presentation/providers/public_listing_provider.dart';
 import '../../../listings/presentation/widgets/listing_card.dart';
@@ -75,13 +73,26 @@ class _HomeScreenState extends State<HomeScreen> {
   // INIT
   // ============================================
 
+  String? _lastHomeIdentity;
+
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    // Le contenu personnel est rechargé lorsqu'on passe de visiteur à
+    // utilisateur connecté, ou lorsqu'on change de compte/rôle.
+    final authProvider = Provider.of<AuthProvider>(context);
+    final identity =
+        '${authProvider.isAuthenticated}:${authProvider.isTenant}:${authProvider.user?.id ?? 'guest'}';
+    if (identity == _lastHomeIdentity) return;
+    _lastHomeIdentity = identity;
+
+    // Aucun état personnel ne doit survivre au changement de compte.
+    context.read<ListingFavoriteProvider>().clear();
+    context.read<NotificationProvider>().clearSessionState();
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        _loadAllData();
-      }
+      if (mounted) _loadAllData();
     });
   }
 
@@ -91,29 +102,24 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _loadAllData() async {
     final authProvider = context.read<AuthProvider>();
-
-    // Le propriétaire possède son propre tableau de bord immobilier.
-    // Ne pas déclencher les chargements du catalogue, du panier ou des boutiques
-    // commerciales lorsqu'il arrive sur la route d'accueil par un ancien lien.
-    if (authProvider.isOwner ||
-        authProvider.isAdmin ||
-        (authProvider.user?.isAdminStaff ?? false)) {
-      return;
-    }
-
     if (authProvider.isTenant || !authProvider.isAuthenticated) {
       await Future.wait<void>([
-        context.read<BannerProvider>().loadBanners(),
-        context.read<PublicListingProvider>().search(),
-        context.read<ListingFavoriteProvider>().loadFavorites().then((_) {}),
+        context.read<BannerProvider>().loadBanners(
+          audience: 'tenant',
+        ),
+        context.read<PublicListingProvider>().loadHomeSections(),
         context.read<PublicOwnerProvider>().loadOwners(refresh: true),
+        if (authProvider.isAuthenticated) ...[
+          context.read<ListingFavoriteProvider>().loadFavorites().then<void>((_) {}),
+          context.read<NotificationProvider>().loadNotifications(),
+        ],
       ]);
       return;
     }
 
     // Charger en parallèle pour plus de rapidité
     await Future.wait([
-      context.read<BannerProvider>().loadBanners(),
+      context.read<BannerProvider>().loadBanners(audience: 'owner', position: null),
       context.read<ProductProvider>().loadFeaturedProducts(),
       context.read<ProductProvider>().loadPopularProducts(),
       context.read<ProductProvider>().loadOnSaleProducts(),
@@ -164,15 +170,6 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
-    if (authProvider.isAdmin) return const LogeFacileAdminDashboardScreen();
-
-    // Un propriétaire ne doit jamais retomber sur le catalogue commercial.
-    if (authProvider.isOwner &&
-        !authProvider.isAdmin &&
-        !(authProvider.user?.isAdminStaff ?? false)) {
-      return const OwnerDashboardScreen();
-    }
-
     final productProvider = context.watch<ProductProvider>();
     final categoryProvider = context.watch<CategoryProvider>();
     final bannerProvider = context.watch<BannerProvider>();
@@ -201,8 +198,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     // ============================================
                     SliverToBoxAdapter(
                       child: HomeAppBar(
-                        userName: authProvider.user?.fullName ?? 'Client',
+                        userName: authProvider.isAuthenticated
+                            ? authProvider.user?.fullName ?? 'Mon espace'
+                            : 'Découvrez les logements',
                         isTenant: isLogeFacileCustomer,
+                        isAuthenticated: authProvider.isAuthenticated,
                       ),
                     ),
 
@@ -423,130 +423,224 @@ class _HomeScreenState extends State<HomeScreen> {
     PublicListingProvider listingProvider,
     BannerProvider bannerProvider,
   ) {
-    final listings = listingProvider.listings;
-    final categories = _propertyCategories(listings);
-    final popularListings = [...listings]
-      ..sort((a, b) => b.favoritesCount.compareTo(a.favoritesCount));
-    final affordableListings = [...listings]
-      ..sort((a, b) => a.monthlyRent.compareTo(b.monthlyRent));
+    final categories = _propertyCategories(listingProvider.categories);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 8),
+
         if (bannerProvider.homeTopBanners.isNotEmpty)
           BannerCarousel(
             banners: bannerProvider.homeTopBanners,
             height: 170,
             onBannerTap: _handleBannerTap,
-          ),
-        if (categories.isNotEmpty)
-          CategoryGrid(
-            categories: categories,
-            onCategoryTap: (category) => Navigator.of(context).pushNamed(
-              AppRoutes.listingList,
-              arguments: {
-                if (category.slug != 'all') 'propertyType': category.slug,
-              },
+          )
+        else if (bannerProvider.hasError &&
+            bannerProvider.homeMiddleBanners.isEmpty &&
+            bannerProvider.homeBottomBanners.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: TextButton.icon(
+              onPressed: () =>
+                  bannerProvider.loadBanners(audience: 'tenant'),
+              icon: const Icon(Icons.refresh),
+              label: const Text('Recharger les bannières'),
             ),
           ),
-        const FeaturedOwnersSection(),
-        const SizedBox(height: 15),
-        if (listingProvider.loading && listings.isEmpty)
+
+        if (listingProvider.categoriesLoading && categories.isEmpty)
           const Padding(
-            padding: EdgeInsets.all(32),
+            padding: EdgeInsets.symmetric(vertical: 18),
             child: Center(child: CircularProgressIndicator()),
           )
-        else if (listingProvider.error != null && listings.isEmpty)
+        else if (listingProvider.categoriesError != null && categories.isEmpty)
           Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Row(
               children: [
-                Text(
-                  'Impossible de charger les logements : ${listingProvider.error}',
+                const Expanded(
+                  child: Text(
+                    'Les types de logements ne sont pas disponibles pour le moment.',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
                 ),
-                const SizedBox(height: 8),
-                OutlinedButton(
-                  onPressed: listingProvider.refresh,
+                TextButton(
+                  onPressed: listingProvider.loadHomeCategories,
                   child: const Text('Réessayer'),
                 ),
               ],
             ),
           )
-        else if (listings.isEmpty)
-          const Padding(
-            padding: EdgeInsets.all(24),
-            child: Center(
-              child: Text('Aucun logement disponible pour le moment.'),
+        else if (categories.isNotEmpty)
+          CategoryGrid(
+            categories: categories,
+            onCategoryTap: (category) => Navigator.of(context).pushNamed(
+              AppRoutes.listingList,
+              arguments: {
+                if (category.slug.isNotEmpty && category.slug != 'all')
+                  'propertyType': category.slug,
+              },
             ),
-          )
-        else ...[
+          ),
+
+        const FeaturedOwnersSection(),
+
+        _buildHomeSectionFeedback(
+          loading: listingProvider.recentLoading,
+          error: listingProvider.recentError,
+          hasData: listingProvider.recentListings.isNotEmpty,
+          onRetry: () => listingProvider.loadHomeSection('recent'),
+        ),
+        if (listingProvider.recentListings.isNotEmpty)
           _buildListingCarouselSection(
             context,
-            title: 'Nouveautés',
-            subtitle: 'Les logements ajoutés récemment',
+            title: 'Nouveaux logements',
+            subtitle: 'Les annonces récemment publiées',
             icon: Icons.new_releases_outlined,
-            listings: listings,
+            listings: listingProvider.recentListings,
             sort: 'recent',
           ),
+
+        _buildHomeSectionFeedback(
+          loading: listingProvider.popularLoading,
+          error: listingProvider.popularError,
+          hasData: listingProvider.popularListings.isNotEmpty,
+          onRetry: () => listingProvider.loadHomeSection('popular'),
+        ),
+        if (listingProvider.popularListings.isNotEmpty)
           _buildListingCarouselSection(
             context,
-            title: 'Les plus populaires',
+            title: 'Logements populaires',
             subtitle: 'Les annonces les plus enregistrées',
             icon: Icons.local_fire_department_outlined,
-            listings: popularListings,
+            listings: listingProvider.popularListings,
             sort: 'popular',
           ),
+
+        if (bannerProvider.homeMiddleBanners.isNotEmpty) ...[
           const SizedBox(height: 12),
-          AdBanner(
-            title: 'Trouvez votre prochain logement',
-            subtitle: 'Des annonces immobilières à Goma',
-            icon: Icons.home_work_outlined,
-            backgroundColor: AppColors.primary,
-            buttonText: 'Explorer',
-            onTap: () => Navigator.of(context).pushNamed(AppRoutes.listingList),
-          ),
-          const SizedBox(height: 10),
-          _buildListingGridSection(
-            context,
-            title: 'Pour vous',
-            subtitle: 'Des logements à découvrir selon votre budget',
-            icon: Icons.auto_awesome_outlined,
-            listings: affordableListings,
-            sort: 'rent_asc',
+          BannerCarousel(
+            banners: bannerProvider.homeMiddleBanners,
+            height: 130,
+            onBannerTap: _handleBannerTap,
           ),
         ],
+
+        _buildHomeSectionFeedback(
+          loading: listingProvider.affordableLoading,
+          error: listingProvider.affordableError,
+          hasData: listingProvider.affordableListings.isNotEmpty,
+          onRetry: () => listingProvider.loadHomeSection('rent_asc'),
+        ),
+        if (listingProvider.affordableListings.isNotEmpty)
+          _buildListingGridSection(
+            context,
+            title: 'Logements accessibles en USD',
+            subtitle: 'Les loyers mensuels les plus bas en dollars',
+            icon: Icons.payments_outlined,
+            listings: listingProvider.affordableListings,
+            sort: 'rent_asc',
+          ),
+
+        if (listingProvider.recentListings.isEmpty &&
+            listingProvider.popularListings.isEmpty &&
+            listingProvider.affordableListings.isEmpty &&
+            !listingProvider.recentLoading &&
+            !listingProvider.popularLoading &&
+            !listingProvider.affordableLoading &&
+            listingProvider.recentError == null &&
+            listingProvider.popularError == null &&
+            listingProvider.affordableError == null)
+          Padding(
+            padding: const EdgeInsets.all(24),
+            child: Center(
+              child: Column(
+                children: [
+                  const Text(
+                    'Aucun logement disponible pour le moment.',
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 8),
+                  TextButton(
+                    onPressed: () =>
+                        Navigator.of(context).pushNamed(AppRoutes.listingList),
+                    child: const Text('Modifier ma recherche'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+        if (bannerProvider.homeBottomBanners.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          BannerCarousel(
+            banners: bannerProvider.homeBottomBanners,
+            height: 130,
+            onBannerTap: _handleBannerTap,
+          ),
+        ],
+
         const SizedBox(height: 24),
       ],
     );
   }
 
-  List<Category> _propertyCategories(List<Listing> listings) {
-    final types = ['all', ...Listing.propertyTypes];
-    return [
-      for (var index = 0; index < types.length; index++)
-        Category(
-          id: index + 1,
-          name: types[index] == 'all'
-              ? 'Tous'
-              : Listing.propertyTypeName(types[index]),
-          slug: types[index],
-          icon: switch (types[index]) {
-            'apartment' => 'apartment',
-            'house' => 'home',
-            'studio' => 'studio',
-            'villa' => 'villa',
-            _ => 'home_work',
-          },
-          productsCount: types[index] == 'all'
-              ? listings.length
-              : listings
-                    .where((item) => item.propertyType == types[index])
-                    .length,
-          isFeatured: true,
-          position: index,
+  List<Category> _propertyCategories(
+    List<Map<String, dynamic>> source,
+  ) {
+    return source.map((item) {
+      final slug = item['slug']?.toString() ?? '';
+      final id = item['id'];
+      final count = item['listings_count'];
+      return Category(
+        id: id is num ? id.toInt() : 0,
+        name: item['name']?.toString() ?? 'Logement',
+        slug: slug,
+        icon: item['icon']?.toString() ?? 'home_work',
+        productsCount: count is num ? count.toInt() : 0,
+        isFeatured: true,
+        position: id is num ? id.toInt() : 0,
+      );
+    }).toList(growable: false);
+  }
+
+  Widget _buildHomeSectionFeedback({
+    required bool loading,
+    required String? error,
+    required bool hasData,
+    required VoidCallback onRetry,
+  }) {
+    if (hasData) return const SizedBox.shrink();
+    if (loading) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 16),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+    if (error != null) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: Row(
+          children: [
+            const Expanded(
+              child: Text(
+                'Cette sélection est momentanément indisponible.',
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              ),
+            ),
+            TextButton(
+              onPressed: onRetry,
+              child: const Text('Réessayer'),
+            ),
+          ],
         ),
-    ];
+      );
+    }
+    return const SizedBox.shrink();
   }
 
   Widget _buildListingCarouselSection(

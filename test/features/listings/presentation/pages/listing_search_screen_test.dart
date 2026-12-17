@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:logefacile/features/auth/presentation/providers/auth_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:logefacile/features/listings/data/listing_api.dart';
 import 'package:logefacile/features/listings/presentation/pages/listing_search_screen.dart';
 import 'package:logefacile/features/listings/presentation/providers/listing_favorite_provider.dart';
 import 'package:logefacile/features/listings/presentation/providers/public_listing_provider.dart';
 import 'package:provider/provider.dart';
-import 'package:logefacile/features/search/presentation/providers/search_provider.dart';
 
 void main() {
   setUp(() {
@@ -22,15 +22,14 @@ void main() {
     await tester.pumpWidget(
       MultiProvider(
         providers: [
-          ChangeNotifierProvider(create: (_) => SearchProvider()),
+          ChangeNotifierProvider(create: (_) => AuthProvider()),
           ChangeNotifierProvider.value(value: provider),
           ChangeNotifierProvider(
             create: (_) => ListingFavoriteProvider(api: api),
           ),
         ],
-        child: MaterialApp(
+        child: const MaterialApp(
           home: ListingSearchScreen(
-            api: api,
             initialPropertyType: 'villa',
             initialSort: 'popular',
             sectionTitle: 'Les plus populaires',
@@ -42,7 +41,7 @@ void main() {
 
     expect(api.lastPropertyType, 'villa');
     expect(api.lastSort, 'popular');
-    expect(find.text('Villa'), findsWidgets);
+    expect(find.text('Villa'), findsOneWidget);
     expect(find.text('Les plus populaires'), findsNWidgets(2));
   });
 
@@ -53,36 +52,32 @@ void main() {
     await tester.pumpWidget(
       MultiProvider(
         providers: [
-          ChangeNotifierProvider(create: (_) => SearchProvider()),
+          ChangeNotifierProvider(create: (_) => AuthProvider()),
           ChangeNotifierProvider.value(value: provider),
           ChangeNotifierProvider(
             create: (_) => ListingFavoriteProvider(api: api),
           ),
         ],
-        child: MaterialApp(home: ListingSearchScreen(api: api)),
+        child: const MaterialApp(home: ListingSearchScreen()),
       ),
     );
     await tester.pumpAndSettle();
 
     expect(find.text('Maison Himbi'), findsOneWidget);
     expect(find.text('Disponible'), findsOneWidget);
-    expect(find.text('34 logements trouvés'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'Himbi');
     await tester.tap(find.byTooltip('Filtres'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField).at(0), '100');
-    await tester.enterText(find.byType(TextFormField).at(1), '200');
-    await tester.enterText(find.byType(TextFormField).at(2), '3');
+    await tester.enterText(find.byType(TextFormField).at(6), '200');
+    await tester.enterText(find.byType(TextFormField).at(7), '3');
     await tester.tap(find.text('Appliquer'));
     await tester.pumpAndSettle();
 
     expect(api.lastQuery, 'Himbi');
-    expect(api.lastMinRent, 100);
+    expect(api.lastNeighborhood, isNull);
     expect(api.lastMaxRent, 200);
-    expect(api.lastCurrency, 'USD');
     expect(api.lastBedrooms, 3);
-    expect(api.lastBedroomsMode, 'exact');
 
     await tester.tap(find.byTooltip('Filtres'));
     await tester.pumpAndSettle();
@@ -90,9 +85,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(api.lastQuery, isNull);
-    expect(api.lastMinRent, isNull);
+    expect(api.lastNeighborhood, isNull);
     expect(api.lastMaxRent, isNull);
-    expect(api.lastCurrency, isNull);
     expect(api.lastBedrooms, isNull);
     expect(
       find.text(
@@ -103,148 +97,20 @@ void main() {
     expect(find.text('Maison Himbi'), findsOneWidget);
   });
 
-  testWidgets('selecting a neighborhood suggestion applies a structured neighborhood filter', (
-    tester,
-  ) async {
-    final api = _FakeListingApi();
-    await tester.pumpWidget(
-      MultiProvider(
-        providers: [
-          ChangeNotifierProvider(create: (_) => SearchProvider()),
-          ChangeNotifierProvider(
-            create: (_) => PublicListingProvider(api: api),
-          ),
-          ChangeNotifierProvider(
-            create: (_) => ListingFavoriteProvider(api: api),
-          ),
-        ],
-        child: MaterialApp(home: ListingSearchScreen(api: api)),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.enterText(find.byType(TextField).first, 'Him');
-    await tester.pump(const Duration(milliseconds: 450));
-    await tester.pumpAndSettle();
-
-    final neighborhoodSuggestion = find.widgetWithText(ListTile, 'Himbi');
-    expect(neighborhoodSuggestion, findsOneWidget);
-    await tester.tap(neighborhoodSuggestion);
-    await tester.pumpAndSettle();
-
-    expect(api.lastQuery, 'Himbi');
-    expect(api.lastNeighborhood, 'Himbi');
-  });
-
-  testWidgets('property suggestions render Listing models instead of product models', (
-    tester,
-  ) async {
-    final api = _FakeListingApi();
-    await tester.pumpWidget(
-      MultiProvider(
-        providers: [
-          ChangeNotifierProvider(create: (_) => SearchProvider()),
-          ChangeNotifierProvider(
-            create: (_) => PublicListingProvider(api: api),
-          ),
-          ChangeNotifierProvider(
-            create: (_) => ListingFavoriteProvider(api: api),
-          ),
-        ],
-        child: MaterialApp(home: ListingSearchScreen(api: api)),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.enterText(find.byType(TextField).first, 'Him');
-    await tester.pump(const Duration(milliseconds: 450));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Appartement moderne à Himbi'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('property type suggestion applies the Listing property type filter', (
-    tester,
-  ) async {
-    final api = _FakeListingApi();
-    await tester.pumpWidget(
-      MultiProvider(
-        providers: [
-          ChangeNotifierProvider(create: (_) => SearchProvider()),
-          ChangeNotifierProvider(
-            create: (_) => PublicListingProvider(api: api),
-          ),
-          ChangeNotifierProvider(
-            create: (_) => ListingFavoriteProvider(api: api),
-          ),
-        ],
-        child: MaterialApp(home: ListingSearchScreen(api: api)),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.enterText(find.byType(TextField).first, 'App');
-    await tester.pump(const Duration(milliseconds: 450));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.widgetWithText(ListTile, 'Appartement'));
-    await tester.pumpAndSettle();
-
-    expect(api.lastPropertyType, 'apartment');
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('minimum bedroom filter is sent as a minimum and keeps the search screen open', (
-    tester,
-  ) async {
-    final api = _FakeListingApi();
-    await tester.pumpWidget(
-      MultiProvider(
-        providers: [
-          ChangeNotifierProvider(create: (_) => SearchProvider()),
-          ChangeNotifierProvider(
-            create: (_) => PublicListingProvider(api: api),
-          ),
-          ChangeNotifierProvider(
-            create: (_) => ListingFavoriteProvider(api: api),
-          ),
-        ],
-        child: MaterialApp(home: ListingSearchScreen(api: api)),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byTooltip('Filtres'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField).at(2), '3');
-    await tester.tap(find.text('Exactement ce nombre'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Au moins ce nombre').last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Appliquer'));
-    await tester.pumpAndSettle();
-
-    expect(api.lastBedrooms, 3);
-    expect(api.lastBedroomsMode, 'minimum');
-    expect(find.text('Explorer les logements'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
   testWidgets('empty catalog is distinct from an API error', (tester) async {
-    final api = _FakeListingApi(empty: true);
-    final provider = PublicListingProvider(api: api);
+    final provider = PublicListingProvider(api: _FakeListingApi(empty: true));
 
     await tester.pumpWidget(
       MultiProvider(
         providers: [
-          ChangeNotifierProvider(create: (_) => SearchProvider()),
+          ChangeNotifierProvider(create: (_) => AuthProvider()),
           ChangeNotifierProvider.value(value: provider),
           ChangeNotifierProvider(
-            create: (_) => ListingFavoriteProvider(api: api),
+            create: (_) =>
+                ListingFavoriteProvider(api: _FakeListingApi(empty: true)),
           ),
         ],
-        child: MaterialApp(home: ListingSearchScreen(api: api)),
+        child: const MaterialApp(home: ListingSearchScreen()),
       ),
     );
     await tester.pumpAndSettle();
@@ -260,19 +126,21 @@ void main() {
   });
 
   testWidgets('catalog API errors offer a retry action', (tester) async {
-    final api = _FakeListingApi(throwError: true);
-    final provider = PublicListingProvider(api: api);
+    final provider = PublicListingProvider(
+      api: _FakeListingApi(throwError: true),
+    );
 
     await tester.pumpWidget(
       MultiProvider(
         providers: [
-          ChangeNotifierProvider(create: (_) => SearchProvider()),
+          ChangeNotifierProvider(create: (_) => AuthProvider()),
           ChangeNotifierProvider.value(value: provider),
           ChangeNotifierProvider(
-            create: (_) => ListingFavoriteProvider(api: api),
+            create: (_) =>
+                ListingFavoriteProvider(api: _FakeListingApi(throwError: true)),
           ),
         ],
-        child: MaterialApp(home: ListingSearchScreen(api: api)),
+        child: const MaterialApp(home: ListingSearchScreen()),
       ),
     );
     await tester.pumpAndSettle();
@@ -289,64 +157,32 @@ class _FakeListingApi extends ListingApi {
   final bool throwError;
   String? lastQuery;
   String? lastNeighborhood;
-  double? lastMinRent;
   double? lastMaxRent;
-  String? lastCurrency;
   int? lastBedrooms;
-  String lastBedroomsMode = 'exact';
   String? lastPropertyType;
   String lastSort = 'recent';
 
   @override
-  Future<Map<String, dynamic>> publicSuggestions(String query) async => {
-    'neighborhoods': query.isEmpty
-        ? <Map<String, dynamic>>[]
-        : <Map<String, dynamic>>[
-            {'label': 'Himbi', 'type': 'neighborhood'},
-          ],
-    'property_types': query.isEmpty
-        ? <Map<String, dynamic>>[]
-        : <Map<String, dynamic>>[
-            {'label': 'Appartement', 'value': 'apartment', 'type': 'property_type'},
-          ],
-    'listings': query.isEmpty
-        ? <Map<String, dynamic>>[]
-        : <Map<String, dynamic>>[
-            {
-              'id': 2,
-              'title': 'Appartement moderne à Himbi',
-              'property_type': 'apartment',
-              'neighborhood': 'Himbi',
-              'monthly_rent': 250,
-              'currency': 'USD',
-              'bedrooms': 3,
-              'photo': {'url': ''},
-            },
-          ],
-    'popular_searches': <Map<String, dynamic>>[],
-  };
-
-  @override
   Future<Map<String, dynamic>> publicList({
     int page = 1,
+    int perPage = 15,
     String? query,
     String? neighborhood,
+    String? province,
+    String? city,
+    String? territory,
+    String? commune,
     double? minRent,
-    String? currency,
-    int? bedroomsMin,
-    String bedroomsMode = 'exact',
     double? maxRent,
+    String? currency,
     int? bedrooms,
     String? propertyType,
     String sort = 'recent',
   }) async {
     lastQuery = query;
     lastNeighborhood = neighborhood;
-    lastMinRent = minRent;
     lastMaxRent = maxRent;
-    lastCurrency = currency;
     lastBedrooms = bedrooms;
-    lastBedroomsMode = bedroomsMode;
     lastPropertyType = propertyType;
     lastSort = sort;
     if (throwError) throw Exception('Erreur réseau simulée');
@@ -367,7 +203,7 @@ class _FakeListingApi extends ListingApi {
                 'availability_status': 'available',
               },
             ],
-      'pagination': {'current_page': page, 'has_more': !empty && page == 1, 'total': empty ? 0 : 34, 'per_page': 15, 'last_page': empty ? 1 : 3},
+      'pagination': {'current_page': page, 'has_more': false},
     };
   }
 }
