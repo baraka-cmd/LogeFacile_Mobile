@@ -11,7 +11,9 @@ class PublicListingRepositoryImpl implements PublicListingRepository {
   @override
   Future<ListingPage> fetchPage({
     int page = 1,
+    String? queryText,
     String? neighborhood,
+    double? minRent,
     double? maxRent,
     int? bedrooms,
     String? propertyType,
@@ -19,7 +21,9 @@ class PublicListingRepositoryImpl implements PublicListingRepository {
   }) async {
     final response = await _api.publicList(
       page: page,
+      queryText: queryText,
       neighborhood: neighborhood,
+      minRent: minRent,
       maxRent: maxRent,
       bedrooms: bedrooms,
       propertyType: propertyType,
