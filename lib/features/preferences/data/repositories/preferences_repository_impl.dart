@@ -5,7 +5,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../domain/entities/user_preferences.dart';
 import '../../domain/repositories/preferences_repository.dart';
 import '../sources/preferences_api.dart';
-import '../../domain/repositories/preferences_repository.dart';
 
 class PreferencesRepositoryImpl implements PreferencesRepository {
   PreferencesRepositoryImpl({PreferencesApi? api})
@@ -39,11 +38,13 @@ class PreferencesRepositoryImpl implements PreferencesRepository {
   Future<UserPreferences> loadRemote() => _api.getPreferences();
 
   @override
+  @override
   Future<UserPreferences> saveRemote(Map<String, dynamic> payload) async {
     try {
-      final preferences = await _api.updatePreferences(payload);
-      await _localDataSource.savePreferences(preferences);
-      return preferences;
+      final remote = await _api.updatePreferences(payload);
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.setString(_cacheKey, jsonEncode(remote.toJson()));
+      return remote;
     } on PreferencesApiException catch (error) {
       if (error.statusCode >= 400 && error.statusCode < 500) {
         throw PreferencesRejectedException(error.message);
