@@ -132,7 +132,7 @@ class _DrawerHeader extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(20, 22, 18, 20),
       decoration: const BoxDecoration(
-        color: AppColors.primary,
+        color: AppColors.navigationPrimary,
         borderRadius: BorderRadius.only(
           topRight: Radius.circular(22),
           bottomRight: Radius.circular(18),
@@ -188,7 +188,7 @@ class _DrawerHeader extends StatelessWidget {
                     ? Text(
                         _initials(name),
                         style: const TextStyle(
-                          color: AppColors.primary,
+                          color: AppColors.navigationPrimary,
                           fontWeight: FontWeight.w700,
                         ),
                       )
@@ -343,7 +343,7 @@ class _DrawerDestination extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Material(
         color: selected
-            ? AppColors.primary.withValues(alpha: 0.10)
+            ? AppColors.navigationSelected
             : Colors.transparent,
         borderRadius: BorderRadius.circular(12),
         child: ListTile(
@@ -353,7 +353,7 @@ class _DrawerDestination extends StatelessWidget {
           leading: Icon(
             selected ? destination.selectedIcon : destination.icon,
             size: 20,
-            color: selected ? AppColors.primary : colors.onSurfaceVariant,
+            color: selected ? AppColors.navigationPrimary : colors.onSurfaceVariant,
           ),
           title: Text(
             destination.label,
@@ -361,11 +361,11 @@ class _DrawerDestination extends StatelessWidget {
               fontFamily: 'Poppins',
               fontSize: 12,
               fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-              color: selected ? AppColors.primary : colors.onSurface,
+              color: selected ? AppColors.navigationPrimary : colors.onSurface,
             ),
           ),
           trailing: selected
-              ? const Icon(Icons.circle, size: 7, color: AppColors.primary)
+              ? const Icon(Icons.circle, size: 7, color: AppColors.navigationPrimary)
               : null,
           onTap: onTap,
           shape: RoundedRectangleBorder(
