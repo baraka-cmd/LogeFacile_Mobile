@@ -50,6 +50,7 @@ class LogeFacileDrawer extends StatelessWidget {
             ),
             Expanded(
               child: ListView(
+                key: const ValueKey('logefacile-drawer-list'),
                 padding: const EdgeInsets.fromLTRB(12, 10, 12, 14),
                 children: [
                   for (final group in config.groups)
