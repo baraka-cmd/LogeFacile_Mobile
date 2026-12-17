@@ -47,6 +47,14 @@ void main() {
         _contrast(AppColorSchemes.light.onPrimary, AppColorSchemes.light.primary),
         greaterThanOrEqualTo(4.5),
       );
+      expect(
+        _contrast(AppColorSchemes.dark.onError, AppColorSchemes.dark.error),
+        greaterThanOrEqualTo(4.5),
+      );
+      expect(
+        _contrast(const Color(0xFFB7791F), AppColorSchemes.lightBackground),
+        greaterThanOrEqualTo(3),
+      );
     });
 
     test('exposes semantic statuses for both brightness modes', () {
