@@ -903,26 +903,4 @@ class RoleBasedDrawer extends StatelessWidget {
     return UserRole.fromList(userRoles);
   }
 
-  // ============================================
-  // COULEUR SELON LE RÔLE
-  // ============================================
-  Color _getColorForRole(UserRole role) {
-    switch (role) {
-      case UserRole.admin:
-      case UserRole.adminStaff:
-        return AppColors.primaryDark;
-      case UserRole.seller:
-        return AppColors.warning;
-      case UserRole.owner:
-        return AppColors.primary;
-      case UserRole.tenant:
-        return AppColors.primary;
-      case UserRole.deliveryDriver:
-        return AppColors.primary;
-      case UserRole.client:
-        return AppColors.primary;
-      case UserRole.guest:
-        return AppColors.textSecondary;
-    }
-  }
 }
