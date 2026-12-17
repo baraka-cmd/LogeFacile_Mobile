@@ -1,5 +1,5 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:logefacile/features/listings/data/listing_api.dart';
 import 'package:logefacile/features/listings/domain/entities/listing.dart';
@@ -63,7 +63,7 @@ void main() {
 }
 
 class _FakePublicOwnerApi extends PublicOwnerApi {
-  _FakePublicOwnerApi() : super(dio: Dio());
+  _FakePublicOwnerApi() : super(client: http.Client());
 
   @override
   Future<PublicOwnerDetails> getById(int ownerId, {int page = 1}) async =>
