@@ -495,6 +495,13 @@ class _VisitHeaderCard extends StatelessWidget {
               ),
             ],
           ),
+          if (visit.requestedFor != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Date initialement demandée : ${formatVisitDateTime(visit.requestedFor)}',
+              style: const TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppColors.textSecondary),
+            ),
+          ],
           const SizedBox(height: 10),
           Container(
             width: double.infinity,
@@ -663,6 +670,16 @@ class _TimelineEvent extends StatelessWidget {
                       color: current ? AppColors.textPrimary : color,
                     ),
                   ),
+                  if (event.actorName?.isNotEmpty == true)
+                    Text(
+                      'Par ${event.actorName}',
+                      style: const TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppColors.textSecondary),
+                    ),
+                  if (event.proposedFor != null)
+                    Text(
+                      'Créneau proposé : ${formatVisitDateTime(event.proposedFor)}',
+                      style: const TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppColors.textSecondary),
+                    ),
                   if (event.createdAt != null)
                     Text(
                       formatVisitDateTime(event.createdAt),
@@ -745,13 +762,23 @@ class _ListingCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${visit.neighborhood} · ${visit.propertyTypeLabel}',
+                  '${visit.neighborhood} · ${visit.propertyTypeLabel}'
+                  '${visit.bedrooms == null ? '' : ' · ${visit.bedrooms} chambres'}',
                   style: const TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 11,
                     color: AppColors.textSecondary,
                   ),
                 ),
+                if (visit.availabilityStatus != null) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    visit.availabilityStatus == 'available'
+                        ? 'Logement disponible'
+                        : 'Disponibilité : ${visit.availabilityStatus}',
+                    style: const TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppColors.textSecondary),
+                  ),
+                ],
                 if (visit.monthlyRent != null) ...[
                   const SizedBox(height: 5),
                   Text(
