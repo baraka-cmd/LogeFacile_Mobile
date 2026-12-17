@@ -80,7 +80,7 @@ class HomeAppBar extends StatelessWidget {
                   children: [
                     Text(
                       'Bonjour 👋',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 13,
                         fontWeight: FontWeight.w400,
@@ -92,7 +92,7 @@ class HomeAppBar extends StatelessWidget {
                       userName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
@@ -141,7 +141,7 @@ class HomeAppBar extends StatelessWidget {
           onPressed:
               onNotificationsTap ??
               () => Navigator.of(context).pushNamed(AppRoutes.notifications),
-          icon: const Icon(
+          icon: Icon(
             Icons.notifications_outlined,
             size: 22,
             color: Theme.of(context).colorScheme.onSurface,
@@ -164,7 +164,7 @@ class HomeAppBar extends StatelessWidget {
               child: Text(
                 unreadCount > 99 ? '99+' : '$unreadCount',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 8,
                   fontWeight: FontWeight.bold,
@@ -189,7 +189,7 @@ class HomeAppBar extends StatelessWidget {
       children: [
         IconButton(
           onPressed: () => Navigator.of(context).pushNamed(AppRoutes.cart),
-          icon: const Icon(
+          icon: Icon(
             Icons.shopping_bag_outlined,
             size: 22,
             color: Theme.of(context).colorScheme.onSurface,
@@ -204,7 +204,7 @@ class HomeAppBar extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(3),
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.onPrimaryContainer,
+                color: Theme.of(context).colorScheme.primaryContainer,
                 shape: BoxShape.circle,
                 border: Border.all(color: Theme.of(context).colorScheme.surface, width: 1.5),
               ),
@@ -212,7 +212,7 @@ class HomeAppBar extends StatelessWidget {
               child: Text(
                 cartCount > 99 ? '99+' : '$cartCount',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 8,
                   fontWeight: FontWeight.bold,
@@ -234,7 +234,7 @@ class HomeAppBar extends StatelessWidget {
         IconButton(
           onPressed: () =>
               Navigator.of(context).pushNamed(AppRoutes.listingFavorites),
-          icon: const Icon(
+          icon: Icon(
             Icons.favorite_border,
             size: 22,
             color: Theme.of(context).colorScheme.onSurface,
@@ -256,7 +256,7 @@ class HomeAppBar extends StatelessWidget {
               child: Text(
                 count > 99 ? '99+' : '$count',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 8,
                   fontWeight: FontWeight.bold,
@@ -286,11 +286,11 @@ class HomeAppBar extends StatelessWidget {
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surfaceContainerHigh,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.borderColor, width: 1),
+          border: Border.all(color: Theme.of(context).colorScheme.outlineVariant, width: 1),
         ),
         child: Row(
           children: [
-            const Icon(Icons.search, size: 20, color: AppColors.textSecondary),
+            Icon(Icons.search, size: 20, color: AppColors.textSecondary),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -301,7 +301,7 @@ class HomeAppBar extends StatelessWidget {
                   fontFamily: 'Poppins',
                   fontSize: 13,
                   fontWeight: FontWeight.w400,
-                  color: AppColors.textLight.withValues(alpha: 0.7),
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
@@ -312,7 +312,7 @@ class HomeAppBar extends StatelessWidget {
                 color: Theme.of(context).colorScheme.primaryContainer,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(Icons.tune, size: 14, color: AppColors.primary),
+              child: Icon(Icons.tune, size: 14, color: Theme.of(context).colorScheme.onPrimaryContainer),
             ),
           ],
         ),
