@@ -56,7 +56,7 @@ class HomeAppBar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: Theme.of(context).colorScheme.surface,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -84,7 +84,7 @@ class HomeAppBar extends StatelessWidget {
                         fontFamily: 'Poppins',
                         fontSize: 13,
                         fontWeight: FontWeight.w400,
-                        color: AppColors.textSecondary,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -96,7 +96,7 @@ class HomeAppBar extends StatelessWidget {
                         fontFamily: 'Poppins',
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                   ],
@@ -144,7 +144,7 @@ class HomeAppBar extends StatelessWidget {
           icon: const Icon(
             Icons.notifications_outlined,
             size: 22,
-            color: AppColors.textPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
           tooltip: 'Notifications',
           visualDensity: VisualDensity.compact,
@@ -158,7 +158,7 @@ class HomeAppBar extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppColors.promo,
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.background, width: 1.5),
+                border: Border.all(color: Theme.of(context).colorScheme.surface, width: 1.5),
               ),
               constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
               child: Text(
@@ -192,7 +192,7 @@ class HomeAppBar extends StatelessWidget {
           icon: const Icon(
             Icons.shopping_bag_outlined,
             size: 22,
-            color: AppColors.textPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
           tooltip: 'Panier',
           visualDensity: VisualDensity.compact,
@@ -204,9 +204,9 @@ class HomeAppBar extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(3),
               decoration: BoxDecoration(
-                color: AppColors.primary,
+                color: Theme.of(context).colorScheme.onPrimaryContainer,
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.background, width: 1.5),
+                border: Border.all(color: Theme.of(context).colorScheme.surface, width: 1.5),
               ),
               constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
               child: Text(
@@ -237,7 +237,7 @@ class HomeAppBar extends StatelessWidget {
           icon: const Icon(
             Icons.favorite_border,
             size: 22,
-            color: AppColors.textPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
           tooltip: 'Mes favoris',
           visualDensity: VisualDensity.compact,
@@ -284,7 +284,7 @@ class HomeAppBar extends StatelessWidget {
         height: 45,
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: Theme.of(context).colorScheme.surfaceContainerHigh,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: AppColors.borderColor, width: 1),
         ),
@@ -309,7 +309,7 @@ class HomeAppBar extends StatelessWidget {
               width: 28,
               height: 28,
               decoration: BoxDecoration(
-                color: AppColors.primarySoft,
+                color: Theme.of(context).colorScheme.primaryContainer,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: const Icon(Icons.tune, size: 14, color: AppColors.primary),
