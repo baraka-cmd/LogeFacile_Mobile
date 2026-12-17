@@ -492,9 +492,9 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                     ),
                   ),
                 ),
-              if (_neighborhood.text.trim().isEmpty)
+              if (_neighborhood.text.trim().isEmpty && !provider.hasActiveFilters)
                 SearchHistory(onSearchSelected: _selectSearchHistory)
-              else if (!_searchSubmitted)
+              else if (_neighborhood.text.trim().isNotEmpty && !_searchSubmitted)
                 _buildListingSuggestions(provider),
               if (provider.error != null)
                 Padding(
