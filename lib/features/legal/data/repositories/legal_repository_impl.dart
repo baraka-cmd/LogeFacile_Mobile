@@ -52,6 +52,7 @@ class LegalRepositoryImpl implements LegalRepository {
   Future<LegalDocument?> getDocumentBySlug(String slug) async {
     try {
       final document = await _legalApi.getDocumentBySlug(slug);
+      if (document != null) await _cacheDocument(document);
       return document;
     } catch (e) {
       return await _localDataSource.getCachedDocumentBySlug(slug);
@@ -62,6 +63,7 @@ class LegalRepositoryImpl implements LegalRepository {
   Future<LegalDocument?> getDocumentByType(String type) async {
     try {
       final document = await _legalApi.getDocumentByType(type);
+      if (document != null) await _cacheDocument(document);
       return document ?? await _localDataSource.getCachedDocumentByType(type);
     } catch (e) {
       final cachedDocument = await _localDataSource.getCachedDocumentByType(
@@ -118,6 +120,16 @@ class LegalRepositoryImpl implements LegalRepository {
   @override
   Future<bool> isSynced() async {
     return await _localDataSource.isCacheFresh();
+  }
+
+  @override
+  Future<DateTime?> getLastSync() => _localDataSource.getLastSync();
+
+  Future<void> _cacheDocument(LegalDocument document) async {
+    final cached = await _localDataSource.getCachedDocuments();
+    final updated = cached.where((item) => item.id != document.id).toList();
+    updated.add(LegalDocumentModel.fromEntity(document));
+    await _localDataSource.saveDocuments(updated);
   }
 
   // ============================================
