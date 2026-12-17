@@ -157,7 +157,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        gradient: AppColors.primaryGradient,
+        gradient: AppColors.heroGradient,
         borderRadius: BorderRadius.circular(20),
         boxShadow: AppColors.elevatedShadow,
       ),
