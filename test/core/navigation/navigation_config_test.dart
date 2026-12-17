@@ -11,7 +11,7 @@ void main() {
 
       expect(
         destinations.map((item) => item.label).toList(),
-        ['Tableau de bord', 'Mes annonces', 'Ajouter une annonce', 'Mes visites', 'Mon profil'],
+        ['Tableau de bord', 'Annonces', 'Ajouter', 'Visites', 'Profil'],
       );
       expect(destinations.where((item) => item.isPrimaryAction), hasLength(1));
       expect(destinations[2].route, AppRoutes.listingForm);
@@ -23,7 +23,7 @@ void main() {
 
       expect(
         destinations.map((item) => item.label).toList(),
-        ['Accueil', 'Explorer les logements', 'Mes favoris', 'Mes visites', 'Mon profil'],
+        ['Accueil', 'Explorer', 'Favoris', 'Visites', 'Profil'],
       );
       expect(destinations.map((item) => item.route), contains(AppRoutes.listingFavorites));
       expect(destinations.map((item) => item.route), contains(AppRoutes.visits));
