@@ -70,15 +70,6 @@ class _CustomSearchBarState extends State<CustomSearchBar>
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
     );
 
-    // Préparer le service vocal
-    _initVoice();
-  }
-
-  Future<void> _initVoice() async {
-    final ok = await _voice.initialize();
-    if (mounted) {
-      setState(() => _voiceAvailable = ok);
-    }
   }
 
   @override
@@ -125,14 +116,17 @@ class _CustomSearchBarState extends State<CustomSearchBar>
       return;
     }
 
-    // Vérifier la disponibilité
-    if (!_voiceAvailable) {
-      final ok = await _voice.initialize();
-      if (!ok) {
-        _showSnack('Reconnaissance vocale non disponible');
-        return;
+    // L'initialisation et la demande d'autorisation ne commencent
+    // qu'après une action explicite sur le microphone.
+    final available = await _voice.initialize();
+    if (!available) {
+      if (mounted) {
+        setState(() => _voiceAvailable = false);
+        _showSnack('Reconnaissance vocale non disponible ou autorisation refusée');
       }
+      return;
     }
+    if (mounted) setState(() => _voiceAvailable = true);
 
     // Brancher les callbacks
     _voice.onResult = (words) {
