@@ -13,6 +13,7 @@ class ListingReviewsSection extends StatelessWidget {
     required this.onSeeAll,
     required this.onLogin,
     required this.isAuthenticated,
+    required this.canReviewRole,
   });
 
   final ListingReviewsProvider provider;
@@ -20,6 +21,7 @@ class ListingReviewsSection extends StatelessWidget {
   final VoidCallback onSeeAll;
   final VoidCallback onLogin;
   final bool isAuthenticated;
+  final bool canReviewRole;
 
   @override
   Widget build(BuildContext context) {
@@ -180,6 +182,26 @@ class ListingReviewsSection extends StatelessWidget {
               fontFamily: 'Poppins',
               fontSize: 11,
               color: AppColors.textSecondary,
+            ),
+          ),
+        ] else if (!canReviewRole) ...[
+          const SizedBox(height: 8),
+          const Text(
+            'La publication des avis est réservée aux locataires ayant effectué une visite.',
+            style: TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 11,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ] else if (provider.eligibilityError != null) ...[
+          const SizedBox(height: 8),
+          Text(
+            'Impossible de vérifier votre éligibilité : ${provider.eligibilityError}',
+            style: const TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 11,
+              color: AppColors.error,
             ),
           ),
         ],
