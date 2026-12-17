@@ -39,11 +39,11 @@ void main() {
       final api = _FakeOwnerReviewsApi();
       final provider = OwnerReviewsProvider(api: api);
 
-      provider.onAuthenticationChanged(authenticated: true, userId: 10);
+      provider.onAuthenticationChanged(authenticated: true, isOwner: true, userId: 10);
       await provider.load(listingId: 20);
       expect(provider.reviews, isNotEmpty);
 
-      provider.onAuthenticationChanged(authenticated: true, userId: 11);
+      provider.onAuthenticationChanged(authenticated: true, isOwner: true, userId: 11);
 
       expect(provider.reviews, isEmpty);
       expect(provider.listings, isEmpty);
