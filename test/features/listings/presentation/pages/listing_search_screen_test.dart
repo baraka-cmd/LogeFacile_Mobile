@@ -73,7 +73,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('USD').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(DropdownButtonFormField<String>).last);
+    await tester.tap(find.byKey(const ValueKey('listing-property-type-filter')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Villa').last);
     await tester.pumpAndSettle();
