@@ -22,7 +22,7 @@ class RoleBasedDrawer extends StatelessWidget {
     final user = authProvider.user;
 
     return Drawer(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.horizontal(right: Radius.circular(25)),
       ),
@@ -79,7 +79,7 @@ class RoleBasedDrawer extends StatelessWidget {
             height: 60,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 2),
+              border: Border.all(color: Theme.of(context).colorScheme.surface, width: 2),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.15),
@@ -206,7 +206,7 @@ class RoleBasedDrawer extends StatelessWidget {
                       fit: BoxFit.cover,
                       errorBuilder: (_, _, _) => const Icon(
                         Icons.home_work_outlined,
-                        color: AppColors.primary,
+                        color: AppColors.primaryDark,
                         size: 30,
                       ),
                     ),
@@ -397,7 +397,7 @@ class RoleBasedDrawer extends StatelessWidget {
         icon: Icons.settings_outlined,
         title: 'Paramètres',
         route: AppRoutes.adminSettings,
-        color: AppColors.textSecondary,
+        color: AppColors.primaryDark,
       ),
       if (context.watch<AuthProvider>().isDeliveryDriver)
         _buildDrawerItem(
@@ -730,11 +730,11 @@ class RoleBasedDrawer extends StatelessWidget {
       ),
       title: Text(
         title,
-        style: const TextStyle(
+        style: TextStyle(
           fontFamily: 'Poppins',
           fontSize: 13,
           fontWeight: FontWeight.w500,
-          color: AppColors.textPrimary,
+          color: Theme.of(context).colorScheme.onSurface,
         ),
       ),
       trailing: badge != null
@@ -832,7 +832,7 @@ class RoleBasedDrawer extends StatelessWidget {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          backgroundColor: Colors.white,
+          backgroundColor: Theme.of(dialogContext).colorScheme.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
@@ -842,7 +842,6 @@ class RoleBasedDrawer extends StatelessWidget {
               fontFamily: 'Poppins',
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
             ),
           ),
           content: const Text(
@@ -850,7 +849,6 @@ class RoleBasedDrawer extends StatelessWidget {
             style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 14,
-              color: AppColors.textSecondary,
             ),
           ),
           actions: [
@@ -860,7 +858,6 @@ class RoleBasedDrawer extends StatelessWidget {
                 'Annuler',
                 style: TextStyle(
                   fontFamily: 'Poppins',
-                  color: AppColors.textSecondary,
                 ),
               ),
             ),
