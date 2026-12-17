@@ -335,9 +335,9 @@ class PreferencesProvider extends ChangeNotifier {
       _preferences = saved;
       await _repository.saveLocal(saved, userId: userId);
       if (_pendingPayload != null && _samePayload(_pendingPayload!, payload)) {
+        await _repository.clearPendingChanges(userId: userId);
         _pendingPayload = null;
         _pendingUserId = null;
-        await _repository.clearPendingChanges(userId: userId);
       }
     });
 
