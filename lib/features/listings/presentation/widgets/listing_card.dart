@@ -24,21 +24,21 @@ class ListingCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       margin: EdgeInsets.zero,
-      color: AppColors.card,
+      color: Theme.of(context).colorScheme.surface,
       clipBehavior: Clip.antiAlias,
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: AppColors.borderColor),
+        side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: InkWell(
         onTap: onTap,
-        child: compact ? _buildCompactCard() : _buildListCard(),
+        child: compact ? _buildCompactCard(context) : _buildListCard(context),
       ),
     );
   }
 
-  Widget _buildListCard() {
+  Widget _buildListCard(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Row(
@@ -69,7 +69,7 @@ class ListingCard extends StatelessWidget {
                       ? '${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency} / mois'
                       : 'Loyer à compléter',
                   style: AppTextStyles.body.copyWith(
-                    color: AppColors.primaryDark,
+                    color: Theme.of(context).colorScheme.onPrimaryContainer,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -99,7 +99,7 @@ class ListingCard extends StatelessWidget {
     );
   }
 
-  Widget _buildCompactCard() {
+  Widget _buildCompactCard(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -119,7 +119,7 @@ class ListingCard extends StatelessWidget {
                   right: 7,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: Theme.of(context).colorScheme.surface,
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
