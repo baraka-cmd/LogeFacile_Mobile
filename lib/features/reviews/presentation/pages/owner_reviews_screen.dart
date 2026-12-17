@@ -3,9 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
-import '../../../auth/domain/entities/user_role.dart';
-import '../../../navigation/presentation/widgets/role_based_drawer.dart';
-import '../../../navigation/presentation/widgets/role_based_navigation.dart';
+import '../../../../shared/widgets/navigation/logefacile_drawer.dart';
+import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
 import '../../domain/entities/listing_review.dart';
 import '../providers/owner_reviews_provider.dart';
 import '../widgets/listing_review_card.dart';
@@ -50,11 +49,9 @@ class _OwnerReviewsScreenState extends State<OwnerReviewsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    drawer: widget.listingId == null ? const RoleBasedDrawer() : null,
+    drawer: widget.listingId == null ? const LogeFacileDrawer() : null,
     bottomNavigationBar: widget.listingId == null
-        ? RoleBasedNavigation(
-            roleItems: {UserRole.owner: RoleNavigationItems.ownerItems},
-          )
+        ? const LogeFacileBottomNavigation()
         : null,
     backgroundColor: AppColors.background,
     appBar: AppBar(
