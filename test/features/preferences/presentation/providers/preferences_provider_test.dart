@@ -49,10 +49,20 @@ void main() {
       provider.onAuthenticationChanged(authenticated: true, userId: 7);
       await Future<void>.delayed(Duration.zero);
 
+      await provider.setNotificationPreference('visit_updates', false);
+      await provider.setNotificationPreference('review_updates', false);
       await provider.setNotificationPreference('favorite_availability', false);
 
+      expect(repository.remote.visitUpdates, isFalse);
+      expect(repository.remote.reviewUpdates, isFalse);
       expect(repository.remote.favoriteAvailability, isFalse);
       expect(repository.savedPayloads, [
+        {
+          'notifications': {'visit_updates': false},
+        },
+        {
+          'notifications': {'review_updates': false},
+        },
         {
           'notifications': {'favorite_availability': false},
         },
