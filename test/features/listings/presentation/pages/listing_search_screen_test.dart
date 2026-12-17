@@ -97,6 +97,41 @@ void main() {
     expect(find.text('Maison Himbi'), findsOneWidget);
   });
 
+  testWidgets('minimum bedroom filter is sent as a minimum and keeps the search screen open', (
+    tester,
+  ) async {
+    final api = _FakeListingApi();
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(
+            create: (_) => PublicListingProvider(api: api),
+          ),
+          ChangeNotifierProvider(
+            create: (_) => ListingFavoriteProvider(api: api),
+          ),
+        ],
+        child: const MaterialApp(home: ListingSearchScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Filtres'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).at(2), '3');
+    await tester.tap(find.text('Exactement ce nombre'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Au moins ce nombre').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Appliquer'));
+    await tester.pumpAndSettle();
+
+    expect(api.lastBedrooms, 3);
+    expect(api.lastBedroomsMode, 'minimum');
+    expect(find.text('Explorer les logements'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('empty catalog is distinct from an API error', (tester) async {
     final provider = PublicListingProvider(api: _FakeListingApi(empty: true));
 
