@@ -281,6 +281,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
       body: Column(
         children: [
           _buildControls(),
+          _buildPortfolioSummary(),
           Expanded(
             child: Consumer<ListingProvider>(
               builder: (context, provider, _) {
@@ -355,6 +356,70 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildPortfolioSummary() {
+    return Consumer<ListingProvider>(
+      builder: (context, provider, _) {
+        final metrics = [
+          ('Portefeuille', provider.summary['total'] ?? provider.total, Icons.home_work_outlined),
+          ('Disponibles', provider.summary['published_available'] ?? 0, Icons.check_circle_outline),
+          ('Brouillons', provider.summary['drafts'] ?? 0, Icons.edit_note_outlined),
+          ('Loués', provider.summary['rented'] ?? 0, Icons.key_outlined),
+          ('À vérifier', provider.summary['flagged'] ?? 0, Icons.flag_outlined),
+        ];
+
+        return SizedBox(
+          height: 82,
+          child: ListView.separated(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+            scrollDirection: Axis.horizontal,
+            itemCount: metrics.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 9),
+            itemBuilder: (context, index) {
+              final (label, value, icon) = metrics[index];
+              return Container(
+                width: 132,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surface,
+                  borderRadius: BorderRadius.circular(15),
+                  border: Border.all(color: AppColors.borderColor),
+                ),
+                child: Row(
+                  children: [
+                    Icon(icon, color: AppColors.primary, size: 20),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '$value',
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          Text(
+                            label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        );
+      },
     );
   }
 
