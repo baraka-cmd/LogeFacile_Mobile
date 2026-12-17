@@ -138,49 +138,13 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
 
                 const SizedBox(height: 20),
 
-                // ============================================
-                // INFORMATIONS DE CONTACT
-                // ============================================
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(15),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: AppColors.borderColor.withValues(alpha: 0.5),
-                    ),
-                    boxShadow: AppColors.softShadow,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'COORDONNÉES',
-                        style: TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textSecondary,
-                          letterSpacing: 1.5,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      _buildContactInfo(
-                        icon: Icons.phone_outlined,
-                        label: '+243 99 000 00 00',
-                      ),
-                      const SizedBox(height: 8),
-                      _buildContactInfo(
-                        icon: Icons.email_outlined,
-                        label: 'support@shoppro.cd',
-                      ),
-                      const SizedBox(height: 8),
-                      _buildContactInfo(
-                        icon: Icons.location_on_outlined,
-                        label: 'Goma, Nord-Kivu, RDC',
-                      ),
-                    ],
+                const Text(
+                  'Les coordonnées officielles sont affichées dans À propos lorsqu’elles ont été vérifiées et publiées. Pour obtenir de l’aide, envoyez votre demande depuis ce formulaire.',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                    height: 1.5,
                   ),
                 ),
 
