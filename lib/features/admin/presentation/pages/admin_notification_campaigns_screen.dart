@@ -228,7 +228,7 @@ class _AdminNotificationCampaignsScreenState
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [AppColors.primaryDark, Color(AppColors.accent)],
+          colors: [AppColors.primaryDark, AppColors.accent],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
