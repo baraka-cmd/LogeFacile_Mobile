@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: flutter-{{ github.ref }}
+  group: flutter-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
