@@ -223,17 +223,25 @@ class SupportApi {
     required String category,
     String priority = 'medium',
     int? orderId,
+    String? attachmentPath,
   }) async {
     try {
+      final payload = <String, dynamic>{
+        'subject': subject,
+        'description': description,
+        'category': category,
+        'priority': priority,
+        'annonce_id': null,
+      };
+      if (attachmentPath != null && attachmentPath.trim().isNotEmpty) {
+        payload['attachment'] = await MultipartFile.fromFile(attachmentPath);
+      }
+
       final response = await _dio.post(
         '/support/tickets',
-        data: {
-          'subject': subject,
-          'description': description,
-          'category': category,
-          'priority': priority,
-          'annonce_id': null,
-        },
+        data: attachmentPath != null && attachmentPath.trim().isNotEmpty
+            ? FormData.fromMap(payload)
+            : payload,
       );
 
       if (response.statusCode == 201 && response.data['success'] == true) {
