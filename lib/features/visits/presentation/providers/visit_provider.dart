@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../domain/entities/visit.dart';
 import '../../domain/entities/visit_page.dart';
+import '../../domain/entities/visit_listing_option.dart';
 import '../../domain/repositories/visit_repository.dart';
 import '../../data/repositories/visit_repository_impl.dart';
 
@@ -30,6 +31,8 @@ class VisitProvider extends ChangeNotifier {
   Map<String, int> _counts = const {};
   Map<String, int> _statusCounts = const {};
   int _totalCount = 0;
+  List<VisitListingOption> _ownerListings = [];
+  bool _isLoadingOwnerListings = false;
 
   List<Visit> get visits => List.unmodifiable(_visits);
   Visit? get currentVisit => _currentVisit;
@@ -40,6 +43,8 @@ class VisitProvider extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
   bool get hasMore => _hasMore;
   int get totalCount => _totalCount;
+  List<VisitListingOption> get ownerListings => List.unmodifiable(_ownerListings);
+  bool get isLoadingOwnerListings => _isLoadingOwnerListings;
   Map<String, int> get statusCounts => Map.unmodifiable(_statusCounts);
   int get pendingCount => _counts['action_required'] ??
       _visits.where((visit) => visit.status == 'pending').length;
@@ -53,6 +58,20 @@ class VisitProvider extends ChangeNotifier {
       _visits.where((visit) => visit.isUpcoming).length;
   int get completedCount => _counts['completed'] ??
       _visits.where((visit) => visit.status == 'completed').length;
+
+  Future<void> loadOwnerListings() async {
+    if (_isLoadingOwnerListings) return;
+    _isLoadingOwnerListings = true;
+    notifyListeners();
+    try {
+      _ownerListings = await _repository.getOwnerListings();
+    } catch (error) {
+      _errorMessage = error.toString().replaceFirst('Exception: ', '');
+    } finally {
+      _isLoadingOwnerListings = false;
+      notifyListeners();
+    }
+  }
 
   Future<void> loadVisits({
     required bool ownerMode,
