@@ -128,9 +128,9 @@ class User {
     if (isAdmin) return 'Administrateur';
     if (isAdminStaff) return 'Personnel administratif';
     if (isOwner) return 'Propriétaire';
-    if (isClient) return 'Client';
-    if (isTenant) return 'Locataire';
     if (isSeller) return 'Vendeur';
+    if (isRealEstateTenant) return 'Locataire';
+    if (isClient) return 'Client';
     if (isDeliveryDriver) return 'Livreur';
     return 'Invité';
   }
