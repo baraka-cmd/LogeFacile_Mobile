@@ -67,7 +67,7 @@ class AdminSalesChart extends StatefulWidget {
     required this.data,
     this.title = 'Ventes',
     this.periodLabel,
-    this.barColor = AppColors.primary,
+    this.barColor = AppColors.primaryDark,
     this.height = 220,
     this.animate = true,
   });
@@ -453,7 +453,7 @@ class _AdminSalesChartState extends State<AdminSalesChart>
                 fontFamily: 'Poppins',
                 fontSize: 11,
                 fontWeight: FontWeight.w400,
-                color: AppColors.textTertiary,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
           ],
