@@ -217,7 +217,7 @@ abstract final class AppTheme {
     ).copyWith(
       primaryContainer: AppColors.darkAccentSoft,
       onPrimaryContainer: darkText,
-      secondaryContainer: const Color(0xFF4A3A1C),
+      secondaryContainer: AppColors.darkAccentSoft,
       onSecondaryContainer: darkText,
       tertiary: darkMuted,
       onTertiary: AppColors.black,
@@ -279,7 +279,7 @@ abstract final class AppTheme {
       dividerTheme: const DividerThemeData(color: darkBorder, thickness: 1),
       checkboxTheme: CheckboxThemeData(fillColor: WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.selected) ? AppColors.accent : darkSurface), checkColor: WidgetStateProperty.all(AppColors.black), side: const BorderSide(color: darkMuted)),
       radioTheme: RadioThemeData(fillColor: WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.selected) ? AppColors.accent : darkMuted)),
-      switchTheme: SwitchThemeData(thumbColor: WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.selected) ? AppColors.accent : darkMuted), trackColor: WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.selected) ? const Color(0xFF4A3A1C) : darkBorder)),
+      switchTheme: SwitchThemeData(thumbColor: WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.selected) ? AppColors.accent : darkMuted), trackColor: WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.selected) ? AppColors.darkAccentSoft : darkBorder)),
       progressIndicatorTheme: const ProgressIndicatorThemeData(color: AppColors.accent, linearTrackColor: darkBorder, circularTrackColor: darkBorder),
       tabBarTheme: const TabBarThemeData(labelColor: AppColors.accent, unselectedLabelColor: darkMuted, indicatorColor: AppColors.accent),
       listTileTheme: const ListTileThemeData(iconColor: darkMuted, textColor: darkText),
