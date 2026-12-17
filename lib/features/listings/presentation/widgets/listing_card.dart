@@ -69,7 +69,7 @@ class ListingCard extends StatelessWidget {
                       ? '${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency} / mois'
                       : 'Loyer à compléter',
                   style: AppTextStyles.body.copyWith(
-                    color: AppColors.primary,
+                    color: AppColors.primaryDark,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -156,7 +156,7 @@ class ListingCard extends StatelessWidget {
                     fontFamily: 'Poppins',
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: Theme.of(context).colorScheme.onSurface,
                     height: 1.3,
                   ),
                 ),
@@ -168,7 +168,7 @@ class ListingCard extends StatelessWidget {
                   style: const TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 11,
-                    color: AppColors.textSecondary,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -182,7 +182,7 @@ class ListingCard extends StatelessWidget {
                     fontFamily: 'Poppins',
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.primary,
+                    color: AppColors.primaryDark,
                   ),
                 ),
                 const Spacer(),
@@ -191,7 +191,7 @@ class ListingCard extends StatelessWidget {
                     const Icon(
                       Icons.bed_outlined,
                       size: 13,
-                      color: AppColors.textSecondary,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                     const SizedBox(width: 3),
                     Expanded(
@@ -202,7 +202,7 @@ class ListingCard extends StatelessWidget {
                         style: const TextStyle(
                           fontFamily: 'Poppins',
                           fontSize: 10,
-                          color: AppColors.textSecondary,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ),
@@ -218,7 +218,7 @@ class ListingCard extends StatelessWidget {
                         style: const TextStyle(
                           fontFamily: 'Poppins',
                           fontSize: 10,
-                          color: AppColors.textSecondary,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -264,8 +264,8 @@ class _ListingImage extends StatelessWidget {
 
   Widget _placeholder() {
     return const ColoredBox(
-      color: AppColors.surface,
-      child: Icon(Icons.home_work_outlined, color: AppColors.primary, size: 38),
+      color: Theme.of(context).colorScheme.surfaceContainerHigh,
+      child: Icon(Icons.home_work_outlined, color: AppColors.primaryDark, size: 38),
     );
   }
 }
