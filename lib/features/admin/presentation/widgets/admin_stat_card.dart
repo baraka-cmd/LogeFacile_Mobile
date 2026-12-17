@@ -138,7 +138,7 @@ class AdminStatCard extends StatelessWidget {
                     alignment: Alignment.centerLeft,
                     child: Text(
                       value,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
@@ -151,7 +151,7 @@ class AdminStatCard extends StatelessWidget {
                 const SizedBox(height: 5),
                 Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
@@ -164,7 +164,7 @@ class AdminStatCard extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     variationLabel!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 10,
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
