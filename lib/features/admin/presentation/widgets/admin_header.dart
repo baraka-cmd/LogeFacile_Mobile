@@ -262,7 +262,7 @@ class AdminHeader extends StatelessWidget {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: AppColors.adminSidebarBackground,
+                color: AppColors.accentSoft,
                 shape: BoxShape.circle,
               ),
               child: Center(
@@ -303,7 +303,7 @@ class AdminHeader extends StatelessWidget {
         fontFamily: 'Poppins',
         fontSize: 14,
         fontWeight: FontWeight.w600,
-        color: Colors.white,
+        color: AppColors.black,
       ),
     );
   }
