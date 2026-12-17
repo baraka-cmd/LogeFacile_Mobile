@@ -904,9 +904,10 @@ class RouteGenerator {
         );
 
       case AppRoutes.ownerDashboard:
+        final showOnboarding = arguments?['showOnboarding'] == true;
         return RoleRouteGuard.ownerRoute(
           settings: settings,
-          page: const OwnerDashboardScreen(),
+          page: OwnerDashboardScreen(showOnboarding: showOnboarding),
         );
 
       case AppRoutes.ownerReviews:
