@@ -59,7 +59,7 @@ class SocialButton extends StatefulWidget {
     return SocialButton(
       label: 'Google',
       icon: Icons.g_mobiledata,
-      iconColor: const Color(0xFFEA4335),
+      iconColor: const Color(AppColors.black),
       backgroundColor: Colors.white,
       borderColor: AppColors.borderColor,
       onPressed: onPressed,
@@ -75,7 +75,7 @@ class SocialButton extends StatefulWidget {
     return SocialButton(
       label: 'Facebook',
       icon: Icons.facebook,
-      iconColor: const Color(0xFF1877F2),
+      iconColor: const Color(AppColors.black),
       backgroundColor: Colors.white,
       borderColor: AppColors.borderColor,
       onPressed: onPressed,
