@@ -8,6 +8,7 @@ import '../../../../routes/app_routes.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../../shared/widgets/navigation/logefacile_drawer.dart';
 import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
+import '../../../../shared/widgets/navigation/logefacile_app_bar.dart';
 import '../../domain/entities/listing.dart';
 import '../providers/listing_favorite_provider.dart';
 
@@ -156,48 +157,80 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
       bottomNavigationBar: useLogeFacileNavigation
           ? const LogeFacileBottomNavigation()
           : null,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
-        elevation: 0,
-        leading: useLogeFacileNavigation
-            ? Builder(
-                builder: (drawerContext) => IconButton(
-                  tooltip: 'Ouvrir le menu',
-                  onPressed: () => Scaffold.of(drawerContext).openDrawer(),
-                  icon: const Icon(Icons.menu_rounded, size: 23),
+      appBar: useLogeFacileNavigation
+          ? LogeFacileAppBar(
+              title: 'Favoris',
+              titleWidget: Consumer<ListingFavoriteProvider>(
+                builder: (context, provider, _) => Text(
+                  provider.allCount == 0
+                      ? 'Favoris'
+                      : 'Favoris (${provider.allCount})',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontFamily: 'Poppins',
+                        fontWeight: FontWeight.w700,
+                      ),
                 ),
-              )
-            : IconButton(
+              ),
+              actions: [
+                Consumer<ListingFavoriteProvider>(
+                  builder: (context, provider, _) =>
+                      provider.allCount == 0
+                          ? const SizedBox.shrink()
+                          : IconButton(
+                              tooltip: 'Vider les favoris',
+                              onPressed: provider.updating ||
+                                      provider.loading ||
+                                      provider.refreshing
+                                  ? null
+                                  : () => _confirmClearFavorites(provider),
+                              icon: const Icon(
+                                Icons.delete_outline,
+                                color: AppColors.error,
+                              ),
+                            ),
+                ),
+              ],
+            )
+          : AppBar(
+              backgroundColor: Colors.white,
+              surfaceTintColor: Colors.white,
+              elevation: 0,
+              leading: IconButton(
                 tooltip: 'Retour',
                 onPressed: () => Navigator.of(context).maybePop(),
                 icon: const Icon(Icons.arrow_back_ios_new, size: 20),
               ),
-        title: Consumer<ListingFavoriteProvider>(
-          builder: (context, provider, _) => Text(
-            provider.allCount == 0
-                ? 'Favoris'
-                : 'Favoris (${provider.allCount})',
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-          ),
-        ),
-        actions: [
-          Consumer<ListingFavoriteProvider>(
-            builder: (context, provider, _) => provider.allCount == 0
-                ? const SizedBox(width: 12)
-                : IconButton(
-                    tooltip: 'Vider les favoris',
-                    onPressed: provider.updating || provider.loading || provider.refreshing
-                        ? null
-                        : () => _confirmClearFavorites(provider),
-                    icon: const Icon(
-                      Icons.delete_outline,
-                      color: AppColors.error,
-                    ),
+              title: Consumer<ListingFavoriteProvider>(
+                builder: (context, provider, _) => Text(
+                  provider.allCount == 0
+                      ? 'Favoris'
+                      : 'Favoris (${provider.allCount})',
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
                   ),
-          ),
-        ],
-      ),
+                ),
+              ),
+              actions: [
+                Consumer<ListingFavoriteProvider>(
+                  builder: (context, provider, _) =>
+                      provider.allCount == 0
+                          ? const SizedBox(width: 12)
+                          : IconButton(
+                              tooltip: 'Vider les favoris',
+                              onPressed: provider.updating ||
+                                      provider.loading ||
+                                      provider.refreshing
+                                  ? null
+                                  : () => _confirmClearFavorites(provider),
+                              icon: const Icon(
+                                Icons.delete_outline,
+                                color: AppColors.error,
+                              ),
+                            ),
+                ),
+              ],
+            ),
       body: Consumer<ListingFavoriteProvider>(
         builder: (context, provider, _) {
           if (provider.loading && provider.favorites.isEmpty) {
