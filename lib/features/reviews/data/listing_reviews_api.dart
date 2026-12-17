@@ -96,6 +96,7 @@ class ListingReviewsApi {
     int? rating,
     bool? hasResponse,
     bool withPhotos = false,
+    String? search,
   }) async {
     final uri = Uri.parse('$_baseUrl/owner/reviews').replace(
       queryParameters: {
@@ -105,6 +106,7 @@ class ListingReviewsApi {
         if (rating != null) 'rating': '$rating',
         if (hasResponse != null) 'has_response': hasResponse ? '1' : '0',
         if (withPhotos) 'with_photos': 'true',
+        if (search?.trim().isNotEmpty == true) 'search': search!.trim(),
       },
     );
     return _decode(await _client.get(uri, headers: await _headers()));
