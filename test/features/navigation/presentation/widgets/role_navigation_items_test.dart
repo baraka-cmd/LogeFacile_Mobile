@@ -30,14 +30,12 @@ void main() {
     expect(clientItems.map((item) => item.label), [
       'Accueil',
       'Explorer',
-      'Favoris',
       'Visites',
       'Profil',
     ]);
     expect(clientItems.map((item) => item.routeName), [
       AppRoutes.home,
-      AppRoutes.categoryList,
-      AppRoutes.listingFavorites,
+      AppRoutes.listingList,
       AppRoutes.visits,
       AppRoutes.profile,
     ]);
