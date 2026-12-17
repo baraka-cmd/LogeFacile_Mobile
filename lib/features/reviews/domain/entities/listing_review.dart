@@ -9,6 +9,19 @@ class ReviewEligibility {
 
   final bool canReview;
   final String status;
+  final int? conditionRating;
+  final int? listingAccuracyRating;
+  final int? locationRating;
+  final int? ownerBehaviorRating;
+  final int? valueRating;
+  final DateTime? responseUpdatedAt;
+  final String? visitReference;
+  final DateTime? visitScheduledAt;
+  final DateTime? visitCompletedAt;
+  final String? listingPhotoUrl;
+  final double? monthlyRent;
+  final String? currency;
+  final int? bedrooms;
   final String? experienceType;
 
   factory ReviewEligibility.fromJson(Map<String, dynamic> json) =>
@@ -36,6 +49,19 @@ class ListingReviewEntry {
     this.responseCreatedAt,
     this.avatarUrl,
     this.status = 'published',
+    this.conditionRating,
+    this.listingAccuracyRating,
+    this.locationRating,
+    this.ownerBehaviorRating,
+    this.valueRating,
+    this.responseUpdatedAt,
+    this.visitReference,
+    this.visitScheduledAt,
+    this.visitCompletedAt,
+    this.listingPhotoUrl,
+    this.monthlyRent,
+    this.currency,
+    this.bedrooms,
   });
 
   final int id;
@@ -64,6 +90,9 @@ class ListingReviewEntry {
     final listing = json['listing'] is Map
         ? Map<String, dynamic>.from(json['listing'] as Map)
         : null;
+    final visit = json['visit'] is Map
+        ? Map<String, dynamic>.from(json['visit'] as Map)
+        : null;
     return ListingReviewEntry(
       id: (json['id'] as num).toInt(),
       listingId: (json['listing_id'] as num).toInt(),
@@ -84,6 +113,19 @@ class ListingReviewEntry {
       responseCreatedAt: DateTime.tryParse(response?['created_at']?.toString() ?? ''),
       avatarUrl: tenant['avatar_url']?.toString(),
       status: json['status']?.toString() ?? 'published',
+      conditionRating: (json['condition_rating'] as num?)?.toInt(),
+      listingAccuracyRating: (json['listing_accuracy_rating'] as num?)?.toInt(),
+      locationRating: (json['location_rating'] as num?)?.toInt(),
+      ownerBehaviorRating: (json['owner_behavior_rating'] as num?)?.toInt(),
+      valueRating: (json['value_rating'] as num?)?.toInt(),
+      responseUpdatedAt: DateTime.tryParse(response?['updated_at']?.toString() ?? ''),
+      visitReference: visit?['reference']?.toString(),
+      visitScheduledAt: DateTime.tryParse(visit?['scheduled_at']?.toString() ?? ''),
+      visitCompletedAt: DateTime.tryParse(visit?['completed_at']?.toString() ?? ''),
+      listingPhotoUrl: listing?['photo_url']?.toString(),
+      monthlyRent: (listing?['monthly_rent'] as num?)?.toDouble(),
+      currency: listing?['currency']?.toString(),
+      bedrooms: (listing?['bedrooms'] as num?)?.toInt(),
     );
   }
 }
