@@ -3,6 +3,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
+import '../core/constants/app_colors.dart';
 import '../features/auth/domain/entities/user_role.dart';
 import '../features/auth/presentation/providers/auth_provider.dart';
 import 'app_routes.dart';
@@ -420,7 +422,7 @@ class RoleRouteGuard {
           'Accès refusé. Vous n\'avez pas les droits nécessaires.',
           style: TextStyle(fontFamily: 'Poppins', fontSize: 13),
         ),
-        backgroundColor: Colors.red,
+        backgroundColor: AppColors.danger,
         behavior: SnackBarBehavior.floating,
         margin: EdgeInsets.all(20),
         duration: Duration(seconds: 3),
