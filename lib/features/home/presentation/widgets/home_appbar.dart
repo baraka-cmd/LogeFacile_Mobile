@@ -17,6 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
+import '../../../../shared/widgets/navigation/logefacile_profile_menu.dart';
 import '../../../listings/presentation/providers/listing_favorite_provider.dart';
 import '../../../cart/presentation/providers/cart_provider.dart';
 import '../../../notifications/presentation/providers/notification_provider.dart';
@@ -194,27 +195,28 @@ class HomeAppBar extends StatelessWidget {
     final user = context.watch<AuthProvider>().user;
     if (user == null) return const SizedBox.shrink();
 
-    return IconButton(
-      tooltip: 'Mon profil',
-      visualDensity: VisualDensity.compact,
-      onPressed: () => Navigator.of(context).pushNamed(AppRoutes.profile),
-      icon: CircleAvatar(
-        radius: 14,
-        backgroundColor: AppColors.navigationPrimary.withValues(alpha: 0.12),
-        foregroundImage: user.avatar != null && user.avatar!.isNotEmpty
-            ? NetworkImage(user.avatar!)
-            : null,
-        child: user.avatar == null || user.avatar!.isEmpty
-            ? Text(
-                user.initials,
-                style: const TextStyle(
-                  fontFamily: 'Poppins',
-                  color: AppColors.navigationPrimary,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 9,
-                ),
-              )
-            : null,
+    return LogeFacileProfileMenu(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 5),
+        child: CircleAvatar(
+          radius: 14,
+          backgroundColor:
+              AppColors.navigationPrimary.withValues(alpha: 0.12),
+          foregroundImage: user.avatar != null && user.avatar!.isNotEmpty
+              ? NetworkImage(user.avatar!)
+              : null,
+          child: user.avatar == null || user.avatar!.isEmpty
+              ? Text(
+                  user.initials,
+                  style: const TextStyle(
+                    fontFamily: 'Poppins',
+                    color: AppColors.navigationPrimary,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 9,
+                  ),
+                )
+              : null,
+        ),
       ),
     );
   }
