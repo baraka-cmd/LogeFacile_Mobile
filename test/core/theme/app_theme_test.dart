@@ -18,6 +18,9 @@ void main() {
       expect(AppColors.accent, const Color(0xFFF4B740));
       expect(AppColors.black, const Color(0xFF171717));
       expect(AppColors.danger, const Color(0xFFD92D20));
+      expect(AppColors.adminSidebarBackground, AppColors.white);
+      expect(AppColors.adminSidebarActive, AppColors.accentSoft);
+      expect(AppColors.heroGradient.colors, [AppColors.black, AppColors.darkSurface]);
     });
 
     test('legacy semantic tokens resolve to the approved palette', () {
