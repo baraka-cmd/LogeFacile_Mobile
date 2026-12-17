@@ -140,6 +140,15 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                                 color: AppColors.textSecondary,
                               ),
                             ),
+                            if (provider.lastSyncedAt != null)
+                              Text(
+                                'Synchronisé le ${provider.lastSyncedAt!.toLocal().day}/${provider.lastSyncedAt!.toLocal().month}/${provider.lastSyncedAt!.toLocal().year}',
+                                style: TextStyle(
+                                  fontFamily: 'Poppins',
+                                  fontSize: 10,
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                ),
+                              ),
                           ],
                         ),
                       ),
