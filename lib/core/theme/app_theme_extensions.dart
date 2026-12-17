@@ -80,6 +80,13 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
 }
 
 extension AppThemeContext on BuildContext {
-  AppSemanticColors get semanticColors =>
-      Theme.of(this).extension<AppSemanticColors>()!;
+  /// Les widgets partagés restent sûrs même dans les thèmes de test, les
+  /// thèmes locaux ou les intégrations qui n'enregistrent pas l'extension.
+  AppSemanticColors get semanticColors {
+    final theme = Theme.of(this);
+    return theme.extension<AppSemanticColors>() ??
+        (theme.brightness == Brightness.dark
+            ? AppSemanticColors.dark
+            : AppSemanticColors.light);
+  }
 }
