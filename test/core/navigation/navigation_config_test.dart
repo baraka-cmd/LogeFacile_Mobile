@@ -10,7 +10,7 @@ void main() {
           LogeFacileNavigationConfig.forRole(UserRole.owner).bottomDestinations;
 
       expect(
-        destinations.map((item) => item.label).toList(),
+        destinations.map((item) => item.bottomLabel ?? item.label).toList(),
         ['Tableau de bord', 'Annonces', 'Ajouter', 'Visites', 'Profil'],
       );
       expect(destinations.where((item) => item.isPrimaryAction), hasLength(1));
