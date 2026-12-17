@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../providers/preferences_provider.dart';
+import '../../../../shared/widgets/navigation/logefacile_drawer.dart';
+import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
 
 class NotificationSettingsScreen extends StatelessWidget {
   const NotificationSettingsScreen({super.key});
@@ -15,6 +17,8 @@ class NotificationSettingsScreen extends StatelessWidget {
     final hasHousingRole = isOwner || isTenant;
 
     return Scaffold(
+      drawer: hasHousingRole ? const LogeFacileDrawer() : null,
+      bottomNavigationBar: hasHousingRole ? const LogeFacileBottomNavigation() : null,
       appBar: AppBar(title: const Text('Notifications')),
       body: Consumer<PreferencesProvider>(
         builder: (context, provider, _) {
