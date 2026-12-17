@@ -74,7 +74,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
 
   Future<void> _search() {
     return context.read<PublicListingProvider>().search(
-      neighborhood: _neighborhood.text.trim(),
+      query: _neighborhood.text.trim(),
       maxRent: double.tryParse(_maxRent.text.trim()),
       bedrooms: int.tryParse(_bedrooms.text.trim()),
       propertyType: _selectedPropertyType,
@@ -88,15 +88,6 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
       return;
     }
     setState(() => _searchSubmitted = false);
-    if (query.trim().isEmpty) {
-      _search();
-    } else {
-      context.read<PublicListingProvider>().search(
-        neighborhood: query,
-        propertyType: _selectedPropertyType,
-        sort: widget.initialSort,
-      );
-    }
   }
 
   Future<void> _submitSearch(String query) async {
@@ -314,7 +305,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                       child: shop_search.CustomSearchBar(
                         controller: _neighborhood,
                         autoFocus: false,
-                        hintText: 'Rechercher par quartier',
+                        hintText: 'Rechercher un logement, un quartier…',
                         onChanged: _onQueryChanged,
                         onSubmitted: _submitSearch,
                         onClear: _clearSearch,
@@ -413,7 +404,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                       ),
                       const SizedBox(width: 7),
                       Text(
-                        '${provider.listings.length} logement${provider.listings.length == 1 ? '' : 's'} trouvé${provider.listings.length == 1 ? '' : 's'}',
+                        '${provider.total} logement${provider.total == 1 ? '' : 's'} trouvé${provider.total == 1 ? '' : 's'}',
                         style: const TextStyle(
                           fontFamily: 'Poppins',
                           fontSize: 12,
