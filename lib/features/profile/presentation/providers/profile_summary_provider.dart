@@ -15,6 +15,7 @@ class ProfileSummaryProvider extends ChangeNotifier {
   ProfileSummary? _summary;
   ProfileSummaryStatus _status = ProfileSummaryStatus.initial;
   String? _errorMessage;
+  int _requestVersion = 0;
 
   ProfileSummary? get summary => _summary;
   ProfileSummaryStatus get status => _status;
@@ -23,18 +24,22 @@ class ProfileSummaryProvider extends ChangeNotifier {
   bool get hasError => _status == ProfileSummaryStatus.error;
 
   Future<void> load({bool force = false}) async {
-    if (_status == ProfileSummaryStatus.loading) return;
+    if (_status == ProfileSummaryStatus.loading && !force) return;
     if (!force && _status == ProfileSummaryStatus.loaded) return;
 
+    final requestVersion = ++_requestVersion;
     _status = ProfileSummaryStatus.loading;
     if (force) _summary = null;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      _summary = await _repository.getSummary();
+      final summary = await _repository.getSummary();
+      if (requestVersion != _requestVersion) return;
+      _summary = summary;
       _status = ProfileSummaryStatus.loaded;
     } catch (error) {
+      if (requestVersion != _requestVersion) return;
       _errorMessage = error.toString().replaceFirst('Exception: ', '');
       _status = ProfileSummaryStatus.error;
     }
@@ -42,6 +47,7 @@ class ProfileSummaryProvider extends ChangeNotifier {
   }
 
   void clear() {
+    _requestVersion++;
     _summary = null;
     _errorMessage = null;
     _status = ProfileSummaryStatus.initial;
