@@ -339,7 +339,9 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                             ),
                             const SizedBox(height: 3),
                             Text(
-                              '${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency}',
+                              listing.monthlyRent > 0
+                                  ? '${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency}'
+                                  : 'Loyer à compléter',
                               style: const TextStyle(
                                 fontFamily: 'Poppins',
                                 fontSize: 22,
@@ -840,7 +842,9 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                     ),
                   ),
                   Text(
-                    '${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency}',
+                    listing.monthlyRent > 0
+                                  ? '${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency}'
+                                  : 'Loyer à compléter',
                     style: const TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 16,
