@@ -95,7 +95,7 @@ class PreferencesScreen extends StatelessWidget {
                           'Aucune préférence de notification métier n’est disponible pour ce rôle.',
                         ),
                       ),
-                  ]],
+                  ],
                 ),
               ),
               if (provider.loading) ...[
