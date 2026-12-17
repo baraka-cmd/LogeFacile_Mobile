@@ -30,6 +30,7 @@ class PreferencesProvider extends ChangeNotifier {
   bool get loading => _loading;
   bool get saving => _saving;
   bool get authenticated => _authenticated;
+  bool get hasPendingChanges => _pendingPayload != null;
   String? get error => _error;
 
   Future<void> initializeLocal() async {
@@ -43,20 +44,72 @@ class PreferencesProvider extends ChangeNotifier {
 
   void onAuthenticationChanged({required bool authenticated, int? userId}) {
     if (_authenticated == authenticated && _activeUserId == userId) return;
+
     _authenticated = authenticated;
     _activeUserId = authenticated ? userId : null;
+    _error = null;
+
     if (_pendingUserId != null && _pendingUserId != userId) {
       _pendingUserId = null;
       _pendingPayload = null;
     }
-    if (authenticated) {
+
+    if (authenticated && userId != null) {
+      _preferences = const UserPreferences();
+      _loading = true;
+      notifyListeners();
       if (_pendingUserId == userId && _pendingPayload != null) {
         unawaited(_flushPendingChanges(userId));
       } else {
-        unawaited(_loadRemote(userId));
+        unawaited(_restoreAccountPreferences(userId));
+      }
+      return;
+    }
+
+    _preferences = const UserPreferences();
+    _loading = true;
+    notifyListeners();
+    unawaited(_restoreDevicePreferences());
+  }
+
+  Future<void> _restoreDevicePreferences() async {
+    try {
+      final local = await _repository.loadLocal();
+      if (_authenticated) return;
+      _preferences = local;
+      _error = null;
+    } catch (error) {
+      _error = error.toString();
+    } finally {
+      if (!_authenticated) {
+        _loading = false;
+        notifyListeners();
       }
     }
-    notifyListeners();
+  }
+
+  Future<void> _restoreAccountPreferences(int userId) async {
+    try {
+      final local = await _repository.loadLocal(userId: userId);
+      if (!_authenticated || userId != _activeUserId) return;
+      _preferences = local;
+      notifyListeners();
+
+      final remote = await _repository.loadRemote();
+      if (!_authenticated || userId != _activeUserId) return;
+      _preferences = remote;
+      await _repository.saveLocal(remote, userId: userId);
+      _error = null;
+    } catch (error) {
+      if (_authenticated && userId == _activeUserId) {
+        _error = error.toString();
+      }
+    } finally {
+      if (_authenticated && userId == _activeUserId) {
+        _loading = false;
+        notifyListeners();
+      }
+    }
   }
 
   Future<void> setThemeMode(String mode) async {
@@ -80,15 +133,17 @@ class PreferencesProvider extends ChangeNotifier {
         'Préférence de notification inconnue.',
       );
     }
+
     final updated = switch (eventKey) {
       'listing_updates' => _preferences.copyWith(listingUpdates: enabled),
       'favorite_availability' => _preferences.copyWith(
-        favoriteAvailability: enabled,
-      ),
+          favoriteAvailability: enabled,
+        ),
       'visit_requests' => _preferences.copyWith(visitRequests: enabled),
       'visit_updates' => _preferences.copyWith(visitUpdates: enabled),
-      _ => _preferences.copyWith(platformAnnouncements: enabled),
+      _ => _preferences,
     };
+
     await _update(updated, {
       'notifications': {eventKey: enabled},
     });
@@ -117,6 +172,7 @@ class PreferencesProvider extends ChangeNotifier {
   }
 
   Future<void> _loadRemote(int? userId) async {
+    if (userId == null) return;
     _loading = true;
     _error = null;
     notifyListeners();
@@ -124,7 +180,7 @@ class PreferencesProvider extends ChangeNotifier {
       final remote = await _repository.loadRemote();
       if (!_authenticated || userId != _activeUserId) return;
       _preferences = remote;
-      await _repository.saveLocal(remote);
+      await _repository.saveLocal(remote, userId: userId);
     } catch (error) {
       if (userId == _activeUserId) _error = error.toString();
     } finally {
@@ -142,6 +198,7 @@ class PreferencesProvider extends ChangeNotifier {
     final previousPreferences = _preferences;
     final previousPendingUserId = _pendingUserId;
     final previousPendingPayload = _copyPayload(_pendingPayload);
+    final userId = _authenticated ? _activeUserId : null;
 
     _preferences = updated;
     _error = null;
@@ -149,20 +206,17 @@ class PreferencesProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      await _repository.saveLocal(updated);
-      if (_authenticated) {
-        final userId = _activeUserId;
-        if (userId != null) {
-          _mergePendingPayload(userId, payload);
-          await _flushPendingChanges(userId);
-        }
+      await _repository.saveLocal(updated, userId: userId);
+      if (userId != null) {
+        _mergePendingPayload(userId, payload);
+        await _flushPendingChanges(userId);
       }
     } catch (error) {
       if (error is PreferencesRejectedException) {
         _preferences = previousPreferences;
         _pendingUserId = previousPendingUserId;
         _pendingPayload = previousPendingPayload;
-        await _repository.saveLocal(previousPreferences);
+        await _repository.saveLocal(previousPreferences, userId: userId);
       }
       _error = error.toString();
       rethrow;
@@ -202,6 +256,7 @@ class PreferencesProvider extends ChangeNotifier {
 
   Future<void> _flushPendingChanges(int? userId) async {
     if (userId == null || !_authenticated || _pendingPayload == null) return;
+
     _saveQueue = _saveQueue.catchError((Object _) {}).then((_) async {
       if (!_authenticated ||
           userId != _activeUserId ||
@@ -209,16 +264,19 @@ class PreferencesProvider extends ChangeNotifier {
           _pendingPayload == null) {
         return;
       }
+
       final payload = Map<String, dynamic>.from(_pendingPayload!);
       final saved = await _repository.saveRemote(payload);
       if (!_authenticated || userId != _activeUserId) return;
+
       _preferences = saved;
-      await _repository.saveLocal(saved);
+      await _repository.saveLocal(saved, userId: userId);
       if (_pendingPayload != null && _samePayload(_pendingPayload!, payload)) {
         _pendingPayload = null;
         _pendingUserId = null;
       }
     });
+
     await _saveQueue;
   }
 
