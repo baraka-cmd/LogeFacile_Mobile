@@ -116,14 +116,15 @@ class _EditProfileFormState extends State<EditProfileForm> {
           icon: Icons.contact_phone_outlined,
           keyboardType: TextInputType.phone,
           textInputAction: TextInputAction.next,
-          validator: widget.contactPhoneVisible
-              ? (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return 'Le numéro public est requis pour être affiché.';
-                  }
-                  return Validators.validatePhone(value);
-                }
-              : null,
+          validator: (value) {
+            final phone = value?.trim() ?? '';
+            if (phone.isEmpty) {
+              return widget.contactPhoneVisible
+                  ? 'Le numéro public est requis pour être affiché.'
+                  : null;
+            }
+            return Validators.validatePhone(phone);
+          },
         ),
 
         CheckboxListTile(
