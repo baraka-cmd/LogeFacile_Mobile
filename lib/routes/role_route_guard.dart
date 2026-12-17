@@ -364,9 +364,7 @@ class RoleRouteGuard {
   /// Vérifier si l'utilisateur est vendeur
   static bool isSeller(BuildContext context) {
     final role = getCurrentRole(context);
-    return role == UserRole.seller ||
-        role == UserRole.owner ||
-        role == UserRole.admin;
+    return role == UserRole.seller || role == UserRole.admin;
   }
 
   /// Vérifier si l'utilisateur est client
