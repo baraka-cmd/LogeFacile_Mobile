@@ -27,6 +27,8 @@ class VisitProvider extends ChangeNotifier {
   Map<String, int> _summary = const {};
   int _listRequestToken = 0;
   int _detailRequestToken = 0;
+  int? _activeUserId;
+  bool _authenticated = false;
 
   List<Visit> get visits => List.unmodifiable(_visits);
   Visit? get currentVisit => _currentVisit;
@@ -45,6 +47,36 @@ class VisitProvider extends ChangeNotifier {
   int get confirmedCount => _summary['confirmed'] ?? 0;
   int get todayCount => _summary['today'] ?? 0;
   int get completedCount => _summary['completed'] ?? 0;
+
+
+  void onAuthenticationChanged({required bool authenticated, int? userId}) {
+    final nextUserId = authenticated ? userId : null;
+    if (_authenticated == authenticated && _activeUserId == nextUserId) return;
+    _authenticated = authenticated;
+    _activeUserId = nextUserId;
+    clearSessionState(notify: false);
+  }
+
+  void clearSessionState({bool notify = true}) {
+    _listRequestToken++;
+    _detailRequestToken++;
+    _visits = [];
+    _currentVisit = null;
+    _isLoading = false;
+    _isLoadingMore = false;
+    _isSubmitting = false;
+    _updatingVisitId = null;
+    _errorMessage = null;
+    _currentPage = 0;
+    _total = 0;
+    _hasMore = false;
+    _ownerMode = null;
+    _listingId = null;
+    _search = null;
+    _category = null;
+    _summary = const {};
+    if (notify) notifyListeners();
+  }
 
   Future<void> loadVisits({
     required bool ownerMode,
