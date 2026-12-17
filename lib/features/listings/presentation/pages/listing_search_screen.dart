@@ -33,6 +33,7 @@ class ListingSearchScreen extends StatefulWidget {
 class _ListingSearchScreenState extends State<ListingSearchScreen> {
   final _formKey = GlobalKey<FormState>();
   final _neighborhood = TextEditingController();
+  final _minRent = TextEditingController();
   final _maxRent = TextEditingController();
   final _bedrooms = TextEditingController();
   final _scrollController = ScrollController();
@@ -56,6 +57,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   @override
   void dispose() {
     _neighborhood.dispose();
+    _minRent.dispose();
     _maxRent.dispose();
     _bedrooms.dispose();
     _scrollController.dispose();
@@ -74,7 +76,8 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
 
   Future<void> _search() {
     return context.read<PublicListingProvider>().search(
-      neighborhood: _neighborhood.text.trim(),
+      queryText: _neighborhood.text.trim(),
+      minRent: double.tryParse(_minRent.text.trim()),
       maxRent: double.tryParse(_maxRent.text.trim()),
       bedrooms: int.tryParse(_bedrooms.text.trim()),
       propertyType: _selectedPropertyType,
@@ -92,7 +95,10 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
       _search();
     } else {
       context.read<PublicListingProvider>().search(
-        neighborhood: query,
+        queryText: query,
+        minRent: double.tryParse(_minRent.text.trim()),
+        maxRent: double.tryParse(_maxRent.text.trim()),
+        bedrooms: int.tryParse(_bedrooms.text.trim()),
         propertyType: _selectedPropertyType,
         sort: widget.initialSort,
       );
@@ -135,6 +141,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
 
   Future<void> _resetFilters() async {
     _neighborhood.clear();
+    _minRent.clear();
     _maxRent.clear();
     _bedrooms.clear();
     setState(() {
@@ -195,14 +202,12 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                   children: [
                     Expanded(
                       child: AppTextField(
-                        controller: _maxRent,
-                        label: 'Loyer max (USD)',
+                        controller: _minRent,
+                        label: 'Loyer min. (USD)',
                         keyboardType: TextInputType.number,
                         prefixIcon: Icons.payments_outlined,
                         validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return null;
-                          }
+                          if (value == null || value.trim().isEmpty) return null;
                           final rent = double.tryParse(value.trim());
                           return rent == null || rent <= 0
                               ? 'Loyer invalide'
@@ -213,22 +218,36 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: AppTextField(
-                        controller: _bedrooms,
-                        label: 'Chambres',
+                        controller: _maxRent,
+                        label: 'Loyer max. (USD)',
                         keyboardType: TextInputType.number,
-                        prefixIcon: Icons.bed_outlined,
+                        prefixIcon: Icons.payments_outlined,
                         validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return null;
-                          }
-                          final bedrooms = int.tryParse(value.trim());
-                          return bedrooms == null || bedrooms < 1
-                              ? 'Nombre invalide'
+                          if (value == null || value.trim().isEmpty) return null;
+                          final rent = double.tryParse(value.trim());
+                          if (rent == null || rent <= 0) return 'Loyer invalide';
+                          final minimum = double.tryParse(_minRent.text.trim());
+                          return minimum != null && rent < minimum
+                              ? 'Inférieur au minimum'
                               : null;
                         },
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppTextField(
+                  controller: _bedrooms,
+                  label: 'Nombre de chambres',
+                  keyboardType: TextInputType.number,
+                  prefixIcon: Icons.bed_outlined,
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) return null;
+                    final bedrooms = int.tryParse(value.trim());
+                    return bedrooms == null || bedrooms < 0 || bedrooms > 100
+                        ? 'Nombre invalide'
+                        : null;
+                  },
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 Row(
@@ -314,7 +333,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                       child: shop_search.CustomSearchBar(
                         controller: _neighborhood,
                         autoFocus: false,
-                        hintText: 'Rechercher par quartier',
+                        hintText: 'Ville, quartier ou type de logement...',
                         onChanged: _onQueryChanged,
                         onSubmitted: _submitSearch,
                         onClear: _clearSearch,
