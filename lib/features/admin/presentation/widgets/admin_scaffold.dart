@@ -15,7 +15,6 @@
 import 'package:flutter/material.dart';
 
 // Core
-import '../../../../core/constants/app_colors.dart';
 
 // Widgets (même feature admin)
 import 'admin_app_bar.dart';
