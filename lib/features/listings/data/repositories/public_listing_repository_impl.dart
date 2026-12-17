@@ -50,7 +50,8 @@ class PublicListingRepositoryImpl implements PublicListingRepository {
 
     final currentPage = pagination['current_page'];
     final hasMore = pagination['has_more'];
-    if (currentPage is! num || hasMore is! bool) {
+    final total = pagination['total'];
+    if (currentPage is! num || hasMore is! bool || total is! num) {
       throw const FormatException('Pagination du catalogue invalide.');
     }
     if (currentPage.toInt() != page) {
@@ -66,6 +67,7 @@ class PublicListingRepositoryImpl implements PublicListingRepository {
       }).toList(),
       currentPage: currentPage.toInt(),
       hasMore: hasMore,
+      totalResults: total.toInt(),
     );
   }
 
