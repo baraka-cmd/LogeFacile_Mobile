@@ -72,7 +72,7 @@ class NewBadge extends StatelessWidget {
 
       case NewBadgeStyle.outlined:
         return BoxDecoration(
-          color: AppColors.black,
+          color: AppColors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: AppColors.accent,
@@ -112,7 +112,7 @@ class NewBadge extends StatelessWidget {
         return AppColors.black;
       case NewBadgeStyle.outlined:
       case NewBadgeStyle.soft:
-        return AppColors.accent;
+        return AppColors.black;
     }
   }
 }
