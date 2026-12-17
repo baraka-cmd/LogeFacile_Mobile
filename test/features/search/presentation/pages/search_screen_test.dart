@@ -58,7 +58,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('RECHERCHES POPULAIRES'), findsOneWidget);
-    await tester.tap(find.text('Logements à Himbi · 2'));
+    await tester.tap(find.text('Logements à Himbi · 2 annonces'));
     await tester.pumpAndSettle();
     expect(api.lastQuery, 'Himbi');
   });
