@@ -281,7 +281,7 @@ class AdminSidebar extends StatelessWidget {
                   item.icon,
                   size: 20,
                   color: isActive
-                      ? AppColors.adminAccent
+                      ? AppColors.adminSidebarTextActive
                       : AppColors.textMuted,
                 ),
                 const SizedBox(width: 12),
