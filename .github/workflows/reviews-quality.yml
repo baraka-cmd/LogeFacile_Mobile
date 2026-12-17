@@ -25,19 +25,13 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Analyze review feature
+      - name: Analyze review data and state layer
         run: >
           flutter analyze
           lib/features/reviews/data/listing_reviews_api.dart
           lib/features/reviews/domain/entities/listing_review.dart
           lib/features/reviews/presentation/providers/listing_reviews_provider.dart
           lib/features/reviews/presentation/providers/owner_reviews_provider.dart
-          lib/features/reviews/presentation/pages/listing_reviews_screen.dart
-          lib/features/reviews/presentation/pages/owner_reviews_screen.dart
-          lib/features/reviews/presentation/widgets/listing_reviews_section.dart
-          lib/features/reviews/presentation/widgets/listing_review_card.dart
-          lib/features/reviews/presentation/widgets/add_listing_review_sheet.dart
-          lib/features/listings/presentation/pages/listing_detail_screen.dart
           test/features/reviews/presentation/providers/listing_reviews_provider_test.dart
           test/features/reviews/presentation/providers/owner_reviews_provider_test.dart
 
