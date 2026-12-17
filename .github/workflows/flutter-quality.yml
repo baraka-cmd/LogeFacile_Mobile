@@ -39,6 +39,16 @@ jobs:
           lib/features/listings/presentation/pages/listing_favorites_screen.dart
           lib/features/listings/presentation/providers/listing_favorite_provider.dart
           lib/features/listings/presentation/widgets/listing_favorite_button.dart
+          lib/features/visits/data/models/visit_model.dart
+          lib/features/visits/data/repositories/visit_repository_impl.dart
+          lib/features/visits/data/sources/visit_api.dart
+          lib/features/visits/domain/entities/visit.dart
+          lib/features/visits/domain/repositories/visit_repository.dart
+          lib/features/visits/presentation/pages/visit_detail_screen.dart
+          lib/features/visits/presentation/pages/visit_list_screen.dart
+          lib/features/visits/presentation/providers/visit_provider.dart
+          lib/features/visits/presentation/widgets/visit_card.dart
+          lib/features/visits/presentation/widgets/visit_status_badge.dart
           lib/main.dart
           test/features/home/presentation/widgets/home_appbar_test.dart
           test/features/listings/data/listing_api_favorites_test.dart
