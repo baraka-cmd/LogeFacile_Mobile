@@ -46,7 +46,9 @@ class ProfileStatsCard extends StatelessWidget {
               color: Theme.of(context).colorScheme.outlineVariant,
               width: 1,
             ),
-            boxShadow: AppColors.softShadow,
+            boxShadow: Theme.of(context).brightness == Brightness.dark
+                ? const []
+                : AppColors.softShadow,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
