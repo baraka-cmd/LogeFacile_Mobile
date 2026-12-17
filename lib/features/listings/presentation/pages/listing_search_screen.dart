@@ -14,6 +14,7 @@ import '../../../../shared/widgets/navigation/logefacile_drawer.dart';
 import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
 import '../../../../shared/widgets/navigation/logefacile_app_bar.dart';
 import '../../domain/entities/listing.dart';
+import '../../data/listing_api.dart';
 import '../providers/public_listing_provider.dart';
 import '../widgets/listing_card.dart';
 import '../widgets/listing_favorite_button.dart';
@@ -24,11 +25,15 @@ class ListingSearchScreen extends StatefulWidget {
     this.initialPropertyType,
     this.initialSort = 'recent',
     this.sectionTitle,
+    this.initialQuery,
+    this.api,
   });
 
   final String? initialPropertyType;
   final String initialSort;
   final String? sectionTitle;
+  final String? initialQuery;
+  final ListingApi? api;
 
   @override
   State<ListingSearchScreen> createState() => _ListingSearchScreenState();
@@ -57,6 +62,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
     _scrollController.addListener(_onScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<PublicListingProvider>().search(
+        query: widget.initialQuery,
         propertyType: _selectedPropertyType,
         sort: _sort,
       );
