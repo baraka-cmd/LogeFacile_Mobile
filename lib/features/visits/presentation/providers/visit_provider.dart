@@ -159,7 +159,8 @@ class VisitProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> acceptVisit(int id) => _performAction(id, _repository.acceptVisit);
+  Future<bool> acceptVisit(int id) =>
+      _performAction(id, (repository) => repository.acceptVisit(id));
   Future<bool> rejectVisit(int id, {String? reason}) =>
       _performAction(id, (repository) => repository.rejectVisit(id, reason: reason));
   Future<bool> confirmVisit({required int id, required bool ownerMode}) =>
