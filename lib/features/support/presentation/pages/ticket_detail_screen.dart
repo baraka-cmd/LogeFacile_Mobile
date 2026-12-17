@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../core/constants/app_colors.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../providers/support_provider.dart';
 
 class TicketDetailScreen extends StatefulWidget {
@@ -61,6 +61,14 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
       appBar: AppBar(title: const Text('Détail de la demande')),
       body: Consumer<SupportProvider>(
         builder: (context, provider, _) {
+          if (!context.watch<AuthProvider>().isAuthenticated) {
+            return Center(
+              child: ElevatedButton(
+                onPressed: () => Navigator.of(context).pushNamed('/login'),
+                child: const Text('Se connecter'),
+              ),
+            );
+          }
           final ticket = provider.activeTicket;
           if (provider.isLoading && ticket == null) {
             return const Center(child: CircularProgressIndicator());
