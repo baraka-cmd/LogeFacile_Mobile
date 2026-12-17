@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../providers/listing_favorite_provider.dart';
 
 class ListingFavoriteButton extends StatelessWidget {
@@ -10,6 +11,12 @@ class ListingFavoriteButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final auth = context.watch<AuthProvider?>();
+    if (auth != null &&
+        (!auth.isAuthenticated || !(auth.isTenant || auth.isClient))) {
+      return const SizedBox.shrink();
+    }
+
     return Consumer<ListingFavoriteProvider>(
       builder: (context, provider, _) {
         final isFavorite = provider.isFavorite(listingId);
