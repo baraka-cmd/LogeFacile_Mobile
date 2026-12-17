@@ -1,4 +1,6 @@
 // ============================================
+// ignore_for_file: deprecated_member_use
+
 // GÉNÉRATEUR DE ROUTES AVEC PROTECTION
 // ============================================
 // Gère la navigation, les paramètres et la
