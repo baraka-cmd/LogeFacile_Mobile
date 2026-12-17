@@ -60,7 +60,7 @@ class RoleBasedDrawer extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
       decoration: BoxDecoration(
         color: AppTheme.surfaceOf(context),
-        border: const Border(bottom: BorderSide(color: AppColors.border)),
+        border: Border(bottom: BorderSide(color: AppTheme.borderOf(context))),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -73,7 +73,7 @@ class RoleBasedDrawer extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: AppTheme.accentSurfaceOf(context),
-                  border: Border.all(color: AppColors.borderStrong),
+                  border: Border.all(color: AppTheme.borderOf(context)),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: user?.avatar != null && user!.avatar!.isNotEmpty
@@ -82,16 +82,16 @@ class RoleBasedDrawer extends StatelessWidget {
                         fit: BoxFit.cover,
                         errorBuilder: (_, _, _) => _buildInitials(context, user.fullName ?? '?'),
                         loadingBuilder: (context, child, progress) =>
-                            progress == null ? child : _buildInitials(user.fullName ?? '?'),
+                            progress == null ? child : _buildInitials(context, user.fullName ?? '?'),
                       )
-                    : _buildInitials(user?.fullName ?? '?'),
+                    : _buildInitials(context, user?.fullName ?? '?'),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'LogeFacile',
                       style: TextStyle(
                         fontFamily: 'Poppins',
@@ -134,7 +134,7 @@ class RoleBasedDrawer extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: AppColors.accentSoft,
+              color: AppTheme.accentSurfaceOf(context),
               borderRadius: BorderRadius.circular(20),
             ),
             child: Row(
@@ -148,7 +148,7 @@ class RoleBasedDrawer extends StatelessWidget {
                     fontFamily: 'Poppins',
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.black,
+                    color: AppTheme.textPrimaryOf(context),
                   ),
                 ),
               ],
@@ -179,7 +179,7 @@ class RoleBasedDrawer extends StatelessWidget {
         );
       case UserRole.deliveryDriver:
         return [
-          _buildSectionLabel('LIVRAISONS'),
+          _buildSectionLabel(context, 'LIVRAISONS'),
           _buildDrawerItem(
             context: context,
             icon: Icons.delivery_dining,
@@ -273,7 +273,7 @@ class RoleBasedDrawer extends StatelessWidget {
         icon: Icons.settings_outlined,
         title: 'Paramètres',
         route: AppRoutes.adminSettings,
-        color: AppColors.textSecondary,
+        color: AppTheme.textSecondaryOf(context),
       ),
       if (context.watch<AuthProvider>().isDeliveryDriver)
         _buildDrawerItem(
@@ -422,7 +422,7 @@ class RoleBasedDrawer extends StatelessWidget {
         icon: Icons.settings_outlined,
         title: 'Paramètres',
         route: AppRoutes.preferences,
-        color: AppColors.textSecondary,
+        color: AppTheme.textSecondaryOf(context),
       ),
       _buildSectionLabel('ASSISTANCE'),
       _buildDrawerItem(
@@ -430,14 +430,14 @@ class RoleBasedDrawer extends StatelessWidget {
         icon: Icons.help_outline,
         title: 'Aide & support',
         route: AppRoutes.support,
-        color: AppColors.textSecondary,
+        color: AppTheme.textSecondaryOf(context),
       ),
       _buildDrawerItem(
         context: context,
         icon: Icons.description_outlined,
         title: 'Conditions d’utilisation',
         route: AppRoutes.termsConditions,
-        color: AppColors.textSecondary,
+        color: AppTheme.textSecondaryOf(context),
       ),
     ];
   }
@@ -498,7 +498,7 @@ class RoleBasedDrawer extends StatelessWidget {
         icon: Icons.help_outline,
         title: 'Aide & Support',
         route: AppRoutes.home,
-        color: AppColors.textSecondary,
+        color: AppTheme.textSecondaryOf(context),
       ),
     ];
   }
@@ -525,14 +525,14 @@ class RoleBasedDrawer extends StatelessWidget {
         icon: Icons.home_outlined,
         title: 'Accueil',
         route: AppRoutes.home,
-        color: AppColors.textSecondary,
+        color: AppTheme.textSecondaryOf(context),
       ),
       _buildDrawerItem(
         context: context,
         icon: Icons.help_outline,
         title: 'Aide & Support',
         route: AppRoutes.home,
-        color: AppColors.textSecondary,
+        color: AppTheme.textSecondaryOf(context),
       ),
     ];
   }
@@ -549,7 +549,7 @@ class RoleBasedDrawer extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
       decoration: BoxDecoration(
         border: Border(
-          top: BorderSide(color: AppColors.borderColor.withValues(alpha: 0.5)),
+          top: BorderSide(color: AppTheme.borderOf(context).withValues(alpha: 0.5)),
         ),
       ),
       child: Row(
@@ -560,7 +560,7 @@ class RoleBasedDrawer extends StatelessWidget {
                 _showLogoutDialog(context);
               },
               icon: const Icon(Icons.logout, size: 18, color: AppColors.error),
-              label: const Text(
+              label: Text(
                 'Se déconnecter',
                 style: TextStyle(
                   fontFamily: 'Poppins',
@@ -610,14 +610,14 @@ class RoleBasedDrawer extends StatelessWidget {
           fontFamily: 'Poppins',
           fontSize: 13,
           fontWeight: FontWeight.w500,
-          color: AppColors.textPrimary,
+          color: AppTheme.textPrimaryOf(context),
         ),
       ),
       trailing: badge != null
           ? Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: AppColors.accentSoft,
+                color: AppTheme.accentSurfaceOf(context),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
@@ -626,7 +626,7 @@ class RoleBasedDrawer extends StatelessWidget {
                   fontFamily: 'Poppins',
                   fontSize: 10,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.black,
+                  color: AppTheme.textPrimaryOf(context),
                 ),
               ),
             )
@@ -649,7 +649,7 @@ class RoleBasedDrawer extends StatelessWidget {
   // ============================================
   // LABEL DE SECTION
   // ============================================
-  Widget _buildSectionLabel(String label) {
+  Widget _buildSectionLabel(BuildContext context, String label) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       child: Text(
@@ -673,7 +673,7 @@ class RoleBasedDrawer extends StatelessWidget {
     return Container(
       decoration: const BoxDecoration(
         shape: BoxShape.circle,
-        color: AppColors.accentSoft,
+        color: AppTheme.accentSurfaceOf(context),
       ),
       child: Center(
         child: Text(
@@ -682,7 +682,7 @@ class RoleBasedDrawer extends StatelessWidget {
             fontFamily: 'Poppins',
             fontSize: 22,
             fontWeight: FontWeight.bold,
-            color: AppColors.black,
+            color: AppTheme.textPrimaryOf(context),
           ),
         ),
       ),
@@ -714,31 +714,31 @@ class RoleBasedDrawer extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
-          title: const Text(
+          title: Text(
             'Se déconnecter ?',
             style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
+              color: AppTheme.textPrimaryOf(context),
             ),
           ),
-          content: const Text(
+          content: Text(
             'Vous devrez vous reconnecter pour accéder à votre compte.',
             style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 14,
-              color: AppColors.textSecondary,
+              color: AppTheme.textSecondaryOf(context),
             ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text(
+              child: Text(
                 'Annuler',
                 style: TextStyle(
                   fontFamily: 'Poppins',
-                  color: AppColors.textSecondary,
+                  color: AppTheme.textSecondaryOf(context),
                 ),
               ),
             ),
@@ -758,7 +758,7 @@ class RoleBasedDrawer extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
-              child: const Text(
+              child: Text(
                 'Déconnexion',
                 style: TextStyle(
                   fontFamily: 'Poppins',
