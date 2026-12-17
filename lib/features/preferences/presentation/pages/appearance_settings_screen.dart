@@ -66,8 +66,8 @@ class AppearanceSettingsScreen extends StatelessWidget {
               const SizedBox(height: 12),
               Text(
                 provider.authenticated
-                    ? 'Le thème est enregistré dans votre compte et synchronisé avec LogeFacile.'
-                    : 'Hors connexion, le thème est conservé sur cet appareil.',
+                    ? 'Votre choix d’apparence est conservé sur cet appareil, quel que soit le compte connecté.'
+                    : 'Le thème est conservé localement sur cet appareil.',
                 style: theme.textTheme.bodySmall,
               ),
             ],
