@@ -36,7 +36,8 @@ class VisitStatusBadge extends StatelessWidget {
     'pending' || 'awaiting_tenant_confirmation' => AppColors.warning,
     'reschedule_pending' => AppColors.info,
     'confirmed' => AppColors.success,
-    'rejected' || 'cancelled' => AppColors.error,
+    'rejected' => AppColors.textSecondary,
+    'cancelled' => AppColors.textMuted,
     'completed' => AppColors.primary,
     _ => AppColors.textSecondary,
   };
