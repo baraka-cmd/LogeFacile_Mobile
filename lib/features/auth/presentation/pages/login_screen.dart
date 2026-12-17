@@ -218,7 +218,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         width: 80,
                         height: 80,
                         decoration: BoxDecoration(
-                          gradient: AppColors.primaryGradient,
+                          gradient: AppColors.heroGradient,
                           borderRadius: BorderRadius.circular(22),
                           boxShadow: [
                             BoxShadow(
