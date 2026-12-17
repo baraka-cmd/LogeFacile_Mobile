@@ -117,12 +117,16 @@ class OwnerReviewsProvider extends ChangeNotifier {
 
   Future<void> setFilters({
     int? rating,
+    bool resetRating = false,
     bool? hasResponse,
+    bool resetHasResponse = false,
     bool? withPhotos,
   }) async {
-    _ratingFilter = rating;
-    _hasResponseFilter = hasResponse;
-    _withPhotosFilter = withPhotos ?? _withPhotosFilter;
+    if (rating != null || resetRating) _ratingFilter = rating;
+    if (hasResponse != null || resetHasResponse) {
+      _hasResponseFilter = hasResponse;
+    }
+    if (withPhotos != null) _withPhotosFilter = withPhotos;
     await load(listingId: _selectedListingId);
   }
 
