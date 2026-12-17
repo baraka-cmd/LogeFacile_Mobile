@@ -550,7 +550,7 @@ class _AdminNotificationsScreenState extends State<AdminNotificationsScreen> {
       case 'new_review':
         return AppColors.success;
       case 'new_user':
-        return const AppColors.textSecondary;
+        return AppColors.textSecondary;
       case 'payment_received':
         return AppColors.success;
       case 'payment_failed':
