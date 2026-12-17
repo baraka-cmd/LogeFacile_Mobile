@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:logefacile/features/visits/domain/entities/visit.dart';
+import 'package:logefacile/features/visits/domain/entities/visit_page.dart';
 import 'package:logefacile/features/visits/domain/repositories/visit_repository.dart';
 import 'package:logefacile/features/visits/presentation/providers/visit_provider.dart';
 
@@ -52,12 +53,32 @@ class _FakeVisitRepository implements VisitRepository {
   );
 
   @override
-  Future<List<Visit>> getVisits({
+  Future<VisitPage> getVisits({
     required bool ownerMode,
+    int page = 1,
+    int perPage = 20,
     int? listingId,
+    String? status,
+    String? search,
+    String? period,
   }) async {
     lastOwnerMode = ownerMode;
-    return [visit()];
+    final items = status != null && status != 'pending' ? <Visit>[] : [visit()];
+    return VisitPage(
+      visits: items,
+      currentPage: 1,
+      lastPage: 1,
+      hasMore: false,
+      total: items.length,
+      counts: const {
+        'action_required': 1,
+        'confirmed': 0,
+        'today': 0,
+        'upcoming': 0,
+        'completed': 0,
+      },
+      statusCounts: const {'pending': 1},
+    );
   }
 
   @override
