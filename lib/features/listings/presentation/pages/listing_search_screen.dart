@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -42,6 +44,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   final _maxRent = TextEditingController();
   final _bedrooms = TextEditingController();
   final _scrollController = ScrollController();
+  Timer? _searchDebounce;
   String? _selectedPropertyType;
   String _selectedCurrency = 'USD';
   bool _currencyChanged = false;
@@ -63,6 +66,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     _searchQuery.dispose();
     _neighborhood.dispose();
     _province.dispose();
@@ -109,27 +113,14 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
       return;
     }
     setState(() => _searchSubmitted = false);
-    if (query.trim().isEmpty) {
-      _search();
-    } else {
-      context.read<PublicListingProvider>().search(
-        query: query,
-        neighborhood: _neighborhood.text.trim(),
-        province: _province.text.trim(),
-        city: _city.text.trim(),
-        territory: _territory.text.trim(),
-        commune: _commune.text.trim(),
-        minRent: double.tryParse(_minRent.text.trim()),
-        currency: _currencyChanged ? _selectedCurrency : null,
-        maxRent: double.tryParse(_maxRent.text.trim()),
-        bedrooms: int.tryParse(_bedrooms.text.trim()),
-        propertyType: _selectedPropertyType,
-        sort: widget.initialSort,
-      );
-    }
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 350), () {
+      if (mounted) _search();
+    });
   }
 
   Future<void> _submitSearch(String query) async {
+    _searchDebounce?.cancel();
     final normalized = query.trim();
     if (normalized.isEmpty) return;
     _ignoreNextSearchChange = normalized;
@@ -143,6 +134,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   }
 
   void _clearSearch() {
+    _searchDebounce?.cancel();
     _ignoreNextSearchChange = '';
     _searchQuery.clear();
     setState(() => _searchSubmitted = false);
@@ -176,6 +168,8 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   }
 
   Future<void> _resetFilters() async {
+    _searchDebounce?.cancel();
+    _ignoreNextSearchChange = '';
     _searchQuery.clear();
     _neighborhood.clear();
     _province.clear();
@@ -440,7 +434,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                       child: shop_search.CustomSearchBar(
                         controller: _searchQuery,
                         autoFocus: false,
-                        hintText: 'Ville, quartier ou type de logement',
+                        hintText: 'Ville ou quartier partout en RDC',
                         onChanged: _onQueryChanged,
                         onSubmitted: _submitSearch,
                         onClear: _clearSearch,
