@@ -83,7 +83,10 @@ class ListingFavoriteProvider extends ChangeNotifier {
 
       // Refresh the collection so the favorites screen has the full server view.
       final loaded = await loadFavorites();
-      return loaded && _listingIds.contains(listingId);
+      if (!loaded) {
+        _error ??= 'Favori enregistré, mais la liste n’a pas pu être actualisée.';
+      }
+      return _listingIds.contains(listingId);
     } catch (error) {
       if (session == _sessionGeneration) {
         _error = error.toString();
@@ -110,6 +113,7 @@ class ListingFavoriteProvider extends ChangeNotifier {
       await _api.removeFavorite(listingId);
       if (session != _sessionGeneration) return false;
 
+      _loadGeneration++;
       _listingIds.remove(listingId);
       _favorites.removeWhere((listing) => listing.id == listingId);
       notifyListeners();
@@ -142,6 +146,7 @@ class ListingFavoriteProvider extends ChangeNotifier {
       await _api.clearFavorites();
       if (session != _sessionGeneration) return false;
 
+      _loadGeneration++;
       _listingIds.clear();
       _favorites = [];
       notifyListeners();
