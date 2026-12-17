@@ -4,6 +4,16 @@ import '../../domain/entities/owner_dashboard.dart';
 import '../../domain/repositories/owner_dashboard_repository.dart';
 import '../../data/repositories/owner_dashboard_repository_impl.dart';
 
+enum OwnerDashboardStatus {
+  initial,
+  loading,
+  loaded,
+  refreshing,
+  error,
+  unauthorized,
+  forbidden,
+}
+
 class OwnerDashboardProvider extends ChangeNotifier {
   final OwnerDashboardRepository _repository;
 
@@ -11,27 +21,44 @@ class OwnerDashboardProvider extends ChangeNotifier {
     : _repository = repository ?? OwnerDashboardRepositoryImpl();
 
   OwnerDashboard? _dashboard;
-  bool _loading = false;
+  OwnerDashboardStatus _status = OwnerDashboardStatus.initial;
   String? _error;
+  int _requestGeneration = 0;
 
   OwnerDashboard? get dashboard => _dashboard;
-  bool get loading => _loading;
+  OwnerDashboardStatus get status => _status;
+  bool get loading =>
+      _status == OwnerDashboardStatus.loading ||
+      _status == OwnerDashboardStatus.refreshing;
   String? get error => _error;
 
   Future<void> load({bool refresh = false}) async {
-    if (_loading) return;
-    _loading = true;
-    if (!refresh) _dashboard = null;
+    if (loading) return;
+    final generation = ++_requestGeneration;
+    _status = refresh && _dashboard != null
+        ? OwnerDashboardStatus.refreshing
+        : OwnerDashboardStatus.loading;
     _error = null;
+    if (!refresh) _dashboard = null;
     notifyListeners();
 
     try {
-      _dashboard = await _repository.getDashboard();
+      final result = await _repository.getDashboard();
+      if (generation != _requestGeneration) return;
+      _dashboard = result;
+      _status = OwnerDashboardStatus.loaded;
     } catch (error) {
+      if (generation != _requestGeneration) return;
       _error = error.toString();
+      if (error is OwnerDashboardFailure && error.statusCode == 401) {
+        _status = OwnerDashboardStatus.unauthorized;
+      } else if (error is OwnerDashboardFailure && error.statusCode == 403) {
+        _status = OwnerDashboardStatus.forbidden;
+      } else {
+        _status = OwnerDashboardStatus.error;
+      }
     } finally {
-      _loading = false;
-      notifyListeners();
+      if (generation == _requestGeneration) notifyListeners();
     }
   }
 
@@ -39,10 +66,9 @@ class OwnerDashboardProvider extends ChangeNotifier {
     try {
       await _repository.dismissOnboarding();
       await load(refresh: true);
-      return true;
+      return _status == OwnerDashboardStatus.loaded;
     } catch (error) {
-      _error = error.toString();
-      notifyListeners();
+      _setFailure(error);
       return false;
     }
   }
@@ -51,11 +77,22 @@ class OwnerDashboardProvider extends ChangeNotifier {
     try {
       await _repository.reopenOnboarding();
       await load(refresh: true);
-      return true;
+      return _status == OwnerDashboardStatus.loaded;
     } catch (error) {
-      _error = error.toString();
-      notifyListeners();
+      _setFailure(error);
       return false;
     }
+  }
+
+  void _setFailure(Object error) {
+    _error = error.toString();
+    if (error is OwnerDashboardFailure && error.statusCode == 401) {
+      _status = OwnerDashboardStatus.unauthorized;
+    } else if (error is OwnerDashboardFailure && error.statusCode == 403) {
+      _status = OwnerDashboardStatus.forbidden;
+    } else {
+      _status = OwnerDashboardStatus.error;
+    }
+    notifyListeners();
   }
 }
