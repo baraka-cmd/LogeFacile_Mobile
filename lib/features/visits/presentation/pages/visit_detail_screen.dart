@@ -102,8 +102,9 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
   Future<void> _reject(Visit visit) async {
     final reason = await _reasonDialog(
       title: 'Refuser la demande',
-      hint: 'Motif du refus (facultatif)',
+      hint: 'Expliquez brièvement le motif du refus',
       confirmLabel: 'Refuser',
+      required: true,
     );
     if (reason == null) return;
     await _act(
@@ -133,6 +134,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
     required String title,
     required String hint,
     required String confirmLabel,
+    bool required = false,
   }) async {
     final controller = TextEditingController();
     final result = await showDialog<String?>(
@@ -161,6 +163,14 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
       ),
     );
     controller.dispose();
+    if (required && (result == null || result.trim().length < 3)) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Un motif de refus d’au moins 3 caractères est obligatoire.')),
+        );
+      }
+      return null;
+    }
     return result;
   }
 
