@@ -58,6 +58,6 @@ class _FakeListingApi extends ListingApi {
         'availability_status': 'available',
       },
     ],
-    'pagination': {'current_page': page, 'has_more': false},
+    'pagination': {'total': 1, 'current_page': page, 'has_more': false},
   };
 }
