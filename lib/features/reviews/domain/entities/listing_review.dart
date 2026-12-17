@@ -165,12 +165,22 @@ class OwnerReviewSummary {
     this.averageRating = 0,
     this.publishedReviews = 0,
     this.unansweredReviews = 0,
+    this.pendingReviews = 0,
+    this.hiddenReviews = 0,
+    this.negativeReviews = 0,
+    this.evaluatedListings = 0,
+    this.ratingDistribution = const {},
   });
 
   final int totalReviews;
   final double averageRating;
   final int publishedReviews;
   final int unansweredReviews;
+  final int pendingReviews;
+  final int hiddenReviews;
+  final int negativeReviews;
+  final int evaluatedListings;
+  final Map<int, int> ratingDistribution;
 
   factory OwnerReviewSummary.fromJson(Map<String, dynamic> json) =>
       OwnerReviewSummary(
@@ -178,6 +188,14 @@ class OwnerReviewSummary {
         averageRating: (json['average_rating'] as num?)?.toDouble() ?? 0,
         publishedReviews: (json['published_reviews'] as num?)?.toInt() ?? 0,
         unansweredReviews: (json['unanswered_reviews'] as num?)?.toInt() ?? 0,
+        pendingReviews: (json['pending_reviews'] as num?)?.toInt() ?? 0,
+        hiddenReviews: (json['hidden_reviews'] as num?)?.toInt() ?? 0,
+        negativeReviews: (json['negative_reviews'] as num?)?.toInt() ?? 0,
+        evaluatedListings: (json['evaluated_listings'] as num?)?.toInt() ?? 0,
+        ratingDistribution: {
+          for (var rating = 1; rating <= 5; rating++)
+            rating: ((json['rating_distribution'] as Map?)?['$rating'] as num?)?.toInt() ?? 0,
+        },
       );
 }
 
