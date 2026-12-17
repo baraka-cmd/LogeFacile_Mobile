@@ -42,7 +42,7 @@ class TicketCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     ticket.ticketNumber,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
@@ -81,7 +81,7 @@ class TicketCard extends StatelessWidget {
               ticket.subject,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
@@ -94,7 +94,7 @@ class TicketCard extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 (ticket.lastMessageSenderLabel ?? 'Dernier message') + ' :',
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
@@ -106,7 +106,7 @@ class TicketCard extends StatelessWidget {
                 ticket.lastMessagePreview!,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 11,
                   color: AppColors.textSecondary,
@@ -133,7 +133,7 @@ class TicketCard extends StatelessWidget {
                   ),
                   child: Text(
                     ticket.categoryLabel,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 9,
                       fontWeight: FontWeight.w600,
@@ -188,7 +188,7 @@ class TicketCard extends StatelessWidget {
                 const SizedBox(width: 3),
                 Text(
                   ticket.relativeTime,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 10,
                     color: AppColors.textLight,
