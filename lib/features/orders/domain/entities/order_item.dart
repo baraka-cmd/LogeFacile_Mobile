@@ -169,7 +169,7 @@ class OrderItem {
       case 'delivered':
         return AppColorValues.textSecondary; // Emerald
       case 'cancelled':
-        return AppColorValues.danger; // Coral
+        return AppColorValues.textMuted; // État neutre
       case 'returned':
         return AppColorValues.textMuted; // Gris
       default:
