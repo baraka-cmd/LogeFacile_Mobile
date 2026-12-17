@@ -301,7 +301,7 @@ class _CustomSearchBarState extends State<CustomSearchBar>
           // ============================================
           // BOUTON MICRO (NOUVEAU)
           // ============================================
-          if (widget.enableVoice && _voiceAvailable) ...[
+          if (widget.enableVoice) ...[
             const SizedBox(width: 4),
             GestureDetector(
               onTap: _toggleVoice,
