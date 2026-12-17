@@ -635,7 +635,7 @@ class ClientDashboard extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                gradient: AppColors.primaryGradient,
+                gradient: AppColors.heroGradient,
                 borderRadius: BorderRadius.circular(20),
                 boxShadow: AppColors.mediumShadow,
               ),
