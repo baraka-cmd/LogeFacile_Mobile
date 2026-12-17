@@ -183,7 +183,7 @@ class PermissionBadge extends StatelessWidget {
               fontFamily: 'Poppins',
               fontSize: 10,
               fontWeight: FontWeight.w600,
-              color: isGranted ? AppColors.success : AppColors.error,
+              color: isGranted ? AppColors.black : AppColors.textSecondary,
             ),
           ),
         ],
