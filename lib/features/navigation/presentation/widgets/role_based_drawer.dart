@@ -30,7 +30,7 @@ class RoleBasedDrawer extends StatelessWidget {
         child: Column(
           children: [
             // En-tête du drawer
-            _buildDrawerHeader(currentRole, user),
+            _buildDrawerHeader(context, currentRole, user),
 
             const SizedBox(height: 10),
 
@@ -53,7 +53,7 @@ class RoleBasedDrawer extends StatelessWidget {
   // ============================================
   // EN-TÊTE DU DRAWER
   // ============================================
-  Widget _buildDrawerHeader(UserRole role, dynamic user) {
+  Widget _buildDrawerHeader(BuildContext context, UserRole role, dynamic user) {
     if (role == UserRole.owner) {
       return _buildOwnerDrawerHeader(user);
     }
