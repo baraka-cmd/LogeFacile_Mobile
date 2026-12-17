@@ -396,7 +396,7 @@ class SellerOrderTimeline extends StatelessWidget {
                     fontFamily: 'Poppins',
                     fontSize: 11.5,
                     fontWeight: FontWeight.w400,
-                    color: AppColors.errorDark,
+                    color: AppColors.textSecondary,
                     height: 1.3,
                   ),
                 ),
