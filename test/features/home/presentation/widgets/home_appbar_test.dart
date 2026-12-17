@@ -7,7 +7,7 @@ import 'package:logefacile/features/listings/presentation/providers/listing_favo
 import 'package:provider/provider.dart';
 
 void main() {
-  testWidgets('tenant home app bar shows housing search and favorites only', (
+  testWidgets('tenant home app bar shows housing search, favorites and notifications', (
     tester,
   ) async {
     final favorites = ListingFavoriteProvider(api: _FakeListingApi());
@@ -22,7 +22,7 @@ void main() {
     expect(find.text('Rechercher un logement...'), findsOneWidget);
     expect(find.byTooltip('Mes favoris'), findsOneWidget);
     expect(find.byTooltip('Panier'), findsNothing);
-    expect(find.byTooltip('Notifications'), findsNothing);
+    expect(find.byTooltip('Notifications'), findsOneWidget);
   });
 }
 
