@@ -67,7 +67,7 @@ class _OwnerReviewsScreenState extends State<OwnerReviewsScreen> {
       leading: widget.listingId == null
           ? null
           : IconButton(
-              icon: const Icon(Icons.arrow_back),
+              icon: Icon(Icons.arrow_back),
               onPressed: () => Navigator.of(context).pop(),
             ),
     ),
@@ -88,7 +88,7 @@ class _OwnerReviewsScreenState extends State<OwnerReviewsScreen> {
                 Text(provider.error!),
                 TextButton(
                   onPressed: () => provider.load(listingId: widget.listingId),
-                  child: const Text('Réessayer'),
+                  child: Text('Réessayer'),
                 ),
               ],
             ),
@@ -193,8 +193,8 @@ class _OwnerReviewsScreenState extends State<OwnerReviewsScreen> {
                   Center(
                     child: TextButton.icon(
                       onPressed: provider.loadMore,
-                      icon: const Icon(Icons.refresh),
-                      label: const Text('Réessayer le chargement'),
+                      icon: Icon(Icons.refresh),
+                      label: Text('Réessayer le chargement'),
                     ),
                   ),
               ],
@@ -220,12 +220,12 @@ class _OwnerReviewsScreenState extends State<OwnerReviewsScreen> {
             children: [
               Text(
                 value.publishedReviews == 0 ? '—' : value.averageRating.toStringAsFixed(1),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const Text('/5 · moyenne'),
+              Text('/5 · moyenne'),
             ],
           ),
           const SizedBox(width: 20),
@@ -264,7 +264,7 @@ class _OwnerReviewsScreenState extends State<OwnerReviewsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Répartition des notes', style: TextStyle(fontWeight: FontWeight.w600)),
+            Text('Répartition des notes', style: TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             for (var rating = 5; rating >= 1; rating--)
               Padding(
@@ -310,7 +310,7 @@ class _OwnerReviewsScreenState extends State<OwnerReviewsScreen> {
     spacing: 8,
     children: [
       FilterChip(
-        label: const Text('1–2 étoiles'),
+        label: Text('1–2 étoiles'),
         selected: provider.minRatingFilter == 1 && provider.maxRatingFilter == 2,
         onSelected: (selected) => provider.setFilters(
           minRating: selected ? 1 : null,
@@ -319,7 +319,7 @@ class _OwnerReviewsScreenState extends State<OwnerReviewsScreen> {
         ),
       ),
       FilterChip(
-        label: const Text('4–5 étoiles'),
+        label: Text('4–5 étoiles'),
         selected: provider.minRatingFilter == 4 && provider.maxRatingFilter == 5,
         onSelected: (selected) => provider.setFilters(
           minRating: selected ? 4 : null,
@@ -329,7 +329,7 @@ class _OwnerReviewsScreenState extends State<OwnerReviewsScreen> {
       ),
       DropdownButton<int?>(
         value: provider.ratingFilter,
-        hint: const Text('Toutes les notes'),
+        hint: Text('Toutes les notes'),
         items: [
           const DropdownMenuItem<int?>(
             value: null,
@@ -349,7 +349,7 @@ class _OwnerReviewsScreenState extends State<OwnerReviewsScreen> {
         ),
       ),
       FilterChip(
-        label: const Text('Avec réponse'),
+        label: Text('Avec réponse'),
         selected: provider.hasResponseFilter == true,
         onSelected: (selected) => provider.setFilters(
           hasResponse: selected ? true : null,
@@ -357,7 +357,7 @@ class _OwnerReviewsScreenState extends State<OwnerReviewsScreen> {
         ),
       ),
       FilterChip(
-        label: const Text('Sans réponse'),
+        label: Text('Sans réponse'),
         selected: provider.hasResponseFilter == false,
         onSelected: (selected) =>
             provider.setFilters(
@@ -366,7 +366,7 @@ class _OwnerReviewsScreenState extends State<OwnerReviewsScreen> {
             ),
       ),
       FilterChip(
-        label: const Text('Avec photos'),
+        label: Text('Avec photos'),
         selected: provider.withPhotosFilter,
         onSelected: (selected) => provider.setFilters(withPhotos: selected),
       ),
@@ -398,12 +398,12 @@ class _OwnerReviewsScreenState extends State<OwnerReviewsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Annuler'),
+            child: Text('Annuler'),
           ),
           FilledButton(
             onPressed: () =>
                 Navigator.pop(dialogContext, controller.text.trim()),
-            child: const Text('Publier'),
+            child: Text('Publier'),
           ),
         ],
       ),
@@ -442,13 +442,13 @@ class _ListingReviewTile extends StatelessWidget {
             : null,
         child: summary.listing.photoUrl?.isNotEmpty == true
             ? null
-            : const Icon(Icons.home_work_outlined, color: Theme.of(context).colorScheme.primary),
+            : Icon(Icons.home_work_outlined, color: Theme.of(context).colorScheme.primary),
       ),
       title: Text(
         summary.listing.title,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontWeight: FontWeight.w600),
+        style: TextStyle(fontWeight: FontWeight.w600),
       ),
       subtitle: Text(
         '${summary.listing.neighborhood} · ${summary.listing.bedrooms} chambres · ${summary.listing.monthlyRent.toStringAsFixed(0)} ${summary.listing.currency}/mois\n${summary.reviewsCount} avis · ${summary.unansweredReviewsCount} sans réponse',
@@ -456,7 +456,7 @@ class _ListingReviewTile extends StatelessWidget {
       trailing: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.star, color: Theme.of(context).colorScheme.primary, size: 18),
+          Icon(Icons.star, color: Theme.of(context).colorScheme.primary, size: 18),
           Text(summary.reviewsCount == 0 ? '—' : summary.averageRating.toStringAsFixed(1)),
         ],
       ),
@@ -479,8 +479,8 @@ class _Metric extends StatelessWidget {
     ),
     child: Column(
       children: [
-        Text('$value', style: const TextStyle(fontWeight: FontWeight.bold)),
-        Text(label, style: const TextStyle(fontSize: 10)),
+        Text('$value', style: TextStyle(fontWeight: FontWeight.bold)),
+        Text(label, style: TextStyle(fontSize: 10)),
       ],
     ),
   );
@@ -520,7 +520,7 @@ class _OwnerReviewCard extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: 6, left: 4),
           child: Text(
             '${review.listingTitle} · ${review.listingNeighborhood ?? ''}',
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.w600,
               color: Theme.of(context).colorScheme.primary,
             ),
@@ -544,7 +544,7 @@ class _OwnerReviewCard extends StatelessWidget {
           onPressed: responding || review.status != 'published'
               ? null
               : onRespond,
-          icon: const Icon(Icons.reply_outlined, size: 18),
+          icon: Icon(Icons.reply_outlined, size: 18),
           label: Text(
             review.status != 'published'
                 ? 'Réponse indisponible'
