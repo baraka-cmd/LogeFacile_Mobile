@@ -212,7 +212,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
           ),
           body: provider.isLoading && visit == null
               ? const Center(
-                  child: CircularProgressIndicator(color: AppColors.primary),
+                  child: CircularProgressIndicator(color: AppColors.black),
                 )
               : provider.errorMessage != null && visit == null
               ? AppErrorState(
@@ -581,14 +581,14 @@ class _TimelineEvent extends StatelessWidget {
                   height: 24,
                   decoration: BoxDecoration(
                     color: current
-                        ? AppColors.primary
-                        : AppColors.primary.withValues(alpha: 0.1),
+                        ? AppColors.accent
+                        : AppColors.accentSoft,
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     current ? Icons.check_rounded : Icons.circle,
                     size: current ? 14 : 7,
-                    color: current ? Colors.white : AppColors.primary,
+                    color: AppColors.black,
                   ),
                 ),
                 if (!last)
@@ -752,7 +752,7 @@ class _ParticipantCard extends StatelessWidget {
           : IconButton(
               tooltip: 'Appeler',
               onPressed: onCall,
-              icon: const Icon(Icons.call_outlined, color: AppColors.primary),
+              icon: const Icon(Icons.call_outlined, color: AppColors.black),
             ),
       child: Row(
         children: [
