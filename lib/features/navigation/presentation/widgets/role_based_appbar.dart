@@ -50,7 +50,7 @@ class RoleBasedAppBar extends StatelessWidget implements PreferredSizeWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -71,7 +71,7 @@ class RoleBasedAppBar extends StatelessWidget implements PreferredSizeWidget {
                   onPressed: onMenuTap,
                   icon: const Icon(
                     Icons.menu,
-                    color: AppColors.textPrimary,
+                    color: Theme.of(context).colorScheme.onSurface,
                     size: 22,
                   ),
                 ),
@@ -175,7 +175,7 @@ class RoleBasedAppBar extends StatelessWidget implements PreferredSizeWidget {
                           decoration: BoxDecoration(
                             color: AppColors.error,
                             shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 1.5),
+                            border: Border.all(color: Theme.of(context).colorScheme.surface, width: 1.5),
                           ),
                           constraints: const BoxConstraints(
                             minWidth: 16,
@@ -273,7 +273,7 @@ class RoleBasedAppBar extends StatelessWidget implements PreferredSizeWidget {
       case UserRole.client:
         return AppColors.primary;
       case UserRole.guest:
-        return AppColors.textSecondary;
+        return AppColors.primaryDark;
     }
   }
 }
