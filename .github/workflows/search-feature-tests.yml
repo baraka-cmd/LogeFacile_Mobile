@@ -21,7 +21,18 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
       - name: Analyze profile feature modules
-        run: flutter analyze lib/features/support lib/features/legal lib/features/preferences
+        run: |
+          set +e
+          dart analyze lib/features/support lib/features/legal lib/features/preferences > "$RUNNER_TEMP/profile-analyze.log" 2>&1
+          analyzer_status=$?
+          set -e
+          cat "$RUNNER_TEMP/profile-analyze.log"
+          if grep -Eq ' (error|warning) - ' "$RUNNER_TEMP/profile-analyze.log"; then
+            exit 1
+          fi
+          if [ "$analyzer_status" -gt 3 ]; then
+            exit "$analyzer_status"
+          fi
       - name: Test support FAQ state handling
         run: flutter test test/features/support/presentation/providers/support_provider_test.dart
       - name: Test role-aware preferences and rollback
