@@ -74,6 +74,7 @@ class _RoleBasedNavigationState extends State<RoleBasedNavigation> {
 
             return Expanded(
               child: _buildNavItem(
+                context: context,
                 item: item,
                 isSelected: isSelected,
                 avatarUrl: avatarUrl,
@@ -127,11 +128,15 @@ class _RoleBasedNavigationState extends State<RoleBasedNavigation> {
   // CONSTRUIRE UN ÉLÉMENT DE NAVIGATION
   // ============================================
   Widget _buildNavItem({
+    required BuildContext context,
     required NavigationItem item,
     required bool isSelected,
     String? avatarUrl,
     required VoidCallback onTap,
   }) {
+    final activeColor = item.selectedColor == AppColors.primaryDark
+        ? Theme.of(context).colorScheme.onPrimaryContainer
+        : item.selectedColor;
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
@@ -156,7 +161,7 @@ class _RoleBasedNavigationState extends State<RoleBasedNavigation> {
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? item.selectedColor.withValues(alpha: 0.12)
+                        ? Theme.of(context).colorScheme.primaryContainer
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(14),
                   ),
@@ -175,14 +180,14 @@ class _RoleBasedNavigationState extends State<RoleBasedNavigation> {
                         ? _buildProfileAvatar(
                             avatarUrl: avatarUrl,
                             isSelected: isSelected,
-                            selectedColor: item.selectedColor,
+                            selectedColor: activeColor,
                           )
                         : Icon(
                             isSelected ? item.selectedIcon : item.icon,
                             key: ValueKey<bool>(isSelected),
                             size: 21,
                             color: isSelected
-                                ? item.selectedColor
+                                ? activeColor
                                 : item.unselectedColor,
                           ),
                   ),
@@ -242,7 +247,7 @@ class _RoleBasedNavigationState extends State<RoleBasedNavigation> {
                   fontSize: 9.5,
                   height: 1.1,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected ? item.selectedColor : item.unselectedColor,
+                  color: isSelected ? activeColor : item.unselectedColor,
                 ),
               ),
             ),
