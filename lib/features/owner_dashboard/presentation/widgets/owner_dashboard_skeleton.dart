@@ -30,12 +30,3 @@ class OwnerDashboardSkeleton extends StatelessWidget {
   }
 }
 
-String _listingStatusLabel(Listing listing) {
-  if (listing.moderationStatus == 'removed') return 'Retiré';
-  if (listing.moderationStatus == 'flagged') return 'À corriger';
-  if (listing.isRented) return 'Loué';
-  if (listing.status == 'draft') return 'Brouillon';
-  if (listing.status == 'published' && listing.isAvailable) return 'Disponible';
-  if (listing.status == 'published') return 'Publié';
-  return listing.status;
-}
