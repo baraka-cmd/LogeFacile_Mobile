@@ -116,7 +116,9 @@ class _FakePreferencesRepository implements PreferencesRepository {
     final notifications = payload['notifications'];
     if (notifications is Map<String, dynamic>) {
       remote = remote.copyWith(
+        visitUpdates: notifications['visit_updates'] as bool?,
         listingUpdates: notifications['listing_updates'] as bool?,
+        reviewUpdates: notifications['review_updates'] as bool?,
         favoriteAvailability: notifications['favorite_availability'] as bool?,
         platformAnnouncements: notifications['platform_announcements'] as bool?,
       );
