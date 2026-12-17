@@ -7,9 +7,8 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/app_state_widgets.dart';
 import '../../../../core/widgets/app_status_badge.dart';
 import '../../../../routes/app_routes.dart';
-import '../../../auth/domain/entities/user_role.dart';
-import '../../../navigation/presentation/widgets/role_based_drawer.dart';
-import '../../../navigation/presentation/widgets/role_based_navigation.dart';
+import '../../../../shared/widgets/navigation/logefacile_drawer.dart';
+import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
 import '../../domain/entities/listing.dart';
 import '../providers/listing_provider.dart';
 import 'listing_detail_screen.dart';
@@ -213,10 +212,8 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      drawer: const RoleBasedDrawer(),
-      bottomNavigationBar: RoleBasedNavigation(
-        roleItems: {UserRole.owner: RoleNavigationItems.ownerItems},
-      ),
+      drawer: const LogeFacileDrawer(),
+      bottomNavigationBar: const LogeFacileBottomNavigation(),
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
