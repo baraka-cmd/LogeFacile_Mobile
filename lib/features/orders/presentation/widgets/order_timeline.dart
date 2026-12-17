@@ -205,7 +205,7 @@ class OrderTimeline extends StatelessWidget {
       case 'confirmed':
         return AppColors.info;
       case 'processing':
-        return const Color(AppColors.textSecondary);
+        return const AppColors.textSecondary;
       case 'shipped':
         return AppColors.primary;
       case 'delivered':
