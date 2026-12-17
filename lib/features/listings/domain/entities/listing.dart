@@ -99,7 +99,9 @@ class Listing {
       id: (json['id'] as num).toInt(),
       ownerId: (json['owner_id'] as num?)?.toInt(),
       title: json['title']?.toString() ?? '',
-      propertyType: json['property_type'] as String?,
+      propertyType: json.containsKey('property_type')
+          ? json['property_type'] as String?
+          : 'apartment',
       neighborhood: json['neighborhood']?.toString() ?? '',
       monthlyRent: (json['monthly_rent'] as num?)?.toDouble() ?? 0,
       currency: json['currency'] as String? ?? 'USD',
