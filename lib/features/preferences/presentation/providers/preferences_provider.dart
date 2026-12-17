@@ -139,6 +139,10 @@ class PreferencesProvider extends ChangeNotifier {
     UserPreferences updated,
     Map<String, dynamic> payload,
   ) async {
+    final previousPreferences = _preferences;
+    final previousPendingUserId = _pendingUserId;
+    final previousPendingPayload = _copyPayload(_pendingPayload);
+
     _preferences = updated;
     _error = null;
     _saving = true;
@@ -154,12 +158,28 @@ class PreferencesProvider extends ChangeNotifier {
         }
       }
     } catch (error) {
+      if (error is PreferencesRejectedException) {
+        _preferences = previousPreferences;
+        _pendingUserId = previousPendingUserId;
+        _pendingPayload = previousPendingPayload;
+        await _repository.saveLocal(previousPreferences);
+      }
       _error = error.toString();
       rethrow;
     } finally {
       _saving = false;
       notifyListeners();
     }
+  }
+
+  Map<String, dynamic>? _copyPayload(Map<String, dynamic>? payload) {
+    if (payload == null) return null;
+    return {
+      for (final entry in payload.entries)
+        entry.key: entry.key == 'notifications' && entry.value is Map
+            ? Map<String, dynamic>.from(entry.value as Map)
+            : entry.value,
+    };
   }
 
   void _mergePendingPayload(int userId, Map<String, dynamic> payload) {
