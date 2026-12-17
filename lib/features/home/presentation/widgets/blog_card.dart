@@ -142,7 +142,7 @@ class BlogCard extends StatelessWidget {
               height: 18,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: AppColors.primary,
+                color: AppColors.black,
               ),
             ),
           ),
