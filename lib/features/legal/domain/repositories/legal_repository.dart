@@ -54,6 +54,9 @@ abstract class LegalRepository {
   /// Vérifier si les données sont synchronisées
   Future<bool> isSynced();
 
+  /// Date de la dernière synchronisation locale des documents.
+  Future<DateTime?> getLastSync();
+
   // ============================================
   // CACHE LOCAL
   // ============================================
