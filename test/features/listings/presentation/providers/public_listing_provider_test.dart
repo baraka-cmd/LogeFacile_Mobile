@@ -47,7 +47,9 @@ void main() {
 
 class _FakeListingApi extends ListingApi {
   int lastPage = 1;
+  String? lastQueryText;
   String? lastNeighborhood;
+  double? lastMinRent;
   double? lastMaxRent;
   int? lastBedrooms;
   String? lastPropertyType;
@@ -56,14 +58,18 @@ class _FakeListingApi extends ListingApi {
   @override
   Future<Map<String, dynamic>> publicList({
     int page = 1,
+    String? queryText,
     String? neighborhood,
+    double? minRent,
     double? maxRent,
     int? bedrooms,
     String? propertyType,
     String sort = 'recent',
   }) async {
     lastPage = page;
+    lastQueryText = queryText;
     lastNeighborhood = neighborhood;
+    lastMinRent = minRent;
     lastMaxRent = maxRent;
     lastBedrooms = bedrooms;
     lastPropertyType = propertyType;
