@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -37,6 +39,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   final _maxRent = TextEditingController();
   final _bedrooms = TextEditingController();
   final _scrollController = ScrollController();
+  Timer? _searchDebounce;
   String? _selectedPropertyType;
   String? _selectedCurrency;
   late String _sort;
@@ -60,6 +63,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     _neighborhood.dispose();
     _minRent.dispose();
     _maxRent.dispose();
@@ -96,10 +100,14 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
       return;
     }
     setState(() => _searchSubmitted = false);
-    _search();
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 350), () {
+      if (mounted) _search();
+    });
   }
 
   Future<void> _submitSearch(String query) async {
+    _searchDebounce?.cancel();
     final normalized = query.trim();
     if (normalized.isEmpty) return;
     _ignoreNextSearchChange = normalized;
@@ -113,6 +121,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   }
 
   void _clearSearch() {
+    _searchDebounce?.cancel();
     _ignoreNextSearchChange = '';
     setState(() => _searchSubmitted = false);
     _search();
@@ -128,6 +137,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   }
 
   Future<void> _applyFilters() async {
+    _searchDebounce?.cancel();
     if (!_formKey.currentState!.validate()) return;
     if (_scrollController.hasClients) _scrollController.jumpTo(0);
     await _search();
@@ -135,6 +145,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   }
 
   Future<void> _resetFilters({bool closeFilterSheet = false}) async {
+    _searchDebounce?.cancel();
     _ignoreNextSearchChange = '';
     _neighborhood.clear();
     _minRent.clear();
@@ -152,6 +163,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   }
 
   Future<void> _openFilters() {
+    _searchDebounce?.cancel();
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -381,6 +393,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                       child: shop_search.CustomSearchBar(
                         controller: _neighborhood,
                         autoFocus: false,
+                        debounceDuration: Duration.zero,
                         hintText: 'Titre, quartier ou type de logement...',
                         onChanged: _onQueryChanged,
                         onSubmitted: _submitSearch,
