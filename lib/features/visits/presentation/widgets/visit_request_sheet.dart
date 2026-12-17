@@ -204,7 +204,7 @@ class _VisitRequestSheetState extends State<VisitRequestSheet> {
                   child: FilledButton.icon(
                     onPressed: provider.isSubmitting ? null : _submit,
                     icon: provider.isSubmitting
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 18,
                             height: 18,
                             child: CircularProgressIndicator(
