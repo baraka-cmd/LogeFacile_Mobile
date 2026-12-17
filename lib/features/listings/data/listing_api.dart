@@ -205,6 +205,7 @@ class ListingApi {
     String? neighborhood,
     double? minRent,
     double? maxRent,
+    String? currency,
     int? bedrooms,
     String? propertyType,
     String sort = 'recent',
@@ -219,6 +220,7 @@ class ListingApi {
         'quartier': neighborhood.trim(),
       if (minRent != null) 'loyer_min': minRent.toString(),
       if (maxRent != null) 'loyer_max': maxRent.toString(),
+      if (currency != null && currency.isNotEmpty) 'currency': currency,
       if (bedrooms != null) 'chambres': '$bedrooms',
       if (propertyType != null && propertyType.isNotEmpty)
         'property_type': propertyType,
