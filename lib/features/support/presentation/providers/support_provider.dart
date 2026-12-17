@@ -324,12 +324,6 @@ class SupportProvider extends ChangeNotifier {
         attachmentPath: attachmentPath,
       );
 
-      if (ticket == null) {
-        _setError('Le serveur n’a pas confirmé la création de votre demande.');
-        _setStatus(SupportStatus.error);
-        notifyListeners();
-        return null;
-      }
       _tickets.insert(0, ticket);
       _setStatus(SupportStatus.loaded);
       notifyListeners();
