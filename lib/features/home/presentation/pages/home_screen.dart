@@ -354,13 +354,6 @@ class _HomeScreenState extends State<HomeScreen> {
         // ============================================
         // 6. BANNIÈRE PUBLICITAIRE
         // ============================================
-        const AdBanner(
-          title: 'Livraison gratuite',
-          subtitle: 'Dès 50 000 FCFA d\'achat',
-          icon: Icons.local_shipping_outlined,
-          backgroundColor: Theme.of(context).colorScheme.secondary,
-          buttonText: 'En savoir plus',
-        ),
 
         const SizedBox(height: 15),
 
@@ -441,7 +434,7 @@ class _HomeScreenState extends State<HomeScreen> {
               onPressed: () =>
                   bannerProvider.loadBanners(audience: 'tenant'),
               icon: const Icon(Icons.refresh),
-              label: const Text('Recharger les bannières'),
+              label: Text('Recharger les bannières'),
             ),
           ),
 
@@ -455,7 +448,7 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
                     'Les types de logements ne sont pas disponibles pour le moment.',
                     style: TextStyle(
@@ -466,7 +459,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 TextButton(
                   onPressed: listingProvider.loadHomeCategories,
-                  child: const Text('Réessayer'),
+                  child: Text('Réessayer'),
                 ),
               ],
             ),
@@ -556,7 +549,7 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Center(
               child: Column(
                 children: [
-                  const Text(
+                  Text(
                     'Aucun logement disponible pour le moment.',
                     textAlign: TextAlign.center,
                   ),
@@ -564,7 +557,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   TextButton(
                     onPressed: () =>
                         Navigator.of(context).pushNamed(AppRoutes.listingList),
-                    child: const Text('Modifier ma recherche'),
+                    child: Text('Modifier ma recherche'),
                   ),
                 ],
               ),
@@ -622,7 +615,7 @@ class _HomeScreenState extends State<HomeScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         child: Row(
           children: [
-            const Expanded(
+            Expanded(
               child: Text(
                 'Cette sélection est momentanément indisponible.',
                 style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
@@ -630,7 +623,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             TextButton(
               onPressed: onRetry,
-              child: const Text('Réessayer'),
+              child: Text('Réessayer'),
             ),
           ],
         ),
@@ -662,7 +655,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(width: 6),
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -675,7 +668,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     AppRoutes.listingList,
                     arguments: {'sort': sort, 'title': title},
                   ),
-                  child: const Text('Voir tout'),
+                  child: Text('Voir tout'),
                 ),
               ],
             ),
@@ -684,7 +677,7 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Text(
               subtitle,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 11,
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -741,7 +734,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(width: 6),
               Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -754,7 +747,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   AppRoutes.listingList,
                   arguments: {'sort': sort, 'title': title},
                 ),
-                child: const Text('Voir tout'),
+                child: Text('Voir tout'),
               ),
             ],
           ),
@@ -763,7 +756,7 @@ class _HomeScreenState extends State<HomeScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Text(
             subtitle,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 11,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -852,7 +845,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void _showBannerLaunchError() {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Impossible d’ouvrir ce lien.')),
+      SnackBar(content: Text('Impossible d’ouvrir ce lien.')),
     );
   }
 
@@ -868,7 +861,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
       if (success && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
               'Retiré des favoris',
               style: TextStyle(fontFamily: 'Poppins', fontSize: 13),
@@ -909,7 +902,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
       if (success && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
               'Ajouté aux favoris !',
               style: TextStyle(fontFamily: 'Poppins', fontSize: 13),
