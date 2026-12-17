@@ -60,7 +60,7 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
             child: Text('Annuler'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+            style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
             onPressed: () => Navigator.pop(context, true),
             child: Text('Vider'),
           ),
@@ -108,7 +108,7 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppColors.borderColor,
+                  color: Theme.of(context).colorScheme.outlineVariant,
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),
@@ -135,7 +135,7 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
     return ListTile(
       title: Text(label),
       trailing: _currentSort == value
-          ? Icon(Icons.check_circle, color: AppColors.primary)
+          ? Icon(Icons.check_circle, color: Theme.of(context).colorScheme.primary)
           : Icon(Icons.circle_outlined, color: Theme.of(context).colorScheme.onSurfaceVariant),
       onTap: () => Navigator.pop(context, value),
     );
@@ -158,13 +158,13 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
                 builder: (drawerContext) => IconButton(
                   tooltip: 'Ouvrir le menu',
                   onPressed: () => Scaffold.of(drawerContext).openDrawer(),
-                  icon: const Icon(Icons.menu_rounded, size: 23),
+                  icon: Icon(Icons.menu_rounded, size: 23),
                 ),
               )
             : IconButton(
                 tooltip: 'Retour',
                 onPressed: () => Navigator.of(context).maybePop(),
-                icon: const Icon(Icons.arrow_back_ios_new, size: 20),
+                icon: Icon(Icons.arrow_back_ios_new, size: 20),
               ),
         title: Consumer<ListingFavoriteProvider>(
           builder: (context, provider, _) => Text(
@@ -185,7 +185,7 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
                         : () => _confirmClearFavorites(provider),
                     icon: Icon(
                       Icons.delete_outline,
-                      color: AppColors.error,
+                      color: Theme.of(context).colorScheme.error,
                     ),
                   ),
           ),
@@ -244,7 +244,7 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
                       label: 'Disponibles',
                       count: availableCount,
                       value: 'available',
-                      color: AppColors.success,
+                      color: Theme.of(context).colorScheme.secondary,
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     _filterChip(
@@ -378,7 +378,7 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
     required String label,
     required int count,
     required String value,
-    Color color = AppColors.primary,
+    Color color = Theme.of(context).colorScheme.primary,
   }) {
     final isSelected = _selectedFilter == value;
     return ChoiceChip(
@@ -440,7 +440,7 @@ class _FavoriteListingCard extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
-              color: AppColors.borderColor.withValues(alpha: 0.45),
+              color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.45),
             ),
             boxShadow: [
               BoxShadow(
@@ -489,7 +489,7 @@ class _FavoriteListingCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.primaryDark,
+                        color: Theme.of(context).colorScheme.primaryDark,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xs),
@@ -501,7 +501,7 @@ class _FavoriteListingCard extends StatelessWidget {
                           color: listing.isAvailable
                               ? (Theme.of(context).brightness == Brightness.dark
                                   ? const Color(0xFF75D5A7)
-                                  : AppColors.success)
+                                  : Theme.of(context).colorScheme.secondary)
                               : Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                         const SizedBox(width: AppSpacing.xs),
@@ -517,7 +517,7 @@ class _FavoriteListingCard extends StatelessWidget {
                             color: listing.isAvailable
                                 ? (Theme.of(context).brightness == Brightness.dark
                                     ? const Color(0xFF75D5A7)
-                                    : AppColors.success)
+                                    : Theme.of(context).colorScheme.secondary)
                                 : Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                         ),
@@ -546,8 +546,8 @@ class _FavoriteListingCard extends StatelessWidget {
                 onPressed: onRemove,
                 visualDensity: VisualDensity.compact,
                 style: IconButton.styleFrom(
-                  backgroundColor: AppColors.errorLight.withValues(alpha: 0.65),
-                  foregroundColor: AppColors.error,
+                  backgroundColor: Theme.of(context).colorScheme.errorContainer.withValues(alpha: 0.65),
+                  foregroundColor: Theme.of(context).colorScheme.error,
                 ),
                 icon: Icon(Icons.delete_outline, size: 19),
               ),
@@ -595,7 +595,7 @@ class _FavoriteListingImage extends StatelessWidget {
   Widget _placeholder(BuildContext context) {
     return ColoredBox(
       color: Theme.of(context).colorScheme.surfaceContainerHigh,
-      child: Icon(Icons.home_work_outlined, color: AppColors.primaryDark, size: 34),
+      child: Icon(Icons.home_work_outlined, color: Theme.of(context).colorScheme.primaryDark, size: 34),
     );
   }
 }
