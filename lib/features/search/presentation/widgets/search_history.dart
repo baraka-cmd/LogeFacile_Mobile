@@ -39,6 +39,14 @@ class _SearchHistoryState extends State<SearchHistory> {
     _loadHistory();
   }
 
+  @override
+  void didUpdateWidget(covariant SearchHistory oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.userScope != widget.userScope) {
+      _loadHistory();
+    }
+  }
+
   // ============================================
   // CHARGEMENT
   // ============================================
