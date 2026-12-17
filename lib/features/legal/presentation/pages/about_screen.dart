@@ -100,6 +100,18 @@ class _AboutScreenState extends State<AboutScreen> {
             child: ListView(
               padding: const EdgeInsets.all(20),
               children: [
+                if (data.isStale)
+                  MaterialBanner(
+                    content: Text(
+                      data.cachedAt == null
+                          ? 'Hors ligne : affichage des dernières informations enregistrées.'
+                          : 'Hors ligne : informations synchronisées le ' + data.cachedAt!.toLocal().toString().split('.').first + '.',
+                    ),
+                    leading: const Icon(Icons.cloud_off_outlined),
+                    actions: [
+                      TextButton(onPressed: _reload, child: const Text('Réessayer')),
+                    ],
+                  ),
                 Center(
                   child: Column(
                     children: [
@@ -164,6 +176,33 @@ class _AboutScreenState extends State<AboutScreen> {
                     style: theme.textTheme.bodyMedium?.copyWith(height: 1.6),
                   ),
                 ),
+                const SizedBox(height: 16),
+                _sectionCard(
+                  context,
+                  title: 'Comment ça marche ?',
+                  child: const Column(
+                    children: [
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(Icons.search),
+                        title: Text('1. Découvrez les logements'),
+                        subtitle: Text('Consultez les annonces, les photos, les quartiers et les loyers.'),
+                      ),
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(Icons.phone_outlined),
+                        title: Text('2. Contactez les propriétaires'),
+                        subtitle: Text('Demandez des informations complémentaires sur un logement.'),
+                      ),
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(Icons.calendar_month_outlined),
+                        title: Text('3. Organisez une visite'),
+                        subtitle: Text('Convenez d’un rendez-vous avec le propriétaire.'),
+                      ),
+                    ],
+                  ),
+                ),
                 if (data.features.isNotEmpty) ...[
                   const SizedBox(height: 16),
                   _sectionCard(
@@ -181,6 +220,25 @@ class _AboutScreenState extends State<AboutScreen> {
                     ),
                   ),
                 ],
+                const SizedBox(height: 16),
+                _sectionCard(
+                  context,
+                  title: 'Nos engagements',
+                  child: const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('• Faciliter l’accès aux annonces immobilières.'),
+                      SizedBox(height: 8),
+                      Text('• Encourager des informations transparentes.'),
+                      SizedBox(height: 8),
+                      Text('• Simplifier la mise en relation.'),
+                      SizedBox(height: 8),
+                      Text('• Favoriser une utilisation responsable.'),
+                      SizedBox(height: 8),
+                      Text('• Améliorer continuellement le service.'),
+                    ],
+                  ),
+                ),
                 const SizedBox(height: 16),
                 _sectionCard(
                   context,
