@@ -387,7 +387,8 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                   Consumer<ListingReviewsProvider>(
                     builder: (context, reviews, _) => ListingReviewsSection(
                       provider: reviews,
-                      isAuthenticated: canUseTenantReview,
+                      isAuthenticated: auth.isAuthenticated,
+                      canReviewRole: auth.isTenant || auth.isClient,
                       onWriteReview: _writeReview,
                       onLogin: _openLogin,
                       onSeeAll: () => Navigator.of(context).pushNamed(
