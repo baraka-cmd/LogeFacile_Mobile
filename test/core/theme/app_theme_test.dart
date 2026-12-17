@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:logefacile/core/theme/app_color_schemes.dart';
 import 'package:logefacile/core/theme/app_theme.dart';
 import 'package:logefacile/core/theme/app_theme_extensions.dart';
+import 'package:logefacile/features/auth/presentation/widgets/auth_textfield.dart';
 
 double _contrast(Color foreground, Color background) {
   final a = foreground.computeLuminance();
@@ -90,6 +91,38 @@ void main() {
       );
 
       tester.binding.platformDispatcher.clearPlatformBrightnessTestValue();
+    });
+
+
+    testWidgets('authentication fields inherit dark text and surfaces', (tester) async {
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: ThemeMode.dark,
+          home: Scaffold(
+            body: AuthTextField(
+              controller: controller,
+              label: 'Adresse e-mail',
+              hint: 'nom@exemple.com',
+              icon: Icons.email_outlined,
+            ),
+          ),
+        ),
+      );
+
+      final field = tester.widget<TextFormField>(find.byType(TextFormField));
+      final context = tester.element(find.byType(TextFormField));
+      expect(field.style?.color, AppColorSchemes.dark.onSurface);
+      expect(field.decoration?.fillColor, AppColorSchemes.dark.surfaceContainerHigh);
+      expect(
+        field.decoration?.hintStyle?.color,
+        AppColorSchemes.dark.onSurfaceVariant,
+      );
+      expect(Theme.of(context).brightness, Brightness.dark);
     });
 
     testWidgets('dark theme styles common form and dialog surfaces', (tester) async {
