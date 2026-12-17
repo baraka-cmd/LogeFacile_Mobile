@@ -40,7 +40,13 @@ void main() {
     expect(find.byTooltip('Mes favoris'), findsOneWidget);
     expect(find.byTooltip('Panier'), findsNothing);
     expect(find.byTooltip('Notifications'), findsOneWidget);
-    expect(find.byTooltip('Mon profil'), findsOneWidget);
+    expect(find.byTooltip('Menu du compte'), findsOneWidget);
+    await tester.tap(find.byTooltip('Menu du compte'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mon profil'), findsOneWidget);
+    expect(find.text('Paramètres'), findsOneWidget);
+    expect(find.text('Aide et assistance'), findsOneWidget);
+    expect(find.text('Déconnexion'), findsOneWidget);
   });
 }
 
