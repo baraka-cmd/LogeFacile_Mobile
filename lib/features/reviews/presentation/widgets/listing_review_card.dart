@@ -30,7 +30,12 @@ class ListingReviewCard extends StatelessWidget {
               CircleAvatar(
                 backgroundColor: AppColors.primary.withValues(alpha: .1),
                 foregroundColor: AppColors.primary,
-                child: Text(_initials(review.tenantName)),
+                backgroundImage: review.avatarUrl?.isNotEmpty == true
+                    ? NetworkImage(review.avatarUrl!)
+                    : null,
+                child: review.avatarUrl?.isNotEmpty == true
+                    ? null
+                    : Text(_initials(review.tenantName)),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -88,17 +93,50 @@ class ListingReviewCard extends StatelessWidget {
                 scrollDirection: Axis.horizontal,
                 itemCount: review.images.length,
                 separatorBuilder: (_, _) => const SizedBox(width: 8),
-                itemBuilder: (context, index) => ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
-                  child: Image.network(
-                    review.images[index],
-                    width: 78,
-                    height: 78,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => Container(
+                itemBuilder: (context, index) => GestureDetector(
+                  onTap: () => showDialog<void>(
+                    context: context,
+                    builder: (dialogContext) => Dialog(
+                      backgroundColor: Colors.black,
+                      insetPadding: const EdgeInsets.all(12),
+                      child: Stack(
+                        alignment: Alignment.topRight,
+                        children: [
+                          InteractiveViewer(
+                            child: Image.network(
+                              review.images[index],
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, _, _) => const SizedBox(
+                                height: 240,
+                                child: Center(
+                                  child: Icon(
+                                    Icons.broken_image_outlined,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: () => Navigator.of(dialogContext).pop(),
+                            icon: const Icon(Icons.close, color: Colors.white),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: Image.network(
+                      review.images[index],
                       width: 78,
-                      color: AppColors.surface,
-                      child: const Icon(Icons.broken_image_outlined),
+                      height: 78,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => Container(
+                        width: 78,
+                        color: AppColors.surface,
+                        child: const Icon(Icons.broken_image_outlined),
+                      ),
                     ),
                   ),
                 ),
@@ -136,6 +174,17 @@ class ListingReviewCard extends StatelessWidget {
                       color: AppColors.textSecondary,
                     ),
                   ),
+                  if (review.responseCreatedAt != null) ...[
+                    const SizedBox(height: 5),
+                    Text(
+                      'Réponse publiée le ${review.responseCreatedAt!.day.toString().padLeft(2, '0')}/${review.responseCreatedAt!.month.toString().padLeft(2, '0')}/${review.responseCreatedAt!.year}',
+                      style: const TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 10,
+                        color: AppColors.textTertiary,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
