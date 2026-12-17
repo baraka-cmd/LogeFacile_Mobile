@@ -466,7 +466,9 @@ class _FavoriteListingCard extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
-                      '${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency} / mois',
+                      listing.monthlyRent > 0
+                          ? '${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency} / mois'
+                          : 'Loyer à compléter',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
