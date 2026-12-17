@@ -146,6 +146,25 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
     );
   }
 
+  Future<void> _declineProposal(Visit visit) async {
+    final reason = await _reasonDialog(
+      title: 'Refuser ce créneau',
+      hint: 'Motif facultatif',
+      confirmLabel: 'Refuser la proposition',
+    );
+    if (reason == null) return;
+    await _act(
+      (provider) => provider.declineProposal(
+        id: visit.id,
+        ownerMode: widget.ownerMode,
+        reason: reason,
+      ),
+      visit.scheduledAt == null
+          ? 'La demande est revenue à traiter par le propriétaire.'
+          : 'Le rendez-vous précédent est conservé.',
+    );
+  }
+
   Future<void> _cancel(Visit visit) async {
     final reason = await _reasonDialog(
       title: 'Annuler cette visite',
@@ -355,6 +374,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
   Widget _buildActions(Visit visit, VisitProvider provider) {
     final isBusy = provider.updatingVisitId == visit.id;
     final canConfirm = visit.permissions['can_confirm'] == true;
+    final canDeclineProposal = visit.permissions['can_decline_proposal'] == true;
     final canAccept = visit.permissions['can_accept'] == true;
     final canReject = visit.permissions['can_reject'] == true;
     final canProposeTime = visit.permissions['can_propose_time'] == true;
@@ -412,6 +432,15 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
               'Le créneau est confirmé.',
             );
           },
+        ),
+      );
+    }
+    if (canDeclineProposal) {
+      buttons.add(
+        _ActionButton(
+          label: 'Refuser ce créneau',
+          icon: Icons.event_busy_outlined,
+          onPressed: isBusy ? null : () => _declineProposal(visit),
         ),
       );
     }
