@@ -18,6 +18,7 @@ abstract interface class VisitRepository {
   Future<Visit> acceptVisit(int id);
   Future<Visit> rejectVisit(int id, {String? reason});
   Future<Visit> confirmVisit({required int id, required bool ownerMode});
+  Future<Visit> declineProposal({required int id, required bool ownerMode, String? reason});
   Future<Visit> proposeTime({
     required int id,
     required bool ownerMode,
