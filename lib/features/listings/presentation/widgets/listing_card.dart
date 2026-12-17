@@ -152,7 +152,7 @@ class ListingCard extends StatelessWidget {
                   listing.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -165,7 +165,7 @@ class ListingCard extends StatelessWidget {
                   '${listing.propertyTypeLabel} · ${listing.neighborhood}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 11,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -178,7 +178,7 @@ class ListingCard extends StatelessWidget {
                       : 'Loyer à compléter',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
@@ -188,7 +188,7 @@ class ListingCard extends StatelessWidget {
                 const Spacer(),
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.bed_outlined,
                       size: 13,
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -199,7 +199,7 @@ class ListingCard extends StatelessWidget {
                         '${listing.bedrooms == null ? 'Chambres à compléter' : '${listing.bedrooms} chambre${listing.bedrooms == 1 ? '' : 's'}'}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: 'Poppins',
                           fontSize: 10,
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -207,7 +207,7 @@ class ListingCard extends StatelessWidget {
                       ),
                     ),
                     if (listing.favoritesCount > 0) ...[
-                      const Icon(
+                      Icon(
                         Icons.favorite,
                         size: 12,
                         color: AppColors.error,
@@ -215,7 +215,7 @@ class ListingCard extends StatelessWidget {
                       const SizedBox(width: 3),
                       Text(
                         '${listing.favoritesCount}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: 'Poppins',
                           fontSize: 10,
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
