@@ -348,7 +348,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
           fontFamily: 'Poppins',
           fontSize: 30,
           fontWeight: FontWeight.bold,
-          color: Colors.white,
+          color: AppColors.black,
         ),
       ),
     );
@@ -1406,7 +1406,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
+                foregroundColor: AppColors.black,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 20,
                   vertical: 12,
