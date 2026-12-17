@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/theme/app_spacing.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../../shared/widgets/navigation/logefacile_app_bar.dart';
+import '../../../../shared/widgets/navigation/logefacile_drawer.dart';
+import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
 import '../providers/preferences_provider.dart';
 
 class PreferencesScreen extends StatelessWidget {
@@ -9,8 +13,16 @@ class PreferencesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final auth = context.watch<AuthProvider>();
+    final useLogeFacileNavigation = auth.isOwner || auth.isTenant;
     return Scaffold(
-      appBar: AppBar(title: const Text('Préférences')),
+      drawer: useLogeFacileNavigation ? const LogeFacileDrawer() : null,
+      bottomNavigationBar: useLogeFacileNavigation
+          ? const LogeFacileBottomNavigation()
+          : null,
+      appBar: useLogeFacileNavigation
+          ? const LogeFacileAppBar(title: 'Paramètres')
+          : AppBar(title: const Text('Préférences')),
       body: Consumer<PreferencesProvider>(
         builder: (context, provider, _) {
           final preferences = provider.preferences;
