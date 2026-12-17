@@ -534,7 +534,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
                     width: 34,
                     height: 34,
                     decoration: BoxDecoration(
-                      color: AppColors.adminAccent,
+                      color: AppColors.accent,
                       borderRadius: BorderRadius.circular(11),
                     ),
                     child: const Icon(
