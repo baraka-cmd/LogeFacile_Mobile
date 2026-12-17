@@ -291,7 +291,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                     const Icon(
                       Icons.location_on_outlined,
                       size: 17,
-                      color: AppColors.primary,
+                      color: AppColors.black,
                     ),
                     const SizedBox(width: 4),
                     Expanded(
@@ -344,7 +344,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                                 fontFamily: 'Poppins',
                                 fontSize: 22,
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.primary,
+                                color: AppColors.black,
                               ),
                             ),
                             const Text(
