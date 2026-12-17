@@ -17,9 +17,11 @@ class LogeFacileBottomNavigation extends StatelessWidget {
     final auth = context.watch<AuthProvider>();
     final role = !auth.isAuthenticated
         ? UserRole.guest
-        : auth.isOwner
+        : (auth.user?.isOwner == true || auth.isOwner)
             ? UserRole.owner
-            : UserRole.tenant;
+            : (auth.user?.isTenant == true || auth.isTenant)
+                ? UserRole.tenant
+                : UserRole.guest;
     final destinations =
         LogeFacileNavigationConfig.forRole(role).bottomDestinations;
     final currentRoute = ModalRoute.of(context)?.settings.name;
@@ -180,7 +182,7 @@ class _BottomDestination extends StatelessWidget {
               ),
               const SizedBox(height: 3),
               Text(
-                destination.label,
+                destination.bottomLabel ?? destination.label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
