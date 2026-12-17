@@ -329,6 +329,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 10),
 
             if (user?.isOwner == true) ...[
+              const SizedBox(height: 15),
+              const Text(
+                'IDENTITÉ PUBLIQUE',
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textSecondary,
+                  letterSpacing: 1.5,
+                ),
+              ),
+              const SizedBox(height: 12),
+              ProfileMenuItem(
+                icon: Icons.visibility_outlined,
+                title: 'Aperçu de mon profil public',
+                subtitle: 'Voir ce que les locataires peuvent consulter',
+                iconColor: AppColors.primary,
+                iconBackgroundColor: AppColors.primary.withValues(alpha: 0.1),
+                onTap: () {
+                  Navigator.of(context).pushNamed(
+                    AppRoutes.ownerDetail,
+                    arguments: {'ownerId': user!.id},
+                  );
+                },
+              ),
+              const SizedBox(height: 10),
               ProfileMenuItem(
                 icon: Icons.star_outline,
                 title: 'Mes avis et ma réputation',
