@@ -6,6 +6,7 @@
 // ============================================
 
 import 'package:flutter/material.dart';
+import 'package:file_picker/file_picker.dart';
 import '../../../../core/constants/app_colors.dart';
 
 class ContactForm extends StatefulWidget {
@@ -25,6 +26,8 @@ class _ContactFormState extends State<ContactForm> {
 
   String _selectedCategory = 'listing_problem';
   String _selectedPriority = 'medium';
+  String? _attachmentPath;
+  String? _attachmentName;
 
   @override
   void dispose() {
@@ -47,6 +50,36 @@ class _ContactFormState extends State<ContactForm> {
       'message': _messageController.text.trim(),
       'category': _selectedCategory,
       'priority': _selectedPriority,
+      'attachment_path': _attachmentPath,
+    });
+  }
+
+  Future<void> _pickAttachment() async {
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.image,
+      allowMultiple: false,
+      withData: false,
+    );
+    if (!mounted || result == null || result.files.isEmpty) return;
+
+    final file = result.files.single;
+    final extension = file.extension?.toLowerCase();
+    if (!const {'jpg', 'jpeg', 'png', 'webp'}.contains(extension)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Formats autorisés : JPG, PNG et WEBP.')),
+      );
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024 || file.path == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('La pièce jointe doit faire au maximum 2 Mo.')),
+      );
+      return;
+    }
+
+    setState(() {
+      _attachmentPath = file.path;
+      _attachmentName = file.name;
     });
   }
 
@@ -105,7 +138,7 @@ class _ContactFormState extends State<ContactForm> {
                 DropdownMenuItem(
                   value: 'owner_problem',
                   child: Text(
-                    'Problème avec un propriétaire',
+                    'Problème avec un propriétaire ou un locataire',
                     style: TextStyle(fontFamily: 'Poppins', fontSize: 13),
                   ),
                 ),
@@ -113,6 +146,13 @@ class _ContactFormState extends State<ContactForm> {
                   value: 'account_problem',
                   child: Text(
                     'Problème avec mon compte',
+                    style: TextStyle(fontFamily: 'Poppins', fontSize: 13),
+                  ),
+                ),
+                DropdownMenuItem(
+                  value: 'visit_problem',
+                  child: Text(
+                    'Problème concernant une visite',
                     style: TextStyle(fontFamily: 'Poppins', fontSize: 13),
                   ),
                 ),
@@ -289,6 +329,27 @@ class _ContactFormState extends State<ContactForm> {
               ),
             ),
           ),
+
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: widget.isLoading ? null : _pickAttachment,
+            icon: const Icon(Icons.attach_file),
+            label: Text(_attachmentName ?? 'Ajouter une photo (facultatif, 2 Mo max)'),
+          ),
+          if (_attachmentName != null)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: widget.isLoading
+                    ? null
+                    : () => setState(() {
+                          _attachmentPath = null;
+                          _attachmentName = null;
+                        }),
+                icon: const Icon(Icons.close, size: 16),
+                label: const Text('Retirer la pièce jointe'),
+              ),
+            ),
 
           const SizedBox(height: 20),
 
