@@ -882,7 +882,7 @@ class _SalesChartSection extends StatelessWidget {
                   fontFamily: 'Poppins',
                   fontSize: 10.5,
                   fontWeight: FontWeight.w600,
-                  color: isActive ? Colors.white : AppColors.textSecondary,
+                  color: isActive ? AppColors.black : AppColors.textSecondary,
                   height: 1.2,
                 ),
               ),
