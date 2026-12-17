@@ -60,6 +60,24 @@ void main() {
     },
   );
 
+  test(
+    'synchronizes owner visit notification preferences',
+    () async {
+      provider.onAuthenticationChanged(authenticated: true, userId: 8);
+      await Future<void>.delayed(Duration.zero);
+
+      await provider.setNotificationPreference('visit_requests', false);
+      await provider.setNotificationPreference('visit_updates', false);
+
+      expect(repository.remote.visitRequests, isFalse);
+      expect(repository.remote.visitUpdates, isFalse);
+      expect(repository.savedPayloads, [
+        {'notifications': {'visit_requests': false}},
+        {'notifications': {'visit_updates': false}},
+      ]);
+    },
+  );
+
   test('rejects unsupported preference keys and theme values', () {
     expect(() => provider.setThemeMode('sepia'), throwsArgumentError);
     expect(
@@ -119,6 +137,8 @@ class _FakePreferencesRepository implements PreferencesRepository {
         listingUpdates: notifications['listing_updates'] as bool?,
         favoriteAvailability: notifications['favorite_availability'] as bool?,
         platformAnnouncements: notifications['platform_announcements'] as bool?,
+        visitRequests: notifications['visit_requests'] as bool?,
+        visitUpdates: notifications['visit_updates'] as bool?,
       );
     }
     if (themeMode is String) remote = remote.copyWith(themeMode: themeMode);
