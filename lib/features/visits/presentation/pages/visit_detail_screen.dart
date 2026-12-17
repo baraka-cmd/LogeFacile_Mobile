@@ -89,14 +89,47 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
       return;
     }
 
+    final reason = await _reasonDialog(
+      title: 'Préciser le changement de créneau',
+      hint: 'Commentaire facultatif',
+      confirmLabel: 'Envoyer la proposition',
+    );
+    if (reason == null) return;
+
     await _act(
       (provider) => provider.proposeTime(
         id: visit.id,
         ownerMode: widget.ownerMode,
         proposedFor: proposedFor,
+        reason: reason,
       ),
       'Votre proposition a été envoyée.',
     );
+  }
+
+  Future<bool> _confirmAction({
+    required String title,
+    required String message,
+    required String confirmLabel,
+  }) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Retour'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(confirmLabel),
+          ),
+        ],
+      ),
+    );
+    return confirmed == true;
   }
 
   Future<void> _reject(Visit visit) async {
@@ -337,10 +370,17 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
           icon: Icons.check_circle_outline,
           primary: true,
           isLoading: isBusy,
-          onPressed: () => _act(
-            (provider) => provider.acceptVisit(visit.id),
-            'La date est acceptée. Le locataire doit la confirmer.',
-          ),
+          onPressed: () async {
+            if (!await _confirmAction(
+              title: 'Accepter la demande ?',
+              message: 'Le créneau demandé sera transmis au locataire pour confirmation.',
+              confirmLabel: 'Accepter',
+            )) return;
+            await _act(
+              (provider) => provider.acceptVisit(visit.id),
+              'La date est acceptée. Le locataire doit la confirmer.',
+            );
+          },
         ),
       );
       if (canReject) buttons.add(
@@ -358,13 +398,20 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
           icon: Icons.event_available_outlined,
           primary: true,
           isLoading: isBusy,
-          onPressed: () => _act(
-            (provider) => provider.confirmVisit(
-              id: visit.id,
-              ownerMode: widget.ownerMode,
-            ),
-            'Le créneau est confirmé.',
-          ),
+          onPressed: () async {
+            if (!await _confirmAction(
+              title: 'Confirmer ce rendez-vous ?',
+              message: 'La date proposée deviendra le rendez-vous confirmé.',
+              confirmLabel: 'Confirmer',
+            )) return;
+            await _act(
+              (provider) => provider.confirmVisit(
+                id: visit.id,
+                ownerMode: widget.ownerMode,
+              ),
+              'Le créneau est confirmé.',
+            );
+          },
         ),
       );
     }
@@ -393,10 +440,17 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
           icon: Icons.check_circle_outline,
           primary: true,
           isLoading: isBusy,
-          onPressed: () => _act(
-            (provider) => provider.completeVisit(visit.id, noShow: false),
-            'La visite est terminée.',
-          ),
+          onPressed: () async {
+            if (!await _confirmAction(
+              title: 'Clôturer la visite ?',
+              message: 'Confirmez-vous que le rendez-vous a bien eu lieu ?',
+              confirmLabel: 'Terminer la visite',
+            )) return;
+            await _act(
+              (provider) => provider.completeVisit(visit.id, noShow: false),
+              'La visite est terminée.',
+            );
+          },
         ),
       );
       if (canMarkNoShow) buttons.add(
@@ -405,10 +459,17 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
           icon: Icons.person_off_outlined,
           onPressed: isBusy
               ? null
-              : () => _act(
-                  (provider) => provider.completeVisit(visit.id, noShow: true),
-                  'La visite a été marquée comme non honorée.',
-                ),
+              : () async {
+                  if (!await _confirmAction(
+                    title: 'Signaler une absence ?',
+                    message: 'Confirmez-vous que le locataire ne s’est pas présenté ?',
+                    confirmLabel: 'Signaler l’absence',
+                  )) return;
+                  await _act(
+                    (provider) => provider.completeVisit(visit.id, noShow: true),
+                    'La visite a été marquée comme non honorée.',
+                  );
+                },
         ),
       );
     }
