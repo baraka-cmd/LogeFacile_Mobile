@@ -248,7 +248,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     if (_error != null) {
       return Scaffold(
         backgroundColor: Theme.of(context).colorScheme.surface,
-        appBar: AppBar(title: const Text('Annonce')),
+        appBar: AppBar(title: Text('Annonce')),
         body: AppErrorState(message: _error!, onRetry: _load),
       );
     }
@@ -277,7 +277,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
               delegate: SliverChildListDelegate([
                 Text(
                   listing.title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 25,
                     height: 1.2,
@@ -288,7 +288,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                 const SizedBox(height: 7),
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.location_on_outlined,
                       size: 17,
                       color: AppColors.primaryDark,
@@ -297,7 +297,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                     Expanded(
                       child: Text(
                         '${listing.neighborhood} · ${listing.propertyTypeLabel}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: 'Poppins',
                           fontSize: 13,
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -327,7 +327,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               'LOYER MENSUEL',
                               style: TextStyle(
                                 fontFamily: 'Poppins',
@@ -342,14 +342,14 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                               listing.monthlyRent > 0
                                   ? '${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency}'
                                   : 'Loyer à compléter',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontFamily: 'Poppins',
                                 fontSize: 22,
                                 fontWeight: FontWeight.w800,
                                 color: AppColors.primaryDark,
                               ),
                             ),
-                            const Text(
+                            Text(
                               'par mois',
                               style: TextStyle(
                                 fontFamily: 'Poppins',
@@ -384,7 +384,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'À propos de ce logement',
                         style: TextStyle(
                           fontFamily: 'Poppins',
@@ -396,7 +396,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                       const SizedBox(height: 10),
                       Text(
                         listing.description,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: 'Poppins',
                           fontSize: 14,
                           height: 1.6,
@@ -467,7 +467,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: const Text(
+                    child: Text(
                       'Aperçu locataire',
                       style: TextStyle(
                         fontFamily: 'Poppins',
@@ -569,7 +569,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 12,
               fontWeight: FontWeight.w700,
@@ -582,7 +582,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 9,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -634,8 +634,8 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                       'listing_title': listing.title,
                     },
                   ),
-                  icon: const Icon(Icons.event_note_outlined, size: 17),
-                  label: const Text(
+                  icon: Icon(Icons.event_note_outlined, size: 17),
+                  label: Text(
                     'Visites',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -648,8 +648,8 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                     AppRoutes.ownerReviews,
                     arguments: {'listing_id': listing.id},
                   ),
-                  icon: const Icon(Icons.star_outline, size: 17),
-                  label: const Text(
+                  icon: Icon(Icons.star_outline, size: 17),
+                  label: Text(
                     'Avis',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -673,7 +673,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
             const SizedBox(width: 6),
             Text(
               '$value',
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
@@ -685,7 +685,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
         const SizedBox(height: 2),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: 'Poppins',
             fontSize: 11,
             color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -707,7 +707,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Propriétaire',
             style: TextStyle(
               fontFamily: 'Poppins',
@@ -719,7 +719,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
           const SizedBox(height: 4),
           Text(
             listing.ownerName ?? 'Contact de l’annonce',
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 13,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -771,7 +771,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Logements similaires',
             style: TextStyle(
               fontFamily: 'Poppins',
@@ -833,7 +833,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'LOYER MENSUEL',
                     style: TextStyle(
                       fontFamily: 'Poppins',
@@ -845,7 +845,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                     listing.monthlyRent > 0
                                   ? '${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency}'
                                   : 'Loyer à compléter',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
@@ -859,8 +859,8 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
               flex: 2,
               child: ElevatedButton.icon(
                 onPressed: () => _requestVisit(listing),
-                icon: const Icon(Icons.event_available_outlined),
-                label: const Text('Demander une visite'),
+                icon: Icon(Icons.event_available_outlined),
+                label: Text('Demander une visite'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
