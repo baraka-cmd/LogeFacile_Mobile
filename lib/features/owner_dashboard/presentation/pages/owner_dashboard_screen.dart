@@ -261,7 +261,13 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                                 }
                                 final route = _routeForOnboardingAction(step.action);
                                 if (route != null) {
-                                  Navigator.pushNamed(context, route);
+                                  Navigator.pushNamed(
+                              context,
+                              route,
+                              arguments: alert.action == 'owner_listings_attention'
+                                  ? {'initialFilter': 'flagged'}
+                                  : null,
+                            );
                                 }
                               },
                               child: Padding(
