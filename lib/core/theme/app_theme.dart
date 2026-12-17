@@ -275,7 +275,7 @@ abstract final class AppTheme {
       drawerTheme: const DrawerThemeData(backgroundColor: darkSurface, surfaceTintColor: darkSurface),
       dialogTheme: DialogThemeData(backgroundColor: darkSurface, surfaceTintColor: darkSurface, titleTextStyle: const TextStyle(fontFamily: _fontFamily, fontSize: 18, fontWeight: FontWeight.w600, color: darkText), contentTextStyle: const TextStyle(fontFamily: _fontFamily, fontSize: 14, color: darkMuted)),
       bottomSheetTheme: const BottomSheetThemeData(backgroundColor: darkSurface, surfaceTintColor: darkSurface),
-      snackBarTheme: SnackBarThemeData(backgroundColor: darkText, contentTextStyle: const TextStyle(fontFamily: _fontFamily, color: AppColors.black), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+      snackBarTheme: SnackBarThemeData(backgroundColor: darkSurface, contentTextStyle: const TextStyle(fontFamily: _fontFamily, color: darkText), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
       dividerTheme: const DividerThemeData(color: darkBorder, thickness: 1),
       checkboxTheme: CheckboxThemeData(fillColor: WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.selected) ? AppColors.accent : darkSurface), checkColor: WidgetStateProperty.all(AppColors.black), side: const BorderSide(color: darkMuted)),
       radioTheme: RadioThemeData(fillColor: WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.selected) ? AppColors.accent : darkMuted)),
