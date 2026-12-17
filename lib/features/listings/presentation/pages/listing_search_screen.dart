@@ -8,6 +8,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_state_widgets.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../search/presentation/widgets/search_history.dart';
 import '../../../search/presentation/widgets/search_bar.dart' as shop_search;
 import '../../../../routes/app_routes.dart';
@@ -21,11 +22,13 @@ class ListingSearchScreen extends StatefulWidget {
   const ListingSearchScreen({
     super.key,
     this.initialPropertyType,
+    this.initialQuery,
     this.initialSort = 'recent',
     this.sectionTitle,
   });
 
   final String? initialPropertyType;
+  final String? initialQuery;
   final String initialSort;
   final String? sectionTitle;
 
@@ -36,11 +39,14 @@ class ListingSearchScreen extends StatefulWidget {
 class _ListingSearchScreenState extends State<ListingSearchScreen> {
   final _formKey = GlobalKey<FormState>();
   final _neighborhood = TextEditingController();
+  final _minRent = TextEditingController();
   final _maxRent = TextEditingController();
   final _bedrooms = TextEditingController();
   final _scrollController = ScrollController();
   String? _selectedPropertyType;
   String _currency = 'USD';
+  bool _currencyFilterEnabled = false;
+  String _bedroomsMode = 'exact';
   String _selectedSort = 'recent';
   bool _searchSubmitted = false;
   String? _ignoreNextSearchChange;
@@ -57,12 +63,20 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
     super.initState();
     _selectedPropertyType = widget.initialPropertyType;
     _selectedSort = widget.initialSort;
+    _neighborhood.text = widget.initialQuery?.trim() ?? '';
+    _searchSubmitted = _neighborhood.text.isNotEmpty;
     _scrollController.addListener(_onScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<PublicListingProvider>().search(
-        propertyType: _selectedPropertyType,
-        sort: _selectedSort,
-      );
+      if (!mounted) return;
+      final initialQuery = widget.initialQuery?.trim() ?? '';
+      if (initialQuery.isNotEmpty) {
+        _submitSearch(initialQuery);
+      } else {
+        context.read<PublicListingProvider>().search(
+          propertyType: _selectedPropertyType,
+          sort: _selectedSort,
+        );
+      }
     });
   }
 
@@ -70,6 +84,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   void dispose() {
     _suggestionDebounce?.cancel();
     _neighborhood.dispose();
+    _minRent.dispose();
     _maxRent.dispose();
     _bedrooms.dispose();
     _scrollController.dispose();
@@ -89,9 +104,17 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   Future<void> _search() {
     return context.read<PublicListingProvider>().search(
       query: _neighborhood.text.trim(),
+      minRent: double.tryParse(_minRent.text.trim()),
       maxRent: double.tryParse(_maxRent.text.trim()),
-      currency: _currency,
+      currency: (_currencyFilterEnabled ||
+              _minRent.text.trim().isNotEmpty ||
+              _maxRent.text.trim().isNotEmpty ||
+              _selectedSort == 'rent_asc' ||
+              _selectedSort == 'rent_desc')
+          ? _currency
+          : null,
       bedrooms: int.tryParse(_bedrooms.text.trim()),
+      bedroomsMode: _bedroomsMode,
       propertyType: _selectedPropertyType,
       sort: _selectedSort,
     );
@@ -157,12 +180,25 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
       selection: TextSelection.collapsed(offset: normalized.length),
     );
     setState(() => _searchSubmitted = true);
-    await SearchHistory.addToHistory(normalized);
+    await SearchHistory.addToHistory(
+      normalized,
+      userScope: _currentHistoryScope,
+    );
     await _search();
   }
 
+  String get _currentHistoryScope =>
+      context.read<AuthProvider>().user?.id.toString() ?? 'guest';
+
   void _clearSearch() {
-    setState(() => _searchSubmitted = false);
+    _suggestionDebounce?.cancel();
+    _suggestionRevision++;
+    setState(() {
+      _searchSubmitted = false;
+      _suggestedListings = [];
+      _suggestedNeighborhoods = [];
+      _suggestedTypes = [];
+    });
     _search();
   }
 
@@ -175,28 +211,33 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
     _submitSearch(query);
   }
 
-  Future<void> _applyFilters() async {
+  Future<void> _applyFilters(BuildContext sheetContext) async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _searchSubmitted = true);
     if (_scrollController.hasClients) _scrollController.jumpTo(0);
     await _search();
-    if (mounted) Navigator.of(context).pop();
+    if (mounted && sheetContext.mounted) Navigator.of(sheetContext).pop();
   }
 
-  Future<void> _resetFilters() async {
+  Future<void> _resetFilters({BuildContext? sheetContext}) async {
     _neighborhood.clear();
+    _minRent.clear();
     _maxRent.clear();
     _bedrooms.clear();
     setState(() {
       _selectedPropertyType = null;
       _currency = 'USD';
+      _currencyFilterEnabled = false;
+      _bedroomsMode = 'exact';
       _searchSubmitted = false;
     });
     if (_scrollController.hasClients) _scrollController.jumpTo(0);
     await context.read<PublicListingProvider>().search(
       sort: _selectedSort,
     );
-    if (mounted) Navigator.of(context).pop();
+    if (mounted && sheetContext != null && sheetContext.mounted) {
+      Navigator.of(sheetContext).pop();
+    }
   }
 
   Future<void> _openFilters() {
@@ -246,8 +287,8 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                   children: [
                     Expanded(
                       child: AppTextField(
-                        controller: _maxRent,
-                        label: 'Loyer max ($_currency)',
+                        controller: _minRent,
+                        label: 'Loyer min ($_currency)',
                         keyboardType: TextInputType.number,
                         prefixIcon: Icons.payments_outlined,
                         validator: (value) {
@@ -282,6 +323,23 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.md),
+                AppTextField(
+                  controller: _maxRent,
+                  label: 'Loyer maximum ($_currency)',
+                  keyboardType: TextInputType.number,
+                  prefixIcon: Icons.payments_outlined,
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) return null;
+                    final rent = double.tryParse(value.trim());
+                    if (rent == null || rent <= 0) return 'Loyer invalide';
+                    final minimum = double.tryParse(_minRent.text.trim());
+                    if (minimum != null && rent < minimum) {
+                      return 'Doit être supérieur au minimum';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: AppSpacing.md),
                 DropdownButtonFormField<String>(
                   value: _currency,
                   decoration: const InputDecoration(
@@ -293,7 +351,27 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                     DropdownMenuItem(value: 'CDF', child: Text('CDF – Franc congolais')),
                   ],
                   onChanged: (value) {
-                    if (value != null) setState(() => _currency = value);
+                    if (value != null) {
+                      setState(() {
+                        _currency = value;
+                        _currencyFilterEnabled = true;
+                      });
+                    }
+                  },
+                ),
+                const SizedBox(height: AppSpacing.md),
+                DropdownButtonFormField<String>(
+                  value: _bedroomsMode,
+                  decoration: const InputDecoration(
+                    labelText: 'Interprétation des chambres',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: const [
+                    DropdownMenuItem(value: 'exact', child: Text('Exactement ce nombre')),
+                    DropdownMenuItem(value: 'minimum', child: Text('Au moins ce nombre')),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) setState(() => _bedroomsMode = value);
                   },
                 ),
                 const SizedBox(height: AppSpacing.lg),
@@ -303,7 +381,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                       child: AppButton(
                         label: 'Appliquer',
                         icon: Icons.search,
-                        onPressed: _applyFilters,
+                        onPressed: () => _applyFilters(context),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.md),
@@ -312,7 +390,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                         label: 'Réinitialiser',
                         icon: Icons.clear,
                         isOutlined: true,
-                        onPressed: _resetFilters,
+                        onPressed: () => _resetFilters(sheetContext: context),
                       ),
                     ),
                   ],
@@ -450,7 +528,10 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                   ),
                 ),
               if (_neighborhood.text.trim().isEmpty)
-                SearchHistory(onSearchSelected: _selectSearchHistory)
+                SearchHistory(
+                  userScope: _currentHistoryScope,
+                  onSearchSelected: _selectSearchHistory,
+                )
               else if (!_searchSubmitted)
                 _buildListingSuggestions(provider),
               if (provider.error != null)
