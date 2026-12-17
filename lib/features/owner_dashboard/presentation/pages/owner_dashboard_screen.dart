@@ -63,6 +63,54 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
             return const OwnerDashboardSkeleton();
           }
           if (provider.error != null && provider.dashboard == null) {
+            if (provider.status == OwnerDashboardStatus.unauthorized ||
+                provider.status == OwnerDashboardStatus.forbidden) {
+              final unauthorized =
+                  provider.status == OwnerDashboardStatus.unauthorized;
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(28),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        unauthorized
+                            ? Icons.lock_clock_outlined
+                            : Icons.no_accounts_outlined,
+                        size: 42,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        unauthorized
+                            ? 'Votre session a expiré.'
+                            : 'Cet espace est réservé aux propriétaires.',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        unauthorized
+                            ? 'Reconnectez-vous pour retrouver vos annonces et vos visites.'
+                            : 'Le compte connecté ne possède pas les autorisations nécessaires.',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                      const SizedBox(height: 18),
+                      FilledButton(
+                        onPressed: () => Navigator.pushNamed(
+                          context,
+                          unauthorized ? AppRoutes.login : AppRoutes.home,
+                        ),
+                        child: Text(
+                          unauthorized ? 'Se connecter' : 'Retour à l’accueil',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
             return AppErrorState(
               message: provider.error!,
               onRetry: () => provider.load(),
