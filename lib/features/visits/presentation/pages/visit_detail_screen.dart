@@ -184,7 +184,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
         return Scaffold(
           backgroundColor: AppColors.cream,
           appBar: AppBar(
-            backgroundColor: Colors.white,
+            backgroundColor: Theme.of(context).colorScheme.surface,
             elevation: 0,
             title: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -195,7 +195,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
                     fontFamily: 'Poppins',
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 if (visit != null)
@@ -204,7 +204,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
                     style: const TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 10,
-                      color: AppColors.textSecondary,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
               ],
@@ -271,7 +271,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
                   fontFamily: 'Poppins',
                   fontSize: 12,
                   height: 1.5,
-                  color: AppColors.textPrimary,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
             ),
@@ -452,7 +452,7 @@ class _VisitHeaderCard extends StatelessWidget {
                     fontFamily: 'Poppins',
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
               ),
@@ -465,7 +465,7 @@ class _VisitHeaderCard extends StatelessWidget {
               const Icon(
                 Icons.schedule_rounded,
                 size: 15,
-                color: AppColors.textSecondary,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
               const SizedBox(width: 6),
               Expanded(
@@ -474,7 +474,7 @@ class _VisitHeaderCard extends StatelessWidget {
                   style: const TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 11,
-                    color: AppColors.textSecondary,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
               ),
@@ -493,7 +493,7 @@ class _VisitHeaderCard extends StatelessWidget {
                 const Icon(
                   Icons.event_outlined,
                   size: 18,
-                  color: AppColors.primary,
+                  color: AppColors.primaryDark,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -507,7 +507,7 @@ class _VisitHeaderCard extends StatelessWidget {
                       fontFamily: 'Poppins',
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                 ),
@@ -537,7 +537,7 @@ class _VisitTimeline extends StatelessWidget {
               style: TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 11,
-                color: AppColors.textSecondary,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             )
           : Column(
@@ -623,7 +623,7 @@ class _TimelineEvent extends StatelessWidget {
                       style: const TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 10,
-                        color: AppColors.textSecondary,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                   if (event.reason?.isNotEmpty == true)
@@ -632,7 +632,7 @@ class _TimelineEvent extends StatelessWidget {
                       style: const TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 10,
-                        color: AppColors.textSecondary,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                 ],
@@ -664,20 +664,20 @@ class _ListingCard extends StatelessWidget {
               height: 66,
               child: visit.photoUrl == null || visit.photoUrl!.isEmpty
                   ? const ColoredBox(
-                      color: AppColors.surface,
+                      color: Theme.of(context).colorScheme.surfaceContainerHigh,
                       child: Icon(
                         Icons.home_work_outlined,
-                        color: AppColors.primary,
+                        color: AppColors.primaryDark,
                       ),
                     )
                   : Image.network(
                       visit.photoUrl!,
                       fit: BoxFit.cover,
                       errorBuilder: (_, _, _) => const ColoredBox(
-                        color: AppColors.surface,
+                        color: Theme.of(context).colorScheme.surfaceContainerHigh,
                         child: Icon(
                           Icons.home_work_outlined,
-                          color: AppColors.primary,
+                          color: AppColors.primaryDark,
                         ),
                       ),
                     ),
@@ -694,7 +694,7 @@ class _ListingCard extends StatelessWidget {
                     fontFamily: 'Poppins',
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -703,7 +703,7 @@ class _ListingCard extends StatelessWidget {
                   style: const TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 11,
-                    color: AppColors.textSecondary,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
                 if (visit.monthlyRent != null) ...[
@@ -714,7 +714,7 @@ class _ListingCard extends StatelessWidget {
                       fontFamily: 'Poppins',
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.primary,
+                      color: AppColors.primaryDark,
                     ),
                   ),
                 ],
@@ -764,7 +764,7 @@ class _ParticipantCard extends StatelessWidget {
               style: const TextStyle(
                 fontFamily: 'Poppins',
                 fontWeight: FontWeight.w700,
-                color: AppColors.primary,
+                color: AppColors.primaryDark,
               ),
             ),
           ),
@@ -779,7 +779,7 @@ class _ParticipantCard extends StatelessWidget {
                     fontFamily: 'Poppins',
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 if (location != null && location!.isNotEmpty)
@@ -788,7 +788,7 @@ class _ParticipantCard extends StatelessWidget {
                     style: const TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 10,
-                      color: AppColors.textSecondary,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 if (phone != null && phone!.isNotEmpty)
@@ -797,7 +797,7 @@ class _ParticipantCard extends StatelessWidget {
                     style: const TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 11,
-                      color: AppColors.textSecondary,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
               ],
@@ -824,7 +824,7 @@ class _ReasonCard extends StatelessWidget {
       style: const TextStyle(
         fontFamily: 'Poppins',
         fontSize: 11,
-        color: AppColors.textPrimary,
+        color: Theme.of(context).colorScheme.onSurface,
       ),
     ),
   );
@@ -860,7 +860,7 @@ class _InfoCard extends StatelessWidget {
                     fontFamily: 'Poppins',
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
               ),
