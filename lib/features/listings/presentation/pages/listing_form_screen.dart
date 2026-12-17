@@ -546,7 +546,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
             child: LinearProgressIndicator(
               value: (_step + 1) / _steps.length,
               minHeight: 6,
-              backgroundColor: AppColors.surface,
+              backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
               color: Theme.of(context).colorScheme.onPrimaryContainer,
             ),
           ),
@@ -808,7 +808,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
               decoration: BoxDecoration(
                 color: totalPhotos > 0
                     ? AppColors.primarySoft
-                    : AppColors.surface,
+                     : Theme.of(context).colorScheme.surfaceContainerHigh,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
@@ -816,7 +816,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                 style: TextStyle(
                   color: totalPhotos > 0
                       ? AppColors.primaryDark
-                      : AppColors.textSecondary,
+                      : Theme.of(context).colorScheme.onSurfaceVariant,
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                 ),
@@ -845,7 +845,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 18),
             decoration: BoxDecoration(
-              color: AppColors.surfaceAlt,
+              color: Theme.of(context).colorScheme.surfaceContainerLow,
               borderRadius: BorderRadius.circular(18),
               border: Border.all(color: AppColors.borderColor),
             ),
