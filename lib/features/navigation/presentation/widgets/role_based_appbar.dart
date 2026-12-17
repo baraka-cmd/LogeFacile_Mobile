@@ -69,7 +69,7 @@ class RoleBasedAppBar extends StatelessWidget implements PreferredSizeWidget {
               if (onMenuTap != null)
                 IconButton(
                   onPressed: onMenuTap,
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.menu,
                     color: Theme.of(context).colorScheme.onSurface,
                     size: 22,
