@@ -49,6 +49,9 @@ jobs:
           lib/features/visits/presentation/providers/visit_provider.dart
           lib/features/visits/presentation/widgets/visit_card.dart
           lib/features/visits/presentation/widgets/visit_status_badge.dart
+          test/features/visits/data/models/visit_model_test.dart
+          test/features/visits/presentation/pages/visit_list_screen_test.dart
+          test/features/visits/presentation/providers/visit_provider_test.dart
           lib/main.dart
           test/features/home/presentation/widgets/home_appbar_test.dart
           test/features/listings/data/listing_api_favorites_test.dart
