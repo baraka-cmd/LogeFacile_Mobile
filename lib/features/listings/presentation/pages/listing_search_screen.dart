@@ -11,6 +11,9 @@ import '../../../../core/widgets/app_text_field.dart';
 import '../../../search/presentation/widgets/search_history.dart';
 import '../../../search/presentation/widgets/search_bar.dart' as shop_search;
 import '../../../../routes/app_routes.dart';
+import '../../../../shared/widgets/navigation/logefacile_drawer.dart';
+import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
+import '../../../../shared/widgets/navigation/logefacile_app_bar.dart';
 import '../../domain/entities/listing.dart';
 import '../providers/public_listing_provider.dart';
 import '../widgets/listing_card.dart';
@@ -343,28 +346,16 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.surfaceAlt,
-      appBar: AppBar(
-        backgroundColor: AppColors.surfaceAlt,
-        elevation: 0,
-        title: Text(
-          widget.sectionTitle ?? 'Explorer les logements',
-          style: const TextStyle(
-            fontFamily: 'Poppins',
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
-          ),
-        ),
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      drawer: const LogeFacileDrawer(),
+      bottomNavigationBar: const LogeFacileBottomNavigation(),
+      appBar: LogeFacileAppBar(
+        title: widget.sectionTitle ?? 'Explorer les logements',
         actions: [
           IconButton(
             tooltip: 'Mes favoris',
-            onPressed: () =>
-                Navigator.pushNamed(context, AppRoutes.listingFavorites),
-            icon: const Icon(
-              Icons.favorite_outline,
-              color: AppColors.textPrimary,
-            ),
+            onPressed: () => Navigator.pushNamed(context, AppRoutes.listingFavorites),
+            icon: Icon(Icons.favorite_outline, color: Theme.of(context).colorScheme.onSurface),
           ),
         ],
       ),
