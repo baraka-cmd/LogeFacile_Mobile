@@ -389,9 +389,10 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
     final busy = provider.saving || _uploadingPhotos || _publishing;
 
     return Scaffold(
-      backgroundColor: AppColors.surfaceAlt,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
-        backgroundColor: AppColors.surfaceAlt,
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        foregroundColor: Theme.of(context).colorScheme.onSurface,
         leading: IconButton(
           onPressed: busy ? null : _back,
           icon: const Icon(Icons.arrow_back),
@@ -414,7 +415,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                         Container(
                           padding: const EdgeInsets.all(18),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: Theme.of(context).colorScheme.surface,
                             borderRadius: BorderRadius.circular(22),
                             border: Border.all(color: AppColors.borderColor),
                             boxShadow: [
@@ -507,7 +508,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
       margin: const EdgeInsets.fromLTRB(18, 12, 18, 0),
       padding: const EdgeInsets.fromLTRB(16, 13, 16, 14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.borderColor),
       ),
@@ -735,10 +736,10 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
             width: 112,
             child: DropdownButtonFormField<String>(
               initialValue: _currency,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: 'Devise',
                 filled: true,
-                fillColor: Colors.white,
+                fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
                 border: OutlineInputBorder(),
               ),
               items: const [
