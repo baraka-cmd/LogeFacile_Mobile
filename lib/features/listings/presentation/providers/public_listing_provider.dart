@@ -40,7 +40,7 @@ class PublicListingProvider extends ChangeNotifier {
       (_query?.isNotEmpty ?? false) ||
       (_neighborhood?.isNotEmpty ?? false) ||
       _minRent != null || _maxRent != null || _bedrooms != null ||
-      _bedroomsMin != null || _propertyType != null;
+      _bedroomsMin != null || _propertyType != null || _currency != null;
 
   Future<void> refresh() => search(
     query: _query, neighborhood: _neighborhood, minRent: _minRent,
