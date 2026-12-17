@@ -84,7 +84,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
 
   Future<void> _search() {
     return context.read<PublicListingProvider>().search(
-      queryText: _neighborhood.text.trim(),
+      query: _neighborhood.text.trim(),
       minRent: double.tryParse(_minRent.text.trim()),
       maxRent: double.tryParse(_maxRent.text.trim()),
       currency: _selectedCurrency,
