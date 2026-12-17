@@ -11,6 +11,7 @@
 
 // Flutter
 import 'package:flutter/material.dart';
+import 'package:logefacile/core/constants/app_colors.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
@@ -392,8 +393,8 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
           label: 'Panier Moyen',
           value: report.averageOrderValueFormatted,
           icon: Icons.shopping_cart_outlined,
-          iconBackgroundColor: const Color(0xFFF3E8FF),
-          iconColor: const Color(0xFF8B5CF6),
+          iconBackgroundColor: const Color(AppColors.surfaceMuted),
+          iconColor: const Color(AppColors.textSecondary),
           variation: report.averageOrderChange,
           isPositiveVariation: report.averageOrderChange >= 0,
           variationLabel: report.comparisonType.displayName,
