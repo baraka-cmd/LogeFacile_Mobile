@@ -1,30 +1,41 @@
 import 'package:flutter/material.dart';
 
-/// Source unique de vérité pour l'identité visuelle de LogeFacile.
+import 'app_color_values.dart';
+
+/// Source unique de vérité des couleurs de l'interface LogeFacile.
 ///
-/// Les seules couleurs de marque sont le blanc, l'accent jaune-orangé,
-/// le noir profond et le rouge destructif. Les autres tokens sont des
-/// nuances neutres ou des rôles sémantiques dérivés de cette palette.
+/// Identité de marque : blanc, jaune-orangé, noir profond et rouge destructif.
+/// Les autres tokens sont des nuances neutres ou des états tonals de ces rôles.
 abstract final class AppColors {
   // Identité de marque.
-  static const Color white = Color(0xFFFFFFFF);
-  static const Color accent = Color(0xFFF4B740);
-  static const Color black = Color(0xFF171717);
-  static const Color danger = Color(0xFFD92D20);
+  static const Color white = Color(AppColorValues.white);
+  static const Color accent = Color(AppColorValues.accent);
+  static const Color black = Color(AppColorValues.black);
+  static const Color danger = Color(AppColorValues.danger);
 
-  // Nuances neutres.
-  static const Color textSecondary = Color(0xFF666666);
-  static const Color textMuted = Color(0xFF8A8A8A);
-  static const Color textLight = Color(0xFFBDBDBD);
-  static const Color border = Color(0xFFE7E7E7);
-  static const Color borderStrong = Color(0xFFD1D1D1);
-  static const Color surfaceMuted = Color(0xFFF7F7F7);
-  static const Color disabled = Color(0xFFBDBDBD);
+  // Nuances neutres et surfaces.
+  static const Color textSecondary = Color(AppColorValues.textSecondary);
+  static const Color textMuted = Color(AppColorValues.textMuted);
+  static const Color textLight = Color(AppColorValues.textLight);
+  static const Color border = Color(AppColorValues.border);
+  static const Color borderStrong = Color(AppColorValues.borderStrong);
+  static const Color surfaceMuted = Color(AppColorValues.surfaceMuted);
+  static const Color disabled = textLight;
 
-  // États tonals de l'accent et du danger.
-  static const Color accentSoft = Color(0xFFFFF4D8);
-  static const Color accentPressed = Color(0xFFE5A72F);
-  static const Color dangerSoft = Color(0xFFFDECEA);
+  // Variantes tonales.
+  static const Color accentSoft = Color(AppColorValues.accentSoft);
+  static const Color accentPressed = Color(AppColorValues.accentPressed);
+  static const Color dangerSoft = Color(AppColorValues.dangerSoft);
+
+  // Mode sombre : nuances neutres.
+  static const Color darkBackground = Color(AppColorValues.darkBackground);
+  static const Color darkSurface = Color(AppColorValues.darkSurface);
+  static const Color darkBorder = Color(AppColorValues.darkBorder);
+  static const Color darkText = Color(AppColorValues.darkText);
+  static const Color darkMuted = Color(AppColorValues.darkMuted);
+  static const Color darkAccentSoft = Color(AppColorValues.darkAccentSoft);
+  static const Color darkDangerSoft = Color(AppColorValues.darkDangerSoft);
+  static const Color darkDangerText = Color(AppColorValues.darkDangerText);
 
   // Surfaces et textes.
   static const Color background = white;
@@ -42,15 +53,14 @@ abstract final class AppColors {
   static const Color borderColor = border;
   static const Color borderColorDark = borderStrong;
 
-  // Actions et éléments interactifs.
+  // Actions et navigation.
   static const Color primaryAction = accent;
   static const Color destructiveAction = danger;
   static const Color navigationActive = accent;
   static const Color navigationInactive = textMuted;
 
-  // Tokens sémantiques conservés pour migrer progressivement les écrans
-  // historiques sans casser leurs contrats d'API internes.
-  // Ils ne réintroduisent aucune couleur de marque supplémentaire.
+  // Tokens sémantiques de compatibilité pendant la migration des écrans.
+  // Ils partagent les quatre couleurs de marque et les tons neutres.
   static const Color primary = accent;
   static const Color primaryLight = accentPressed;
   static const Color primaryDark = black;
@@ -71,9 +81,7 @@ abstract final class AppColors {
   static const Color infoLight = surfaceMuted;
   static const Color infoDark = black;
 
-  // Anciennes clés de présentation encore référencées par certains widgets.
-  // Elles pointent toutes vers les tokens LogeFacile, jamais vers l'ancienne
-  // palette e-commerce multicolore.
+  // Clés historiques encore référencées par des composants existants.
   static const Color priceColor = black;
   static const Color oldPriceColor = textMuted;
   static const Color discountColor = accentPressed;
@@ -84,8 +92,7 @@ abstract final class AppColors {
   static const Color badgeFeaturedColor = accent;
   static const Color badgePromoColor = accent;
 
-  // Statuts métier : neutres par défaut. Le rouge reste réservé aux erreurs
-  // réelles et aux actions destructives, pas à un état métier ordinaire.
+  // États métier : neutres par défaut, rouge réservé au danger réel.
   static const Color statusPendingBg = accentSoft;
   static const Color statusPendingText = black;
   static const Color statusConfirmedBg = surfaceMuted;
@@ -99,7 +106,7 @@ abstract final class AppColors {
   static const Color statusInactiveBg = surfaceMuted;
   static const Color statusInactiveText = textMuted;
 
-  // Gradients historiques ramenés à des variations de la palette officielle.
+  // Gradients historiques ramenés aux nuances de la palette LogeFacile.
   static const LinearGradient primaryGradient = LinearGradient(
     colors: [accent, accentPressed],
     begin: Alignment.topLeft,
@@ -116,7 +123,7 @@ abstract final class AppColors {
     end: Alignment.bottomRight,
   );
   static const LinearGradient sidebarGradient = LinearGradient(
-    colors: [black, Color(0xFF303030)],
+    colors: [black, darkSurface],
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
   );
@@ -140,9 +147,9 @@ abstract final class AppColors {
     BoxShadow(color: black.withValues(alpha: 0.12), blurRadius: 12, offset: const Offset(0, 4)),
   ];
 
-  // Administration : même identité que le reste de l'application.
+  // Administration : même identité que propriétaire et locataire.
   static const Color adminSidebarBackground = black;
-  static const Color adminSidebarActive = Color(0xFF303030);
+  static const Color adminSidebarActive = darkSurface;
   static const Color adminSidebarText = textMuted;
   static const Color adminSidebarTextActive = white;
   static const Color adminAccent = accent;
