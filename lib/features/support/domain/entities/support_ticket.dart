@@ -57,7 +57,9 @@ class SupportTicket {
       case 'fraud_suspicion':
         return 'Suspicion d’arnaque';
       case 'owner_problem':
-        return 'Problème avec un propriétaire';
+        return 'Problème avec un propriétaire ou un locataire';
+      case 'visit_problem':
+        return 'Problème concernant une visite';
       case 'account_problem':
         return 'Compte';
       case 'favorite_problem':
