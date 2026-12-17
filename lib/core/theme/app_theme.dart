@@ -32,7 +32,7 @@ abstract final class AppTheme {
     final muted = isDark ? AppColorSchemes.darkTextMuted : AppColorSchemes.lightTextSecondary;
     final outline = isDark ? AppColorSchemes.darkOutline : AppColorSchemes.lightOutline;
     final foreground = scheme.onSurface;
-    final accentText = isDark ? const Color(0xFFFFD477) : const Color(0xFF79520A);
+    final accentText = isDark ? AppColors.accent : AppColors.black;
 
     final textTheme = Typography.material2021(platform: TargetPlatform.android).black.apply(
       fontFamily: 'Poppins',
@@ -83,7 +83,7 @@ abstract final class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary, foregroundColor: const Color(0xFF171717),
+          backgroundColor: AppColors.primary, foregroundColor: AppColors.black,
           disabledBackgroundColor: isDark ? const Color(0xFF383838) : const Color(0xFFE7E7E7),
           disabledForegroundColor: muted, elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
@@ -116,7 +116,7 @@ abstract final class AppTheme {
         prefixIconColor: muted, suffixIconColor: muted,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: outline)),
         enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: outline)),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: AppColors.primaryDark, width: 1.8)),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: AppColors.accent, width: 1.8)),
         errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: scheme.error)),
         focusedErrorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: scheme.error, width: 1.8)),
       ),
@@ -166,12 +166,12 @@ abstract final class AppTheme {
       ),
       checkboxTheme: CheckboxThemeData(
         fillColor: WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.selected) ? AppColors.primary : Colors.transparent),
-        checkColor: WidgetStateProperty.all(const Color(0xFF171717)),
+        checkColor: WidgetStateProperty.all(AppColors.black),
         side: BorderSide(color: muted, width: 1.5),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
       ),
       radioTheme: RadioThemeData(
-        fillColor: WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.selected) ? AppColors.primaryDark : muted),
+        fillColor: WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.selected) ? AppColors.accent : muted),
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.selected) ? const Color(0xFF171717) : muted),
@@ -202,7 +202,7 @@ abstract final class AppTheme {
         elevation: isDark ? 0 : 6,
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
-        color: AppColors.primaryDark, linearTrackColor: elevated, circularTrackColor: elevated,
+        color: AppColors.accent, linearTrackColor: elevated, circularTrackColor: elevated,
       ),
       sliderTheme: SliderThemeData(
         activeTrackColor: accentText, inactiveTrackColor: outline,
@@ -214,7 +214,7 @@ abstract final class AppTheme {
         headerForegroundColor: isDark ? foreground : const Color(0xFF171717),
         dayForegroundColor: WidgetStateProperty.all(foreground),
         todayForegroundColor: WidgetStateProperty.all(foreground),
-        todayBorder: BorderSide(color: AppColors.primaryDark),
+        todayBorder: BorderSide(color: AppColors.accent),
       ),
       timePickerTheme: TimePickerThemeData(
         backgroundColor: surface, hourMinuteColor: elevated,
@@ -227,9 +227,9 @@ abstract final class AppTheme {
         textStyle: const TextStyle(color: Colors.white, fontFamily: 'Poppins'),
       ),
       textSelectionTheme: TextSelectionThemeData(
-        cursorColor: AppColors.primaryDark,
+        cursorColor: AppColors.accent,
         selectionColor: AppColors.primary.withValues(alpha: 0.28),
-        selectionHandleColor: AppColors.primaryDark,
+        selectionHandleColor: AppColors.accent,
       ),
       dividerColor: outline,
     );
