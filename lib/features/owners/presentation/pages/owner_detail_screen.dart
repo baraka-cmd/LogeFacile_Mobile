@@ -66,7 +66,7 @@ class _OwnerDetailScreenState extends State<OwnerDetailScreen> {
                 : 'Propriétaire',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Poppins',
               fontWeight: FontWeight.w600,
             ),
@@ -116,7 +116,7 @@ class _OwnerDetailScreenState extends State<OwnerDetailScreen> {
                     ),
                     child: Text(
                       'Logements de ${owner.name}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
@@ -186,7 +186,7 @@ class _OwnerDetailScreenState extends State<OwnerDetailScreen> {
                       padding: const EdgeInsets.all(AppSpacing.lg),
                       child: Text(
                         provider.error!,
-                        style: const TextStyle(color: AppColors.error),
+                        style: TextStyle(color: AppColors.error),
                       ),
                     ),
                   ),
@@ -221,7 +221,7 @@ class _OwnerDetailScreenState extends State<OwnerDetailScreen> {
                 decoration: const BoxDecoration(
                   gradient: AppColors.primaryGradient,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.home_work_outlined,
                   size: 48,
                   color: Colors.white70,
@@ -257,7 +257,7 @@ class _OwnerDetailScreenState extends State<OwnerDetailScreen> {
                   owner.name,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 18,
                     height: 1.25,
@@ -307,7 +307,7 @@ class _OwnerDetailScreenState extends State<OwnerDetailScreen> {
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 12,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -323,7 +323,7 @@ class _OwnerDetailScreenState extends State<OwnerDetailScreen> {
     child: Center(
       child: Text(
         name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase(),
-        style: const TextStyle(
+        style: TextStyle(
           fontFamily: 'Poppins',
           fontSize: 28,
           fontWeight: FontWeight.w600,
