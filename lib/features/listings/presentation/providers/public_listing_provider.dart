@@ -121,7 +121,9 @@ class PublicListingProvider extends ChangeNotifier {
     try {
       final result = await _repository.fetchPage(
         page: _currentPage + 1,
+        queryText: _queryText,
         neighborhood: _neighborhood,
+        minRent: _minRent,
         maxRent: _maxRent,
         bedrooms: _bedrooms,
         propertyType: _propertyType,
