@@ -34,6 +34,7 @@ class _RoleBasedNavigationState extends State<RoleBasedNavigation> {
   @override
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
+    final colors = Theme.of(context).colorScheme;
     final currentRole = _getCurrentRole(authProvider);
     final avatarUrl = authProvider.user?.avatar;
 
@@ -48,9 +49,9 @@ class _RoleBasedNavigationState extends State<RoleBasedNavigation> {
       margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFE7ECE9)),
+        border: Border.all(color: colors.outlineVariant),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.06),
@@ -132,6 +133,7 @@ class _RoleBasedNavigationState extends State<RoleBasedNavigation> {
     String? avatarUrl,
     required VoidCallback onTap,
   }) {
+    final colors = Theme.of(context).colorScheme;
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
@@ -207,7 +209,7 @@ class _RoleBasedNavigationState extends State<RoleBasedNavigation> {
                         decoration: BoxDecoration(
                           color: AppColors.error,
                           shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 1.5),
+                          border: Border.all(color: colors.surface, width: 1.5),
                         ),
                         constraints: const BoxConstraints(
                           minWidth: 16,
