@@ -155,7 +155,7 @@ class _AdminBrandsScreenState extends State<AdminBrandsScreen> {
                             label: 'Note moyenne',
                             value: provider.averageRating.toStringAsFixed(1),
                             icon: Icons.star_outline_rounded,
-                            iconBackgroundColor: const Color(0xFFFFF3D6),
+                            iconBackgroundColor: AppColors.accentSoft,
                             iconColor: AppColors.warning,
                             variationLabel: 'sur 5 étoiles',
                           ),
@@ -326,7 +326,7 @@ class _AdminBrandsScreenState extends State<AdminBrandsScreen> {
               final maxProducts = rows.first.productsCount;
               final chartColors = [
                 AppColors.primary,
-                const Color(0xFF14B8A6),
+                AppColors.textMuted,
                 AppColors.warning,
                 AppColors.textSecondary,
               ];
