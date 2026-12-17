@@ -187,8 +187,13 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
     await _search();
   }
 
-  String get _currentHistoryScope =>
-      context.read<AuthProvider>().user?.id.toString() ?? 'guest';
+  String get _currentHistoryScope {
+    try {
+      return context.read<AuthProvider>().user?.id.toString() ?? 'guest';
+    } on ProviderNotFoundException {
+      return 'guest';
+    }
+  }
 
   void _clearSearch() {
     _suggestionDebounce?.cancel();
