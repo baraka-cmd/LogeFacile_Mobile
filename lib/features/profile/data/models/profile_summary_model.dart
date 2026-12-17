@@ -9,7 +9,6 @@ class ProfileSummaryModel extends ProfileSummary {
     super.listingsTotal,
     super.visitsReceived,
     super.reviewsReceived,
-    super.notificationsUnread,
   });
 
   factory ProfileSummaryModel.fromJson(Map<String, dynamic> json) {
@@ -27,7 +26,6 @@ class ProfileSummaryModel extends ProfileSummary {
       listingsTotal: _readInt(values['listings_total']),
       visitsReceived: _readInt(values['visits_received']),
       reviewsReceived: _readInt(values['reviews_received']),
-      notificationsUnread: _readInt(values['notifications_unread']),
     );
   }
 
