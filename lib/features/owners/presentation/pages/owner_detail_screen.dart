@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_state_widgets.dart';
-import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../../routes/app_routes.dart';
 import '../../domain/entities/public_owner.dart';
 import '../../../listings/presentation/widgets/listing_card.dart';
@@ -13,9 +12,14 @@ import '../../../listings/presentation/widgets/listing_favorite_button.dart';
 import '../providers/public_owner_provider.dart';
 
 class OwnerDetailScreen extends StatefulWidget {
-  const OwnerDetailScreen({super.key, required this.ownerId});
+  const OwnerDetailScreen({
+    super.key,
+    required this.ownerId,
+    this.isOwnerPreview = false,
+  });
 
   final int ownerId;
+  final bool isOwnerPreview;
 
   @override
   State<OwnerDetailScreen> createState() => _OwnerDetailScreenState();
@@ -74,8 +78,7 @@ class _OwnerDetailScreenState extends State<OwnerDetailScreen> {
       ),
       body: Consumer<PublicOwnerProvider>(
         builder: (context, provider, _) {
-          final isOwnerPreview =
-              context.watch<AuthProvider>().user?.isOwner == true;
+          final isOwnerPreview = widget.isOwnerPreview;
           final owner = provider.selectedOwner?.id == widget.ownerId
               ? provider.selectedOwner
               : null;
