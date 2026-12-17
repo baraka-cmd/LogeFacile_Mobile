@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 
 import '../../../../core/theme/app_spacing.dart';
 import '../providers/preferences_provider.dart';
@@ -14,6 +15,9 @@ class PreferencesScreen extends StatelessWidget {
       body: Consumer<PreferencesProvider>(
         builder: (context, provider, _) {
           final preferences = provider.preferences;
+          final auth = context.watch<AuthProvider>();
+          final isOwner = auth.isOwner || auth.isSeller;
+          final isTenant = auth.isTenant || auth.isClient;
           return ListView(
             padding: const EdgeInsets.all(AppSpacing.lg),
             children: [
@@ -61,51 +65,37 @@ class PreferencesScreen extends StatelessWidget {
               Card(
                 child: Column(
                   children: [
-                    _NotificationSetting(
-                      title: 'Mises à jour de mes annonces',
-                      subtitle:
-                          'Confirmations de publication de vos logements.',
-                      value: preferences.listingUpdates,
-                      enabled: !provider.saving && !provider.loading,
-                      onChanged: (value) => _save(
-                        context,
-                        provider.setNotificationPreference(
-                          'listing_updates',
-                          value,
+                    if (isOwner)
+                      _NotificationSetting(
+                        title: 'Mises à jour de mes annonces',
+                        subtitle: 'Publication et changements de statut de vos logements.',
+                        value: preferences.listingUpdates,
+                        enabled: !provider.saving && !provider.loading,
+                        onChanged: (value) => _save(
+                          context,
+                          provider.setNotificationPreference('listing_updates', value),
                         ),
                       ),
-                    ),
-                    const Divider(height: 1),
-                    _NotificationSetting(
-                      title: 'Disponibilité de mes favoris',
-                      subtitle:
-                          'Lorsqu’un logement favori est loué ou redevient libre.',
-                      value: preferences.favoriteAvailability,
-                      enabled: !provider.saving && !provider.loading,
-                      onChanged: (value) => _save(
-                        context,
-                        provider.setNotificationPreference(
-                          'favorite_availability',
-                          value,
+                    if (isOwner && isTenant) const Divider(height: 1),
+                    if (isTenant)
+                      _NotificationSetting(
+                        title: 'Disponibilité de mes favoris',
+                        subtitle: 'Lorsqu’un logement favori devient loué ou redevient disponible.',
+                        value: preferences.favoriteAvailability,
+                        enabled: !provider.saving && !provider.loading,
+                        onChanged: (value) => _save(
+                          context,
+                          provider.setNotificationPreference('favorite_availability', value),
                         ),
                       ),
-                    ),
-                    const Divider(height: 1),
-                    _NotificationSetting(
-                      title: 'Informations de LogeFacile',
-                      subtitle:
-                          'Communications générales envoyées par la plateforme.',
-                      value: preferences.platformAnnouncements,
-                      enabled: !provider.saving && !provider.loading,
-                      onChanged: (value) => _save(
-                        context,
-                        provider.setNotificationPreference(
-                          'platform_announcements',
-                          value,
+                    if (!isOwner && !isTenant)
+                      const Padding(
+                        padding: EdgeInsets.all(16),
+                        child: Text(
+                          'Aucune préférence de notification métier n’est disponible pour ce rôle.',
                         ),
                       ),
-                    ),
-                  ],
+                  ]],
                 ),
               ),
               if (provider.loading) ...[
