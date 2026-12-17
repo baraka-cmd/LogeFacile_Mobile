@@ -18,9 +18,9 @@ class LogeFacileDrawer extends StatelessWidget {
     final user = auth.user;
     final role = !auth.isAuthenticated
         ? UserRole.guest
-        : auth.isOwner
+        : (user?.isOwner == true || auth.isOwner)
             ? UserRole.owner
-            : auth.isTenant
+            : (user?.isTenant == true || auth.isTenant)
                 ? UserRole.tenant
                 : UserRole.guest;
     final config = LogeFacileNavigationConfig.forRole(role);
