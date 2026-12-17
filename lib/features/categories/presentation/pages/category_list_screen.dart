@@ -231,6 +231,15 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
     );
   }
 
+  Future<void> _refreshListingExplorer(
+    PublicListingProvider provider,
+  ) async {
+    await Future.wait([
+      provider.refresh(),
+      provider.loadCategoryCounts(),
+    ]);
+  }
+
   Widget _buildListingExplorer(
     BuildContext context,
     PublicListingProvider provider,
@@ -277,7 +286,7 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
           );
 
     return RefreshIndicator(
-      onRefresh: provider.refresh,
+      onRefresh: () => _refreshListingExplorer(provider),
       color: AppColors.primary,
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -287,14 +296,18 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
             child: _buildSearchBar(
               hintText: 'Rechercher un logement...',
               readOnly: true,
-              onTap: () => Navigator.of(context).pushNamed(AppRoutes.listingList),
+              onTap: () {
+                Navigator.of(context).pushNamed(AppRoutes.listingList);
+              },
             ),
           ),
           if (provider.categoriesError != null)
             SliverToBoxAdapter(
               child: _buildErrorBanner(
                 provider.categoriesError!,
-                provider.loadCategoryCounts,
+                () {
+                  provider.loadCategoryCounts();
+                },
               ),
             ),
           if (provider.error != null && listings.isEmpty)
