@@ -930,7 +930,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                   color: AppColors.primary,
                 ),
                 label: Text(
-                  count is num ? '$label · ${count.toInt()}' : label,
+                  count is num ? '$label · ${count.toInt()} annonces' : label,
                   style: const TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 11,
