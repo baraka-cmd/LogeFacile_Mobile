@@ -12,6 +12,7 @@ class NotificationSettingsScreen extends StatelessWidget {
     final auth = context.watch<AuthProvider>();
     final isOwner = auth.isOwner || auth.isSeller;
     final isTenant = auth.isTenant || auth.isClient;
+    final hasHousingRole = isOwner || isTenant;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Notifications')),
@@ -80,21 +81,6 @@ class NotificationSettingsScreen extends StatelessWidget {
                         ),
                       if (isOwner)
                         _NotificationSwitch(
-                          title: 'Mises à jour des visites',
-                          subtitle:
-                              'Confirmations, propositions de date et annulations.',
-                          value: preferences.visitUpdates,
-                          enabled: enabled,
-                          onChanged: (value) => _save(
-                            context,
-                            provider.setNotificationPreference(
-                              'visit_updates',
-                              value,
-                            ),
-                          ),
-                        ),
-                      if (isOwner)
-                        _NotificationSwitch(
                           title: 'Mises à jour des annonces',
                           subtitle:
                               'Publication, masquage et restauration de vos logements.',
@@ -108,12 +94,12 @@ class NotificationSettingsScreen extends StatelessWidget {
                             ),
                           ),
                         ),
-                      if (isOwner && isTenant) const Divider(height: 1),
-                      if (isTenant)
+                      if (hasHousingRole) const Divider(height: 1),
+                      if (hasHousingRole)
                         _NotificationSwitch(
-                          title: 'Mises à jour de mes visites',
+                          title: 'Mises à jour des visites',
                           subtitle:
-                              'Réponses du propriétaire, confirmations et changements.',
+                              'Confirmations, réponses, propositions de date et annulations des visites auxquelles vous participez.',
                           value: preferences.visitUpdates,
                           enabled: enabled,
                           onChanged: (value) => _save(
@@ -124,6 +110,7 @@ class NotificationSettingsScreen extends StatelessWidget {
                             ),
                           ),
                         ),
+                      if (isTenant) const Divider(height: 1),
                       if (isTenant)
                         _NotificationSwitch(
                           title: 'Disponibilité de mes favoris',
@@ -139,7 +126,7 @@ class NotificationSettingsScreen extends StatelessWidget {
                             ),
                           ),
                         ),
-                      if (!isOwner && !isTenant)
+                      if (!hasHousingRole)
                         const Padding(
                           padding: EdgeInsets.all(16),
                           child: Text(
