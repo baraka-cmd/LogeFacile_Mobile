@@ -36,7 +36,9 @@ class _OwnerReviewsScreenState extends State<OwnerReviewsScreen> {
   void _loadMore() {
     if (_scrollController.hasClients &&
         _scrollController.position.extentAfter < 250) {
-      context.read<OwnerReviewsProvider>().loadMore();
+      final provider = context.read<OwnerReviewsProvider>();
+      provider.loadMore();
+      if (widget.listingId == null) provider.loadMoreListings();
     }
   }
 
@@ -124,6 +126,8 @@ class _OwnerReviewsScreenState extends State<OwnerReviewsScreen> {
                       ),
                     ),
                   ),
+                if (provider.loadingMoreListings)
+                  const Center(child: CircularProgressIndicator()),
                 const SizedBox(height: 18),
                 Text('Derniers avis reçus', style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 10),
