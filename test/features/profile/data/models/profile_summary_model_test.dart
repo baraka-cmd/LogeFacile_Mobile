@@ -10,7 +10,6 @@ void main() {
           'visits_total': 8,
           'visits_pending': 2,
           'favorites_total': 12,
-          'notifications_unread': 3,
         },
       });
 
@@ -18,7 +17,6 @@ void main() {
       expect(summary.visitsTotal, 8);
       expect(summary.visitsPending, 2);
       expect(summary.favoritesTotal, 12);
-      expect(summary.notificationsUnread, 3);
       expect(summary.listingsTotal, 0);
     });
 
@@ -29,7 +27,6 @@ void main() {
           'listings_total': 6,
           'visits_received': 14,
           'reviews_received': 9,
-          'notifications_unread': 4,
         },
       });
 
