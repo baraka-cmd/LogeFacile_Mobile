@@ -44,6 +44,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   final _bedrooms = TextEditingController();
   final _scrollController = ScrollController();
   String? _selectedPropertyType;
+  String? _selectedNeighborhood;
   String _currency = 'USD';
   bool _currencyFilterEnabled = false;
   String _bedroomsMode = 'exact';
@@ -107,6 +108,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   Future<void> _search() {
     return context.read<PublicListingProvider>().search(
       query: _neighborhood.text.trim(),
+      neighborhood: _selectedNeighborhood,
       minRent: double.tryParse(_minRent.text.trim()),
       maxRent: double.tryParse(_maxRent.text.trim()),
       currency: (_currencyFilterEnabled ||
@@ -128,7 +130,10 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
       _ignoreNextSearchChange = null;
       return;
     }
-    setState(() => _searchSubmitted = false);
+    setState(() {
+      _searchSubmitted = false;
+      _selectedNeighborhood = null;
+    });
     _suggestionDebounce?.cancel();
     final normalized = query.trim();
     final revision = ++_suggestionRevision;
@@ -189,7 +194,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
     });
   }
 
-  Future<void> _submitSearch(String query) async {
+  Future<void> _submitSearch(String query, {String? neighborhood}) async {
     final normalized = query.trim();
     if (normalized.isEmpty) return;
     _suggestionDebounce?.cancel();
@@ -206,6 +211,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
     );
     setState(() {
       _searchSubmitted = true;
+      _selectedNeighborhood = neighborhood;
       if (_selectedSort == 'recent') _selectedSort = 'relevance';
     });
     await SearchHistory.addToHistory(
@@ -254,6 +260,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
     _suggestionRevision++;
     setState(() {
       _searchSubmitted = false;
+      _selectedNeighborhood = null;
       if (_selectedSort == 'relevance') _selectedSort = 'recent';
       _suggestedListings = [];
       _suggestedNeighborhoods = [];
@@ -293,6 +300,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
     _bedrooms.clear();
     setState(() {
       _selectedPropertyType = widget.initialPropertyType;
+      _selectedNeighborhood = null;
       _selectedSort = widget.initialSort;
       _currency = 'USD';
       _currencyFilterEnabled =
@@ -772,6 +780,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
 
   bool get _hasActiveFilterInputs =>
       _neighborhood.text.trim().isNotEmpty ||
+      _selectedNeighborhood != null ||
       _minRent.text.trim().isNotEmpty ||
       _maxRent.text.trim().isNotEmpty ||
       _bedrooms.text.trim().isNotEmpty ||
@@ -788,7 +797,9 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
 
     if (_neighborhood.text.trim().isNotEmpty) {
       chips.add(InputChip(
-        label: Text('Recherche : ${_neighborhood.text.trim()}'),
+        label: Text(_selectedNeighborhood == null
+            ? 'Recherche : ${_neighborhood.text.trim()}'
+            : 'Quartier : ${_selectedNeighborhood!}'),
         onDeleted: () {
           _neighborhood.clear();
           _clearSearch();
@@ -906,7 +917,12 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                     fontSize: 11,
                   ),
                 ),
-                onPressed: query.isEmpty ? null : () => _submitSearch(query),
+                onPressed: query.isEmpty
+                    ? null
+                    : () => _submitSearch(
+                        query,
+                        neighborhood: item['type'] == 'neighborhood' ? query : null,
+                      ),
               );
             }).toList(),
           ),
@@ -950,7 +966,10 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
             dense: true,
             leading: const Icon(Icons.location_on_outlined, color: AppColors.primary),
             title: Text(item['label']?.toString() ?? ''),
-            onTap: () => _submitSearch(item['label']?.toString() ?? ''),
+            onTap: () => _submitSearch(
+              item['label']?.toString() ?? '',
+              neighborhood: item['label']?.toString(),
+            ),
           )).toList()),
         if (_suggestedTypes.isNotEmpty)
           section('TYPES DE LOGEMENT', _suggestedTypes.map((item) => ListTile(
