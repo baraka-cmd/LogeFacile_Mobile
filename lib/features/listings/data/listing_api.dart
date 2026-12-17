@@ -201,7 +201,7 @@ class ListingApi {
 
   Future<Map<String, dynamic>> publicList({
     int page = 1,
-    String? queryText,
+    String? query,
     String? neighborhood,
     double? minRent,
     double? maxRent,
@@ -216,7 +216,7 @@ class ListingApi {
       'page': '$page',
       'per_page': '15',
       'sort': sort,
-      if (queryText?.trim().isNotEmpty == true) 'q': queryText!.trim(),
+      if (query?.trim().isNotEmpty == true) 'q': query!.trim(),
       if (neighborhood?.trim().isNotEmpty == true) 'quartier': neighborhood!.trim(),
       if (minRent != null) 'loyer_min': minRent.toString(),
       if (maxRent != null) 'loyer_max': maxRent.toString(),
