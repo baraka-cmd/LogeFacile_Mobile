@@ -296,7 +296,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
         Icon(
           Icons.event_busy_outlined,
           size: 52,
-          color: AppColors.primary.withValues(alpha: 0.55),
+          color: AppColors.textMuted,
         ),
         const SizedBox(height: 12),
         Text(
