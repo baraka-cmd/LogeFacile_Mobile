@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:logefacile/core/constants/app_colors.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_colors.dart';
@@ -230,7 +231,7 @@ class _AdminMarketplaceReportsScreenState
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [AppColors.primaryDark, Color(0xFF2563EB)],
+          colors: [AppColors.primaryDark, Color(AppColors.accent)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -566,7 +567,7 @@ class _AdminMarketplaceReportsScreenState
               AppColors.primary,
               const Color(0xFF14B8A6),
               AppColors.warning,
-              const Color(0xFF8B5CF6),
+              const Color(AppColors.textSecondary),
               const Color(0xFFF97316),
             ];
             return Padding(
