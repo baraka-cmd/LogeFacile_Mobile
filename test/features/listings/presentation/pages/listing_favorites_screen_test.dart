@@ -52,7 +52,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('favorites-sort')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Loyer croissant'));
+    await tester.tap(find.text('Loyer croissant (par devise)'));
     await tester.pumpAndSettle();
 
     final cheaperListingY = tester.getTopLeft(find.text('Maison louée')).dy;
