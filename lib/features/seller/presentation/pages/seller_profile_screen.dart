@@ -22,6 +22,7 @@
 
 // Flutter
 import 'package:flutter/material.dart';
+import 'package:logefacile/core/constants/app_colors.dart';
 import 'package:provider/provider.dart';
 
 // Image picker
@@ -638,7 +639,7 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
               icon: Icons.rate_review_outlined,
               value: '${profile.reviewsCount}',
               label: 'Avis',
-              color: const Color(0xFF8B5CF6),
+              color: const Color(AppColors.textSecondary),
             ),
           ],
         ),
