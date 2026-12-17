@@ -776,8 +776,8 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
-            padding: EdgeInsets.only(bottom: 4),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
             child: Text(
               'LOGEMENTS SUGGÉRÉS',
               style: TextStyle(
