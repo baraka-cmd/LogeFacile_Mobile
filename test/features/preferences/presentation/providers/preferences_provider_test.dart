@@ -9,6 +9,7 @@ void main() {
       'theme_mode': 'dark',
       'locale': 'fr',
       'notifications': {
+        'all_notifications': false,
         'visit_updates': false,
         'listing_updates': true,
         'review_updates': false,
