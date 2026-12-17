@@ -318,6 +318,7 @@ class ProfileHeader extends StatelessWidget {
         return Icons.storefront_outlined;
       case 'owner':
       case 'proprietaire':
+      case 'propriétaire':
         return Icons.home_work_outlined;
       case 'tenant':
       case 'locataire':
