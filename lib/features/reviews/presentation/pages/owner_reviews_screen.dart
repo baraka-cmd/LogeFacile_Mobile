@@ -3,11 +3,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
-import '../../../auth/domain/entities/user_role.dart';
-import '../../../navigation/presentation/widgets/role_based_drawer.dart';
-import '../../../navigation/presentation/widgets/role_based_navigation.dart';
+import '../../../../shared/widgets/navigation/logefacile_drawer.dart';
+import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
 import '../../domain/entities/listing_review.dart';
 import '../providers/owner_reviews_provider.dart';
 import '../widgets/listing_review_card.dart';
@@ -54,19 +52,17 @@ class _OwnerReviewsScreenState extends State<OwnerReviewsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    drawer: widget.listingId == null ? const RoleBasedDrawer() : null,
+    drawer: widget.listingId == null ? const LogeFacileDrawer() : null,
     bottomNavigationBar: widget.listingId == null
-        ? RoleBasedNavigation(
-            roleItems: {UserRole.owner: RoleNavigationItems.ownerItems},
-          )
+        ? const LogeFacileBottomNavigation()
         : null,
-    backgroundColor: AppColors.background,
+    backgroundColor: Theme.of(context).colorScheme.surface,
     appBar: AppBar(
       title: Text(
         widget.listingId == null ? 'Avis de mes logements' : 'Avis du logement',
       ),
-      backgroundColor: AppColors.background,
-      foregroundColor: AppColors.textPrimary,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      foregroundColor: Theme.of(context).colorScheme.onSurface,
       elevation: 0,
       leading: widget.listingId == null
           ? null
@@ -214,8 +210,8 @@ class _OwnerReviewsScreenState extends State<OwnerReviewsScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.warning.withValues(alpha: .08),
-        border: Border.all(color: AppColors.warning.withValues(alpha: .25)),
+        color: Theme.of(context).colorScheme.primary.withValues(alpha: .08),
+        border: Border.all(color: Theme.of(context).colorScheme.primary.withValues(alpha: .25)),
         borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
@@ -281,8 +277,8 @@ class _OwnerReviewsScreenState extends State<OwnerReviewsScreen> {
                         value: (distribution[rating] ?? 0) / total,
                         minHeight: 7,
                         borderRadius: BorderRadius.circular(8),
-                        color: AppColors.ratingColor,
-                        backgroundColor: AppColors.borderColor.withValues(alpha: .35),
+                        color: Theme.of(context).colorScheme.primary,
+                        backgroundColor: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: .35),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -440,13 +436,13 @@ class _ListingReviewTile extends StatelessWidget {
     child: ListTile(
       onTap: onTap,
       leading: CircleAvatar(
-        backgroundColor: AppColors.surface,
+        backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
         backgroundImage: summary.listing.photoUrl?.isNotEmpty == true
             ? NetworkImage(summary.listing.photoUrl!)
             : null,
         child: summary.listing.photoUrl?.isNotEmpty == true
             ? null
-            : const Icon(Icons.home_work_outlined, color: AppColors.primary),
+            : const Icon(Icons.home_work_outlined, color: Theme.of(context).colorScheme.primary),
       ),
       title: Text(
         summary.listing.title,
@@ -460,7 +456,7 @@ class _ListingReviewTile extends StatelessWidget {
       trailing: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.star, color: AppColors.ratingColor, size: 18),
+          const Icon(Icons.star, color: Theme.of(context).colorScheme.primary, size: 18),
           Text(summary.reviewsCount == 0 ? '—' : summary.averageRating.toStringAsFixed(1)),
         ],
       ),
@@ -526,7 +522,7 @@ class _OwnerReviewCard extends StatelessWidget {
             '${review.listingTitle} · ${review.listingNeighborhood ?? ''}',
             style: const TextStyle(
               fontWeight: FontWeight.w600,
-              color: AppColors.primary,
+              color: Theme.of(context).colorScheme.primary,
             ),
           ),
         ),
@@ -538,7 +534,7 @@ class _OwnerReviewCard extends StatelessWidget {
             'Cet avis n’est pas visible publiquement et ne peut pas recevoir de réponse.',
             style: TextStyle(
               fontSize: 11,
-              color: AppColors.warning,
+              color: Theme.of(context).colorScheme.primary,
             ),
           ),
         ),
