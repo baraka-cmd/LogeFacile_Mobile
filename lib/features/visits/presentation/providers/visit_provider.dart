@@ -248,19 +248,43 @@ class VisitProvider extends ChangeNotifier {
     }
   }
 
+  bool _matchesCurrentCategory(Visit visit) {
+    final isOwner = _ownerMode == true;
+    return switch (_category) {
+      'action_required' => visit.nextActionBy == (isOwner ? 'owner' : 'tenant'),
+      'confirmed' => visit.status == 'confirmed',
+      'today' => visit.isToday,
+      'upcoming' => visit.isUpcoming,
+      'completed' => visit.status == 'completed' || visit.status == 'no_show',
+      'history' => const {
+          'rejected', 'cancelled', 'expired', 'completed', 'no_show',
+        }.contains(visit.status),
+      _ => true,
+    };
+  }
+
   void _replaceVisit(Visit visit, {bool addIfMissing = false}) {
     final index = _visits.indexWhere((item) => item.id == visit.id);
+    final matchesCategory = _matchesCurrentCategory(visit);
+
     if (index == -1) {
-      if (addIfMissing) {
+      if (addIfMissing && matchesCategory) {
         _visits = [visit, ..._visits];
         _total += 1;
       }
-    } else {
-      _visits = [
-        for (var i = 0; i < _visits.length; i++)
-          if (i == index) visit else _visits[i],
-      ];
+      return;
     }
+
+    if (!matchesCategory) {
+      _visits = [..._visits]..removeAt(index);
+      _total = (_total - 1).clamp(0, 1 << 31);
+      return;
+    }
+
+    _visits = [
+      for (var i = 0; i < _visits.length; i++)
+        if (i == index) visit else _visits[i],
+    ];
   }
 
   String _cleanError(Object error) =>
