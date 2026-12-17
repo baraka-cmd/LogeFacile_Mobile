@@ -342,6 +342,19 @@ class AuthProvider extends ChangeNotifier {
   // MISE À JOUR DU PROFIL
   // ============================================
 
+  Future<void> refreshProfile() async {
+    if (_user == null) return;
+
+    try {
+      final refreshedUser = await _authRepository.getProfile();
+      _user = refreshedUser;
+      notifyListeners();
+    } catch (error) {
+      // Keep the cached profile available when the network is temporarily down.
+      debugPrint('Impossible d’actualiser le profil utilisateur.');
+    }
+  }
+
   Future<bool> updateProfile(Map<String, dynamic> data) async {
     _setLoading(true);
     _clearError();
