@@ -11,6 +11,7 @@
 
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:logefacile/core/constants/app_colors.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
@@ -676,7 +677,7 @@ class _AdminUserCreateScreenState extends State<AdminUserCreateScreen> {
           'value': 'admin',
           'label': 'Admin',
           'icon': Icons.admin_panel_settings_outlined,
-          'color': const Color(0xFF8B5CF6),
+          'color': const Color(AppColors.textSecondary),
         },
       if (canAssignAdmin)
         {
