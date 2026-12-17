@@ -30,6 +30,8 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
   String _filter = 'all';
   String _sort = 'recent';
   String? _propertyType;
+  String? _currency;
+  DateTimeRange? _createdRange;
 
   static const _filters = [
     ('all', 'Toutes'),
@@ -71,8 +73,41 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
     filter: _filter,
     search: _searchController.text,
     propertyType: _propertyType,
+    currency: _currency,
+    createdFrom: _createdRange == null ? null : _dateKey(_createdRange!.start),
+    createdTo: _createdRange == null ? null : _dateKey(_createdRange!.end),
     sort: _sort,
   );
+
+  String _dateKey(DateTime value) =>
+      '${value.year.toString().padLeft(4, '0')}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';
+
+  Future<void> _selectCreatedRange() async {
+    final now = DateTime.now();
+    final selected = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(now.year + 1, 12, 31),
+      initialDateRange: _createdRange,
+      helpText: 'Période de création des annonces',
+      saveText: 'Appliquer',
+    );
+    if (!mounted || selected == null) return;
+    setState(() => _createdRange = selected);
+    await _load();
+  }
+
+  Future<void> _resetFilters() async {
+    setState(() {
+      _filter = 'all';
+      _propertyType = null;
+      _currency = null;
+      _createdRange = null;
+      _sort = 'recent';
+      _searchController.clear();
+    });
+    await _load();
+  }
 
   void _onSearchChanged(String _) {
     setState(() {});
@@ -521,10 +556,12 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                         ),
                         DropdownMenuItem(
                           value: 'rent_asc',
+                          enabled: _currency != null,
                           child: Text('Loyer croissant'),
                         ),
                         DropdownMenuItem(
                           value: 'rent_desc',
+                          enabled: _currency != null,
                           child: Text('Loyer décroissant'),
                         ),
                         DropdownMenuItem(
@@ -546,11 +583,68 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                 ],
               ),
               const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: DropdownButtonFormField<String?>(
+                      initialValue: _currency,
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        labelText: 'Devise',
+                        isDense: true,
+                        filled: true,
+                        fillColor: AppColors.surfaceAlt,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: AppColors.borderColor),
+                        ),
+                      ),
+                      items: const [
+                        DropdownMenuItem<String?>(child: Text('Toutes les devises')),
+                        DropdownMenuItem<String?>(value: 'USD', child: Text('USD')),
+                        DropdownMenuItem<String?>(value: 'CDF', child: Text('CDF')),
+                      ],
+                      onChanged: (value) {
+                        setState(() {
+                          _currency = value;
+                          if (value == null && (_sort == 'rent_asc' || _sort == 'rent_desc')) {
+                            _sort = 'recent';
+                          }
+                        });
+                        _load();
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton.outlined(
+                    tooltip: _createdRange == null
+                        ? 'Filtrer par période'
+                        : 'Période sélectionnée',
+                    onPressed: _selectCreatedRange,
+                    icon: Icon(
+                      Icons.calendar_month_outlined,
+                      color: _createdRange == null
+                          ? AppColors.textSecondary
+                          : AppColors.primary,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Réinitialiser les filtres',
+                    onPressed: _resetFilters,
+                    icon: const Icon(Icons.filter_alt_off_outlined),
+                  ),
+                ],
+              ),
               Consumer<ListingProvider>(
                 builder: (context, provider, _) => Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    '${provider.listings.length} annonce${provider.listings.length == 1 ? '' : 's'} chargée${provider.listings.length == 1 ? '' : 's'}'
+                    '${provider.total} annonce${provider.total == 1 ? '' : 's'} au total · '
+                    '${provider.listings.length} affichée${provider.listings.length == 1 ? '' : 's'}'
                     '${provider.hasMore ? ' · faites défiler pour en voir plus' : ''}',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -730,8 +824,15 @@ class _OwnerListingCard extends StatelessWidget {
                       Expanded(
                         child: _Stat(
                           icon: Icons.event_available_outlined,
-                          label: 'Visites',
-                          value: listing.visitsCount,
+                          label: 'Demandes',
+                          value: listing.visitRequestsCount,
+                        ),
+                      ),
+                      Expanded(
+                        child: _Stat(
+                          icon: Icons.event_available_outlined,
+                          label: 'Confirmées',
+                          value: listing.confirmedVisitsCount,
                         ),
                       ),
                     ],
