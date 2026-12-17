@@ -12,7 +12,7 @@ import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../search/presentation/providers/search_provider.dart';
 import '../../../search/presentation/widgets/search_history.dart';
 import '../../../search/presentation/widgets/search_suggestions.dart';
-import '../../../search/presentation/widgets/search_bar.dart' as shop_search;
+import '../../../search/presentation/widgets/search_bar.dart' as search_ui;
 import '../../../../routes/app_routes.dart';
 import '../../domain/entities/listing.dart';
 import '../../data/listing_api.dart';
@@ -552,7 +552,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                 child: Row(
                   children: [
                     Expanded(
-                      child: shop_search.CustomSearchBar(
+                      child: search_ui.CustomSearchBar(
                         controller: _neighborhood,
                         autoFocus: false,
                         debounceDuration: Duration.zero,
