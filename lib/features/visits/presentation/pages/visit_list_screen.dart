@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -29,16 +31,17 @@ class VisitListScreen extends StatefulWidget {
 
 class _VisitListScreenState extends State<VisitListScreen> {
   String _selectedFilter = 'all';
+  final TextEditingController _searchController = TextEditingController();
+  Timer? _searchDebounce;
 
   static const _filters = [
     ('all', 'Toutes'),
-    ('pending', 'En attente'),
+    ('pending', 'À traiter'),
     ('confirmed', 'Confirmées'),
-    ('upcoming', 'À venir'),
     ('today', 'Aujourd’hui'),
+    ('upcoming', 'À venir'),
     ('completed', 'Terminées'),
-    ('cancelled', 'Annulées'),
-    ('rejected', 'Refusées'),
+    ('history', 'Historique'),
   ];
 
   @override
@@ -49,57 +52,100 @@ class _VisitListScreenState extends State<VisitListScreen> {
         context.read<VisitProvider>().loadVisits(
           ownerMode: widget.ownerMode,
           listingId: widget.listingId,
+          category: _categoryForFilter(_selectedFilter),
         );
       }
     });
   }
 
-  List<Visit> _filteredVisits(List<Visit> visits, {String? filter}) {
-    return switch (filter ?? _selectedFilter) {
-      'pending' =>
-        visits
-            .where(
-              (visit) => [
-                'pending',
-                'awaiting_tenant_confirmation',
-                'reschedule_pending',
-              ].contains(visit.status),
-            )
-            .toList(),
-      'confirmed' =>
-        visits.where((visit) => visit.status == 'confirmed').toList(),
-      'upcoming' => visits.where((visit) => visit.isUpcoming).toList(),
-      'today' =>
-        visits
-            .where(
-              (visit) =>
-                  visit.isToday &&
-                  ![
-                    'cancelled',
-                    'rejected',
-                    'completed',
-                    'no_show',
-                    'expired',
-                  ].contains(visit.status),
-            )
-            .toList(),
-      'completed' =>
-        visits
-            .where((visit) => ['completed', 'no_show'].contains(visit.status))
-            .toList(),
-      'cancelled' =>
-        visits.where((visit) => visit.status == 'cancelled').toList(),
-      'rejected' =>
-        visits
-            .where((visit) => ['rejected', 'expired'].contains(visit.status))
-            .toList(),
-      _ => visits,
+  @override
+  void dispose() {
+    _searchDebounce?.cancel();
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  String? _categoryForFilter(String filter) => switch (filter) {
+    'pending' => 'action_required',
+    'confirmed' => 'confirmed',
+    'today' => 'today',
+    'upcoming' => 'upcoming',
+    'completed' => 'completed',
+    'history' => 'history',
+    _ => null,
+  };
+
+  void _loadSelectedFilter({bool refresh = true, String? search}) {
+    context.read<VisitProvider>().loadVisits(
+      ownerMode: widget.ownerMode,
+      refresh: refresh,
+      listingId: widget.listingId,
+      search: search ?? _searchController.text,
+      category: _categoryForFilter(_selectedFilter),
+    );
+  }
+
+  List<Visit> _filteredVisits(List<Visit> visits) => visits;
+
+  int _countFor(VisitProvider provider, String filter) {
+    final summary = provider.summary;
+    return switch (filter) {
+      'all' => provider.total,
+      'pending' => provider.pendingCount,
+      'confirmed' => summary['confirmed'] ?? 0,
+      'today' => summary['today'] ?? 0,
+      'upcoming' => summary['upcoming'] ?? 0,
+      'completed' => summary['completed'] ?? 0,
+      'history' => (summary['cancelled'] ?? 0) +
+          (summary['rejected'] ?? 0) +
+          (summary['expired'] ?? 0) +
+          (summary['completed'] ?? 0) +
+          (summary['no_show'] ?? 0),
+      _ => 0,
     };
   }
 
-  int _countFor(List<Visit> visits, String filter) {
-    if (filter == 'all') return visits.length;
-    return _filteredVisits(visits, filter: filter).length;
+  Widget _buildSearchField() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+      child: TextField(
+        controller: _searchController,
+        textInputAction: TextInputAction.search,
+        onChanged: (value) {
+          setState(() {});
+          _searchDebounce?.cancel();
+          _searchDebounce = Timer(const Duration(milliseconds: 400), () {
+            if (mounted) _loadSelectedFilter(search: value);
+          });
+        },
+        decoration: InputDecoration(
+          hintText: 'Référence, locataire, logement ou quartier',
+          prefixIcon: const Icon(Icons.search_rounded),
+          suffixIcon: _searchController.text.isEmpty
+              ? null
+              : IconButton(
+                  tooltip: 'Effacer la recherche',
+                  onPressed: () {
+                    _searchController.clear();
+                    _loadSelectedFilter();
+                    setState(() {});
+                  },
+                  icon: const Icon(Icons.close_rounded),
+                ),
+          filled: true,
+          fillColor: Colors.white,
+          contentPadding: const EdgeInsets.symmetric(vertical: 12),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: BorderSide(color: AppColors.borderColor.withValues(alpha: 0.7)),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: BorderSide(color: AppColors.borderColor.withValues(alpha: 0.7)),
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -152,11 +198,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
         actions: [
           IconButton(
             tooltip: 'Actualiser',
-            onPressed: () => context.read<VisitProvider>().loadVisits(
-              ownerMode: widget.ownerMode,
-              refresh: true,
-              listingId: widget.listingId,
-            ),
+            onPressed: () => _loadSelectedFilter(),
             icon: const Icon(Icons.refresh_rounded),
           ),
         ],
@@ -171,11 +213,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
           if (provider.errorMessage != null && provider.visits.isEmpty) {
             return AppErrorState(
               message: provider.errorMessage!,
-              onRetry: () => provider.loadVisits(
-                ownerMode: widget.ownerMode,
-                refresh: true,
-                listingId: widget.listingId,
-              ),
+              onRetry: () => _loadSelectedFilter(),
             );
           }
 
@@ -183,37 +221,51 @@ class _VisitListScreenState extends State<VisitListScreen> {
           return Column(
             children: [
               _buildSummary(provider),
+              _buildSearchField(),
               _buildFilters(provider),
               Expanded(
                 child: RefreshIndicator(
-                  onRefresh: () => provider.loadVisits(
-                    ownerMode: widget.ownerMode,
-                    refresh: true,
-                    listingId: widget.listingId,
-                  ),
+                  onRefresh: () async => _loadSelectedFilter(),
                   color: AppColors.primary,
                   child: visits.isEmpty
                       ? _buildEmptyState()
-                      : ListView.separated(
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                          itemCount: visits.length,
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(height: 12),
-                          itemBuilder: (context, index) {
-                            final visit = visits[index];
-                            return VisitCard(
-                              visit: visit,
-                              ownerMode: widget.ownerMode,
-                              onTap: () => Navigator.of(context).pushNamed(
-                                AppRoutes.visitDetail,
-                                arguments: {
-                                  'visit_id': visit.id,
-                                  'owner_mode': widget.ownerMode,
-                                },
-                              ),
-                            );
+                      : NotificationListener<ScrollNotification>(
+                          onNotification: (notification) {
+                            if (notification.metrics.extentAfter < 320 &&
+                                provider.hasMore &&
+                                !provider.isLoadingMore) {
+                              provider.loadMore();
+                            }
+                            return false;
                           },
+                          child: ListView.builder(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                            itemCount: visits.length + (provider.isLoadingMore ? 1 : 0),
+                            itemBuilder: (context, index) {
+                              if (index >= visits.length) {
+                                return const Padding(
+                                  padding: EdgeInsets.all(18),
+                                  child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
+                                );
+                              }
+                              final visit = visits[index];
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 12),
+                                child: VisitCard(
+                                  visit: visit,
+                                  ownerMode: widget.ownerMode,
+                                  onTap: () => Navigator.of(context).pushNamed(
+                                    AppRoutes.visitDetail,
+                                    arguments: {
+                                      'visit_id': visit.id,
+                                      'owner_mode': widget.ownerMode,
+                                    },
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
                         ),
                 ),
               ),
@@ -270,9 +322,12 @@ class _VisitListScreenState extends State<VisitListScreen> {
               padding: const EdgeInsets.only(right: 8),
               child: _FilterChip(
                 label: label,
-                count: _countFor(provider.visits, filter),
+                count: _countFor(provider, filter),
                 selected: _selectedFilter == filter,
-                onTap: () => setState(() => _selectedFilter = filter),
+                onTap: () {
+                  setState(() => _selectedFilter = filter);
+                  _loadSelectedFilter();
+                },
               ),
             ),
         ],

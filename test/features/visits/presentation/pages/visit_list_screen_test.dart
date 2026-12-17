@@ -29,10 +29,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Visites reçues'), findsOneWidget);
-    expect(find.text('À traiter'), findsOneWidget);
+    expect(find.text('À traiter'), findsWidgets);
     expect(find.text('Patrick K.'), findsOneWidget);
     expect(find.text('Maison Himbi'), findsOneWidget);
-    expect(find.text('En attente'), findsWidgets);
+    expect(find.text('Nouvelle demande'), findsOneWidget);
 
     await tester.tap(find.text('Confirmées').last);
     await tester.pumpAndSettle();
@@ -88,31 +88,59 @@ class _FakeVisitRepository implements VisitRepository {
   bool? requestedOwnerMode;
 
   @override
-  Future<List<Visit>> getVisits({
+  Future<VisitPage> getVisits({
     required bool ownerMode,
     int? listingId,
+    int page = 1,
+    int perPage = 20,
+    String? search,
+    String? category,
   }) async {
     requestedListingId = listingId;
     requestedOwnerMode = ownerMode;
-    return [
-      Visit(
-        id: 1,
-        reference: 'VST-20261216-ABC123',
-        listingId: 7,
-        tenantId: 5,
-        ownerId: 2,
-        status: 'pending',
-        requestedAt: DateTime(2026, 12, 15, 9),
-        requestedFor: DateTime(2026, 12, 20, 14),
-        listingTitle: 'Maison Himbi',
-        propertyType: 'house',
-        neighborhood: 'Himbi',
-        monthlyRent: 250,
-        currency: 'USD',
-        tenantName: 'Patrick K.',
-        ownerName: 'Jean M.',
-      ),
-    ];
+    final items = category == 'confirmed'
+        ? <Visit>[]
+        : [
+            Visit(
+              id: 1,
+              reference: 'VST-20261216-ABC123',
+              listingId: 7,
+              tenantId: 5,
+              ownerId: 2,
+              status: 'pending',
+              nextActionBy: 'owner',
+              requestedAt: DateTime(2026, 12, 15, 9),
+              requestedFor: DateTime(2026, 12, 20, 14),
+              listingTitle: 'Maison Himbi',
+              propertyType: 'house',
+              neighborhood: 'Himbi',
+              monthlyRent: 250,
+              currency: 'USD',
+              tenantName: 'Patrick K.',
+              ownerName: 'Jean M.',
+            ),
+          ];
+    return VisitPage(
+      visits: items,
+      total: items.length,
+      currentPage: page,
+      lastPage: page,
+      perPage: perPage,
+      hasMore: false,
+      summary: const {
+        'pending_action': 1,
+        'tenant_confirmation': 0,
+        'reschedule_action': 0,
+        'confirmed': 0,
+        'today': 0,
+        'upcoming': 0,
+        'completed': 0,
+        'cancelled': 0,
+        'rejected': 0,
+        'expired': 0,
+        'no_show': 0,
+      },
+    );
   }
 
   @override
@@ -135,6 +163,10 @@ class _FakeVisitRepository implements VisitRepository {
 
   @override
   Future<Visit> confirmVisit({required int id, required bool ownerMode}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<Visit> declineProposal({required int id, required bool ownerMode, String? reason}) =>
       throw UnimplementedError();
 
   @override

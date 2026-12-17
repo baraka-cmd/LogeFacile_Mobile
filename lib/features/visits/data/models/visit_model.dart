@@ -12,7 +12,10 @@ class VisitModel extends Visit {
     super.requestedFor,
     super.proposedFor,
     super.proposedBy,
+    super.proposedByName,
     super.scheduledAt,
+    super.activeScheduledAt,
+    super.nextActionBy,
     super.message,
     super.rejectionReason,
     super.cancellationReason,
@@ -24,6 +27,8 @@ class VisitModel extends Visit {
     super.monthlyRent,
     super.currency,
     super.photoUrl,
+    super.availabilityStatus,
+    super.bedrooms,
     super.tenantName,
     super.tenantPhone,
     super.tenantAvatarUrl,
@@ -31,6 +36,7 @@ class VisitModel extends Visit {
     super.ownerPhone,
     super.ownerAvatarUrl,
     super.history,
+    super.permissions,
   });
 
   factory VisitModel.fromJson(Map<String, dynamic> json) {
@@ -38,13 +44,11 @@ class VisitModel extends Visit {
     final tenant = _asMap(json['tenant']);
     final owner = _asMap(json['owner']);
     final history = json['history'] is List
-        ? (json['history'] as List)
-              .whereType<Map>()
-              .map(
-                (event) => _historyFromJson(Map<String, dynamic>.from(event)),
-              )
-              .toList(growable: false)
+        ? (json['history'] as List).whereType<Map>()
+            .map((event) => _historyFromJson(Map<String, dynamic>.from(event)))
+            .toList(growable: false)
         : const <VisitHistoryEvent>[];
+    final rawPermissions = _asMap(json['permissions']);
 
     return VisitModel(
       id: _asInt(json['id']),
@@ -56,13 +60,14 @@ class VisitModel extends Visit {
       requestedAt: _asDate(json['requested_at'] ?? json['created_at']),
       requestedFor: _asDate(json['requested_for']),
       proposedFor: _asDate(json['proposed_for']),
-      proposedBy: json['proposed_by'] == null
-          ? null
-          : _asInt(json['proposed_by']),
+      proposedBy: json['proposed_by'] == null ? null : _asInt(json['proposed_by']),
+      proposedByName: json['proposed_by_name']?.toString(),
       scheduledAt: _asDate(json['scheduled_at']),
-      message: json['message'] as String?,
-      rejectionReason: json['rejection_reason'] as String?,
-      cancellationReason: json['cancellation_reason'] as String?,
+      activeScheduledAt: _asDate(json['active_scheduled_at']),
+      nextActionBy: json['next_action_by']?.toString() ?? 'none',
+      message: json['message']?.toString(),
+      rejectionReason: json['rejection_reason']?.toString(),
+      cancellationReason: json['cancellation_reason']?.toString(),
       completedAt: _asDate(json['completed_at']),
       cancelledAt: _asDate(json['cancelled_at']),
       listingTitle: listing['title']?.toString() ?? 'Logement',
@@ -71,6 +76,8 @@ class VisitModel extends Visit {
       monthlyRent: (listing['monthly_rent'] as num?)?.toDouble(),
       currency: listing['currency']?.toString() ?? 'USD',
       photoUrl: listing['photo_url']?.toString(),
+      availabilityStatus: listing['availability_status']?.toString(),
+      bedrooms: listing['bedrooms'] == null ? null : _asInt(listing['bedrooms']),
       tenantName: tenant['name']?.toString() ?? '',
       tenantPhone: tenant['phone']?.toString(),
       tenantAvatarUrl: tenant['avatar_url']?.toString(),
@@ -78,6 +85,7 @@ class VisitModel extends Visit {
       ownerPhone: owner['phone']?.toString(),
       ownerAvatarUrl: owner['avatar_url']?.toString(),
       history: history,
+      permissions: rawPermissions.map((key, value) => MapEntry(key, value == true)),
     );
   }
 
@@ -86,10 +94,12 @@ class VisitModel extends Visit {
     return VisitHistoryEvent(
       action: json['action']?.toString() ?? '',
       status: json['new_status']?.toString() ?? '',
+      oldStatus: json['old_status']?.toString(),
       createdAt: _asDate(json['created_at']),
       actorName: json['actor_name']?.toString(),
       reason: json['reason']?.toString(),
       proposedFor: _asDate(metadata['proposed_for']),
+      metadata: metadata,
     );
   }
 

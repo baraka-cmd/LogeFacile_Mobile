@@ -4,9 +4,10 @@ import '../../../../core/constants/app_colors.dart';
 import '../../domain/entities/visit.dart';
 
 class VisitStatusBadge extends StatelessWidget {
-  const VisitStatusBadge({super.key, required this.visit});
+  const VisitStatusBadge({super.key, required this.visit, required this.ownerMode});
 
   final Visit visit;
+  final bool ownerMode;
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +20,7 @@ class VisitStatusBadge extends StatelessWidget {
         border: Border.all(color: color.withValues(alpha: 0.24)),
       ),
       child: Text(
-        visit.statusLabel,
+        visit.statusLabelFor(ownerMode: ownerMode),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(

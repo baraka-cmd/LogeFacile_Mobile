@@ -10,7 +10,10 @@ class Visit {
     this.requestedFor,
     this.proposedFor,
     this.proposedBy,
+    this.proposedByName,
     this.scheduledAt,
+    this.activeScheduledAt,
+    this.nextActionBy = 'none',
     this.message,
     this.rejectionReason,
     this.cancellationReason,
@@ -22,6 +25,8 @@ class Visit {
     this.monthlyRent,
     this.currency = 'USD',
     this.photoUrl,
+    this.availabilityStatus,
+    this.bedrooms,
     this.tenantName = '',
     this.tenantPhone,
     this.tenantAvatarUrl,
@@ -29,6 +34,7 @@ class Visit {
     this.ownerPhone,
     this.ownerAvatarUrl,
     this.history = const [],
+    this.permissions = const {},
   });
 
   final int id;
@@ -41,7 +47,10 @@ class Visit {
   final DateTime? requestedFor;
   final DateTime? proposedFor;
   final int? proposedBy;
+  final String? proposedByName;
   final DateTime? scheduledAt;
+  final DateTime? activeScheduledAt;
+  final String nextActionBy;
   final String? message;
   final String? rejectionReason;
   final String? cancellationReason;
@@ -53,6 +62,8 @@ class Visit {
   final double? monthlyRent;
   final String currency;
   final String? photoUrl;
+  final String? availabilityStatus;
+  final int? bedrooms;
   final String tenantName;
   final String? tenantPhone;
   final String? tenantAvatarUrl;
@@ -60,33 +71,52 @@ class Visit {
   final String? ownerPhone;
   final String? ownerAvatarUrl;
   final List<VisitHistoryEvent> history;
+  final Map<String, bool> permissions;
 
-  DateTime? get displayDateTime => scheduledAt ?? proposedFor ?? requestedFor;
+  DateTime? get displayDateTime => activeScheduledAt ?? switch (status) {
+    'awaiting_tenant_confirmation' || 'reschedule_pending' => proposedFor,
+    'confirmed' || 'completed' || 'no_show' => scheduledAt,
+    _ => requestedFor,
+  };
 
   bool get isToday {
     final date = displayDateTime?.toLocal();
     final now = DateTime.now();
-    return date != null &&
-        date.year == now.year &&
-        date.month == now.month &&
-        date.day == now.day;
+    return status == 'confirmed' && date != null &&
+        date.year == now.year && date.month == now.month && date.day == now.day;
   }
 
-  bool get isUpcoming =>
-      status == 'confirmed' &&
-      scheduledAt != null &&
-      scheduledAt!.isAfter(DateTime.now());
+  bool get isUpcoming => status == 'confirmed' &&
+      scheduledAt != null && scheduledAt!.isAfter(DateTime.now());
+
+  bool get needsOwnerAction => nextActionBy == 'owner';
+  bool get needsTenantAction => nextActionBy == 'tenant';
+
+  String statusLabelFor({required bool ownerMode}) => switch (status) {
+    'pending' => ownerMode ? 'Nouvelle demande' : 'En attente du propriétaire',
+    'awaiting_tenant_confirmation' => ownerMode ? 'En attente du locataire' : 'À confirmer par vous',
+    'reschedule_pending' => nextActionBy == (ownerMode ? 'owner' : 'tenant')
+        ? 'Créneau à examiner'
+        : 'En attente de réponse',
+    'confirmed' => 'Visite confirmée',
+    'rejected' => 'Demande refusée',
+    'cancelled' => 'Visite annulée',
+    'completed' => 'Visite terminée',
+    'no_show' => 'Absence constatée',
+    'expired' => 'Demande expirée',
+    _ => status,
+  };
 
   String get statusLabel => switch (status) {
-    'pending' => 'En attente',
-    'awaiting_tenant_confirmation' => 'À confirmer',
+    'pending' => 'En attente de réponse',
+    'awaiting_tenant_confirmation' => 'En attente de confirmation',
     'reschedule_pending' => 'Créneau proposé',
-    'confirmed' => 'Confirmée',
-    'rejected' => 'Refusée',
-    'cancelled' => 'Annulée',
-    'completed' => 'Terminée',
-    'no_show' => 'Non honorée',
-    'expired' => 'Expirée',
+    'confirmed' => 'Visite confirmée',
+    'rejected' => 'Demande refusée',
+    'cancelled' => 'Visite annulée',
+    'completed' => 'Visite terminée',
+    'no_show' => 'Absence constatée',
+    'expired' => 'Demande expirée',
     _ => status,
   };
 
@@ -106,14 +136,18 @@ class VisitHistoryEvent {
     this.actorName,
     this.reason,
     this.proposedFor,
+    this.oldStatus,
+    this.metadata = const {},
   });
 
   final String action;
   final String status;
+  final String? oldStatus;
   final DateTime? createdAt;
   final String? actorName;
   final String? reason;
   final DateTime? proposedFor;
+  final Map<String, dynamic> metadata;
 
   String get label => switch (action) {
     'requested' => 'Demande envoyée',
@@ -121,9 +155,30 @@ class VisitHistoryEvent {
     'confirmed' => 'Visite confirmée',
     'rejected' => 'Demande refusée',
     'time_proposed' => 'Nouveau créneau proposé',
+    'proposal_declined' => 'Proposition refusée',
     'cancelled' => 'Visite annulée',
     'completed' => 'Visite terminée',
-    'no_show' => 'Visite non honorée',
-    _ => 'Statut mis à jour',
+    'no_show' => 'Absence constatée',
+    _ => 'Mise à jour de la visite',
   };
+}
+
+class VisitPage {
+  const VisitPage({
+    required this.visits,
+    required this.total,
+    required this.currentPage,
+    required this.lastPage,
+    required this.perPage,
+    required this.hasMore,
+    required this.summary,
+  });
+
+  final List<Visit> visits;
+  final int total;
+  final int currentPage;
+  final int lastPage;
+  final int perPage;
+  final bool hasMore;
+  final Map<String, int> summary;
 }

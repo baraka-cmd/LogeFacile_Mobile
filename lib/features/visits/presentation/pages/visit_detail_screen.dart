@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/app_state_widgets.dart';
+import '../../../../routes/app_routes.dart';
 import '../../domain/entities/visit.dart';
 import '../providers/visit_provider.dart';
 import '../widgets/visit_format.dart';
@@ -55,7 +56,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
   Future<void> _proposeTime(Visit visit) async {
     final now = DateTime.now();
     final current =
-        visit.proposedFor ?? visit.scheduledAt ?? visit.requestedFor;
+        visit.displayDateTime;
     final initialDate = current?.isAfter(now) == true
         ? current!
         : now.add(const Duration(days: 1));
@@ -89,26 +90,79 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
       return;
     }
 
+    final reason = await _reasonDialog(
+      title: 'Préciser le changement de créneau',
+      hint: 'Commentaire facultatif',
+      confirmLabel: 'Envoyer la proposition',
+    );
+    if (reason == null) return;
+
     await _act(
       (provider) => provider.proposeTime(
         id: visit.id,
         ownerMode: widget.ownerMode,
         proposedFor: proposedFor,
+        reason: reason,
       ),
       'Votre proposition a été envoyée.',
     );
   }
 
+  Future<bool> _confirmAction({
+    required String title,
+    required String message,
+    required String confirmLabel,
+  }) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Retour'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(confirmLabel),
+          ),
+        ],
+      ),
+    );
+    return confirmed == true;
+  }
+
   Future<void> _reject(Visit visit) async {
     final reason = await _reasonDialog(
       title: 'Refuser la demande',
-      hint: 'Motif du refus (facultatif)',
+      hint: 'Expliquez brièvement le motif du refus',
       confirmLabel: 'Refuser',
+      isRequired: true,
     );
     if (reason == null) return;
     await _act(
       (provider) => provider.rejectVisit(visit.id, reason: reason),
       'La demande a été refusée.',
+    );
+  }
+
+  Future<void> _declineProposal(Visit visit) async {
+    final reason = await _reasonDialog(
+      title: 'Refuser ce créneau',
+      hint: 'Motif facultatif',
+      confirmLabel: 'Refuser la proposition',
+    );
+    if (reason == null) return;
+    await _act(
+      (provider) => provider.declineProposal(
+        id: visit.id,
+        ownerMode: widget.ownerMode,
+        reason: reason,
+      ),
+      visit.scheduledAt == null
+          ? 'La demande est revenue à traiter par le propriétaire.'
+          : 'Le rendez-vous précédent est conservé.',
     );
   }
 
@@ -133,6 +187,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
     required String title,
     required String hint,
     required String confirmLabel,
+    bool isRequired = false,
   }) async {
     final controller = TextEditingController();
     final result = await showDialog<String?>(
@@ -161,7 +216,26 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
       ),
     );
     controller.dispose();
+    if (isRequired && (result == null || result.trim().length < 3)) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Un motif de refus d’au moins 3 caractères est obligatoire.')),
+        );
+      }
+      return null;
+    }
     return result;
+  }
+
+  Future<void> _openWhatsApp(String phone) async {
+    final digits = phone.replaceAll(RegExp(r'[^0-9]'), '');
+    if (digits.isEmpty) return;
+    final uri = Uri.https('wa.me', '/$digits');
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication) && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Impossible d’ouvrir WhatsApp.')),
+      );
+    }
   }
 
   Future<void> _openPhone(String? phone) async {
@@ -245,11 +319,21 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
         children: [
-          _VisitHeaderCard(visit: visit),
+          _VisitHeaderCard(visit: visit, ownerMode: widget.ownerMode),
+          const SizedBox(height: 8),
+          _NextActionHint(visit: visit, ownerMode: widget.ownerMode),
           const SizedBox(height: 12),
           _VisitTimeline(visit: visit),
           const SizedBox(height: 12),
-          _ListingCard(visit: visit),
+          _ListingCard(
+            visit: visit,
+            onOpen: widget.ownerMode
+                ? null
+                : () => Navigator.of(context).pushNamed(
+                    AppRoutes.listingDetail,
+                    arguments: {'listingId': visit.listingId},
+                  ),
+          ),
           const SizedBox(height: 12),
           _ParticipantCard(
             name: personName,
@@ -259,7 +343,20 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
                 ? null
                 : '${visit.neighborhood} · ${visit.ownerName}',
             onCall: personPhone == null ? null : () => _openPhone(personPhone),
+            onWhatsApp: personPhone == null ? null : () => _openWhatsApp(personPhone),
           ),
+          if (visit.proposedFor != null && visit.status == 'reschedule_pending') ...[
+            const SizedBox(height: 12),
+            _InfoCard(
+              title: 'Nouvelle date proposée',
+              icon: Icons.event_repeat_outlined,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(formatVisitDateTime(visit.proposedFor), style: const TextStyle(fontFamily: 'Poppins', fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                if (visit.proposedByName != null) Text('Proposée par ${visit.proposedByName}', style: const TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppColors.textSecondary)),
+                if (visit.scheduledAt != null) Text('Ancien rendez-vous : ${formatVisitDateTime(visit.scheduledAt)}', style: const TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppColors.textSecondary)),
+              ]),
+            ),
+          ],
           if (visit.message?.isNotEmpty == true) ...[
             const SizedBox(height: 12),
             _InfoCard(
@@ -297,38 +394,37 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
 
   Widget _buildActions(Visit visit, VisitProvider provider) {
     final isBusy = provider.updatingVisitId == visit.id;
-    final isPending = visit.status == 'pending';
-    final needsTenantConfirmation =
-        visit.status == 'awaiting_tenant_confirmation' && !widget.ownerMode;
-    final needsOtherPartyConfirmation =
-        visit.status == 'reschedule_pending' &&
-        visit.proposedBy != (widget.ownerMode ? visit.ownerId : visit.tenantId);
-    final isActive = [
-      'pending',
-      'awaiting_tenant_confirmation',
-      'reschedule_pending',
-      'confirmed',
-    ].contains(visit.status);
-    final canComplete =
-        widget.ownerMode &&
-        visit.status == 'confirmed' &&
-        visit.scheduledAt?.isBefore(DateTime.now()) == true;
+    final canConfirm = visit.permissions['can_confirm'] == true;
+    final canDeclineProposal = visit.permissions['can_decline_proposal'] == true;
+    final canAccept = visit.permissions['can_accept'] == true;
+    final canReject = visit.permissions['can_reject'] == true;
+    final canProposeTime = visit.permissions['can_propose_time'] == true;
+    final canCancel = visit.permissions['can_cancel'] == true;
+    final canComplete = visit.permissions['can_complete'] == true;
+    final canMarkNoShow = visit.permissions['can_mark_no_show'] == true;
 
     final buttons = <Widget>[];
-    if (widget.ownerMode && isPending) {
+    if (canAccept) {
       buttons.add(
         _ActionButton(
           label: 'Accepter',
           icon: Icons.check_circle_outline,
           primary: true,
           isLoading: isBusy,
-          onPressed: () => _act(
-            (provider) => provider.acceptVisit(visit.id),
-            'La date est acceptée. Le locataire doit la confirmer.',
-          ),
+          onPressed: () async {
+            if (!await _confirmAction(
+              title: 'Accepter la demande ?',
+              message: 'Le créneau demandé sera transmis au locataire pour confirmation.',
+              confirmLabel: 'Accepter',
+            )) return;
+            await _act(
+              (provider) => provider.acceptVisit(visit.id),
+              'La date est acceptée. Le locataire doit la confirmer.',
+            );
+          },
         ),
       );
-      buttons.add(
+      if (canReject) buttons.add(
         _ActionButton(
           label: 'Refuser',
           icon: Icons.close_rounded,
@@ -336,24 +432,40 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
         ),
       );
     }
-    if (needsTenantConfirmation || needsOtherPartyConfirmation) {
+    if (canConfirm) {
       buttons.add(
         _ActionButton(
           label: 'Confirmer le créneau',
           icon: Icons.event_available_outlined,
           primary: true,
           isLoading: isBusy,
-          onPressed: () => _act(
-            (provider) => provider.confirmVisit(
-              id: visit.id,
-              ownerMode: widget.ownerMode,
-            ),
-            'Le créneau est confirmé.',
-          ),
+          onPressed: () async {
+            if (!await _confirmAction(
+              title: 'Confirmer ce rendez-vous ?',
+              message: 'La date proposée deviendra le rendez-vous confirmé.',
+              confirmLabel: 'Confirmer',
+            )) return;
+            await _act(
+              (provider) => provider.confirmVisit(
+                id: visit.id,
+                ownerMode: widget.ownerMode,
+              ),
+              'Le créneau est confirmé.',
+            );
+          },
         ),
       );
     }
-    if (isActive) {
+    if (canDeclineProposal) {
+      buttons.add(
+        _ActionButton(
+          label: 'Refuser ce créneau',
+          icon: Icons.event_busy_outlined,
+          onPressed: isBusy ? null : () => _declineProposal(visit),
+        ),
+      );
+    }
+    if (canProposeTime) {
       buttons.add(
         _ActionButton(
           label: visit.status == 'confirmed'
@@ -363,37 +475,51 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
           onPressed: isBusy ? null : () => _proposeTime(visit),
         ),
       );
-      buttons.add(
+    }
+    if (canCancel) buttons.add(
         _ActionButton(
           label: 'Annuler la visite',
           icon: Icons.event_busy_outlined,
           onPressed: isBusy ? null : () => _cancel(visit),
         ),
       );
-    }
-    if (canComplete) {
-      buttons.add(
+    if (canComplete || canMarkNoShow) {
+      if (canComplete) buttons.add(
         _ActionButton(
           label: 'Marquer terminée',
           icon: Icons.check_circle_outline,
           primary: true,
           isLoading: isBusy,
-          onPressed: () => _act(
-            (provider) => provider.completeVisit(visit.id, noShow: false),
-            'La visite est terminée.',
-          ),
+          onPressed: () async {
+            if (!await _confirmAction(
+              title: 'Clôturer la visite ?',
+              message: 'Confirmez-vous que le rendez-vous a bien eu lieu ?',
+              confirmLabel: 'Terminer la visite',
+            )) return;
+            await _act(
+              (provider) => provider.completeVisit(visit.id, noShow: false),
+              'La visite est terminée.',
+            );
+          },
         ),
       );
-      buttons.add(
+      if (canMarkNoShow) buttons.add(
         _ActionButton(
           label: 'Visite non honorée',
           icon: Icons.person_off_outlined,
           onPressed: isBusy
               ? null
-              : () => _act(
-                  (provider) => provider.completeVisit(visit.id, noShow: true),
-                  'La visite a été marquée comme non honorée.',
-                ),
+              : () async {
+                  if (!await _confirmAction(
+                    title: 'Signaler une absence ?',
+                    message: 'Confirmez-vous que le locataire ne s’est pas présenté ?',
+                    confirmLabel: 'Signaler l’absence',
+                  )) return;
+                  await _act(
+                    (provider) => provider.completeVisit(visit.id, noShow: true),
+                    'La visite a été marquée comme non honorée.',
+                  );
+                },
         ),
       );
     }
@@ -433,9 +559,10 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
 }
 
 class _VisitHeaderCard extends StatelessWidget {
-  const _VisitHeaderCard({required this.visit});
+  const _VisitHeaderCard({required this.visit, required this.ownerMode});
 
   final Visit visit;
+  final bool ownerMode;
 
   @override
   Widget build(BuildContext context) {
@@ -456,7 +583,7 @@ class _VisitHeaderCard extends StatelessWidget {
                   ),
                 ),
               ),
-              VisitStatusBadge(visit: visit),
+              VisitStatusBadge(visit: visit, ownerMode: ownerMode),
             ],
           ),
           const SizedBox(height: 9),
@@ -480,6 +607,13 @@ class _VisitHeaderCard extends StatelessWidget {
               ),
             ],
           ),
+          if (visit.requestedFor != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Date initialement demandée : ${formatVisitDateTime(visit.requestedFor)}',
+              style: const TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppColors.textSecondary),
+            ),
+          ],
           const SizedBox(height: 10),
           Container(
             width: double.infinity,
@@ -498,11 +632,7 @@ class _VisitHeaderCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    formatVisitDateTime(
-                      visit.scheduledAt ??
-                          visit.proposedFor ??
-                          visit.requestedFor,
-                    ),
+                    formatVisitDateTime(visit.displayDateTime),
                     style: const TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 12,
@@ -516,6 +646,41 @@ class _VisitHeaderCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _NextActionHint extends StatelessWidget {
+  const _NextActionHint({required this.visit, required this.ownerMode});
+
+  final Visit visit;
+  final bool ownerMode;
+
+  @override
+  Widget build(BuildContext context) {
+    final waitingForMe = visit.nextActionBy == (ownerMode ? 'owner' : 'tenant');
+    final message = visit.nextActionBy == 'none'
+        ? 'Aucune action en attente.'
+        : waitingForMe
+            ? 'Une action est attendue de votre part.'
+            : 'En attente de la réponse de l’autre participant.';
+    final detail = visit.status == 'reschedule_pending' && visit.proposedByName != null
+        ? 'Créneau proposé par ${visit.proposedByName}.'
+        : null;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(13),
+      decoration: BoxDecoration(
+        color: waitingForMe ? AppColors.warning.withValues(alpha: 0.10) : AppColors.primary.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(13),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(message, style: const TextStyle(fontFamily: 'Poppins', fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+        if (detail != null) ...[
+          const SizedBox(height: 3),
+          Text(detail, style: const TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppColors.textSecondary)),
+        ],
+      ]),
     );
   }
 }
@@ -617,6 +782,16 @@ class _TimelineEvent extends StatelessWidget {
                       color: current ? AppColors.textPrimary : color,
                     ),
                   ),
+                  if (event.actorName?.isNotEmpty == true)
+                    Text(
+                      'Par ${event.actorName}',
+                      style: const TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppColors.textSecondary),
+                    ),
+                  if (event.proposedFor != null)
+                    Text(
+                      'Créneau proposé : ${formatVisitDateTime(event.proposedFor)}',
+                      style: const TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppColors.textSecondary),
+                    ),
                   if (event.createdAt != null)
                     Text(
                       formatVisitDateTime(event.createdAt),
@@ -646,9 +821,10 @@ class _TimelineEvent extends StatelessWidget {
 }
 
 class _ListingCard extends StatelessWidget {
-  const _ListingCard({required this.visit});
+  const _ListingCard({required this.visit, this.onOpen});
 
   final Visit visit;
+  final VoidCallback? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -699,13 +875,23 @@ class _ListingCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${visit.neighborhood} · ${visit.propertyTypeLabel}',
+                  '${visit.neighborhood} · ${visit.propertyTypeLabel}'
+                  '${visit.bedrooms == null ? '' : ' · ${visit.bedrooms} chambres'}',
                   style: const TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 11,
                     color: AppColors.textSecondary,
                   ),
                 ),
+                if (visit.availabilityStatus != null) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    visit.availabilityStatus == 'available'
+                        ? 'Logement disponible'
+                        : 'Disponibilité : ${visit.availabilityStatus}',
+                    style: const TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppColors.textSecondary),
+                  ),
+                ],
                 if (visit.monthlyRent != null) ...[
                   const SizedBox(height: 5),
                   Text(
@@ -715,6 +901,21 @@ class _ListingCard extends StatelessWidget {
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                       color: AppColors.primary,
+                    ),
+                  ),
+                ],
+                if (onOpen != null) ...[
+                  const SizedBox(height: 4),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: onOpen,
+                      icon: const Icon(Icons.open_in_new_rounded, size: 14),
+                      label: const Text('Voir l’annonce'),
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        visualDensity: VisualDensity.compact,
+                      ),
                     ),
                   ),
                 ],
@@ -734,6 +935,7 @@ class _ParticipantCard extends StatelessWidget {
     this.phone,
     this.location,
     this.onCall,
+    this.onWhatsApp,
   });
 
   final String name;
@@ -741,19 +943,29 @@ class _ParticipantCard extends StatelessWidget {
   final String? phone;
   final String? location;
   final VoidCallback? onCall;
+  final VoidCallback? onWhatsApp;
 
   @override
   Widget build(BuildContext context) {
     return _InfoCard(
       title: label,
       icon: Icons.person_outline,
-      trailing: onCall == null
+      trailing: onCall == null && onWhatsApp == null
           ? null
-          : IconButton(
-              tooltip: 'Appeler',
-              onPressed: onCall,
-              icon: const Icon(Icons.call_outlined, color: AppColors.primary),
-            ),
+          : Row(mainAxisSize: MainAxisSize.min, children: [
+              if (onWhatsApp != null)
+                IconButton(
+                  tooltip: 'WhatsApp',
+                  onPressed: onWhatsApp,
+                  icon: const Icon(Icons.chat_outlined, color: AppColors.success),
+                ),
+              if (onCall != null)
+                IconButton(
+                  tooltip: 'Appeler',
+                  onPressed: onCall,
+                  icon: const Icon(Icons.call_outlined, color: AppColors.primary),
+                ),
+            ]),
       child: Row(
         children: [
           CircleAvatar(
