@@ -457,7 +457,10 @@ class RouteGenerator {
       // 🔍 ROUTE RECHERCHE
       // ============================================
       case AppRoutes.search:
-        return _buildRoute(settings: settings, page: const SearchScreen());
+        return _buildRoute(
+          settings: settings,
+          page: SearchScreen(initialQuery: arguments?['query'] as String?),
+        );
 
       case AppRoutes.allReviews:
         final args = settings.arguments as Map<String, dynamic>?;
