@@ -145,7 +145,7 @@ class AppNotification {
       case typePromotion:
         return AppColorValues.accent; // Accent
       case typePriceAlert:
-        return AppColorValues.danger; // Danger
+        return AppColorValues.accent; // Alerte informative
       case typeStockAlert:
         return AppColorValues.textSecondary; // Neutre
       case typeDelivery:
@@ -155,7 +155,7 @@ class AppNotification {
       case typeFavoriteListingAvailable:
         return AppColorValues.textSecondary;
       case typeListingHidden:
-        return AppColorValues.danger;
+        return AppColorValues.textSecondary;
       case typeFavoriteListingRented:
         return AppColorValues.accent; // Accent ou neutre
       case typeSystem:
