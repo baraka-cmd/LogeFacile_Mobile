@@ -110,7 +110,7 @@ class Visit {
   String get statusLabel => switch (status) {
     'pending' => 'En attente de réponse',
     'awaiting_tenant_confirmation' => 'En attente de confirmation',
-    'reschedule_pending' => 'Nouvelle date proposée',
+    'reschedule_pending' => 'Créneau proposé',
     'confirmed' => 'Visite confirmée',
     'rejected' => 'Demande refusée',
     'cancelled' => 'Visite annulée',
