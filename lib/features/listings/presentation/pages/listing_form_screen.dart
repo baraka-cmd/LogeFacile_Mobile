@@ -587,7 +587,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                 ),
               );
             }),
-          ),,
+          ),
         ],
       ),
     );
