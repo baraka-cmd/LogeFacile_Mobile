@@ -6,6 +6,28 @@ import 'package:http/testing.dart';
 import 'package:logefacile/features/listings/data/listing_api.dart';
 
 void main() {
+  test('owner listing requests use the injected HTTP client and auth header', () async {
+    late http.Request request;
+    final client = MockClient((incoming) async {
+      request = incoming;
+      return http.Response(
+        jsonEncode({'success': true, 'data': []}),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    });
+    final api = ListingApi(
+      client: client,
+      authorizationHeaderProvider: () async => 'Bearer owner-token',
+    );
+
+    await api.list();
+
+    expect(request.method, 'GET');
+    expect(request.url.path, '/api/v1/owner/listings');
+    expect(request.headers['authorization'], 'Bearer owner-token');
+  });
+
   test(
     'all listing favorite operations use package http and authenticated headers',
     () async {
