@@ -673,7 +673,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                     children: [
                       Icon(
                         Icons.home_work_outlined,
-                        color: AppColors.primaryDark,
+                        color: Theme.of(context).colorScheme.onPrimaryContainer,
                         size: 17,
                       ),
                       const SizedBox(width: 7),
@@ -931,7 +931,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                 avatar: Icon(
                   Icons.trending_up,
                   size: 15,
-                  color: AppColors.primaryDark,
+                  color: Theme.of(context).colorScheme.onPrimaryContainer,
                 ),
                 label: Text(
                   count is num ? '$label · ${count.toInt()} annonces' : label,
