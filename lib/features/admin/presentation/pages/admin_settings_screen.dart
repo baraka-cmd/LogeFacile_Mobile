@@ -22,14 +22,12 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
     'site_name',
     'site_description',
     'site_logo',
+    'about_mission',
+    'about_features',
+    'website_url',
     'contact_email',
     'contact_phone',
-    'free_shipping_threshold',
-    'default_shipping_fee',
-    'delivery_days',
     'default_currency',
-    'tax_rate',
-    'cash_on_delivery',
     'meta_title',
     'meta_description',
     'facebook_url',
@@ -125,9 +123,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
   ) {
     final editable = setting.key != 'site_logo' && canUpdate;
     final hasHistory = {
-      'default_shipping_fee',
-      'free_shipping_threshold',
-      'tax_rate',
+      'about_features',
     }.contains(setting.key);
     return Card(
       color: AppColors.surface,
