@@ -9,6 +9,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_state_widgets.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../search/presentation/providers/search_provider.dart';
 import '../../../search/presentation/widgets/search_history.dart';
 import '../../../search/presentation/widgets/search_bar.dart' as shop_search;
 import '../../../../routes/app_routes.dart';
@@ -78,6 +79,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final initialQuery = widget.initialQuery?.trim() ?? '';
+      context.read<SearchProvider>().loadHistory(userScope: _currentHistoryScope);
       if (initialQuery.isNotEmpty) {
         _submitSearch(initialQuery);
       } else {
@@ -286,10 +288,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
     final query = _neighborhood.text.trim();
     setState(() => _searchSubmitted = true);
     if (query.isNotEmpty) {
-      await SearchHistory.addToHistory(
-        query,
-        userScope: _currentHistoryScope,
-      );
+      await context.read<SearchProvider>().commitQuery(query);
     }
     if (_scrollController.hasClients) _scrollController.jumpTo(0);
     await _search();
@@ -631,6 +630,9 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                     SearchHistory(
                       userScope: historyScope,
                       onSearchSelected: _selectSearchHistory,
+                      onHistoryChanged: () => context
+                          .read<SearchProvider>()
+                          .loadHistory(userScope: _currentHistoryScope),
                     ),
                     _buildPopularSearches(),
                   ],
@@ -1051,9 +1053,8 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
       _searchSubmitted = true;
     });
     if (type != null && _neighborhood.text.trim().isEmpty) {
-      await SearchHistory.addToHistory(
+      await context.read<SearchProvider>().commitQuery(
         Listing.propertyTypeName(type),
-        userScope: _currentHistoryScope,
       );
     }
     if (_scrollController.hasClients) _scrollController.jumpTo(0);
