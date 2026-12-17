@@ -55,7 +55,7 @@ class RoleBasedDrawer extends StatelessWidget {
   // ============================================
   Widget _buildDrawerHeader(BuildContext context, UserRole role, dynamic user) {
     if (role == UserRole.owner) {
-      return _buildOwnerDrawerHeader(user);
+      return _buildOwnerDrawerHeader(context, user);
     }
 
     final roleColor = _getColorForRole(role);
@@ -170,7 +170,7 @@ class RoleBasedDrawer extends StatelessWidget {
     );
   }
 
-  Widget _buildOwnerDrawerHeader(dynamic user) {
+  Widget _buildOwnerDrawerHeader(BuildContext context, dynamic user) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
@@ -188,7 +188,7 @@ class RoleBasedDrawer extends StatelessWidget {
             width: 58,
             height: 58,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(18),
               boxShadow: [
                 BoxShadow(
@@ -204,16 +204,16 @@ class RoleBasedDrawer extends StatelessWidget {
                     child: Image.network(
                       user.avatar!,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => const Icon(
+                      errorBuilder: (_, _, _) => Icon(
                         Icons.home_work_outlined,
                         color: Theme.of(context).colorScheme.onPrimaryContainer,
                         size: 30,
                       ),
                     ),
                   )
-                : const Icon(
+                 : Icon(
                     Icons.home_work_outlined,
-                    color: AppColors.primary,
+                    color: Theme.of(context).colorScheme.onPrimaryContainer,
                     size: 30,
                   ),
           ),
