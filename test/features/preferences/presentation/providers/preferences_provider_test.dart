@@ -54,6 +54,7 @@ void main() {
     repository.accountPreferences[7] = const UserPreferences(favoriteAvailability: false);
     repository.accountPreferences[8] = const UserPreferences(favoriteAvailability: true);
 
+    await provider.initializeLocal();
     provider.onAuthenticationChanged(authenticated: true, userId: 7);
     await Future<void>.delayed(Duration.zero);
     expect(provider.preferences.themeMode, 'dark');
