@@ -77,6 +77,31 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
               children: [
+                if (provider.error != null)
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.errorContainer,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Actualisation impossible. Les dernières données chargées sont conservées.',
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: Theme.of(context).colorScheme.onErrorContainer,
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () => provider.load(refresh: true),
+                          child: const Text('Réessayer'),
+                        ),
+                      ],
+                    ),
+                  ),
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
@@ -103,11 +128,27 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                           color: Colors.white.withValues(alpha: 0.16),
                           borderRadius: BorderRadius.circular(14),
                         ),
-                        child: const Icon(
-                          Icons.home_work_outlined,
-                          color: Colors.white,
-                          size: 26,
-                        ),
+                        child: dashboard.ownerAvatarUrl != null &&
+                                dashboard.ownerAvatarUrl!.trim().isNotEmpty
+                            ? ClipRRect(
+                                borderRadius: BorderRadius.circular(14),
+                                child: Image.network(
+                                  dashboard.ownerAvatarUrl!,
+                                  width: 48,
+                                  height: 48,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => const Icon(
+                                    Icons.home_work_outlined,
+                                    color: Colors.white,
+                                    size: 26,
+                                  ),
+                                ),
+                              )
+                            : const Icon(
+                                Icons.home_work_outlined,
+                                color: Colors.white,
+                                size: 26,
+                              ),
                       ),
                       const SizedBox(width: 14),
                       Expanded(
