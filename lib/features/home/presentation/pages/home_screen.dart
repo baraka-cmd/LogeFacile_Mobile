@@ -206,7 +206,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         userName: authProvider.isAuthenticated
                             ? authProvider.user?.fullName ?? 'Mon espace'
                             : 'Découvrez les logements',
-                        isTenant: isLogeFacileCustomer,
+                        isTenant: authProvider.isTenant || !authProvider.isAuthenticated,
+          isOwner: authProvider.isOwner,
                         isAuthenticated: authProvider.isAuthenticated,
                       ),
                     ),
