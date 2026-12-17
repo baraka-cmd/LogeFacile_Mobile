@@ -210,8 +210,13 @@ class ListingApi {
 
   Future<Map<String, dynamic>> publicList({
     int page = 1,
+    int perPage = 15,
     String? query,
     String? neighborhood,
+    String? province,
+    String? city,
+    String? territory,
+    String? commune,
     double? minRent,
     double? maxRent,
     String? currency,
@@ -223,10 +228,14 @@ class ListingApi {
   }) async {
     final queryParameters = <String, String>{
       'page': '$page',
-      'per_page': '15',
+      'per_page': '$perPage',
       'sort': sort,
       if (query?.trim().isNotEmpty == true) 'q': query!.trim(),
       if (neighborhood?.trim().isNotEmpty == true) 'quartier': neighborhood!.trim(),
+      if (province?.trim().isNotEmpty == true) 'province': province!.trim(),
+      if (city?.trim().isNotEmpty == true) 'ville': city!.trim(),
+      if (territory?.trim().isNotEmpty == true) 'territoire': territory!.trim(),
+      if (commune?.trim().isNotEmpty == true) 'commune': commune!.trim(),
       if (minRent != null) 'loyer_min': minRent.toString(),
       if (maxRent != null) 'loyer_max': maxRent.toString(),
       if (currency != null) 'currency': currency,
@@ -241,6 +250,21 @@ class ListingApi {
     ).replace(queryParameters: queryParameters);
     final response = await http.get(uri, headers: await _headers());
     return _decodeResponse(response);
+  }
+
+
+  Future<List<Map<String, dynamic>>> publicCategories() async {
+    final uri = Uri.parse('${ApiConstants.baseUrl}/annonces/categories');
+    final response = await http.get(uri, headers: await _headers());
+    final decoded = _decodeResponse(response);
+    final data = decoded['data'];
+    if (data is! List) {
+      throw const FormatException('Catégories de logements invalides.');
+    }
+    return data
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList(growable: false);
   }
 
   Future<Map<String, dynamic>> publicSuggestions(String query) async {
