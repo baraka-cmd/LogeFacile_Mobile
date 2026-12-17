@@ -314,8 +314,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                           onTap: () {
                             final route = switch (alert.action) {
                               'owner_reviews' => AppRoutes.ownerReviews,
-                              'owner_profile' || 'owner_email_verification' =>
-                                AppRoutes.profile,
+                              'owner_profile' => AppRoutes.profile,
                               'owner_listings_attention' || 'owner_listings_drafts' =>
                                 AppRoutes.myListings,
                               _ => AppRoutes.ownerVisits,
@@ -732,7 +731,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
 
   String? _routeForOnboardingAction(String action) {
     return switch (action) {
-      'owner_profile' || 'owner_email_verification' => AppRoutes.profile,
+      'owner_profile' => AppRoutes.profile,
       'create_listing' => AppRoutes.listingForm,
       'manage_listings' => AppRoutes.myListings,
       'owner_visits_pending' || 'owner_visits_today' => AppRoutes.ownerVisits,
