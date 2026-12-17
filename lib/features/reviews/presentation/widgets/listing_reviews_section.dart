@@ -46,13 +46,13 @@ class ListingReviewsSection extends StatelessWidget {
             if (isAuthenticated && canReviewRole && provider.eligibility?.canReview == true)
               TextButton.icon(
                 onPressed: onWriteReview,
-                icon: const Icon(Icons.edit_outlined, size: 15),
-                label: const Text('Donner un avis'),
+                icon: Icon(Icons.edit_outlined, size: 15),
+                label: Text('Donner un avis'),
               )
             else if (!isAuthenticated)
               TextButton(
                 onPressed: onLogin,
-                child: const Text('Se connecter pour donner un avis'),
+                child: Text('Se connecter pour donner un avis'),
               ),
           ],
         ),
@@ -73,20 +73,20 @@ class ListingReviewsSection extends StatelessWidget {
                 children: [
                   Text(
                     summary.averageRating.toStringAsFixed(1),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 32,
                       fontWeight: FontWeight.bold,
                       color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
-                  const Text(
+                  Text(
                     '/5',
                     style: TextStyle(color: AppColors.textTertiary),
                   ),
                   Text(
                     '${summary.totalReviews} avis',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 11,
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -109,12 +109,12 @@ class ListingReviewsSection extends StatelessWidget {
                         children: [
                           Text(
                             '$stars',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               color: Theme.of(context).colorScheme.onSurfaceVariant,
                             ),
                           ),
-                          const Icon(
+                          Icon(
                             Icons.star,
                             size: 12,
                             color: AppColors.ratingColor,
@@ -134,7 +134,7 @@ class ListingReviewsSection extends StatelessWidget {
                             child: Text(
                               '$count',
                               textAlign: TextAlign.end,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 10,
                                 color: Theme.of(context).colorScheme.onSurfaceVariant,
                               ),
@@ -155,7 +155,7 @@ class ListingReviewsSection extends StatelessWidget {
         else if (provider.error != null && provider.reviews.isEmpty)
           Text(
             provider.error!,
-            style: const TextStyle(color: AppColors.error, fontSize: 12),
+            style: TextStyle(color: AppColors.error, fontSize: 12),
           )
         else if (provider.reviews.isEmpty)
           _emptyState()
@@ -176,7 +176,7 @@ class ListingReviewsSection extends StatelessWidget {
           _eligibilityMessage(provider.eligibility!),
         ] else if (!isAuthenticated) ...[
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Connectez-vous après une visite vérifiée pour donner votre avis.',
             style: TextStyle(
               fontFamily: 'Poppins',
@@ -186,7 +186,7 @@ class ListingReviewsSection extends StatelessWidget {
           ),
         ] else if (!canReviewRole) ...[
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'La publication des avis est réservée aux locataires ayant effectué une visite.',
             style: TextStyle(
               fontFamily: 'Poppins',
@@ -198,7 +198,7 @@ class ListingReviewsSection extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             'Impossible de vérifier votre éligibilité : ${provider.eligibilityError}',
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 11,
               color: AppColors.error,
@@ -243,7 +243,7 @@ class ListingReviewsSection extends StatelessWidget {
 
   Widget _eligibilityMessage(ReviewEligibility eligibility) {
     if (eligibility.status == 'already_reviewed') {
-      return const Text(
+      return Text(
         'Vous avez déjà donné votre avis sur ce logement.',
         style: TextStyle(
           fontFamily: 'Poppins',
@@ -253,7 +253,7 @@ class ListingReviewsSection extends StatelessWidget {
       );
     }
     if (!eligibility.canReview) {
-      return const Text(
+      return Text(
         'Vous pourrez donner votre avis après une visite marquée comme terminée par le propriétaire.',
         style: TextStyle(
           fontFamily: 'Poppins',
@@ -262,7 +262,7 @@ class ListingReviewsSection extends StatelessWidget {
         ),
       );
     }
-    return const Text(
+    return Text(
       'Votre visite est vérifiée : partagez votre expérience.',
       style: TextStyle(
         fontFamily: 'Poppins',
