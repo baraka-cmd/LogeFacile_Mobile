@@ -205,12 +205,18 @@ class OwnerListingReviewSummary {
     required this.reviewsCount,
     required this.averageRating,
     required this.unansweredReviewsCount,
+    this.reviewsWithPhotosCount = 0,
+    this.ratingDistribution = const {},
+    this.lastReviewAt,
   });
 
   final Listing listing;
   final int reviewsCount;
   final double averageRating;
   final int unansweredReviewsCount;
+  final int reviewsWithPhotosCount;
+  final Map<int, int> ratingDistribution;
+  final DateTime? lastReviewAt;
 
   factory OwnerListingReviewSummary.fromJson(Map<String, dynamic> json) =>
       OwnerListingReviewSummary(
@@ -221,5 +227,12 @@ class OwnerListingReviewSummary {
         averageRating: (json['average_rating'] as num?)?.toDouble() ?? 0,
         unansweredReviewsCount:
             (json['unanswered_reviews_count'] as num?)?.toInt() ?? 0,
+        reviewsWithPhotosCount:
+            (json['reviews_with_photos_count'] as num?)?.toInt() ?? 0,
+        ratingDistribution: {
+          for (var rating = 1; rating <= 5; rating++)
+            rating: ((json['rating_distribution'] as Map?)?['$rating'] as num?)?.toInt() ?? 0,
+        },
+        lastReviewAt: DateTime.tryParse(json['last_review_at']?.toString() ?? ''),
       );
 }
