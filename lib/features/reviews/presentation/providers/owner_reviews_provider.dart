@@ -28,6 +28,7 @@ class OwnerReviewsProvider extends ChangeNotifier {
   String? _detailError;
   String? _searchQuery;
   int _requestGeneration = 0;
+  int _detailGeneration = 0;
 
   OwnerReviewSummary? get summary => _summary;
   List<OwnerListingReviewSummary> get listings => List.unmodifiable(_listings);
@@ -141,10 +142,43 @@ class OwnerReviewsProvider extends ChangeNotifier {
     }
     if (withPhotos != null) _withPhotosFilter = withPhotos;
     if (search != null) _searchQuery = search;
-    await load(listingId: _selectedListingId);
+    await _loadReviewsOnly();
+  }
+
+  Future<void> _loadReviewsOnly() async {
+    final generation = ++_requestGeneration;
+    final listingId = _selectedListingId;
+    _loading = true;
+    _loadingMore = false;
+    _error = null;
+    _reviews = [];
+    _currentPage = 1;
+    _lastPage = 1;
+    notifyListeners();
+    try {
+      final response = await _api.ownerReviews(
+        listingId: listingId,
+        rating: _ratingFilter,
+        hasResponse: _hasResponseFilter,
+        withPhotos: _withPhotosFilter,
+        search: _searchQuery,
+      );
+      if (generation != _requestGeneration || listingId != _selectedListingId) return;
+      _applyReviewsResponse(response);
+    } catch (error) {
+      if (generation == _requestGeneration && listingId == _selectedListingId) {
+        _error = error.toString().replaceFirst('HttpException: ', '');
+      }
+    } finally {
+      if (generation == _requestGeneration && listingId == _selectedListingId) {
+        _loading = false;
+        notifyListeners();
+      }
+    }
   }
 
   Future<void> loadDetail(int reviewId) async {
+    final generation = ++_detailGeneration;
     _detailLoading = true;
     _detailError = null;
     _selectedReview = null;
@@ -152,15 +186,20 @@ class OwnerReviewsProvider extends ChangeNotifier {
     try {
       final response = await _api.ownerReviewDetail(reviewId);
       final data = response['data'];
+      if (generation != _detailGeneration) return;
       if (data is! Map) throw const FormatException('Détail d’avis invalide.');
       _selectedReview = ListingReviewEntry.fromJson(
         Map<String, dynamic>.from(data),
       );
     } catch (error) {
-      _detailError = error.toString().replaceFirst('HttpException: ', '');
+      if (generation == _detailGeneration) {
+        _detailError = error.toString().replaceFirst('HttpException: ', '');
+      }
     } finally {
-      _detailLoading = false;
-      notifyListeners();
+      if (generation == _detailGeneration) {
+        _detailLoading = false;
+        notifyListeners();
+      }
     }
   }
 
