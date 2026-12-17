@@ -32,7 +32,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final isTenant = context.read<AuthProvider>().user?.isTenant == true;
-      final isOwner = context.read<AuthProvider>().user?.isOwner == true;
       if (isTenant) {
         context.read<ListingFavoriteProvider>().loadFavorites();
       }
@@ -207,6 +206,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                     ),
                   ),
+                  if (user?.hasVerifiedEmail != true)
+                    TextButton(
+                      onPressed: authProvider.isLoading
+                          ? null
+                          : () async {
+                              final sent = await authProvider
+                                  .resendEmailVerification();
+                              if (!mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    sent
+                                        ? 'Lien de vérification envoyé.'
+                                        : authProvider.errorMessage ??
+                                            'Impossible d’envoyer le lien.',
+                                  ),
+                                  behavior: SnackBarBehavior.floating,
+                                ),
+                              );
+                            },
+                      child: const Text('Renvoyer'),
+                    ),
                 ],
               ),
             ),
