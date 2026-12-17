@@ -5,12 +5,10 @@ import '../../../../core/widgets/app_state_widgets.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../auth/domain/entities/user_role.dart';
-import '../../../listings/domain/entities/listing.dart';
 import '../../../listings/presentation/pages/listing_detail_screen.dart';
 import '../../../navigation/presentation/widgets/role_based_navigation.dart';
 import '../../../navigation/presentation/widgets/role_based_drawer.dart';
 import '../providers/owner_dashboard_provider.dart';
-import '../../domain/entities/owner_dashboard.dart';
 import '../widgets/owner_dashboard_components.dart';
 
 class OwnerDashboardScreen extends StatefulWidget {
@@ -563,7 +561,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                 const SizedBox(height: 12),
                 OwnerDashboardQuickActionGrid(
                   actions: [
-                    _ActionButton(
+                    OwnerDashboardActionButton(
                       label: 'Ajouter un logement',
                       icon: Icons.add_home_outlined,
                       onTap: () =>
