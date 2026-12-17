@@ -182,6 +182,7 @@ import '../features/owner_dashboard/presentation/pages/owner_dashboard_screen.da
 import '../features/visits/presentation/pages/visit_list_screen.dart';
 import '../features/visits/presentation/pages/visit_detail_screen.dart';
 import '../features/reviews/presentation/pages/owner_reviews_screen.dart';
+import '../features/reviews/presentation/pages/owner_review_detail_screen.dart';
 import '../features/reviews/presentation/pages/listing_reviews_screen.dart';
 
 // ============================================
@@ -914,6 +915,19 @@ class RouteGenerator {
         return RoleRouteGuard.ownerRoute(
           settings: settings,
           page: OwnerReviewsScreen(listingId: listingId),
+        );
+
+      case AppRoutes.ownerReviewDetail:
+        final reviewId = arguments?['review_id'] as int?;
+        if (reviewId == null || reviewId <= 0) {
+          return _buildRoute(
+            settings: settings,
+            page: const Scaffold(body: Center(child: Text('Avis invalide'))),
+          );
+        }
+        return RoleRouteGuard.ownerRoute(
+          settings: settings,
+          page: OwnerReviewDetailScreen(reviewId: reviewId),
         );
 
       case AppRoutes.sellerProductForm:
