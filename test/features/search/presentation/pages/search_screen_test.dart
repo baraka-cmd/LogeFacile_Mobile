@@ -110,7 +110,12 @@ class _FakeListingApi extends ListingApi {
   @override
   Future<Map<String, dynamic>> publicList({
     int page = 1,
+    int perPage = 15,
     String? query,
+    String? province,
+    String? city,
+    String? territory,
+    String? commune,
     String? neighborhood,
     double? minRent,
     double? maxRent,
