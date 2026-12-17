@@ -327,7 +327,7 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
         ),
         child: const Row(
           children: [
-            Icon(Icons.download, size: 14, color: Colors.white),
+            Icon(Icons.download, size: 14, color: AppColors.black),
             SizedBox(width: 4),
             Text(
               'Export',
@@ -335,7 +335,7 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
                 fontFamily: 'Poppins',
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
-                color: Colors.white,
+                color: AppColors.black,
               ),
             ),
           ],
