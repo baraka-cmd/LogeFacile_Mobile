@@ -160,6 +160,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ProfileHeader(
               name: user?.fullName ?? 'Utilisateur',
               email: user?.email ?? 'email@example.com',
+              phone: user?.phone,
               avatarUrl: user?.avatar,
               role: user?.roleName ?? 'Invité',
 
