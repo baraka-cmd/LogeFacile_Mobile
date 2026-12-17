@@ -22,11 +22,11 @@ import 'package:logefacile/core/constants/app_color_values.dart';
 // ============================================
 
 enum SellerPayoutStatus {
-  pending('pending', 'En attente', 0xFFF59E0B),       // warning
+  pending('pending', 'En attente', AppColorValues.accent),       // warning
   processing('processing', 'En cours', AppColorValues.textSecondary),   // info
   completed('completed', 'Complété', AppColorValues.textSecondary),     // success
   failed('failed', 'Échoué', AppColorValues.danger),             // error
-  cancelled('cancelled', 'Annulé', 0xFF6B7280);       // gray
+  cancelled('cancelled', 'Annulé', AppColorValues.textMuted);       // gray
 
   final String code;
   final String displayName;
