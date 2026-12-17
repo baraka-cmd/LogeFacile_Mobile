@@ -158,7 +158,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
       backgroundColor: AppColors.cream,
       appBar: widget.listingId == null
           ? LogeFacileAppBar(
-              title: widget.ownerMode ? 'Mes visites reçues' : 'Mes visites',
+              title: widget.ownerMode ? 'Visites reçues' : 'Mes visites',
               actions: [
                 IconButton(
                   tooltip: 'Actualiser',
