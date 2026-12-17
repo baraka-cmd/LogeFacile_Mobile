@@ -22,6 +22,40 @@ void main() {
       expect(provider.reviews.single.listingId, 20);
     });
 
+    test('rating range and search are sent to the review query', () async {
+      final api = _FakeOwnerReviewsApi();
+      final provider = OwnerReviewsProvider(api: api);
+
+      await provider.load();
+      await provider.setFilters(minRating: 1, maxRating: 2, search: 'Himbi');
+
+      expect(api.lastMinRating, 1);
+      expect(api.lastMaxRating, 2);
+      expect(api.lastSearch, 'Himbi');
+      expect(api.summaryCalls, 1);
+    });
+
+    test('detail data is decoded and reporting does not mutate the review', () async {
+      final api = _FakeOwnerReviewsApi();
+      final provider = OwnerReviewsProvider(api: api);
+
+      await provider.loadDetail(501);
+
+      expect(provider.selectedReview?.conditionRating, 3);
+      expect(provider.selectedReview?.visitReference, 'VIS-501');
+      expect(provider.selectedReview?.visitCompletedAt, isNotNull);
+
+      final reported = await provider.reportReview(
+        501,
+        reason: 'unrelated_content',
+        details: 'Contenu hors sujet',
+      );
+
+      expect(reported, isTrue);
+      expect(api.reportedReviewId, 501);
+      expect(provider.selectedReview?.rating, 5);
+    });
+
     test('changing photo filter preserves rating and unanswered filter', () async {
       final api = _FakeOwnerReviewsApi();
       final provider = OwnerReviewsProvider(api: api);
@@ -40,11 +74,18 @@ void main() {
 class _FakeOwnerReviewsApi extends ListingReviewsApi {
   final Map<int, Completer<Map<String, dynamic>>> pendingByListing = {};
   int? lastRating;
+  int? lastMinRating;
+  int? lastMaxRating;
+  String? lastSearch;
+  int summaryCalls = 0;
+  int? reportedReviewId;
   bool? lastHasResponse;
   bool lastWithPhotos = false;
 
   @override
-  Future<Map<String, dynamic>> ownerSummary() async => {
+  Future<Map<String, dynamic>> ownerSummary() async {
+    summaryCalls++;
+    return {
     'success': true,
     'data': {
       'total_reviews': 0,
@@ -53,6 +94,7 @@ class _FakeOwnerReviewsApi extends ListingReviewsApi {
       'unanswered_reviews': 0,
     },
   };
+  }
 
   @override
   Future<Map<String, dynamic>> ownerListings() async => {
@@ -72,6 +114,9 @@ class _FakeOwnerReviewsApi extends ListingReviewsApi {
     String? search,
   }) async {
     lastRating = rating;
+    lastMinRating = minRating;
+    lastMaxRating = maxRating;
+    lastSearch = search;
     lastHasResponse = hasResponse;
     lastWithPhotos = withPhotos;
     if (page == 1 && listingId != null && pendingByListing.containsKey(listingId)) {
@@ -80,6 +125,30 @@ class _FakeOwnerReviewsApi extends ListingReviewsApi {
     return _reviewsResponse([
       _review((listingId ?? 0) * 10 + 1, listingId ?? 0),
     ]);
+  }
+
+  @override
+  Future<Map<String, dynamic>> ownerReviewDetail(int reviewId) async => {
+    'success': true,
+    'data': {
+      ..._review(reviewId, 20),
+      'condition_rating': 3,
+      'visit': {
+        'reference': 'VIS-$reviewId',
+        'status': 'completed',
+        'completed_at': '2026-12-15T10:00:00Z',
+      },
+    },
+  };
+
+  @override
+  Future<Map<String, dynamic>> reportOwnerReview(
+    int reviewId, {
+    required String reason,
+    String? details,
+  }) async {
+    reportedReviewId = reviewId;
+    return {'success': true, 'data': {'status': 'open'}};
   }
 }
 
