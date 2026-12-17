@@ -886,6 +886,7 @@ class RouteGenerator {
 
       case AppRoutes.ownerDetail:
         final ownerId = arguments?['ownerId'] as int?;
+        final isOwnerPreview = arguments?['ownerPreview'] as bool? ?? false;
         if (ownerId == null || ownerId <= 0) {
           return _buildRoute(
             settings: settings,
@@ -896,7 +897,10 @@ class RouteGenerator {
         }
         return RoleRouteGuard.clientRoute(
           settings: settings,
-          page: OwnerDetailScreen(ownerId: ownerId),
+          page: OwnerDetailScreen(
+            ownerId: ownerId,
+            isOwnerPreview: isOwnerPreview,
+          ),
         );
 
       case AppRoutes.ownerDashboard:
