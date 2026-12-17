@@ -434,7 +434,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
               ),
         isDense: true,
         filled: true,
-        fillColor: AppColors.surfaceAlt,
+        fillColor: AppTheme.mutedSurfaceOf(context),
         contentPadding: const EdgeInsets.symmetric(vertical: 12),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(13),
@@ -463,7 +463,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
               width: 54,
               height: 54,
               decoration: BoxDecoration(
-                color: AppColors.surfaceAlt,
+                color: AppTheme.mutedSurfaceOf(context),
                 borderRadius: BorderRadius.circular(18),
               ),
               child: const Icon(
