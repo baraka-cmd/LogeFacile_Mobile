@@ -11,6 +11,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
+import '../../../../shared/widgets/navigation/logefacile_app_bar.dart';
 import '../../../../shared/widgets/navigation/logefacile_drawer.dart';import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../notifications/presentation/providers/notification_provider.dart';
 import '../../../listings/presentation/providers/listing_favorite_provider.dart';
@@ -43,105 +44,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
-    final notificationProvider = context.watch<NotificationProvider>();
     final listingFavoriteProvider = context.watch<ListingFavoriteProvider>();
     final visitProvider = context.watch<VisitProvider>();
 
     final user = authProvider.user;
     final ownerMode = user?.roles.contains('owner') == true;
+    final logeFacileMode = ownerMode || (user?.isTenant ?? false);
 
     return Scaffold(
       backgroundColor: AppColors.cream,
-      drawer: ownerMode ? const LogeFacileDrawer() : null,
-      bottomNavigationBar: ownerMode
+      drawer: logeFacileMode ? const LogeFacileDrawer() : null,
+      bottomNavigationBar: logeFacileMode
           ? const LogeFacileBottomNavigation()
           : null,
 
-      // ============================================
-      // APP BAR
-      // ============================================
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-
-        leading: ownerMode
-            ? Builder(
-                builder: (context) => IconButton(
-                  tooltip: 'Ouvrir le menu',
-                  onPressed: () => Scaffold.of(context).openDrawer(),
-                  icon: const Icon(Icons.menu),
-                ),
-              )
-            : IconButton(
-                onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(
-                  Icons.arrow_back_ios,
-                  color: AppColors.textPrimary,
-                  size: 20,
-                ),
-              ),
-
-        title: const Text(
-          'Mon Profil',
-          style: TextStyle(
-            fontFamily: 'Poppins',
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
-          ),
-        ),
-
-        // ============================================
-        // NOTIFICATIONS
-        // ============================================
-        actions: [
-          IconButton(
-            onPressed: () {
-              Navigator.of(context).pushNamed(AppRoutes.notifications);
-            },
-            icon: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                const Icon(
-                  Icons.notifications_none,
-                  color: AppColors.textPrimary,
-                  size: 22,
-                ),
-
-                if (notificationProvider.unreadCount > 0)
-                  Positioned(
-                    right: -3,
-                    top: -3,
-                    child: Container(
-                      padding: const EdgeInsets.all(2),
-                      decoration: BoxDecoration(
-                        color: AppColors.error,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 1.5),
-                      ),
-                      constraints: const BoxConstraints(
-                        minWidth: 14,
-                        minHeight: 14,
-                      ),
-                      child: Text(
-                        notificationProvider.unreadCount > 9
-                            ? '9+'
-                            : '${notificationProvider.unreadCount}',
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 7,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
+      appBar: logeFacileMode
+          ? const LogeFacileAppBar(title: 'Mon profil')
+          : AppBar(title: const Text('Mon profil')),
 
       // ============================================
       // CONTENU
