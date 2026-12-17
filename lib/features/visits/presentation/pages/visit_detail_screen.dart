@@ -307,7 +307,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
         children: [
-          _VisitHeaderCard(visit: visit),
+          _VisitHeaderCard(visit: visit, ownerMode: widget.ownerMode),
           const SizedBox(height: 8),
           _NextActionHint(visit: visit, ownerMode: widget.ownerMode),
           const SizedBox(height: 12),
@@ -538,9 +538,10 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
 }
 
 class _VisitHeaderCard extends StatelessWidget {
-  const _VisitHeaderCard({required this.visit});
+  const _VisitHeaderCard({required this.visit, required this.ownerMode});
 
   final Visit visit;
+  final bool ownerMode;
 
   @override
   Widget build(BuildContext context) {
@@ -561,7 +562,7 @@ class _VisitHeaderCard extends StatelessWidget {
                   ),
                 ),
               ),
-              VisitStatusBadge(visit: visit),
+              VisitStatusBadge(visit: visit, ownerMode: ownerMode),
             ],
           ),
           const SizedBox(height: 9),
