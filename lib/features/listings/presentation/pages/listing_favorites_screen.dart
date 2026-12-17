@@ -484,8 +484,10 @@ class _FavoriteListingCard extends StatelessWidget {
                           Icons.circle,
                           size: 7,
                           color: listing.isAvailable
-                              ? AppColors.success
-                               : Theme.of(context).colorScheme.onSurfaceVariant,
+                              ? (Theme.of(context).brightness == Brightness.dark
+                                  ? const Color(0xFF75D5A7)
+                                  : AppColors.success)
+                              : Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                         const SizedBox(width: AppSpacing.xs),
                         Text(
@@ -498,8 +500,10 @@ class _FavoriteListingCard extends StatelessWidget {
                             fontSize: 10,
                             fontWeight: FontWeight.w600,
                             color: listing.isAvailable
-                                ? AppColors.success
-                                 : Theme.of(context).colorScheme.onSurfaceVariant,
+                                ? (Theme.of(context).brightness == Brightness.dark
+                                    ? const Color(0xFF75D5A7)
+                                    : AppColors.success)
+                                : Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                         ),
                         const SizedBox(width: AppSpacing.sm),
