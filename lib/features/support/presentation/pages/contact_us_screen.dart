@@ -84,11 +84,12 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                   isLoading: provider.isSending,
                   onSubmit: (data) async {
                     final supportProvider = provider;
-                    final success = await supportProvider.sendContactMessage(
+                    final success = await supportProvider.createTicket(
                       subject: data['subject'] as String,
-                      message: data['message'] as String,
+                      description: data['message'] as String,
                       category: data['category'] as String,
                       priority: data['priority'] as String,
+                      attachmentPath: data['attachment_path'] as String?,
                     );
 
                     if (!mounted) return;
