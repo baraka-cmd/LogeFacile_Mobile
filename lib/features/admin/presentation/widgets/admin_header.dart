@@ -222,7 +222,7 @@ class AdminHeader extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
-                color: AppColors.adminAccent,
+                color: AppColors.accent,
                 shape: BoxShape.circle,
                 border: Border.all(
                   color: AppTheme.surfaceOf(context),
