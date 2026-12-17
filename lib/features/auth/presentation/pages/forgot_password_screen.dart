@@ -194,7 +194,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     child: const Icon(
                       Icons.lock_reset,
                       size: 38,
-                      color: AppColors.primaryDark,
+                      color: Theme.of(context).colorScheme.primary,
                     ),
                   ),
                 ),
@@ -251,8 +251,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         ? _handleSendEmail
                         : null,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.surface,
-                      foregroundColor: AppColors.primary,
+                      backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+                      foregroundColor: Theme.of(context).colorScheme.onSurface,
                       minimumSize: const Size(double.infinity, 50),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -262,8 +262,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         ),
                       ),
                       elevation: 0,
-                      disabledBackgroundColor: AppColors.surface,
-                      disabledForegroundColor: AppColors.textTertiary,
+                      disabledBackgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+                      disabledForegroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                     child: _isLoading
                         ? const SizedBox(
@@ -295,7 +295,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     },
                     style: TextButton.styleFrom(
                       minimumSize: const Size(double.infinity, 48),
-                      foregroundColor: AppColors.textSecondary,
+                      foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                     child: const Text(
                       'Retour à la connexion',
