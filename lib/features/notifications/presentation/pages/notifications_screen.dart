@@ -67,8 +67,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final auth = context.watch<AuthProvider>();
-    final useLogeFacileNavigation = auth.isOwner || auth.isTenant;
+    var useLogeFacileNavigation = false;
+    try {
+      final auth = context.watch<AuthProvider>();
+      useLogeFacileNavigation = auth.isOwner || auth.isTenant;
+    } on ProviderNotFoundException {
+      // Écrans de test isolés ou contexte ShopPro historique.
+    }
     return Scaffold(
       backgroundColor: AppColors.cream,
       drawer: useLogeFacileNavigation ? const LogeFacileDrawer() : null,
