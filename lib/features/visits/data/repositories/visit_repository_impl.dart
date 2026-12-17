@@ -1,5 +1,6 @@
 import '../../domain/entities/visit.dart';
 import '../../domain/entities/visit_page.dart';
+import '../../domain/entities/visit_listing_option.dart';
 import '../../domain/repositories/visit_repository.dart';
 import '../sources/visit_api.dart';
 
@@ -7,6 +8,9 @@ class VisitRepositoryImpl implements VisitRepository {
   VisitRepositoryImpl({VisitApi? api}) : _api = api ?? VisitApi();
 
   final VisitApi _api;
+
+  @override
+  Future<List<VisitListingOption>> getOwnerListings() => _api.getOwnerListings();
 
   @override
   Future<VisitPage> getVisits({
