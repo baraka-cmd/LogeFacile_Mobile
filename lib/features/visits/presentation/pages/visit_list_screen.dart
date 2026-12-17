@@ -95,7 +95,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
     context.read<VisitProvider>().loadVisits(
       ownerMode: widget.ownerMode,
       refresh: true,
-      listingId: widget.listingId,
+      listingId: _selectedListingId,
       status: status,
       period: period,
       search: _searchController.text,
