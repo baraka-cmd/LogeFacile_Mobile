@@ -81,7 +81,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 builder: (drawerContext) => IconButton(
                   tooltip: 'Ouvrir le menu',
                   onPressed: () => Scaffold.of(drawerContext).openDrawer(),
-                  icon: const Icon(Icons.menu_rounded),
+                  icon: Icon(Icons.menu_rounded),
                 ),
               )
             : IconButton(
@@ -113,7 +113,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 onPressed: () => provider.markAllAsRead(),
                 icon: Icon(
                   Icons.done_all,
-                  color: AppColors.primaryDark,
+                  color: Theme.of(context).colorScheme.primaryDark,
                   size: 22,
                 ),
                 tooltip: 'Tout marquer comme lu',
@@ -127,7 +127,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 onPressed: () => _showClearDialog(provider),
                 icon: Icon(
                   Icons.delete_outline,
-                  color: AppColors.error,
+                  color: Theme.of(context).colorScheme.error,
                   size: 22,
                 ),
                 tooltip: 'Tout effacer',
@@ -140,7 +140,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         builder: (context, provider, child) {
           if (provider.isLoading) {
             return const Center(
-              child: CircularProgressIndicator(color: AppColors.primary),
+              child: CircularProgressIndicator(color: Theme.of(context).colorScheme.primary),
             );
           }
 
@@ -165,7 +165,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               Expanded(
                 child: RefreshIndicator(
                   onRefresh: _loadNotifications,
-                  color: AppColors.primaryDark,
+                  color: Theme.of(context).colorScheme.primaryDark,
                   child: filteredNotifications.isEmpty
                       ? const EmptyNotifications()
                       : ListView.builder(
@@ -232,7 +232,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             label: 'Non lues',
             count: provider.unreadCount,
             isSelected: _selectedFilter == 'unread',
-            color: AppColors.warning,
+            color: Theme.of(context).colorScheme.primary,
             onTap: () {
               setState(() {
                 _selectedFilter = 'unread';
@@ -253,7 +253,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     required int count,
     required bool isSelected,
     required VoidCallback onTap,
-    Color color = AppColors.primary,
+    Color color = Theme.of(context).colorScheme.primary,
   }) {
     final scheme = Theme.of(context).colorScheme;
     final selectedForeground = color == scheme.error
@@ -364,7 +364,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         ),
         action: SnackBarAction(
           label: 'ANNULER',
-          textColor: AppColors.error,
+          textColor: Theme.of(context).colorScheme.error,
           onPressed: () {
             provider.undoLastAction();
           },
@@ -420,7 +420,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 await provider.clearAll();
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.error,
+                backgroundColor: Theme.of(context).colorScheme.error,
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
