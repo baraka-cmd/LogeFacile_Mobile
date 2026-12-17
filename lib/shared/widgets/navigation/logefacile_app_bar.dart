@@ -33,7 +33,12 @@ class LogeFacileAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
     final user = auth.user;
-    final unreadCount = context.watch<NotificationProvider>().unreadCount;
+    var unreadCount = 0;
+    try {
+      unreadCount = context.watch<NotificationProvider>().unreadCount;
+    } on ProviderNotFoundException {
+      // Certains écrans isolés et tests n'injectent pas le centre de notifications.
+    }
     final theme = Theme.of(context);
 
     return AppBar(
