@@ -40,8 +40,8 @@ class OwnerDashboardStatCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final isAccent = color == AppColors.primary || color == AppColors.warning;
-    final iconColor = isAccent ? AppColors.black : AppColors.textSecondary;
-    final iconBackground = isAccent ? AppColors.accentSoft : AppColors.surfaceMuted;
+    final iconColor = isAccent ? colors.onPrimaryContainer : colors.onSurfaceVariant;
+    final iconBackground = isAccent ? colors.primaryContainer : colors.surfaceContainerLow;
     final displayValue = emptyValueLabel ?? (value is double
         ? value.toStringAsFixed(value == 0 ? 0 : 1)
         : value.toString());
