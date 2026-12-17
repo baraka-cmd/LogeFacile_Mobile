@@ -55,32 +55,36 @@ class _ContactFormState extends State<ContactForm> {
   }
 
   Future<void> _pickAttachment() async {
-    final result = await FilePicker.pickFiles(
-      type: FileType.image,
-      allowMultiple: false,
-      withData: false,
-    );
-    if (!mounted || result == null || result.files.isEmpty) return;
-
-    final file = result.files.single;
-    final extension = file.extension?.toLowerCase();
-    if (!const {'jpg', 'jpeg', 'png', 'webp'}.contains(extension)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Formats autorisés : JPG, PNG et WEBP.')),
+    try {
+      final files = await FilePicker.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: const ['jpg', 'jpeg', 'png', 'webp'],
+        allowMultiple: false,
       );
-      return;
-    }
-    if (file.size > 2 * 1024 * 1024 || file.path == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('La pièce jointe doit faire au maximum 2 Mo.')),
-      );
-      return;
-    }
+      if (!mounted || files.isEmpty) return;
 
-    setState(() {
-      _attachmentPath = file.path;
-      _attachmentName = file.name;
-    });
+      final file = files.single;
+      if (file.size > 2 * 1024 * 1024 || file.path == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('La photo doit être lisible et ne pas dépasser 2 Mo.'),
+          ),
+        );
+        return;
+      }
+
+      setState(() {
+        _attachmentPath = file.path;
+        _attachmentName = file.name;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Impossible de sélectionner cette pièce jointe.'),
+        ),
+      );
+    }
   }
 
   // ============================================
