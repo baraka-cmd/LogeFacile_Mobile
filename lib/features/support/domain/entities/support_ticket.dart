@@ -129,7 +129,7 @@ class SupportTicket {
       case 'closed':
         return AppColorValues.textMuted; // Gris
       case 'reopened':
-        return AppColorValues.danger; // Coral
+        return AppColorValues.textSecondary; // État métier neutre
       default:
         return AppColorValues.textMuted;
     }
