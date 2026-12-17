@@ -15,6 +15,7 @@ import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:logefacile/core/constants/app_colors.dart';
 import 'package:provider/provider.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -375,7 +376,7 @@ class _AdminSalesReportScreenState extends State<AdminSalesReportScreen> {
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [Color(0xFF1E3A5F), Color(0xFF2563EB)],
+              colors: [Color(AppColors.black), Color(AppColors.accent)],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -503,7 +504,7 @@ class _AdminSalesReportScreenState extends State<AdminSalesReportScreen> {
                 label: 'Clients actifs',
                 value: '${report.activeCustomers}',
                 icon: Icons.people_outline,
-                color: const Color(0xFF8B5CF6),
+                color: const Color(AppColors.textSecondary),
                 change: report.customersChange,
               ),
             ),
@@ -866,8 +867,8 @@ class _AdminSalesReportScreenState extends State<AdminSalesReportScreen> {
         'label': 'Remises',
         'value': report.discountAmountFormatted,
         'icon': Icons.local_offer_outlined,
-        'color': const Color(0xFF8B5CF6),
-        'bgColor': const Color(0xFFF3E8FF),
+        'color': const Color(AppColors.textSecondary),
+        'bgColor': const Color(AppColors.surfaceMuted),
       },
       {
         'label': 'Remboursements',
