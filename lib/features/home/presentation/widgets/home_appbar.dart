@@ -17,8 +17,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
+import '../../../../shared/widgets/navigation/logefacile_profile_menu.dart';
 import '../../../listings/presentation/providers/listing_favorite_provider.dart';
 import '../../../notifications/presentation/providers/notification_provider.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 
 // ============================================
 // WIDGET PRINCIPAL
@@ -78,6 +80,14 @@ class HomeAppBar extends StatelessWidget {
           // ============================================
           Row(
             children: [
+              Builder(
+                builder: (drawerContext) => IconButton(
+                  tooltip: 'Ouvrir le menu',
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => Scaffold.of(drawerContext).openDrawer(),
+                  icon: const Icon(Icons.menu_rounded, color: AppColors.textPrimary),
+                ),
+              ),
               // Salutation
               Expanded(
                 child: Column(
@@ -228,7 +238,9 @@ class HomeAppBar extends StatelessWidget {
             size: 22,
             color: Theme.of(context).colorScheme.onSurface,
           ),
-          tooltip: 'Mes favoris',
+          tooltip: isAuthenticated
+              ? 'Mes favoris'
+              : 'Connectez-vous pour voir vos favoris',
           visualDensity: VisualDensity.compact,
         ),
         if (count > 0)

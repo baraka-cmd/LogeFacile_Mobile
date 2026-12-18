@@ -124,7 +124,7 @@ Future<void> main() async {
           update: (_, auth, preferences) {
             final provider = preferences ?? preferencesProvider;
             provider.onAuthenticationChanged(
-              authenticated: auth.isAuthenticated,
+              authenticated: auth.isAuthenticated && (auth.isTenant || auth.isClient),
               userId: auth.user?.id,
             );
             return provider;

@@ -19,7 +19,6 @@ import '../../../visits/presentation/widgets/visit_request_sheet.dart';
 import '../../core/listing_contact_service.dart';
 import '../../data/listing_api.dart';
 import '../../domain/entities/listing.dart';
-import '../providers/listing_favorite_provider.dart';
 import '../providers/public_listing_provider.dart';
 import '../widgets/listing_favorite_button.dart';
 import '../widgets/listing_card.dart';
@@ -77,9 +76,6 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     _api = widget.api ?? ListingApi();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      if (!widget.ownerPreview) {
-        context.read<ListingFavoriteProvider>().loadFavorites();
-      }
       _load();
     });
   }
@@ -282,7 +278,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: CustomScrollView(
         slivers: [
-          SliverToBoxAdapter(child: _buildTopBar(listing)),
+          SliverToBoxAdapter(child: _buildTopBar(listing, auth)),
           SliverToBoxAdapter(
             child: ProductGallery(
               imageUrls: listing.galleryUrls,
@@ -456,7 +452,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                       ),
                     ),
                   ),
-                if (!widget.ownerPreview) _buildSimilarListings(listing),
+                if (!widget.ownerPreview) _buildSimilarListings(listing, auth),
                 const SizedBox(height: 24),
               ]),
             ),
@@ -465,7 +461,6 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
       ),
       bottomNavigationBar:
           !widget.ownerPreview &&
-              listing.isAvailable &&
               auth.user?.isOwner != true &&
               (!auth.isAuthenticated || auth.isTenant || auth.isClient)
           ? _buildContactBar(listing)
@@ -473,7 +468,8 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     );
   }
 
-  Widget _buildTopBar(Listing listing) {
+  Widget _buildTopBar(Listing listing, AuthProvider auth) {
+    final favoriteControl = _favoriteControl(listing, auth);
     return SafeArea(
       bottom: false,
       child: Padding(
@@ -510,9 +506,41 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                     child: ListingFavoriteButton(listingId: listing.id),
                     tooltip: 'Favoris',
                   ),
+                ),
+              )
+            else if (favoriteControl == null)
+              const SizedBox(width: 42)
+            else
+              _circleAction(
+                icon: Icons.favorite_border,
+                child: favoriteControl,
+                tooltip: 'Favoris',
+              ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget? _favoriteControl(Listing listing, AuthProvider auth) {
+    if (auth.isAuthenticated && !(auth.isTenant || auth.isClient)) {
+      return null;
+    }
+    if (!auth.isAuthenticated) {
+      return IconButton(
+        tooltip: listing.isAvailable
+            ? 'Connectez-vous pour ajouter aux favoris'
+            : 'Logement indisponible',
+        onPressed: listing.isAvailable ? _openLogin : null,
+        padding: EdgeInsets.zero,
+        visualDensity: VisualDensity.compact,
+        constraints: const BoxConstraints.tightFor(width: 36, height: 36),
+        icon: const Icon(Icons.favorite_border),
+      );
+    }
+    return ListingFavoriteButton(
+      listingId: listing.id,
+      canAdd: listing.isAvailable,
     );
   }
 
@@ -793,7 +821,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     );
   }
 
-  Widget _buildSimilarListings(Listing listing) {
+  Widget _buildSimilarListings(Listing listing, AuthProvider auth) {
     final provider = context.watch<PublicListingProvider>();
     final similar = provider.listings
         .where(
@@ -835,7 +863,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                     child: ListingCard(
                       listing: item,
                       compact: true,
-                      trailing: ListingFavoriteButton(listingId: item.id),
+                      trailing: _favoriteControl(item, auth),
                       onTap: () => Navigator.of(context).pushReplacementNamed(
                         AppRoutes.listingDetail,
                         arguments: {'listingId': item.id},

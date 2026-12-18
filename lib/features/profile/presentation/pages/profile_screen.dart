@@ -13,7 +13,6 @@ import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
-import '../../../notifications/presentation/providers/notification_provider.dart';
 import '../../../listings/presentation/providers/listing_favorite_provider.dart';
 import '../widgets/profile_header.dart';
 import '../providers/profile_summary_provider.dart';
@@ -51,7 +50,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
-    final notificationProvider = context.watch<NotificationProvider>();
     final listingFavoriteProvider = context.watch<ListingFavoriteProvider>();
     final profileSummaryProvider = context.watch<ProfileSummaryProvider>();
 
@@ -146,9 +144,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
               ],
             ),
-          ),
-        ],
-      ),
 
       // ============================================
       // CONTENU

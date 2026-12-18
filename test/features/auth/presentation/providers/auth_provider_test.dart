@@ -17,6 +17,19 @@ void main() {
   });
 
   group('AuthProvider post-login route', () {
+    test('clears the local session after refresh credentials are rejected', () async {
+      final provider = await _providerFor(['tenant']);
+
+      expect(provider.isAuthenticated, isTrue);
+      expect(provider.user, isNotNull);
+
+      provider.handleSessionExpired();
+
+      expect(provider.isAuthenticated, isFalse);
+      expect(provider.user, isNull);
+      expect(provider.status, AuthStatus.unauthenticated);
+    });
+
     test(
       'sends LogeFacile customers to home and preserves owner/admin destinations',
       () async {

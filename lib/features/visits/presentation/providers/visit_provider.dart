@@ -6,7 +6,7 @@ import '../../data/repositories/visit_repository_impl.dart';
 
 class VisitProvider extends ChangeNotifier {
   VisitProvider({VisitRepository? repository})
-    : _repository = repository ?? VisitRepositoryImpl();
+      : _repository = repository ?? VisitRepositoryImpl();
 
   final VisitRepository _repository;
   List<Visit> _visits = [];
