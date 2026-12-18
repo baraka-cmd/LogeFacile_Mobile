@@ -133,16 +133,16 @@ class AuthProvider extends ChangeNotifier {
 
     // 3. Redirection selon le rôle
     if (_user?.isAdminStaff == true) {
-      if (_user!.permissions.contains('admin.sellers.view')) {
-        return AppRoutes.adminSellers;
-      }
-      if (_user!.permissions.contains('admin.kyc.view')) {
-        return AppRoutes.adminKyc;
-      }
-      if (_user!.permissions.contains('admin.users.view')) {
+      if (_user!.permissions.contains('admin.users.view') ||
+          _user!.permissions.contains('admin.sellers.view') ||
+          _user!.permissions.contains('admin.kyc.view')) {
         return AppRoutes.adminUsers;
       }
-      return AppRoutes.home;
+      if (_user!.permissions.contains('admin.reports.view') ||
+          _user!.permissions.contains('admin.reports.financial')) {
+        return AppRoutes.adminDashboard;
+      }
+      return AppRoutes.adminDashboard;
     }
 
     if (isAdmin) {
@@ -155,9 +155,9 @@ class AuthProvider extends ChangeNotifier {
       return AppRoutes.ownerDashboard;
     }
 
-    if (isDeliveryDriver) {
-      debugPrint('🚚 AuthProvider: Livreur → /driver/dashboard');
-      return AppRoutes.driverDashboard;
+    if (isSeller || isDeliveryDriver) {
+      debugPrint('🔒 AuthProvider: rôle commercial hérité → accueil de migration');
+      return AppRoutes.home;
     }
 
     if (isTenant) {
