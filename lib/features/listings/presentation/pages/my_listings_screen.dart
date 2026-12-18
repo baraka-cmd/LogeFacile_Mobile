@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -828,7 +830,7 @@ class _OwnerListingCard extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '${listing.bedrooms == null ? 'À compléter' : '${listing.bedrooms} ch.'}',
+                        listing.bedrooms == null ? 'À compléter' : '${listing.bedrooms} ch.',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.w600,
@@ -1122,7 +1124,7 @@ class _OwnerListingCard extends StatelessWidget {
               children: [
                 _coverTag(
                   Icons.bed_outlined,
-                  '${listing.bedrooms == null ? 'Chambres à compléter' : '${listing.bedrooms} chambre${listing.bedrooms == 1 ? '' : 's'}'}',
+                  listing.bedrooms == null ? 'Chambres à compléter' : '${listing.bedrooms} chambre${listing.bedrooms == 1 ? '' : 's'}',
                 ),
                 const SizedBox(width: 7),
                 _coverTag(Icons.home_work_outlined, listing.propertyTypeLabel),
