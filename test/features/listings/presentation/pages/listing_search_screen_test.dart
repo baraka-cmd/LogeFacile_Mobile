@@ -73,6 +73,7 @@ void main() {
     await tester.enterText(find.byKey(const ValueKey('filter-territory')), 'Nyiragongo');
     await tester.enterText(find.byKey(const ValueKey('filter-commune')), 'Goma');
     await tester.enterText(find.byKey(const ValueKey('filter-neighborhood')), 'Himbi');
+    await tester.ensureVisible(find.text('Appliquer'));
     await tester.tap(find.text('Appliquer'));
     await tester.pumpAndSettle();
 
@@ -116,6 +117,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('USD').last);
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Appliquer'));
     await tester.tap(find.text('Appliquer'));
     await tester.pumpAndSettle();
 
@@ -263,6 +265,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Au moins ce nombre').last);
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Appliquer'));
     await tester.tap(find.text('Appliquer'));
     await tester.pumpAndSettle();
 
