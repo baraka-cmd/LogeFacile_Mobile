@@ -27,7 +27,7 @@ import 'routes/route_generator.dart';
 import 'features/auth/presentation/providers/auth_provider.dart';
 
 // ============================================
-// IMPORTS PROVIDERS - PRODUITS & CATÉGORIES
+// IMPORTS PROVIDERS - RECHERCHE IMMOBILIÈRE
 // ============================================
 
 // ============================================
@@ -36,20 +36,20 @@ import 'features/auth/presentation/providers/auth_provider.dart';
 import 'features/search/presentation/providers/search_provider.dart';
 
 // ============================================
-// IMPORTS PROVIDERS - PANIER & FAVORIS
+// IMPORTS PROVIDERS - FAVORIS IMMOBILIERS
 // ============================================
 
 // ============================================
-// IMPORTS PROVIDERS - COMMANDES & ADRESSES
+// IMPORTS PROVIDERS - NOTIFICATIONS
 // ============================================
 
 // ============================================
-// IMPORTS PROVIDERS - PAIEMENT & NOTIFICATIONS
+// IMPORTS PROVIDERS - BANNIÈRES
 // ============================================
 import 'features/notifications/presentation/providers/notification_provider.dart';
 
 // ============================================
-// IMPORTS PROVIDERS - BANNIÈRES & STOCK
+// IMPORTS PROVIDERS - SUPPORT ET LÉGAL
 // ============================================
 import 'features/home/presentation/providers/banner_provider.dart';
 
@@ -73,7 +73,7 @@ import 'features/admin/presentation/providers/logefacile_admin_provider.dart';
 import 'features/owner_dashboard/presentation/providers/owner_dashboard_provider.dart';
 
 // ============================================
-// IMPORTS PROVIDERS - SELLER (VENDEUR)
+// IMPORTS PROVIDERS - ESPACES LOGEFACILE
 // ============================================
 
 import 'features/listings/presentation/providers/listing_provider.dart';
