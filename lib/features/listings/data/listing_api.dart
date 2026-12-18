@@ -306,20 +306,70 @@ class ListingApi {
     return Listing.fromJson(decoded['data'] as Map<String, dynamic>);
   }
 
-  Future<List<Listing>> favorites() async {
-    final decoded = await _sendAuthenticatedRequest('GET', '/me/favoris');
-    final data = decoded['data'] as List<dynamic>? ?? [];
-    return data
-        .map((item) => Listing.fromJson(Map<String, dynamic>.from(item as Map)))
-        .toList();
+  Future<ListingFavoritesPage> favorites({
+    int page = 1,
+    int perPage = 20,
+    String sort = 'recent',
+    String? availabilityStatus,
+  }) async {
+    final query = <String, String>{
+      'page': '$page',
+      'per_page': '$perPage',
+      'sort': sort,
+      if (availabilityStatus != null) 'availability_status': availabilityStatus,
+    };
+    final queryString = Uri(queryParameters: query).query;
+    final decoded = await _sendAuthenticatedRequest(
+      'GET',
+      '/me/favoris?$queryString',
+    );
+    final data = decoded['data'] as List<dynamic>? ?? const [];
+    final pagination = decoded['pagination'] is Map
+        ? Map<String, dynamic>.from(decoded['pagination'] as Map)
+        : <String, dynamic>{};
+    final filterCounts = pagination['filter_counts'] is Map
+        ? Map<String, dynamic>.from(pagination['filter_counts'] as Map)
+        : <String, dynamic>{};
+
+    return ListingFavoritesPage(
+      items: data
+          .map((item) => Listing.fromJson(Map<String, dynamic>.from(item as Map)))
+          .toList(growable: false),
+      currentPage: (pagination['current_page'] as num?)?.toInt() ?? page,
+      lastPage: (pagination['last_page'] as num?)?.toInt() ?? page,
+      total: (pagination['total'] as num?)?.toInt() ?? data.length,
+      hasMore: pagination['has_more'] as bool? ?? false,
+      availableCount: (filterCounts['available'] as num?)?.toInt() ?? 0,
+      rentedCount: (filterCounts['rented'] as num?)?.toInt() ?? 0,
+      favoriteIds: ((pagination['favorite_ids'] as List<dynamic>?) ?? data
+              .map((item) => (item as Map)['id'])
+              .toList())
+          .whereType<num>()
+          .map((id) => id.toInt())
+          .toSet(),
+      allCount: (filterCounts['all'] as num?)?.toInt() ??
+          (pagination['total'] as num?)?.toInt() ??
+          data.length,
+    );
   }
 
-  Future<void> addFavorite(int listingId) async {
-    await _sendAuthenticatedRequest('PUT', '/me/favoris/$listingId');
+  Future<bool> addFavorite(int listingId) async {
+    final decoded = await _sendAuthenticatedRequest(
+      'PUT',
+      '/me/favoris/$listingId',
+    );
+    final data = decoded['data'];
+    return data is Map && data['created'] == true;
   }
 
   Future<void> removeFavorite(int listingId) async {
     await _sendAuthenticatedRequest('DELETE', '/me/favoris/$listingId');
+  }
+
+  Future<int> clearFavorites() async {
+    final decoded = await _sendAuthenticatedRequest('DELETE', '/me/favoris');
+    final data = decoded['data'];
+    return data is Map ? (data['deleted_count'] as num?)?.toInt() ?? 0 : 0;
   }
 
   Future<Map<String, dynamic>> _sendAuthenticatedRequest(
@@ -386,6 +436,30 @@ class ListingApi {
   }
 }
 
+class ListingFavoritesPage {
+  const ListingFavoritesPage({
+    required this.items,
+    required this.currentPage,
+    required this.lastPage,
+    required this.total,
+    required this.hasMore,
+    this.availableCount = 0,
+    this.rentedCount = 0,
+    this.allCount = 0,
+    this.favoriteIds = const {},
+  });
+
+  final List<Listing> items;
+  final int currentPage;
+  final int lastPage;
+  final int total;
+  final bool hasMore;
+  final int availableCount;
+  final int rentedCount;
+  final int allCount;
+  final Set<int> favoriteIds;
+}
+
 class ListingApiException implements Exception {
   final String message;
   final int statusCode;
@@ -421,6 +495,8 @@ extension ListingCopyWith on Listing {
       photos: photos,
       ownerName: ownerName,
       ownerPhone: ownerPhone,
+      favoritedAt: favoritedAt,
+      isUnavailable: isUnavailable,
       createdAt: createdAt,
       updatedAt: updatedAt,
       favoritesCount: favoritesCount,
