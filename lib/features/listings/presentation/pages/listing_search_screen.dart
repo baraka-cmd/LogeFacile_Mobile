@@ -547,8 +547,9 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                   ((_neighborhood.text.trim().isEmpty && !provider.hasActiveFilters) ||
                       _neighborhood.text.trim().isNotEmpty))
                 _buildCatalogSuggestions(),
-              if (_neighborhood.text.trim().isNotEmpty && !_searchSubmitted)
-                _buildListingSuggestions(provider),
+              // Les annonces suggérées sont déjà fournies par le catalogue via
+              // _buildCatalogSuggestions. Ne pas dupliquer les mêmes résultats
+              // dans une seconde liste qui provoque un débordement sur mobile.
               if (provider.error != null)
                 Padding(
                   padding: const EdgeInsets.symmetric(
@@ -915,7 +916,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
           ),
           const SizedBox(height: 4),
           ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: isPopular ? 170 : 250),
+            constraints: BoxConstraints(maxHeight: isPopular ? 150 : 130),
             child: SingleChildScrollView(
               child: Column(
                 children: [
