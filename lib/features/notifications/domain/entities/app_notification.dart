@@ -6,7 +6,7 @@
 // Design ShopPro.
 // ============================================
 
-import '../../../core/constants/app_color_values.dart';
+import '../../../../core/constants/app_color_values.dart';
 
 class AppNotification {
   final int id;
