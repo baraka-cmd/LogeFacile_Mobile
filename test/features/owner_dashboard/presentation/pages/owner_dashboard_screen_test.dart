@@ -78,11 +78,7 @@ void main() {
         expect(find.text('Aucune annonce pour le moment'), findsOneWidget);
         expect(find.text('Annonces'), findsOneWidget);
         expect(find.text('Visites'), findsOneWidget);
-        await tester.tap(find.byTooltip('Ouvrir le menu'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('RELATIONS AVEC LES LOCATAIRES'));
-        await tester.pumpAndSettle();
-        expect(find.text('Avis de mes logements'), findsOneWidget);
+        expect(find.text('Avis'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );

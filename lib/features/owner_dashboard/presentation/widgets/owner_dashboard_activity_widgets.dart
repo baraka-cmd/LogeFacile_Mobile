@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
 import '../../domain/entities/owner_dashboard.dart';
 
@@ -223,10 +224,10 @@ class OwnerDashboardVisitTile extends StatelessWidget {
           width: 42,
           height: 42,
           decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.55),
+            color: AppColors.primary.withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Icon(Icons.event_outlined, color: Theme.of(context).colorScheme.primary),
+          child: const Icon(Icons.event_outlined, color: AppColors.primary),
         ),
         title: Text(
           visit.listingTitle,
@@ -278,10 +279,10 @@ class OwnerDashboardReviewTile extends StatelessWidget {
           width: 42,
           height: 42,
           decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.55),
+            color: AppColors.warning.withValues(alpha: 0.10),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Icon(Icons.star, color: Theme.of(context).colorScheme.primary),
+          child: const Icon(Icons.star, color: AppColors.warning),
         ),
         title: Text(
           '${review.rating}/5 • ${review.listingTitle}',
