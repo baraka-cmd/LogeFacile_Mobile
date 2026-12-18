@@ -10,6 +10,7 @@
 //   - Gérer les valeurs null (parsing défensif)
 // ============================================
 
+import '../../../../core/constants/app_color_values.dart';
 import '../../domain/entities/seller_notification.dart';
 
 // ============================================
@@ -38,12 +39,13 @@ class SellerNotificationModel extends SellerNotification {
   // ============================================
 
   factory SellerNotificationModel.fromJson(Map<String, dynamic> json) {
+    final type = SellerNotificationType.fromCode(json['type'] as String?);
     return SellerNotificationModel(
       id: _parseString(json['id']),
-      type: SellerNotificationType.fromCode(json['type'] as String?),
+      type: type,
       typeLabel: _parseString(json['type_label'], 'Notification'),
       icon: _parseString(json['icon'], 'notifications'),
-      colorHex: _parseColorHex(json['color']),
+      colorHex: _colorForType(type),
       title: _parseString(json['title'], 'Notification'),
       message: _parseString(json['message']),
       isRead: _parseBool(json['is_read']),
@@ -141,6 +143,20 @@ class SellerNotificationsStatsModel extends SellerNotificationsStats {
 // ============================================
 // HELPERS DE PARSING
 // ============================================
+
+
+int _colorForType(SellerNotificationType type) {
+  return switch (type) {
+    SellerNotificationType.kycRejected => AppColorValues.danger,
+    SellerNotificationType.newReview => AppColorValues.accent,
+    SellerNotificationType.newOrder ||
+    SellerNotificationType.orderStatusChanged ||
+    SellerNotificationType.lowStock ||
+    SellerNotificationType.payoutReceived ||
+    SellerNotificationType.kycValidated ||
+    SellerNotificationType.general => AppColorValues.textSecondary,
+  };
+}
 
 int _parseInt(dynamic value, {int defaultValue = 0}) {
   if (value == null) return defaultValue;
