@@ -9,6 +9,7 @@
 // Design ShopPro.
 // ============================================
 
+import '../../../../core/constants/app_color_values.dart';
 import '../../../products/domain/entities/seller_summary.dart';
 import 'order_item.dart';
 import 'order_shipment.dart';
@@ -231,22 +232,22 @@ class Order {
   int get statusColorHex {
     switch (displayStatus) {
       case 'pending':
-        return 0xFFF4B942;
+        return AppColorValues.accent;
       case 'confirmed':
-        return 0xFF3B82F6;
+        return AppColorValues.textSecondary;
       case 'processing':
-        return 0xFF9C27B0;
+        return AppColorValues.textSecondary;
       case 'shipped':
         return 0xFF3B82F6;
       case 'partially_shipped':
       case 'partially_delivered':
         return 0xFFF4B942;
       case 'delivered':
-        return 0xFF087F5B;
+        return AppColorValues.textSecondary;
       case 'cancelled':
-        return 0xFFFF6B6B;
+        return AppColorValues.textMuted;
       case 'refunded':
-        return 0xFF68756F;
+        return AppColorValues.textMuted;
       case 'returned':
         return 0xFF68756F;
       default:
