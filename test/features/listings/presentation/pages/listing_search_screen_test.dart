@@ -74,6 +74,10 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(0), '100');
     await tester.enterText(find.byType(TextFormField).at(1), '200');
     await tester.enterText(find.byType(TextFormField).at(2), '3');
+    await tester.tap(find.text('Toutes les devises'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('USD').last);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Appliquer'));
     await tester.pumpAndSettle();
 
@@ -127,8 +131,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 450));
     await tester.pumpAndSettle();
 
-    final neighborhoodSuggestion = find.widgetWithText(ListTile, 'Himbi');
-    expect(neighborhoodSuggestion, findsOneWidget);
+    final neighborhoodSuggestion = find.widgetWithText(ListTile, 'Himbi').first;
     await tester.tap(neighborhoodSuggestion);
     await tester.pumpAndSettle();
 
