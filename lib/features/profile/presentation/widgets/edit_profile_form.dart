@@ -6,7 +6,6 @@
 // ============================================
 
 import 'package:flutter/material.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../auth/presentation/widgets/auth_textfield.dart';
 
@@ -19,10 +18,6 @@ class EditProfileForm extends StatefulWidget {
   final TextEditingController countryController;
   final TextEditingController cityController;
   final TextEditingController addressController;
-  final String? selectedLanguage;
-  final String? selectedCurrency;
-  final ValueChanged<String?>? onLanguageChanged;
-  final ValueChanged<String?>? onCurrencyChanged;
   final bool contactPhoneVisible;
   final ValueChanged<bool?>? onContactPhoneVisibleChanged;
 
@@ -36,10 +31,6 @@ class EditProfileForm extends StatefulWidget {
     required this.countryController,
     required this.cityController,
     required this.addressController,
-    this.selectedLanguage,
-    this.selectedCurrency,
-    this.onLanguageChanged,
-    this.onCurrencyChanged,
     required this.contactPhoneVisible,
     this.onContactPhoneVisibleChanged,
   });
@@ -49,9 +40,6 @@ class EditProfileForm extends StatefulWidget {
 }
 
 class _EditProfileFormState extends State<EditProfileForm> {
-  final List<String> _languages = ['Français', 'English', 'Swahili'];
-  final List<String> _currencies = ['FCFA', 'USD', 'CDF'];
-
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -60,13 +48,13 @@ class _EditProfileFormState extends State<EditProfileForm> {
         // ============================================
         // SECTION : INFORMATIONS PERSONNELLES
         // ============================================
-        const Text(
+        Text(
           'INFORMATIONS PERSONNELLES',
           style: TextStyle(
             fontFamily: 'Poppins',
             fontSize: 12,
             fontWeight: FontWeight.bold,
-            color: AppColors.textSecondary,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
             letterSpacing: 1.5,
           ),
         ),
@@ -115,7 +103,9 @@ class _EditProfileFormState extends State<EditProfileForm> {
           icon: Icons.phone_outlined,
           keyboardType: TextInputType.phone,
           textInputAction: TextInputAction.next,
-          validator: Validators.validatePhone,
+          validator: (value) => value == null || value.trim().isEmpty
+              ? null
+              : Validators.validatePhone(value),
         ),
 
         AuthTextField(
@@ -125,15 +115,23 @@ class _EditProfileFormState extends State<EditProfileForm> {
           icon: Icons.contact_phone_outlined,
           keyboardType: TextInputType.phone,
           textInputAction: TextInputAction.next,
-          validator: Validators.validatePhone,
+          validator: (value) {
+            final phone = value?.trim() ?? '';
+            if (phone.isEmpty) {
+              return widget.contactPhoneVisible
+                  ? 'Le numéro public est requis pour être affiché.'
+                  : null;
+            }
+            return Validators.validatePhone(phone);
+          },
         ),
 
         CheckboxListTile(
           contentPadding: EdgeInsets.zero,
           value: widget.contactPhoneVisible,
           onChanged: widget.onContactPhoneVisibleChanged,
-          title: const Text('Afficher ce numéro aux locataires'),
-          subtitle: const Text(
+          title: Text('Afficher ce numéro aux locataires'),
+          subtitle: Text(
             'Votre numéro privé reste masqué dans les réponses publiques.',
           ),
         ),
@@ -143,13 +141,13 @@ class _EditProfileFormState extends State<EditProfileForm> {
         // ============================================
         // SECTION : ADRESSE
         // ============================================
-        const Text(
+        Text(
           'ADRESSE',
           style: TextStyle(
             fontFamily: 'Poppins',
             fontSize: 12,
             fontWeight: FontWeight.bold,
-            color: AppColors.textSecondary,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
             letterSpacing: 1.5,
           ),
         ),
@@ -164,12 +162,6 @@ class _EditProfileFormState extends State<EditProfileForm> {
           icon: Icons.flag_outlined,
           keyboardType: TextInputType.text,
           textInputAction: TextInputAction.next,
-          validator: (value) {
-            if (value == null || value.isEmpty) {
-              return 'Le pays est obligatoire';
-            }
-            return null;
-          },
         ),
 
         // Ville
@@ -180,12 +172,6 @@ class _EditProfileFormState extends State<EditProfileForm> {
           icon: Icons.location_city_outlined,
           keyboardType: TextInputType.text,
           textInputAction: TextInputAction.next,
-          validator: (value) {
-            if (value == null || value.isEmpty) {
-              return 'La ville est obligatoire';
-            }
-            return null;
-          },
         ),
 
         // Adresse complète
@@ -196,127 +182,8 @@ class _EditProfileFormState extends State<EditProfileForm> {
           icon: Icons.location_on_outlined,
           keyboardType: TextInputType.streetAddress,
           textInputAction: TextInputAction.next,
-          validator: (value) {
-            if (value == null || value.isEmpty) {
-              return 'L\'adresse est obligatoire';
-            }
-            return null;
-          },
         ),
 
-        const SizedBox(height: 25),
-
-        // ============================================
-        // SECTION : PRÉFÉRENCES
-        // ============================================
-        const Text(
-          'PRÉFÉRENCES',
-          style: TextStyle(
-            fontFamily: 'Poppins',
-            fontSize: 12,
-            fontWeight: FontWeight.bold,
-            color: AppColors.textSecondary,
-            letterSpacing: 1.5,
-          ),
-        ),
-
-        const SizedBox(height: 15),
-
-        // Langue
-        _buildDropdown(
-          label: 'Langue',
-          icon: Icons.language,
-          value: widget.selectedLanguage,
-          items: _languages,
-          onChanged: widget.onLanguageChanged,
-        ),
-
-        const SizedBox(height: 20),
-
-        // Devise
-        _buildDropdown(
-          label: 'Devise',
-          icon: Icons.attach_money,
-          value: widget.selectedCurrency,
-          items: _currencies,
-          onChanged: widget.onCurrencyChanged,
-        ),
-      ],
-    );
-  }
-
-  // ============================================
-  // DROPDOWN PERSONNALISÉ
-  // ============================================
-
-  Widget _buildDropdown({
-    required String label,
-    required IconData icon,
-    required String? value,
-    required List<String> items,
-    required ValueChanged<String?>? onChanged,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontFamily: 'Poppins',
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
-          ),
-        ),
-
-        const SizedBox(height: 8),
-
-        Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.borderColor, width: 1.5),
-          ),
-          child: DropdownButtonFormField<String>(
-            initialValue: value,
-            decoration: InputDecoration(
-              prefixIcon: Container(
-                margin: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(icon, size: 20, color: AppColors.primary),
-              ),
-              border: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 14,
-              ),
-            ),
-            items: items.map((item) {
-              return DropdownMenuItem<String>(
-                value: item,
-                child: Text(
-                  item,
-                  style: const TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              );
-            }).toList(),
-            onChanged: onChanged,
-            borderRadius: BorderRadius.circular(14),
-            dropdownColor: Colors.white,
-            icon: const Icon(
-              Icons.keyboard_arrow_down,
-              color: AppColors.textSecondary,
-            ),
-          ),
-        ),
       ],
     );
   }

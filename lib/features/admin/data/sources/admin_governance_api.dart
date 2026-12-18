@@ -1,21 +1,59 @@
-import 'package:dio/dio.dart';
+import 'dart:convert';
 
+import 'package:http/http.dart' as http;
+
+import '../../../../core/constants/api_constants.dart';
 import '../../../../core/network/api_client.dart';
 
 class AdminGovernanceApi {
-  AdminGovernanceApi({Dio? dio}) : _dio = dio ?? ApiClient().dio;
+  AdminGovernanceApi({ApiClient? apiClient})
+    : _apiClient = apiClient ?? ApiClient();
 
-  final Dio _dio;
+  final ApiClient _apiClient;
+
+  Uri _uri(String path, [Map<String, String>? query]) {
+    final uri = Uri.parse('${ApiConstants.baseUrl}$path');
+    return query == null ? uri : uri.replace(queryParameters: query);
+  }
+
+  Future<http.Response> _request(
+    String method,
+    String path, {
+    Map<String, String>? query,
+    Map<String, dynamic>? body,
+  }) async {
+    final response = await _apiClient.sendAuthenticatedHttp(
+      method: method,
+      uri: _uri(path, query),
+      body: body,
+    );
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw _httpError(response);
+    }
+    return response;
+  }
+
+  Map<String, dynamic> _envelope(http.Response response) {
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw _httpError(response);
+    }
+    final decoded = jsonDecode(response.body);
+    if (decoded is! Map) {
+      throw const FormatException('Format de réponse API invalide.');
+    }
+    return Map<String, dynamic>.from(decoded);
+  }
 
   Future<List<Map<String, dynamic>>> getAuditLogs(
     String section, {
     Map<String, dynamic>? filters,
   }) async {
-    final response = await _dio.get(
-      '/admin/audit/$section',
-      queryParameters: filters,
+    final query = filters?.map(
+      (key, value) => MapEntry(key, value.toString()),
     );
-    final root = _map(response.data);
+    final root = _envelope(
+      await _request('GET', '/admin/audit/$section', query: query),
+    );
     final data = root['data'];
     if (section == 'technical' && data is Map) {
       final jobs = data['failed_jobs'];
@@ -44,22 +82,21 @@ class AdminGovernanceApi {
   }
 
   Future<List<int>> exportAuditLogs() async {
-    final response = await _dio.get<List<int>>(
-      '/admin/audit/logs/export',
-      options: Options(responseType: ResponseType.bytes),
-    );
-    final bytes = response.data;
-    if (bytes == null || bytes.isEmpty) {
+    final response = await _request('GET', '/admin/audit/logs/export');
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw _httpError(response);
+    }
+    if (response.bodyBytes.isEmpty) {
       throw const FormatException('L’export ne contient aucune donnée.');
     }
-    return bytes;
+    return response.bodyBytes;
   }
 
   Future<List<Map<String, dynamic>>> getLegalDocuments() async =>
-      _listData((await _dio.get('/admin/legal-documents')).data);
+      _listData(await _request('GET', '/admin/legal-documents'));
 
   Future<List<Map<String, dynamic>>> getLegalVersions(int id) async =>
-      _listData((await _dio.get('/admin/legal-documents/$id/versions')).data);
+      _listData(await _request('GET', '/admin/legal-documents/$id/versions'));
 
   Future<void> saveLegalDocument({
     int? id,
@@ -76,49 +113,54 @@ class AdminGovernanceApi {
       'content': content,
       'version': version,
     };
-    if (id == null) {
-      await _dio.post('/admin/legal-documents', data: payload);
-    } else {
-      await _dio.put('/admin/legal-documents/$id', data: payload);
-    }
+    await _request(
+      id == null ? 'POST' : 'PUT',
+      id == null ? '/admin/legal-documents' : '/admin/legal-documents/$id',
+      body: payload,
+    );
   }
 
   Future<void> publishLegalDocument(int id, {DateTime? effectiveAt}) async {
-    await _dio.post(
+    await _request(
+      'POST',
       '/admin/legal-documents/$id/publish',
-      data: {
+      body: {
         if (effectiveAt != null) 'effective_at': effectiveAt.toIso8601String(),
       },
     );
   }
 
   Future<void> submitLegalDocumentForReview(int id) async {
-    await _dio.post('/admin/legal-documents/$id/submit-review');
+    await _request('POST', '/admin/legal-documents/$id/submit-review');
   }
 
   Future<void> approveLegalDocument(int id) async {
-    await _dio.post('/admin/legal-documents/$id/approve');
+    await _request('POST', '/admin/legal-documents/$id/approve');
   }
 
   Future<void> unpublishLegalDocument(int id) async {
-    await _dio.post('/admin/legal-documents/$id/unpublish');
+    await _request('POST', '/admin/legal-documents/$id/unpublish');
   }
 
   Future<void> archiveLegalDocument(int id) async {
-    await _dio.delete('/admin/legal-documents/$id');
+    await _request('DELETE', '/admin/legal-documents/$id');
   }
 
   Future<List<Map<String, dynamic>>> getFaqs() async =>
-      _listData((await _dio.get('/admin/faqs')).data);
+      _listData(await _request('GET', '/admin/faqs'));
 
   Future<List<Map<String, dynamic>>> getFaqCategories() async =>
-      _listData((await _dio.get('/admin/faq-categories')).data);
+      _listData(await _request('GET', '/admin/faq-categories'));
 
   Future<Map<String, dynamic>> getFaqStats() async =>
-      _mapData((await _dio.get('/admin/faqs/stats')).data);
+      _mapData(await _request('GET', '/admin/faqs/stats'));
 
   Future<void> reorderFaqCategories(List<Map<String, dynamic>> items) async {
-    await _dio.put('/admin/faq-categories/reorder', data: {'items': items});
+    await _request(
+      'PUT',
+      '/admin/faq-categories/reorder',
+      body: {'items': items},
+    );
   }
 
   Future<void> saveFaq({
@@ -134,11 +176,11 @@ class AdminGovernanceApi {
       'answer': answer,
       'audience': audience,
     };
-    if (id == null) {
-      await _dio.post('/admin/faqs', data: payload);
-    } else {
-      await _dio.put('/admin/faqs/$id', data: payload);
-    }
+    await _request(
+      id == null ? 'POST' : 'PUT',
+      id == null ? '/admin/faqs' : '/admin/faqs/$id',
+      body: payload,
+    );
   }
 
   Future<void> saveFaqCategory({
@@ -156,33 +198,37 @@ class AdminGovernanceApi {
       if (description != null) 'description': description,
       if (sortOrder != null) 'sort_order': sortOrder,
     };
-    if (id == null) {
-      await _dio.post('/admin/faq-categories', data: payload);
-    } else {
-      await _dio.put('/admin/faq-categories/$id', data: payload);
-    }
+    await _request(
+      id == null ? 'POST' : 'PUT',
+      id == null ? '/admin/faq-categories' : '/admin/faq-categories/$id',
+      body: payload,
+    );
   }
 
   Future<void> setFaqPublished(int id, bool published) async {
-    await _dio.post('/admin/faqs/$id/${published ? 'publish' : 'unpublish'}');
+    await _request(
+      'POST',
+      '/admin/faqs/$id/${published ? 'publish' : 'unpublish'}',
+    );
   }
 
   Future<void> setFaqCategoryPublished(int id, bool published) async {
-    await _dio.post(
+    await _request(
+      'POST',
       '/admin/faq-categories/$id/${published ? 'publish' : 'unpublish'}',
     );
   }
 
   Future<void> archiveFaq(int id) async {
-    await _dio.delete('/admin/faqs/$id');
+    await _request('DELETE', '/admin/faqs/$id');
   }
 
   Future<void> archiveFaqCategory(int id) async {
-    await _dio.delete('/admin/faq-categories/$id');
+    await _request('DELETE', '/admin/faq-categories/$id');
   }
 
-  List<Map<String, dynamic>> _listData(dynamic response) {
-    final data = _map(response)['data'];
+  List<Map<String, dynamic>> _listData(http.Response response) {
+    final data = _envelope(response)['data'];
     return _list(data is Map && data.containsKey('data') ? data['data'] : data);
   }
 
@@ -196,12 +242,33 @@ class AdminGovernanceApi {
         .toList(growable: false);
   }
 
-  Map<String, dynamic> _mapData(dynamic response) =>
-      _map(_map(response)['data']);
+  Map<String, dynamic> _mapData(http.Response response) =>
+      _map(_envelope(response)['data']);
 
   Map<String, dynamic> _map(dynamic value) {
     if (value is Map<String, dynamic>) return value;
     if (value is Map) return Map<String, dynamic>.from(value);
     throw const FormatException('Format de réponse API invalide.');
+  }
+
+  Exception _httpError(http.Response response) {
+    try {
+      final decoded = jsonDecode(response.body);
+      if (decoded is Map && decoded['message'] != null) {
+        return Exception(decoded['message'].toString());
+      }
+    } catch (_) {
+      // Le corps peut être un fichier binaire.
+    }
+    if (response.statusCode == 401) {
+      return Exception('Non autorisé. Veuillez vous reconnecter.');
+    }
+    if (response.statusCode == 403) return Exception('Accès refusé.');
+    if (response.statusCode == 404) return Exception('Ressource introuvable.');
+    if (response.statusCode == 422) {
+      return Exception('Données de formulaire invalides.');
+    }
+    if (response.statusCode >= 500) return Exception('Erreur serveur.');
+    return Exception('Erreur HTTP ${response.statusCode}.');
   }
 }

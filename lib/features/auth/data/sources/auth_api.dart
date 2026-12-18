@@ -107,6 +107,10 @@ class AuthApi {
     );
   }
 
+  Future<Map<String, dynamic>> getProfileSummary() async {
+    return _sendJson(httpMethod: 'GET', path: ApiConstants.profileSummary);
+  }
+
   Future<Map<String, dynamic>> getProfile() async {
     return _sendJson(httpMethod: 'GET', path: ApiConstants.profile);
   }
@@ -116,6 +120,14 @@ class AuthApi {
       httpMethod: 'PUT',
       path: ApiConstants.updateProfile,
       body: data,
+    );
+  }
+
+  Future<void> resendEmailVerification() async {
+    await _sendJson(
+      httpMethod: 'POST',
+      path: ApiConstants.resendVerification,
+      body: const <String, dynamic>{},
     );
   }
 

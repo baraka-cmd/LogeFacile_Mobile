@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -95,7 +94,7 @@ Widget _app(_AuditApiFake api) => MultiProvider(
 );
 
 class _AuditApiFake extends AdminGovernanceApi {
-  _AuditApiFake(this.itemsBySection) : super(dio: Dio());
+  _AuditApiFake(this.itemsBySection) : super();
 
   final Map<String, List<Map<String, dynamic>>> itemsBySection;
   final List<String> requests = [];

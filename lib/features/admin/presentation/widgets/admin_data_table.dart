@@ -109,7 +109,7 @@ class AdminDataTable extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
         boxShadow: AppColors.cardShadow,
       ),
@@ -118,23 +118,23 @@ class AdminDataTable extends StatelessWidget {
           // ============================================
           // EN-TÊTE
           // ============================================
-          _buildHeader(),
+          _buildHeader(context),
 
           // Séparateur
           Container(
             height: 1,
-            color: AppColors.borderColor,
+            color: Theme.of(context).colorScheme.outlineVariant,
           ),
 
           // ============================================
           // CORPS DU TABLEAU
           // ============================================
           if (isLoading)
-            _buildLoadingState()
+            _buildLoadingState(context)
           else if (rows.isEmpty)
-            _buildEmptyState()
+            _buildEmptyState(context)
           else
-            _buildRows(),
+            _buildRows(context),
         ],
       ),
     );
@@ -145,11 +145,11 @@ class AdminDataTable extends StatelessWidget {
   // ============================================
 
   /// Construit l'en-tête du tableau.
-  Widget _buildHeader() {
+  Widget _buildHeader(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: AppColors.surfaceAlt,
+        color: Theme.of(context).colorScheme.surfaceContainerHigh,
         borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(12),
           topRight: Radius.circular(12),
@@ -161,20 +161,20 @@ class AdminDataTable extends StatelessWidget {
           ...columns.asMap().entries.map((entry) {
             final index = entry.key;
             final column = entry.value;
-            return _buildHeaderCell(column, index);
+            return _buildHeaderCell(context, column, index);
           }),
           // Colonne actions
           if (actions != null)
             Container(
               width: 80,
               alignment: Alignment.centerRight,
-              child: const Text(
+              child: Text(
                 'Actions',
                 style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textTertiary,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
@@ -184,7 +184,7 @@ class AdminDataTable extends StatelessWidget {
   }
 
   /// Construit une cellule d'en-tête.
-  Widget _buildHeaderCell(AdminTableColumn column, int index) {
+  Widget _buildHeaderCell(BuildContext context, AdminTableColumn column, int index) {
     final isSorted = sortColumnIndex == index;
 
     return Expanded(
@@ -192,14 +192,14 @@ class AdminDataTable extends StatelessWidget {
       child: column.width != null
           ? SizedBox(
               width: column.width,
-              child: _buildHeaderContent(column, isSorted, index),
+              child: _buildHeaderContent(context, column, isSorted, index),
             )
-          : _buildHeaderContent(column, isSorted, index),
+          : _buildHeaderContent(context, column, isSorted, index),
     );
   }
 
   /// Construit le contenu d'une cellule d'en-tête.
-  Widget _buildHeaderContent(AdminTableColumn column, bool isSorted, int index) {
+  Widget _buildHeaderContent(BuildContext context, AdminTableColumn column, bool isSorted, int index) {
     return InkWell(
       onTap: column.sortable ? () => onSort?.call(index) : null,
       child: Row(
@@ -214,7 +214,7 @@ class AdminDataTable extends StatelessWidget {
               fontSize: 11,
               fontWeight: FontWeight.w600,
               letterSpacing: 0.5,
-              color: isSorted ? AppColors.primary : AppColors.textTertiary,
+              color: isSorted ? AppColors.primaryDark : Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
           if (column.sortable) ...[
@@ -226,7 +226,7 @@ class AdminDataTable extends StatelessWidget {
                       : Icons.arrow_downward)
                   : Icons.unfold_more,
               size: 14,
-              color: isSorted ? AppColors.primary : AppColors.textLight,
+              color: isSorted ? AppColors.primaryDark : Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ],
         ],
@@ -235,27 +235,27 @@ class AdminDataTable extends StatelessWidget {
   }
 
   /// Construit les lignes de données.
-  Widget _buildRows() {
+  Widget _buildRows(BuildContext context) {
     return Column(
       children: rows.asMap().entries.map((entry) {
         final rowIndex = entry.key;
         final row = entry.value;
-        return _buildRow(row, rowIndex);
+        return _buildRow(context, row, rowIndex);
       }).toList(),
     );
   }
 
   /// Construit une ligne de données.
-  Widget _buildRow(List<Widget> cells, int rowIndex) {
+  Widget _buildRow(BuildContext context, List<Widget> cells, int rowIndex) {
     return InkWell(
       onTap: onRowTap != null ? () => onRowTap!(rowIndex) : null,
-      hoverColor: AppColors.surfaceHover,
+      hoverColor: Theme.of(context).colorScheme.surfaceContainerHigh,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
-              color: AppColors.borderColor.withOpacity(0.5),
+              color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.5),
             ),
           ),
         ),
@@ -293,12 +293,12 @@ class AdminDataTable extends StatelessWidget {
   }
 
   /// Construit l'état de chargement.
-  Widget _buildLoadingState() {
-    return const Padding(
-      padding: EdgeInsets.all(40),
+  Widget _buildLoadingState(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(40),
       child: Center(
         child: CircularProgressIndicator(
-          color: AppColors.primary,
+          color: AppColors.primaryDark,
           strokeWidth: 2,
         ),
       ),
@@ -306,7 +306,7 @@ class AdminDataTable extends StatelessWidget {
   }
 
   /// Construit l'état vide.
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(40),
       child: Column(
@@ -315,24 +315,24 @@ class AdminDataTable extends StatelessWidget {
             width: 64,
             height: 64,
             decoration: BoxDecoration(
-              color: AppColors.surfaceAlt,
+              color: Theme.of(context).colorScheme.surfaceContainerHigh,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.inbox_outlined,
               size: 28,
-              color: AppColors.textLight,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: 16),
           Text(
             emptyMessage,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 14,
               fontWeight: FontWeight.w500,
-              color: AppColors.textTertiary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ],

@@ -67,7 +67,7 @@ class AdminSalesChart extends StatefulWidget {
     required this.data,
     this.title = 'Ventes',
     this.periodLabel,
-    this.barColor = AppColors.primary,
+    this.barColor = AppColors.primaryDark,
     this.height = 220,
     this.animate = true,
   });
@@ -168,9 +168,9 @@ class _AdminSalesChartState extends State<AdminSalesChart>
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.borderColor),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
         boxShadow: AppColors.cardShadow,
       ),
       child: Column(
@@ -179,7 +179,7 @@ class _AdminSalesChartState extends State<AdminSalesChart>
           // ============================================
           // EN-TÊTE
           // ============================================
-          _buildHeader(),
+          _buildHeader(context),
 
           const SizedBox(height: 16),
 
@@ -189,13 +189,13 @@ class _AdminSalesChartState extends State<AdminSalesChart>
           SizedBox(
             height: widget.height,
             child: widget.data.isEmpty
-                ? _buildEmptyState()
+                ? _buildEmptyState(context)
                 : Stack(
                     fit: StackFit.expand,
                     children: [
                       CustomPaint(
                         painter: _ChartGridPainter(
-                          color: AppColors.borderColor.withValues(alpha: 0.65),
+                          color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.65),
                         ),
                       ),
                       _buildChart(),
@@ -208,7 +208,7 @@ class _AdminSalesChartState extends State<AdminSalesChart>
           // ============================================
           // LÉGENDE
           // ============================================
-          _buildLegend(),
+          _buildLegend(context),
         ],
       ),
     );
@@ -218,7 +218,7 @@ class _AdminSalesChartState extends State<AdminSalesChart>
   // EN-TÊTE
   // ============================================
 
-  Widget _buildHeader() {
+  Widget _buildHeader(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -227,11 +227,11 @@ class _AdminSalesChartState extends State<AdminSalesChart>
             widget.title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 16,
               fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
         ),
@@ -242,7 +242,7 @@ class _AdminSalesChartState extends State<AdminSalesChart>
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: AppColors.surfaceAlt,
+                color: Theme.of(context).colorScheme.surfaceContainerHigh,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
@@ -250,11 +250,11 @@ class _AdminSalesChartState extends State<AdminSalesChart>
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 11,
                   fontWeight: FontWeight.w500,
-                  color: AppColors.textSecondary,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
@@ -285,6 +285,7 @@ class _AdminSalesChartState extends State<AdminSalesChart>
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: _buildBar(
+                  context: context,
                   value: value,
                   label: label,
                   index: index,
@@ -300,6 +301,7 @@ class _AdminSalesChartState extends State<AdminSalesChart>
 
   /// Construit une barre.
   Widget _buildBar({
+    required BuildContext context,
     required double value,
     required String label,
     required int index,
@@ -323,7 +325,7 @@ class _AdminSalesChartState extends State<AdminSalesChart>
           // VALEUR AU-DESSUS (si sélectionnée)
           // ============================================
           if (isSelected) ...[
-            _buildValueTooltip(value),
+            _buildValueTooltip(context, value),
             const SizedBox(height: 4),
           ],
 
@@ -369,8 +371,8 @@ class _AdminSalesChartState extends State<AdminSalesChart>
               fontSize: 10,
               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
               color: isSelected
-                  ? AppColors.textPrimary
-                  : AppColors.textSecondary,
+                  ? Theme.of(context).colorScheme.onSurface
+                  : Theme.of(context).colorScheme.onSurfaceVariant,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -381,11 +383,11 @@ class _AdminSalesChartState extends State<AdminSalesChart>
   }
 
   /// Tooltip de valeur.
-  Widget _buildValueTooltip(double value) {
+  Widget _buildValueTooltip(BuildContext context, double value) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: AppColors.textPrimary,
+        color: const Color(0xFF292929),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
@@ -404,12 +406,12 @@ class _AdminSalesChartState extends State<AdminSalesChart>
   // ÉTAT VIDE
   // ============================================
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(BuildContext context) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
-        children: const [
-          Icon(Icons.bar_chart, size: 48, color: AppColors.textLight),
+        children: [
+          Icon(Icons.bar_chart, size: 48, color: Theme.of(context).colorScheme.onSurfaceVariant),
           SizedBox(height: 12),
           Text(
             'Aucune donnée disponible',
@@ -417,7 +419,7 @@ class _AdminSalesChartState extends State<AdminSalesChart>
               fontFamily: 'Poppins',
               fontSize: 14,
               fontWeight: FontWeight.w500,
-              color: AppColors.textTertiary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ],
@@ -429,7 +431,7 @@ class _AdminSalesChartState extends State<AdminSalesChart>
   // LÉGENDE
   // ============================================
 
-  Widget _buildLegend() {
+  Widget _buildLegend(BuildContext context) {
     return Row(
       children: [
         // Indicateur de couleur
@@ -445,13 +447,13 @@ class _AdminSalesChartState extends State<AdminSalesChart>
               ),
             ),
             const SizedBox(width: 6),
-            const Text(
+            Text(
               'Revenus',
               style: TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 11,
                 fontWeight: FontWeight.w400,
-                color: AppColors.textTertiary,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
           ],
@@ -467,7 +469,7 @@ class _AdminSalesChartState extends State<AdminSalesChart>
               fontFamily: 'Poppins',
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: AppColors.primary,
+              color: AppColors.primaryDark,
             ),
           ),
         ),

@@ -12,7 +12,7 @@ void main() {
           targetPlatform: TargetPlatform.linux,
           browserUri: Uri.parse('http://localhost:54321/'),
         ),
-        'http://127.0.0.1:8001/api/v1',
+        'http://127.0.0.1:8002/api/v1',
       );
     });
 
@@ -24,7 +24,7 @@ void main() {
           targetPlatform: TargetPlatform.android,
           browserUri: Uri(),
         ),
-        'http://127.0.0.1:8001/api/v1',
+        'http://127.0.0.1:8002/api/v1',
       );
     });
 
@@ -36,7 +36,7 @@ void main() {
           targetPlatform: TargetPlatform.iOS,
           browserUri: Uri(),
         ),
-        'http://127.0.0.1:8001/api/v1',
+        'http://127.0.0.1:8002/api/v1',
       );
     });
 

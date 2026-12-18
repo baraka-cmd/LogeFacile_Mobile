@@ -157,6 +157,11 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<void> resendEmailVerification() async {
+    await _authApi.resendEmailVerification();
+  }
+
+  @override
   Future<void> forgotPassword(String email) async {
     await _authApi.forgotPassword(email);
   }

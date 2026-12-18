@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 import '../../routes/app_routes.dart';
+import '../constants/app_colors.dart';
 
 class NavigationService {
   static final NavigationService _instance = NavigationService._internal();
@@ -173,7 +174,7 @@ class NavigationService {
   /// Afficher un SnackBar global
   void showSnackBar(
     String message, {
-    Color backgroundColor = Colors.black87,
+    Color backgroundColor = AppColors.black,
     Duration duration = const Duration(seconds: 3),
   }) {
     if (context == null) return;
@@ -182,9 +183,10 @@ class NavigationService {
       SnackBar(
         content: Text(
           message,
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: 'Poppins',
             fontSize: 14,
+            color: backgroundColor == AppColors.accent ? AppColors.black : AppColors.white,
           ),
         ),
         backgroundColor: backgroundColor,
@@ -199,7 +201,7 @@ class NavigationService {
   void showSuccessSnackBar(String message) {
     showSnackBar(
       message,
-      backgroundColor: Colors.green,
+      backgroundColor: AppColors.accent,
     );
   }
 
@@ -207,7 +209,7 @@ class NavigationService {
   void showErrorSnackBar(String message) {
     showSnackBar(
       message,
-      backgroundColor: Colors.red,
+      backgroundColor: AppColors.danger,
     );
   }
 }

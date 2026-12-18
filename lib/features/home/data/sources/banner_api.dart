@@ -1,26 +1,36 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dio/dio.dart';
 import 'package:http/http.dart' as http;
 
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/services/token_service.dart';
 import '../models/banner_model.dart';
 
+typedef BannerAuthorizationHeaderProvider = Future<String?> Function();
+
 class BannerApi {
-  BannerApi({Dio? dio});
+  BannerApi({
+    http.Client? client,
+    BannerAuthorizationHeaderProvider? authorizationHeaderProvider,
+  }) : _client = client ?? http.Client(),
+       _authorizationHeaderProvider =
+           authorizationHeaderProvider ?? TokenService().getAuthorizationHeader;
 
+  final http.Client _client;
+  final BannerAuthorizationHeaderProvider _authorizationHeaderProvider;
   final TokenService _tokens = TokenService();
+  Future<bool>? _refreshFuture;
 
-  Future<List<BannerModel>> getBanners({String? position}) async {
-    final query = position == null
-        ? null
-        : <String, String>{'position': position};
+  Future<List<BannerModel>> getBanners({String? position, String audience = 'all'}) async {
+    final query = <String, String>{
+      'audience': audience,
+      if (position != null) 'position': position,
+    };
     final uri = Uri.parse(
       '${ApiConstants.baseUrl}/banners',
     ).replace(queryParameters: query);
-    final response = await http.get(uri, headers: await _headers());
+    final response = await _client.get(uri, headers: await _headers());
     final decoded = _decode(response);
     final data = decoded['data'] as List<dynamic>? ?? [];
     return data
@@ -30,14 +40,19 @@ class BannerApi {
         .toList();
   }
 
-  Future<List<BannerModel>> getBannersByPosition(String position) async {
-    return getBanners(position: position);
+  Future<List<BannerModel>> getBannersByPosition(
+    String position, {
+    String audience = 'all',
+  }) async {
+    return getBanners(position: position, audience: audience);
   }
 
   Future<List<BannerModel>> getAdminBanners() async {
-    final response = await http.get(
-      Uri.parse('${ApiConstants.baseUrl}/admin/banners'),
-      headers: await _headers(),
+    final response = await _authenticatedRequest(
+      (headers) => _client.get(
+        Uri.parse('${ApiConstants.baseUrl}/admin/banners'),
+        headers: headers,
+      ),
     );
     final decoded = _decode(response);
     final data = decoded['data'] as List<dynamic>? ?? [];
@@ -48,7 +63,7 @@ class BannerApi {
   }
 
   Future<BannerModel?> getBannerById(int id) async {
-    final response = await http.get(
+    final response = await _client.get(
       Uri.parse('${ApiConstants.baseUrl}/banners/$id'),
       headers: await _headers(),
     );
@@ -82,16 +97,19 @@ class BannerApi {
   }
 
   Future<Map<String, dynamic>> deleteBanner(int id) async {
-    final response = await http.delete(
-      Uri.parse('${ApiConstants.baseUrl}/admin/banners/$id'),
-      headers: await _headers(),
+    final response = await _authenticatedRequest(
+      (headers) => _client.delete(
+        Uri.parse('${ApiConstants.baseUrl}/admin/banners/$id'),
+        headers: headers,
+      ),
     );
     return _decode(response);
   }
 
-  Future<Map<String, String>> _headers() async {
-    final authorization = await _tokens.getAuthorizationHeader();
+  Future<Map<String, String>> _headers({bool json = true}) async {
+    final authorization = await _authorizationHeaderProvider();
     final headers = <String, String>{'Accept': 'application/json'};
+    if (json) headers['Content-Type'] = 'application/json';
     if (authorization != null) {
       headers['Authorization'] = authorization;
     }
@@ -103,21 +121,81 @@ class BannerApi {
     Uri uri,
     Map<String, dynamic> data,
   ) async {
-    final request = http.MultipartRequest(method, uri);
-    request.headers.addAll(await _headers());
-    for (final entry in data.entries) {
-      final value = entry.value;
-      if (value == null) continue;
-      if (value is File) {
-        request.files.add(
-          await http.MultipartFile.fromPath(entry.key, value.path),
-        );
-      } else {
-        request.fields[entry.key] = value.toString();
+    return _authenticatedRequest((headers) async {
+      final request = http.MultipartRequest(method, uri);
+      request.headers.addAll(headers);
+      for (final entry in data.entries) {
+        final value = entry.value;
+        if (value == null) continue;
+        if (value is File) {
+          request.files.add(
+            await http.MultipartFile.fromPath(entry.key, value.path),
+          );
+        } else {
+          request.fields[entry.key] = value.toString();
+        }
       }
+      final streamed = await _client.send(request);
+      return http.Response.fromStream(streamed);
+    }, jsonHeaders: false);
+  }
+
+  Future<http.Response> _authenticatedRequest(
+    Future<http.Response> Function(Map<String, String> headers) send, {
+    bool jsonHeaders = true,
+  }) async {
+    var response = await send(await _headers(json: jsonHeaders));
+    if (response.statusCode != 401) return response;
+
+    final refreshed = await _refreshToken();
+    if (!refreshed) return response;
+
+    return send(await _headers(json: jsonHeaders));
+  }
+
+  Future<bool> _refreshToken() {
+    final inFlight = _refreshFuture;
+    if (inFlight != null) return inFlight;
+
+    final refresh = _performTokenRefresh();
+    _refreshFuture = refresh;
+    return refresh.whenComplete(() {
+      if (identical(_refreshFuture, refresh)) _refreshFuture = null;
+    });
+  }
+
+  Future<bool> _performTokenRefresh() async {
+    try {
+      final refreshToken = await _tokens.getRefreshToken();
+      if (refreshToken == null || refreshToken.isEmpty) return false;
+
+      final response = await _client.post(
+        Uri.parse('${ApiConstants.baseUrl}${ApiConstants.refreshToken}'),
+        headers: const {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({'refresh_token': refreshToken}),
+      );
+      if (response.statusCode != 200) return false;
+
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map || decoded['data'] is! Map) return false;
+      final data = Map<String, dynamic>.from(decoded['data'] as Map);
+      final accessToken = data['token'];
+      if (accessToken is! String || accessToken.isEmpty) return false;
+
+      await _tokens.saveAccessToken(accessToken);
+      final nextRefreshToken = data['refresh_token'];
+      if (nextRefreshToken is String && nextRefreshToken.isNotEmpty) {
+        await _tokens.saveRefreshToken(nextRefreshToken);
+      }
+      final expiresAt = DateTime.tryParse(data['expires_at']?.toString() ?? '');
+      if (expiresAt != null) await _tokens.saveExpiryDate(expiresAt);
+      return true;
+    } catch (_) {
+      return false;
     }
-    final streamed = await request.send();
-    return http.Response.fromStream(streamed);
   }
 
   Map<String, dynamic> _decode(http.Response response) {

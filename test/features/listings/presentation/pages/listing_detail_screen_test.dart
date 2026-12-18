@@ -70,6 +70,50 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('rented listing does not offer visits or owner contact actions', (
+    tester,
+  ) async {
+    final api = _FakeListingApi(availabilityStatus: 'rented');
+    final favoriteProvider = ListingFavoriteProvider(api: api);
+    final listingProvider = PublicListingProvider(api: api);
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<ListingFavoriteProvider>.value(
+            value: favoriteProvider,
+          ),
+          ChangeNotifierProvider<PublicListingProvider>.value(
+            value: listingProvider,
+          ),
+          ChangeNotifierProvider<AuthProvider>.value(
+            value: _AuthenticatedTenantProvider(),
+          ),
+          ChangeNotifierProvider<ListingReviewsProvider>(
+            create: (_) =>
+                ListingReviewsProvider(api: _FakeListingReviewsApi()),
+          ),
+          ChangeNotifierProvider<VisitProvider>(
+            create: (_) => VisitProvider(repository: _UnusedVisitRepository()),
+          ),
+        ],
+        child: MaterialApp(home: ListingDetailScreen(listingId: 7, api: api)),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text('Loué'), findsWidgets);
+    expect(find.text('Demander une visite'), findsNothing);
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -700));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text('Appeler'), findsNothing);
+    expect(find.text('WhatsApp'), findsNothing);
+  });
 }
 
 class _AuthenticatedTenantProvider extends AuthProvider {
@@ -104,8 +148,8 @@ class _FakeListingReviewsApi extends ListingReviewsApi {
     int listingId, {
     int page = 1,
     int? rating,
-    bool withPhotos = false,
     String sortBy = 'recent',
+    bool withPhotos = false,
   }) async => {
     'data': [],
     'stats': {
@@ -118,6 +162,10 @@ class _FakeListingReviewsApi extends ListingReviewsApi {
 }
 
 class _FakeListingApi extends ListingApi {
+  _FakeListingApi({this.availabilityStatus = 'available'});
+
+  final String availabilityStatus;
+
   @override
   Future<Listing> publicGetById(int id) async => Listing(
     id: 7,
@@ -129,11 +177,22 @@ class _FakeListingApi extends ListingApi {
     bedrooms: 3,
     description: 'Appartement disponible.',
     status: 'published',
-    availabilityStatus: 'available',
+    availabilityStatus: availabilityStatus,
     ownerName: 'Jean Kambale',
     ownerPhone: '+243810000000',
   );
 
   @override
-  Future<List<Listing>> favorites() async => [];
+  Future<ListingFavoritesPage> favorites({
+    int page = 1,
+    int perPage = 20,
+    String sort = 'recent',
+    String? availabilityStatus,
+  }) async => ListingFavoritesPage(
+    items: const [],
+    currentPage: page,
+    lastPage: page,
+    total: 0,
+    hasMore: false,
+  );
 }

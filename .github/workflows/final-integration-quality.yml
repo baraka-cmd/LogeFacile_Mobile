@@ -1,0 +1,39 @@
+name: LogeFacile Mobile complete integration
+
+on:
+  push:
+    branches:
+      - integration/logefacile-mobile-release-2026-12-17
+  pull_request:
+    branches:
+      - logefacile-phase-1
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-integration-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  flutter-quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze complete application
+        run: flutter analyze --no-fatal-warnings --no-fatal-infos
+
+      - name: Run complete regression suite
+        run: flutter test --reporter expanded

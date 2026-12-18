@@ -8,8 +8,10 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
+import '../../../../shared/widgets/navigation/logefacile_drawer.dart';
+import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
+import '../../../../shared/widgets/navigation/logefacile_app_bar.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../listings/domain/entities/listing.dart';
 import '../../../listings/presentation/providers/public_listing_provider.dart';
@@ -34,7 +36,9 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (context.read<AuthProvider>().isTenant) {
-        context.read<PublicListingProvider>().search();
+        final provider = context.read<PublicListingProvider>();
+        provider.search();
+        provider.loadCategoryCounts();
       } else {
         _loadCategories();
       }
@@ -79,9 +83,13 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isTenant = context.watch<AuthProvider>().isTenant;
+    final authProvider = context.watch<AuthProvider>();
+    final isTenant = authProvider.isTenant || authProvider.isOwner || !authProvider.isAuthenticated;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      drawer: isTenant ? const LogeFacileDrawer() : null,
+      bottomNavigationBar: isTenant ? const LogeFacileBottomNavigation() : null,
+      appBar: isTenant ? const LogeFacileAppBar(title: 'Explorer les logements') : null,
       body: SafeArea(
         child: isTenant
             ? Consumer<PublicListingProvider>(
@@ -126,7 +134,7 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
 
                   return RefreshIndicator(
                     onRefresh: _loadCategories,
-                    color: AppColors.primary,
+                    color: Theme.of(context).colorScheme.primary,
                     child: CustomScrollView(
                       physics: const AlwaysScrollableScrollPhysics(),
                       slivers: [
@@ -148,7 +156,7 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
                             child: _buildSectionHeader(
                               icon: Icons.local_fire_department,
                               title: 'Tendances',
-                              iconColor: AppColors.error,
+                              iconColor: Theme.of(context).colorScheme.error,
                             ),
                           ),
                           SliverToBoxAdapter(
@@ -164,7 +172,7 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
                             child: _buildSectionHeader(
                               icon: Icons.star,
                               title: 'Catégories populaires',
-                              iconColor: AppColors.warning,
+                              iconColor: Theme.of(context).colorScheme.primaryContainer,
                             ),
                           ),
                           SliverPadding(
@@ -199,7 +207,7 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
                             child: _buildSectionHeader(
                               icon: Icons.grid_view,
                               title: 'Toutes les catégories',
-                              iconColor: AppColors.primary,
+                              iconColor: Theme.of(context).colorScheme.primary,
                             ),
                           ),
                           SliverPadding(
@@ -229,6 +237,15 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
     );
   }
 
+  Future<void> _refreshListingExplorer(
+    PublicListingProvider provider,
+  ) async {
+    await Future.wait([
+      provider.refresh(),
+      provider.loadCategoryCounts(),
+    ]);
+  }
+
   Widget _buildListingExplorer(
     BuildContext context,
     PublicListingProvider provider,
@@ -240,8 +257,8 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
         name: 'Tous les logements',
         slug: 'all',
         icon: 'home_work',
-        productsCount: listings.length,
-        isFeatured: true,
+        productsCount: provider.totalAvailableListings,
+        isFeatured: false,
         position: 0,
       ),
       for (var index = 0; index < Listing.propertyTypes.length; index++)
@@ -256,12 +273,9 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
             'villa' => 'villa',
             _ => 'home_work',
           },
-          productsCount: listings
-              .where(
-                (item) => item.propertyType == Listing.propertyTypes[index],
-              )
-              .length,
-          isFeatured: true,
+          productsCount:
+              provider.categoryCounts[Listing.propertyTypes[index]] ?? 0,
+          isFeatured: false,
           position: index + 1,
         ),
     ];
@@ -279,8 +293,8 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
           );
 
     return RefreshIndicator(
-      onRefresh: provider.refresh,
-      color: AppColors.primary,
+      onRefresh: () => _refreshListingExplorer(provider),
+      color: Theme.of(context).colorScheme.primary,
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
@@ -289,9 +303,20 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
             child: _buildSearchBar(
               hintText: 'Rechercher un logement...',
               readOnly: true,
-              onTap: () => Navigator.of(context).pushNamed(AppRoutes.search),
+              onTap: () {
+                Navigator.of(context).pushNamed(AppRoutes.listingList);
+              },
             ),
           ),
+          if (provider.categoriesError != null)
+            SliverToBoxAdapter(
+              child: _buildErrorBanner(
+                provider.categoriesError!,
+                () {
+                  provider.loadCategoryCounts();
+                },
+              ),
+            ),
           if (provider.error != null && listings.isEmpty)
             SliverToBoxAdapter(
               child: _buildErrorBanner(provider.error!, provider.refresh),
@@ -308,7 +333,7 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
               child: _buildSectionHeader(
                 icon: Icons.local_fire_department,
                 title: 'Types de logements',
-                iconColor: AppColors.error,
+                iconColor: Theme.of(context).colorScheme.error,
               ),
             ),
             SliverToBoxAdapter(
@@ -324,7 +349,7 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
               child: _buildSectionHeader(
                 icon: Icons.star,
                 title: 'Types populaires',
-                iconColor: AppColors.warning,
+                iconColor: Theme.of(context).colorScheme.primaryContainer,
               ),
             ),
             SliverPadding(
@@ -352,7 +377,7 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
               child: _buildSectionHeader(
                 icon: Icons.grid_view,
                 title: 'Tous les logements',
-                iconColor: AppColors.primary,
+                iconColor: Theme.of(context).colorScheme.primary,
               ),
             ),
             SliverPadding(
@@ -389,22 +414,22 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Explorer',
             style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 26,
               fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: 3),
-          const Text(
+          Text(
             'Découvrez ce qui vous correspond',
             style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 13,
-              color: AppColors.textSecondary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ],
@@ -427,38 +452,38 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
         height: 45,
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: Theme.of(context).colorScheme.surfaceContainerHigh,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.borderColor),
+          border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
         ),
         child: Row(
           children: [
-            const Icon(Icons.search, size: 20, color: AppColors.textSecondary),
+            Icon(Icons.search, size: 20, color: Theme.of(context).colorScheme.onSurfaceVariant),
             const SizedBox(width: 10),
             Expanded(
               child: TextField(
                 controller: _searchController,
                 readOnly: readOnly,
                 onTap: onTap,
-                onChanged: (value) {
-                  setState(() {
-                    _searchQuery = value.trim();
-                  });
-                },
+                onChanged: readOnly
+                    ? null
+                    : (value) {
+                        setState(() => _searchQuery = value.trim());
+                      },
                 decoration: InputDecoration(
                   hintText: hintText,
                   hintStyle: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 13,
-                    color: AppColors.textLight,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                   border: InputBorder.none,
                   isDense: true,
                 ),
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 13,
-                  color: AppColors.textPrimary,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
             ),
@@ -470,10 +495,10 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
                     _searchQuery = '';
                   });
                 },
-                child: const Icon(
+                child: Icon(
                   Icons.close,
                   size: 18,
-                  color: AppColors.textLight,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
           ],
@@ -499,11 +524,11 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
           const SizedBox(width: 6),
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 15,
               fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
+              color: Theme.of(context).colorScheme.onSurface,
               letterSpacing: 0.5,
             ),
           ),
@@ -564,7 +589,7 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
           color: Colors.white,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: AppColors.borderColor.withValues(alpha: 0.5),
+            color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.5),
           ),
         ),
         child: Row(
@@ -573,13 +598,13 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
               width: 45,
               height: 45,
               decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.08),
+                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
                 _getCategoryIcon(category.icon),
                 size: 20,
-                color: AppColors.primary,
+                color: Theme.of(context).colorScheme.primary,
               ),
             ),
             const SizedBox(width: 12),
@@ -589,31 +614,31 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
                 children: [
                   Text(
                     category.name,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                   if (category.effectiveProductsCount > 0) ...[
                     const SizedBox(height: 2),
                     Text(
                       '${category.effectiveProductsCount} $countLabel',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 11,
-                        color: AppColors.textSecondary,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
                 ],
               ),
             ),
-            const Icon(
+            Icon(
               Icons.chevron_right,
               size: 18,
-              color: AppColors.textLight,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ],
         ),
@@ -672,14 +697,14 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
           Expanded(
             child: Text(
               message,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 12,
-                color: AppColors.error,
+                color: Theme.of(context).colorScheme.error,
               ),
             ),
           ),
-          TextButton(onPressed: onRetry, child: const Text('Réessayer')),
+          TextButton(onPressed: onRetry, child: Text('Réessayer')),
         ],
       ),
     );
@@ -700,30 +725,30 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
               width: 80,
               height: 80,
               decoration: BoxDecoration(
-                color: AppColors.error.withValues(alpha: 0.1),
+                color: Theme.of(context).colorScheme.error.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.error_outline,
                 size: 40,
-                color: AppColors.error,
+                color: Theme.of(context).colorScheme.error,
               ),
             ),
             const SizedBox(height: 20),
             Text(
               message ?? 'Erreur de chargement',
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 14,
-                color: AppColors.textSecondary,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: 20),
             ElevatedButton(
               onPressed: _loadCategories,
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                backgroundColor: Theme.of(context).colorScheme.primary,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 30,
@@ -733,7 +758,7 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
-              child: const Text(
+              child: Text(
                 'RÉESSAYER',
                 style: TextStyle(
                   fontFamily: 'Poppins',
@@ -756,32 +781,32 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
             width: 70,
             height: 70,
             decoration: BoxDecoration(
-              color: AppColors.surface,
+              color: Theme.of(context).colorScheme.surfaceContainerHigh,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.category_outlined,
               size: 35,
-              color: AppColors.textLight,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: 15),
-          const Text(
+          Text(
             'Aucune catégorie',
             style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: 5),
-          const Text(
+          Text(
             'Les catégories apparaîtront ici',
             style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 13,
-              color: AppColors.textSecondary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ],

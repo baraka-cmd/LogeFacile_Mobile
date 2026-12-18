@@ -150,7 +150,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -158,9 +158,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           onPressed: () {
             Navigator.of(context).pop();
           },
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_ios_new,
-            color: AppColors.textPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
             size: 18,
           ),
         ),
@@ -191,10 +191,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         ),
                       ],
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.lock_reset,
                       size: 38,
-                      color: AppColors.primary,
+                      color: Theme.of(context).colorScheme.primary,
                     ),
                   ),
                 ),
@@ -204,14 +204,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 // ============================================
                 // TITRE
                 // ============================================
-                const Center(
+                Center(
                   child: Text(
                     'Mot de passe oublié ?',
                     style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+                      color: Theme.of(context).colorScheme.onSurface,
                       letterSpacing: 0.3,
                     ),
                   ),
@@ -222,7 +222,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 // ============================================
                 // DESCRIPTION
                 // ============================================
-                const Center(
+                Center(
                   child: Text(
                     'Entrez votre adresse email et nous vous\nenverrons un lien de réinitialisation.',
                     textAlign: TextAlign.center,
@@ -230,7 +230,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       fontFamily: 'Poppins',
                       fontSize: 13,
                       fontWeight: FontWeight.w400,
-                      color: AppColors.textSecondary,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                       height: 1.5,
                     ),
                   ),
@@ -251,26 +251,26 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         ? _handleSendEmail
                         : null,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.surface,
-                      foregroundColor: AppColors.primary,
+                      backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+                      foregroundColor: Theme.of(context).colorScheme.onSurface,
                       minimumSize: const Size(double.infinity, 50),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                         side: const BorderSide(
-                          color: AppColors.primary,
+                          color: AppColors.primaryDark,
                           width: 1,
                         ),
                       ),
                       elevation: 0,
-                      disabledBackgroundColor: AppColors.surface,
-                      disabledForegroundColor: AppColors.textTertiary,
+                      disabledBackgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+                      disabledForegroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                     child: _isLoading
                         ? const SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(
-                              color: AppColors.primary,
+                              color: AppColors.primaryDark,
                               strokeWidth: 2,
                             ),
                           )
@@ -295,7 +295,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     },
                     style: TextButton.styleFrom(
                       minimumSize: const Size(double.infinity, 48),
-                      foregroundColor: AppColors.textSecondary,
+                      foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                     child: const Text(
                       'Retour à la connexion',
@@ -417,11 +417,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           Text(
             'Un lien de réinitialisation a été envoyé à :\n$maskedEmail',
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 12,
               fontWeight: FontWeight.w400,
-              color: AppColors.textSecondary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
               height: 1.5,
             ),
           ),

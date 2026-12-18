@@ -108,13 +108,13 @@ class RoleBadgeLarge extends StatelessWidget {
             width: 35,
             height: 35,
             decoration: BoxDecoration(
-              color: role.color,
+              color: AppColors.accent,
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(
               role.icon,
               size: 18,
-              color: Colors.white,
+              color: AppColors.black,
             ),
           ),
           const SizedBox(width: 12),
@@ -165,9 +165,7 @@ class PermissionBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: isGranted
-            ? AppColors.success.withValues(alpha: 0.1)
-            : AppColors.error.withValues(alpha: 0.1),
+        color: isGranted ? AppColors.accentSoft : AppColors.surfaceMuted,
         borderRadius: BorderRadius.circular(15),
       ),
       child: Row(
@@ -176,7 +174,7 @@ class PermissionBadge extends StatelessWidget {
           Icon(
             isGranted ? Icons.check_circle : Icons.cancel,
             size: 12,
-            color: isGranted ? AppColors.success : AppColors.error,
+            color: isGranted ? AppColors.black : AppColors.textSecondary,
           ),
           const SizedBox(width: 5),
           Text(
@@ -185,7 +183,7 @@ class PermissionBadge extends StatelessWidget {
               fontFamily: 'Poppins',
               fontSize: 10,
               fontWeight: FontWeight.w600,
-              color: isGranted ? AppColors.success : AppColors.error,
+              color: isGranted ? AppColors.black : AppColors.textSecondary,
             ),
           ),
         ],

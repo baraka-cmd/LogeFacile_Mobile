@@ -25,7 +25,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Explorer'), findsOneWidget);
+    expect(find.text('Explorer'), findsWidgets);
     expect(find.text('Types de logements'), findsOneWidget);
     expect(find.text('Appartement'), findsWidgets);
     expect(find.text('Villa'), findsWidgets);
@@ -42,7 +42,12 @@ class _FakeListingApi extends ListingApi {
   @override
   Future<Map<String, dynamic>> publicList({
     int page = 1,
+    int perPage = 15,
     String? query,
+    String? province,
+    String? city,
+    String? territory,
+    String? commune,
     String? neighborhood,
     double? minRent,
     double? maxRent,
@@ -59,9 +64,16 @@ class _FakeListingApi extends ListingApi {
         _listing(1, 'apartment', 'Appartement Himbi'),
         _listing(2, 'villa', 'Villa Katindo'),
       ],
-      'pagination': {'current_page': page, 'has_more': false},
+      'pagination': {'current_page': page, 'has_more': false, 'total': 2},
     };
   }
+
+  @override
+  Future<List<Map<String, dynamic>>> publicCategories() async => [
+    {'id': 0, 'slug': 'all', 'name': 'Tous', 'listings_count': 2},
+    {'id': 1, 'slug': 'apartment', 'name': 'Appartement', 'listings_count': 1},
+    {'id': 2, 'slug': 'villa', 'name': 'Villa', 'listings_count': 1},
+  ];
 
   Map<String, dynamic> _listing(int id, String type, String title) => {
     'id': id,

@@ -1,30 +1,32 @@
-// ============================================
-// SERVICE API LÉGAL - VERSION PREMIUM
-// ============================================
-// Contient les requêtes HTTP pour les
-// documents légaux. Design ShopPro.
-// ============================================
+import 'dart:convert';
 
-import 'package:dio/dio.dart';
+import 'package:http/http.dart' as http;
+
+import '../../../../core/constants/api_constants.dart';
 import '../../../../core/network/api_client.dart';
 import '../models/legal_document_model.dart';
 
 class LegalApi {
-  final Dio _dio;
+  LegalApi({ApiClient? apiClient, http.Client? client, String? baseUrl})
+    : _apiClient = apiClient ?? ApiClient(),
+      _client = client,
+      _baseUrl = baseUrl ?? ApiConstants.baseUrl;
 
-  LegalApi({Dio? dio}) : _dio = dio ?? ApiClient().dio;
+  final ApiClient _apiClient;
+  final http.Client? _client;
+  final String _baseUrl;
 
   Future<Map<String, dynamic>> acceptDocument(
     int documentId, {
     String? context,
   }) async {
-    final response = await _dio.post(
+    final response = await _request(
+      'POST',
       '/legal/documents/$documentId/accept',
-      data: context != null && context.isNotEmpty ? {'context': context} : null,
+      body: context != null && context.isNotEmpty ? {'context': context} : null,
     );
-    final envelope = response.data;
+    final envelope = _decodeEnvelope(response.body);
     if (response.statusCode == 200 &&
-        envelope is Map &&
         envelope['success'] == true &&
         envelope['data'] is Map) {
       return _stringKeyedMap(envelope['data'] as Map);
@@ -32,73 +34,83 @@ class LegalApi {
     throw Exception('Impossible d’enregistrer l’acceptation du document.');
   }
 
-  // ============================================
-  // DOCUMENTS LÉGAUX
-  // ============================================
-
-  /// Récupérer tous les documents légaux
   Future<List<LegalDocumentModel>> getLegalDocuments() async {
-    try {
-      final response = await _getDocumentEndpoint('/legal/documents');
-
-      final payload = _responsePayload(response.data);
-      if (response.statusCode != 200 || payload is! List) {
-        throw const FormatException(
-          'Réponse de la liste des documents légaux invalide.',
-        );
-      }
-
-      return payload
-          .whereType<Map>()
-          .map(
-            (document) =>
-                LegalDocumentModel.fromJson(_stringKeyedMap(document)),
-          )
-          .toList(growable: false);
-    } on DioException catch (e) {
-      throw _handleError(e);
+    final response = await _getDocumentEndpoint('/legal/documents');
+    final payload = _responsePayload(response.body);
+    if (response.statusCode != 200 || payload is! List) {
+      throw _handleHttpError(response.statusCode, response.body);
     }
+
+    return payload
+        .whereType<Map>()
+        .map(
+          (document) => LegalDocumentModel.fromJson(_stringKeyedMap(document)),
+        )
+        .toList(growable: false);
   }
 
-  /// Récupérer un document par son slug
   Future<LegalDocumentModel?> getDocumentBySlug(String slug) async {
-    try {
-      final response = await _getDocumentEndpoint('/legal/documents/$slug');
-
-      final payload = _responsePayload(response.data);
-      if (response.statusCode == 200 && payload is Map) {
-        return LegalDocumentModel.fromJson(_stringKeyedMap(payload));
-      }
-
-      return null;
-    } on DioException catch (e) {
-      throw _handleError(e);
+    final encodedSlug = Uri.encodeComponent(slug);
+    final response = await _getDocumentEndpoint(
+      '/legal/documents/$encodedSlug',
+    );
+    final payload = _responsePayload(response.body);
+    if (response.statusCode == 200 && payload is Map) {
+      return LegalDocumentModel.fromJson(_stringKeyedMap(payload));
     }
+    if (response.statusCode == 404) return null;
+    throw _handleHttpError(response.statusCode, response.body);
   }
 
-  /// Récupérer un document par son type
   Future<LegalDocumentModel?> getDocumentByType(String type) async {
     return _findDocumentByType(await getLegalDocuments(), type);
   }
 
-  Future<Response<dynamic>> _getDocumentEndpoint(String path) async {
-    try {
-      return await _dio.get(path);
-    } on DioException catch (error) {
-      if (error.response?.statusCode != 404) rethrow;
+  Future<http.Response> _getDocumentEndpoint(String path) async {
+    final response = await _request('GET', path);
+    if (response.statusCode != 404) return response;
 
-      final legacyPath = path.replaceFirst(
-        '/legal/documents',
-        '/legal/document',
-      );
-      return _dio.get(legacyPath);
-    }
+    final legacyPath = path.replaceFirst(
+      '/legal/documents',
+      '/legal/document',
+    );
+    return _request('GET', legacyPath);
   }
 
-  dynamic _responsePayload(dynamic responseData) {
-    if (responseData is! Map) return null;
+  Future<http.Response> _request(
+    String method,
+    String path, {
+    Object? body,
+  }) async {
+    final uri = Uri.parse('$_baseUrl$path');
+    if (_client == null) {
+      return _apiClient.sendAuthenticatedHttp(
+        method: method,
+        uri: uri,
+        body: body,
+      );
+    }
 
-    final envelope = _stringKeyedMap(responseData);
+    final request = http.Request(method, uri)
+      ..headers['Accept'] = 'application/json';
+    if (body != null) {
+      request.headers['Content-Type'] = 'application/json';
+      request.body = jsonEncode(body);
+    }
+    final streamed = await _client.send(request);
+    return http.Response.fromStream(streamed);
+  }
+
+  Map<String, dynamic> _decodeEnvelope(String body) {
+    final decoded = jsonDecode(body);
+    if (decoded is! Map) {
+      throw const FormatException('Réponse API légale invalide.');
+    }
+    return _stringKeyedMap(decoded);
+  }
+
+  dynamic _responsePayload(String body) {
+    final envelope = _decodeEnvelope(body);
     if (envelope['success'] != true) return null;
 
     dynamic payload = envelope['data'];
@@ -122,63 +134,34 @@ class LegalApi {
     return null;
   }
 
-  /// Récupérer les conditions d'utilisation
-  Future<LegalDocumentModel?> getTermsConditions() async {
-    return await getDocumentByType('terms_conditions');
-  }
+  Future<LegalDocumentModel?> getTermsConditions() =>
+      getDocumentByType('terms_conditions');
 
-  /// Récupérer la politique de confidentialité
-  Future<LegalDocumentModel?> getPrivacyPolicy() async {
-    return await getDocumentByType('privacy_policy');
-  }
+  Future<LegalDocumentModel?> getPrivacyPolicy() =>
+      getDocumentByType('privacy_policy');
 
-  /// Récupérer la politique de remboursement
-  Future<LegalDocumentModel?> getRefundPolicy() async {
-    return await getDocumentByType('refund_policy');
-  }
+  Future<LegalDocumentModel?> getRefundPolicy() =>
+      getDocumentByType('refund_policy');
 
-  /// Récupérer la politique de livraison
-  Future<LegalDocumentModel?> getShippingPolicy() async {
-    return await getDocumentByType('shipping_policy');
-  }
+  Future<LegalDocumentModel?> getShippingPolicy() =>
+      getDocumentByType('shipping_policy');
 
-  /// Récupérer la page À propos
-  Future<LegalDocumentModel?> getAbout() async {
-    return await getDocumentByType('about');
-  }
+  Future<LegalDocumentModel?> getAbout() => getDocumentByType('about');
 
-  // ============================================
-  // GESTION DES ERREURS
-  // ============================================
-
-  Exception _handleError(DioException e) {
-    switch (e.type) {
-      case DioExceptionType.connectionTimeout:
-      case DioExceptionType.receiveTimeout:
-      case DioExceptionType.sendTimeout:
-        return Exception(
-          'Connexion lente. Vérifiez votre réseau et réessayez.',
-        );
-
-      case DioExceptionType.connectionError:
-        return Exception('Impossible de se connecter au serveur.');
-
-      case DioExceptionType.badResponse:
-        final statusCode = e.response?.statusCode;
-        final data = e.response?.data;
-
-        if (data is Map<String, dynamic> && data['message'] != null) {
-          return Exception(data['message'].toString());
-        }
-
-        if (statusCode == 404) {
-          return Exception('Document introuvable.');
-        }
-
-        return Exception('Erreur ${statusCode ?? 'inconnue'}.');
-
-      default:
-        return Exception('Une erreur est survenue. Veuillez réessayer.');
+  Exception _handleHttpError(int statusCode, String body) {
+    try {
+      final decoded = jsonDecode(body);
+      if (decoded is Map && decoded['message'] != null) {
+        return Exception(decoded['message'].toString());
+      }
+    } catch (_) {
+      // La réponse n'est pas nécessairement du JSON.
     }
+
+    if (statusCode == 404) return Exception('Document introuvable.');
+    if (statusCode >= 500) {
+      return Exception('Le serveur rencontre un problème. Réessayez plus tard.');
+    }
+    return Exception('Erreur HTTP $statusCode lors du chargement du document.');
   }
 }

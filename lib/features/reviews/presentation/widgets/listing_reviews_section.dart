@@ -31,14 +31,14 @@ class ListingReviewsSection extends StatelessWidget {
       children: [
         Row(
           children: [
-            const Expanded(
+            Expanded(
               child: Text(
                 'AVIS SUR CE LOGEMENT',
                 style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.textSecondary,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                   letterSpacing: 1.2,
                 ),
               ),
@@ -46,13 +46,13 @@ class ListingReviewsSection extends StatelessWidget {
             if (isAuthenticated && canReviewRole && provider.eligibility?.canReview == true)
               TextButton.icon(
                 onPressed: onWriteReview,
-                icon: const Icon(Icons.edit_outlined, size: 15),
-                label: const Text('Donner un avis'),
+                icon: Icon(Icons.edit_outlined, size: 15),
+                label: Text('Donner un avis'),
               )
             else if (!isAuthenticated)
               TextButton(
                 onPressed: onLogin,
-                child: const Text('Se connecter pour donner un avis'),
+                child: Text('Se connecter pour donner un avis'),
               ),
           ],
         ),
@@ -60,12 +60,14 @@ class ListingReviewsSection extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
-              color: AppColors.borderColor.withValues(alpha: .5),
+              color: Theme.of(context).colorScheme.outlineVariant,
             ),
-            boxShadow: AppColors.softShadow,
+            boxShadow: Theme.of(context).brightness == Brightness.dark
+                ? const []
+                : AppColors.softShadow,
           ),
           child: Row(
             children: [
@@ -73,23 +75,23 @@ class ListingReviewsSection extends StatelessWidget {
                 children: [
                   Text(
                     summary.averageRating.toStringAsFixed(1),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 32,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
-                  const Text(
+                  Text(
                     '/5',
-                    style: TextStyle(color: AppColors.textTertiary),
+                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
                   Text(
                     '${summary.totalReviews} avis',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 11,
-                      color: AppColors.textSecondary,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -109,15 +111,15 @@ class ListingReviewsSection extends StatelessWidget {
                         children: [
                           Text(
                             '$stars',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
-                              color: AppColors.textSecondary,
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
                             ),
                           ),
-                          const Icon(
+                          Icon(
                             Icons.star,
                             size: 12,
-                            color: AppColors.ratingColor,
+                            color: AppColors.primaryDark,
                           ),
                           const SizedBox(width: 6),
                           Expanded(
@@ -126,7 +128,7 @@ class ListingReviewsSection extends StatelessWidget {
                               minHeight: 5,
                               borderRadius: BorderRadius.circular(5),
                               color: AppColors.ratingColor,
-                              backgroundColor: AppColors.surface,
+                              backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
                             ),
                           ),
                           SizedBox(
@@ -134,9 +136,9 @@ class ListingReviewsSection extends StatelessWidget {
                             child: Text(
                               '$count',
                               textAlign: TextAlign.end,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 10,
-                                color: AppColors.textTertiary,
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
                               ),
                             ),
                           ),
@@ -155,10 +157,10 @@ class ListingReviewsSection extends StatelessWidget {
         else if (provider.error != null && provider.reviews.isEmpty)
           Text(
             provider.error!,
-            style: const TextStyle(color: AppColors.error, fontSize: 12),
+            style: TextStyle(color: AppColors.error, fontSize: 12),
           )
         else if (provider.reviews.isEmpty)
-          _emptyState()
+          _emptyState(context)
         else ...[
           ...provider.reviews
               .take(3)
@@ -173,32 +175,32 @@ class ListingReviewsSection extends StatelessWidget {
         ],
         if (isAuthenticated && canReviewRole && provider.eligibility != null) ...[
           const SizedBox(height: 8),
-          _eligibilityMessage(provider.eligibility!),
+          _eligibilityMessage(context, provider.eligibility!),
         ] else if (!isAuthenticated) ...[
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Connectez-vous après une visite vérifiée pour donner votre avis.',
             style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 11,
-              color: AppColors.textSecondary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ] else if (!canReviewRole) ...[
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'La publication des avis est réservée aux locataires ayant effectué une visite.',
             style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 11,
-              color: AppColors.textSecondary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ] else if (provider.eligibilityError != null) ...[
           const SizedBox(height: 8),
           Text(
             'Impossible de vérifier votre éligibilité : ${provider.eligibilityError}',
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 11,
               color: AppColors.error,
@@ -209,23 +211,23 @@ class ListingReviewsSection extends StatelessWidget {
     );
   }
 
-  Widget _emptyState() => Container(
+  Widget _emptyState(BuildContext context) => Container(
     width: double.infinity,
     padding: const EdgeInsets.all(18),
     decoration: BoxDecoration(
-      color: AppColors.surface,
+      color: Theme.of(context).colorScheme.surfaceContainerHigh,
       borderRadius: BorderRadius.circular(14),
     ),
-    child: const Column(
+    child: Column(
       children: [
-        Icon(Icons.rate_review_outlined, color: AppColors.textTertiary),
+        Icon(Icons.rate_review_outlined, color: Theme.of(context).colorScheme.onSurfaceVariant),
         SizedBox(height: 8),
         Text(
           'Aucun avis pour le moment',
           style: TextStyle(
             fontFamily: 'Poppins',
             fontWeight: FontWeight.w600,
-            color: AppColors.textSecondary,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
         Text(
@@ -234,35 +236,35 @@ class ListingReviewsSection extends StatelessWidget {
           style: TextStyle(
             fontFamily: 'Poppins',
             fontSize: 11,
-            color: AppColors.textTertiary,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
       ],
     ),
   );
 
-  Widget _eligibilityMessage(ReviewEligibility eligibility) {
+  Widget _eligibilityMessage(BuildContext context, ReviewEligibility eligibility) {
     if (eligibility.status == 'already_reviewed') {
-      return const Text(
+      return Text(
         'Vous avez déjà donné votre avis sur ce logement.',
         style: TextStyle(
           fontFamily: 'Poppins',
           fontSize: 11,
-          color: AppColors.textSecondary,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
       );
     }
     if (!eligibility.canReview) {
-      return const Text(
+      return Text(
         'Vous pourrez donner votre avis après une visite marquée comme terminée par le propriétaire.',
         style: TextStyle(
           fontFamily: 'Poppins',
           fontSize: 11,
-          color: AppColors.textSecondary,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
       );
     }
-    return const Text(
+    return Text(
       'Votre visite est vérifiée : partagez votre expérience.',
       style: TextStyle(
         fontFamily: 'Poppins',

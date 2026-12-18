@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -17,7 +16,7 @@ void main() {
         id: 1,
         title: 'Lancement été',
         body: 'Découvrez la nouvelle collection.',
-        audience: 'client',
+        audience: 'tenant',
         status: 'draft',
         totalRecipients: 120,
         sentCount: 0,
@@ -26,9 +25,9 @@ void main() {
       ),
       const AdminNotificationCampaignModel(
         id: 2,
-        title: 'Info livraison',
-        body: 'Les horaires changent ce week-end.',
-        audience: 'all',
+        title: 'Info visites',
+        body: 'Rappel des visites prévues cette semaine.',
+        audience: 'owner',
         status: 'sent',
         totalRecipients: 80,
         sentCount: 80,
@@ -50,13 +49,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Lancement été'), findsOneWidget);
-    expect(find.text('Info livraison'), findsOneWidget);
+    expect(find.text('Info visites'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'été');
     await tester.pumpAndSettle();
 
     expect(find.text('Lancement été'), findsOneWidget);
-    expect(find.text('Info livraison'), findsNothing);
+    expect(find.text('Info visites'), findsNothing);
 
     await tester.ensureVisible(find.byTooltip('Effacer la recherche'));
     await tester.tap(find.byTooltip('Effacer la recherche'));
@@ -66,12 +65,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Lancement été'), findsNothing);
-    expect(find.text('Info livraison'), findsOneWidget);
+    expect(find.text('Info visites'), findsOneWidget);
   });
 }
 
 class _FakeCampaignApi extends AdminNotificationCampaignApi {
-  _FakeCampaignApi(this.campaigns) : super(dio: Dio());
+  _FakeCampaignApi(this.campaigns) : super();
 
   final List<AdminNotificationCampaignModel> campaigns;
 

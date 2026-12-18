@@ -5,6 +5,17 @@ import 'package:logefacile/features/auth/presentation/providers/auth_provider.da
 import 'package:logefacile/routes/app_routes.dart';
 
 void main() {
+  group('AuthProvider profile refresh', () {
+    test('reloads the authenticated account from the repository', () async {
+      final provider = await _providerFor(['owner']);
+
+      await provider.refreshProfile();
+
+      expect(provider.user?.id, 1);
+      expect(provider.user?.roles, ['owner']);
+    });
+  });
+
   group('AuthProvider post-login route', () {
     test(
       'sends LogeFacile customers to home and preserves owner/admin destinations',
@@ -41,6 +52,9 @@ class _AuthRepositoryStub implements AuthRepository {
   _AuthRepositoryStub(this.user);
 
   final User user;
+
+  @override
+  Future<User> getProfile() async => user;
 
   @override
   Future<User> login({

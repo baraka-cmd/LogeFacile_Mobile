@@ -1,6 +1,6 @@
-// ============================================
 // ignore_for_file: deprecated_member_use
 
+// ============================================
 // GÉNÉRATEUR DE ROUTES AVEC PROTECTION
 // ============================================
 // Gère la navigation, les paramètres et la
@@ -119,7 +119,6 @@ import '../features/admin/presentation/pages/admin_brand_form_screen.dart';
 // ============================================
 import '../features/admin/presentation/pages/admin_orders_screen.dart';
 import '../features/admin/presentation/pages/admin_order_detail_screen.dart';
-import '../features/admin/presentation/pages/admin_users_screen.dart';
 import '../features/admin/presentation/pages/admin_user_detail_screen.dart';
 
 // ============================================
@@ -133,7 +132,6 @@ import '../features/admin/presentation/pages/admin_promotion_form_screen.dart';
 // IMPORTS ADMIN - AVIS & BANNIÈRES & PARAMÈTRES
 // ============================================
 import '../features/admin/presentation/pages/admin_reviews_screen.dart';
-import '../features/reviews/presentation/pages/owner_review_detail_screen.dart';
 import '../features/admin/presentation/pages/admin_banners_screen.dart';
 import '../features/admin/presentation/pages/admin_banner_form_screen.dart';
 import '../features/admin/presentation/pages/admin_settings_screen.dart';
@@ -185,6 +183,7 @@ import '../features/owner_dashboard/presentation/pages/owner_dashboard_screen.da
 import '../features/visits/presentation/pages/visit_list_screen.dart';
 import '../features/visits/presentation/pages/visit_detail_screen.dart';
 import '../features/reviews/presentation/pages/owner_reviews_screen.dart';
+import '../features/reviews/presentation/pages/owner_review_detail_screen.dart';
 import '../features/reviews/presentation/pages/listing_reviews_screen.dart';
 
 // ============================================
@@ -192,12 +191,82 @@ import '../features/reviews/presentation/pages/listing_reviews_screen.dart';
 // ============================================
 
 class RouteGenerator {
+  /// Routes de commerce héritées du projet source SHOPPRO.
+  /// Elles restent déclarées pour compatibilité de compilation, mais ne sont
+  /// plus accessibles dans LogeFacile.
+  static const Set<String> _disabledLegacyRoutes = {
+    AppRoutes.favorites,
+    AppRoutes.cart,
+    AppRoutes.checkout,
+    AppRoutes.orders,
+    AppRoutes.orderDetail,
+    AppRoutes.orderTracking,
+    AppRoutes.addresses,
+    AppRoutes.addressForm,
+    AppRoutes.productList,
+    AppRoutes.productDetail,
+    AppRoutes.productGrid,
+    AppRoutes.stores,
+    AppRoutes.storeDetail,
+    AppRoutes.categoryList,
+    AppRoutes.categoryDetail,
+    AppRoutes.payment,
+    AppRoutes.paymentSuccess,
+    AppRoutes.stockDetail,
+    AppRoutes.refundPolicy,
+    AppRoutes.shippingPolicy,
+    AppRoutes.adminStats,
+    AppRoutes.adminSalesReport,
+    AppRoutes.adminMarketplaceReports,
+    AppRoutes.adminProducts,
+    AppRoutes.adminProductForm,
+    AppRoutes.adminCategories,
+    AppRoutes.adminCategoryForm,
+    AppRoutes.adminBrands,
+    AppRoutes.adminBrandForm,
+    AppRoutes.adminOrders,
+    AppRoutes.adminOrderDetail,
+    AppRoutes.adminSellers,
+    AppRoutes.adminSellerDetail,
+    AppRoutes.adminKyc,
+    AppRoutes.adminKycDetail,
+    AppRoutes.adminStocks,
+    AppRoutes.adminStockMovements,
+    AppRoutes.adminPromotions,
+    AppRoutes.adminPromotionForm,
+    AppRoutes.adminReviews,
+    AppRoutes.adminReviewDetail,
+    AppRoutes.adminUserDetail,
+    AppRoutes.adminUserCreate,
+    AppRoutes.sellerDashboard,
+    AppRoutes.sellerProducts,
+    AppRoutes.sellerProductDetail,
+    AppRoutes.sellerProductForm,
+    AppRoutes.sellerPayouts,
+    AppRoutes.sellerOrders,
+    AppRoutes.sellerOrderDetail,
+    AppRoutes.sellerReviews,
+    AppRoutes.sellerStocks,
+    AppRoutes.sellerStats,
+    AppRoutes.sellerAccountProfile,
+    AppRoutes.sellerProfile,
+    AppRoutes.sellerNotifications,
+    AppRoutes.driverDashboard,
+    AppRoutes.allReviews,
+  };
+
   // ============================================
   // GÉNÉRATION DES ROUTES
   // ============================================
 
   static Route<dynamic>? generate(RouteSettings settings) {
     final routeName = settings.name;
+    if (_disabledLegacyRoutes.contains(routeName)) {
+      return _buildRoute(
+        settings: settings,
+        page: const _LegacyCommerceDisabledScreen(),
+      );
+    }
     final arguments = settings.arguments as Map<String, dynamic>?;
 
     switch (routeName) {
@@ -283,7 +352,7 @@ class RouteGenerator {
       case AppRoutes.explore:
         return _buildRoute(
           settings: settings,
-          page: const CategoryListScreen(),
+          page: const ListingSearchScreen(),
         );
 
       // ============================================
@@ -678,7 +747,10 @@ class RouteGenerator {
       // 👑 ROUTE ADMIN - UTILISATEURS
       // ============================================
       case AppRoutes.adminUsers:
-        return _buildRoute(settings: settings, page: const AdminUsersScreen());
+        return _buildRoute(
+          settings: settings,
+          page: const LogeFacileAdminDashboardScreen(initialTab: 1),
+        );
 
       case AppRoutes.adminSellers:
         return _buildRoute(
@@ -893,6 +965,7 @@ class RouteGenerator {
 
       case AppRoutes.ownerDetail:
         final ownerId = arguments?['ownerId'] as int?;
+        final isOwnerPreview = arguments?['ownerPreview'] as bool? ?? false;
         if (ownerId == null || ownerId <= 0) {
           return _buildRoute(
             settings: settings,
@@ -903,7 +976,10 @@ class RouteGenerator {
         }
         return RoleRouteGuard.clientRoute(
           settings: settings,
-          page: OwnerDetailScreen(ownerId: ownerId),
+          page: OwnerDetailScreen(
+            ownerId: ownerId,
+            isOwnerPreview: isOwnerPreview,
+          ),
         );
 
       case AppRoutes.ownerDashboard:
@@ -1031,7 +1107,9 @@ class RouteGenerator {
       settings: settings,
       pageBuilder: (context, animation, secondaryAnimation) {
         final routeName = settings.name;
-        if (routeName != null && routeName.startsWith('/admin')) {
+        if (routeName != null &&
+            routeName.startsWith('/admin') &&
+            !_disabledLegacyRoutes.contains(routeName)) {
           return RoleRouteGuard.adminGate(routeName: routeName, child: page);
         }
         return page;
@@ -1053,6 +1131,48 @@ class RouteGenerator {
       },
       transitionDuration: const Duration(milliseconds: 250),
       reverseTransitionDuration: const Duration(milliseconds: 200),
+    );
+  }
+}
+
+
+/// Écran explicite pour les anciens liens de commerce qui ne font plus partie
+/// du produit LogeFacile.
+class _LegacyCommerceDisabledScreen extends StatelessWidget {
+  const _LegacyCommerceDisabledScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Fonctionnalité indisponible')),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.home_work_outlined,
+                size: 48,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Cette fonctionnalité commerciale héritée de SHOPPRO '
+                'n’est pas disponible dans LogeFacile.',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 20),
+              FilledButton(
+                onPressed: () => Navigator.of(
+                  context,
+                ).pushNamedAndRemoveUntil(AppRoutes.home, (route) => false),
+                child: const Text('Retour à LogeFacile'),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

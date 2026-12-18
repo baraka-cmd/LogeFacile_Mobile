@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:logefacile/features/listings/data/listing_api.dart';
@@ -40,7 +39,7 @@ void main() {
 }
 
 class _FakePublicOwnerApi extends PublicOwnerApi {
-  _FakePublicOwnerApi() : super(dio: Dio());
+  _FakePublicOwnerApi() : super();
 
   @override
   Future<PublicOwnerDetails> getById(int ownerId, {int page = 1}) async =>
@@ -74,5 +73,16 @@ class _FakePublicOwnerApi extends PublicOwnerApi {
 
 class _FakeListingApi extends ListingApi {
   @override
-  Future<List<Listing>> favorites() async => [];
+  Future<ListingFavoritesPage> favorites({
+    int page = 1,
+    int perPage = 20,
+    String sort = 'recent',
+    String? availabilityStatus,
+  }) async => ListingFavoritesPage(
+    items: const [],
+    currentPage: page,
+    lastPage: page,
+    total: 0,
+    hasMore: false,
+  );
 }

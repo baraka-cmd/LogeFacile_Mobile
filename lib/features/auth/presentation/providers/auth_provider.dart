@@ -133,14 +133,14 @@ class AuthProvider extends ChangeNotifier {
 
     // 3. Redirection selon le rôle
     if (_user?.isAdminStaff == true) {
-      if (_user!.permissions.contains('admin.sellers.view')) {
-        return AppRoutes.adminSellers;
-      }
-      if (_user!.permissions.contains('admin.kyc.view')) {
-        return AppRoutes.adminKyc;
-      }
-      if (_user!.permissions.contains('admin.users.view')) {
+      if (_user!.permissions.contains('admin.users.view') ||
+          _user!.permissions.contains('admin.sellers.view') ||
+          _user!.permissions.contains('admin.kyc.view')) {
         return AppRoutes.adminUsers;
+      }
+      if (_user!.permissions.contains('admin.reports.view') ||
+          _user!.permissions.contains('admin.reports.financial')) {
+        return AppRoutes.adminDashboard;
       }
       return AppRoutes.home;
     }
@@ -155,9 +155,9 @@ class AuthProvider extends ChangeNotifier {
       return AppRoutes.ownerDashboard;
     }
 
-    if (isDeliveryDriver) {
-      debugPrint('🚚 AuthProvider: Livreur → /driver/dashboard');
-      return AppRoutes.driverDashboard;
+    if (isSeller || isDeliveryDriver) {
+      debugPrint('🔒 AuthProvider: rôle commercial hérité → accueil de migration');
+      return AppRoutes.home;
     }
 
     if (isTenant) {
@@ -342,6 +342,19 @@ class AuthProvider extends ChangeNotifier {
   // MISE À JOUR DU PROFIL
   // ============================================
 
+  Future<void> refreshProfile() async {
+    if (_user == null) return;
+
+    try {
+      final refreshedUser = await _authRepository.getProfile();
+      _user = refreshedUser;
+      notifyListeners();
+    } catch (_) {
+      // Keep the cached profile available when the network is temporarily down.
+      debugPrint('Impossible d’actualiser le profil utilisateur.');
+    }
+  }
+
   Future<bool> updateProfile(Map<String, dynamic> data) async {
     _setLoading(true);
     _clearError();
@@ -358,6 +371,23 @@ class AuthProvider extends ChangeNotifier {
       _setLoading(false);
       notifyListeners();
       debugPrint('❌ AuthProvider: Erreur updateProfile: $e');
+      return false;
+    }
+  }
+
+  Future<bool> resendEmailVerification() async {
+    _setLoading(true);
+    _clearError();
+
+    try {
+      await _authRepository.resendEmailVerification();
+      _setLoading(false);
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _setError(e.toString());
+      _setLoading(false);
+      notifyListeners();
       return false;
     }
   }

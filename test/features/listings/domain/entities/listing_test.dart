@@ -37,6 +37,26 @@ void main() {
     expect(listing.photos.first.id, 100);
   });
 
+  test('listing preserves explicitly missing draft characteristics', () {
+    final listing = Listing.fromJson({
+      'id': 44,
+      'title': 'Brouillon incomplet',
+      'property_type': null,
+      'neighborhood': null,
+      'monthly_rent': null,
+      'currency': 'USD',
+      'bedrooms': null,
+      'description': null,
+      'status': 'draft',
+      'availability_status': 'available',
+    });
+
+    expect(listing.propertyType, isNull);
+    expect(listing.propertyTypeLabel, 'Type à compléter');
+    expect(listing.bedrooms, isNull);
+    expect(listing.monthlyRent, 0);
+  });
+
   test('listing keeps the legacy cover photo as a one-image gallery', () {
     final listing = Listing.fromJson({
       'id': 43,

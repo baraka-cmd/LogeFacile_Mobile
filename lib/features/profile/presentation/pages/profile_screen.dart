@@ -5,20 +5,21 @@
 // et déconnexion. Design ShopPro.
 // ============================================
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
-import '../../../auth/domain/entities/user_role.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../notifications/presentation/providers/notification_provider.dart';
 import '../../../listings/presentation/providers/listing_favorite_provider.dart';
-import '../../../visits/presentation/providers/visit_provider.dart';
 import '../widgets/profile_header.dart';
+import '../providers/profile_summary_provider.dart';
 import '../widgets/profile_menu_item.dart';
-import '../../../navigation/presentation/widgets/role_based_drawer.dart';
-import '../../../navigation/presentation/widgets/role_based_navigation.dart';
+import '../../../../shared/widgets/navigation/logefacile_drawer.dart';
+import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -32,13 +33,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final isTenant = context.read<AuthProvider>().user?.isTenant == true;
-      final isOwner = context.read<AuthProvider>().user?.isOwner == true;
+      if (!mounted) return;
+      final authProvider = context.read<AuthProvider>();
+      unawaited(authProvider.refreshProfile());
+
+      if (authProvider.isAuthenticated &&
+          (authProvider.isOwner || authProvider.isTenant)) {
+        context.read<ProfileSummaryProvider>().load(force: true);
+      }
+      final isTenant = authProvider.user?.isTenant == true;
       if (isTenant) {
         context.read<ListingFavoriteProvider>().loadFavorites();
-      }
-      if (isTenant || isOwner) {
-        context.read<VisitProvider>().loadVisits(ownerMode: isOwner);
       }
     });
   }
@@ -48,51 +53,48 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final authProvider = context.watch<AuthProvider>();
     final notificationProvider = context.watch<NotificationProvider>();
     final listingFavoriteProvider = context.watch<ListingFavoriteProvider>();
-    final visitProvider = context.watch<VisitProvider>();
+    final profileSummaryProvider = context.watch<ProfileSummaryProvider>();
 
     final user = authProvider.user;
     final ownerMode = user?.roles.contains('owner') == true;
+    final logeFacileMode = ownerMode || user?.isTenant == true;
 
     return Scaffold(
-      backgroundColor: AppColors.cream,
-      drawer: ownerMode ? const RoleBasedDrawer() : null,
-      bottomNavigationBar: ownerMode
-          ? RoleBasedNavigation(
-              roleItems: {UserRole.owner: RoleNavigationItems.ownerItems},
-            )
-          : null,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      drawer: logeFacileMode ? const LogeFacileDrawer() : null,
+      bottomNavigationBar: logeFacileMode ? const LogeFacileBottomNavigation() : null,
 
       // ============================================
       // APP BAR
       // ============================================
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0,
 
-        leading: ownerMode
+        leading: logeFacileMode
             ? Builder(
                 builder: (context) => IconButton(
                   tooltip: 'Ouvrir le menu',
                   onPressed: () => Scaffold.of(context).openDrawer(),
-                  icon: const Icon(Icons.menu),
+                  icon: Icon(Icons.menu),
                 ),
               )
             : IconButton(
                 onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(
+                icon: Icon(
                   Icons.arrow_back_ios,
-                  color: AppColors.textPrimary,
+                  color: Theme.of(context).colorScheme.onSurface,
                   size: 20,
                 ),
               ),
 
-        title: const Text(
+        title: Text(
           'Mon Profil',
           style: TextStyle(
             fontFamily: 'Poppins',
             fontSize: 18,
             fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
 
@@ -107,9 +109,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             icon: Stack(
               clipBehavior: Clip.none,
               children: [
-                const Icon(
+                Icon(
                   Icons.notifications_none,
-                  color: AppColors.textPrimary,
+                  color: Theme.of(context).colorScheme.onSurface,
                   size: 22,
                 ),
 
@@ -120,7 +122,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(2),
                       decoration: BoxDecoration(
-                        color: AppColors.error,
+                        color: Theme.of(context).colorScheme.error,
                         shape: BoxShape.circle,
                         border: Border.all(color: Colors.white, width: 1.5),
                       ),
@@ -133,7 +135,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ? '9+'
                             : '${notificationProvider.unreadCount}',
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: 'Poppins',
                           fontSize: 7,
                           fontWeight: FontWeight.bold,
@@ -161,7 +163,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             // ============================================
             ProfileHeader(
               name: user?.fullName ?? 'Utilisateur',
-              email: user?.email ?? 'email@example.com',
+              email: user?.email.trim().isNotEmpty == true
+                  ? user!.email
+                  : 'Adresse e-mail non renseignée',
               avatarUrl: user?.avatar,
               role: user?.roleName ?? 'Invité',
 
@@ -174,13 +178,82 @@ class _ProfileScreenState extends State<ProfileScreen> {
               },
             ),
 
+            const SizedBox(height: 12),
+            _buildActivitySummary(
+              context,
+              profileSummaryProvider,
+              ownerMode: ownerMode,
+              tenantMode: user?.isTenant == true,
+            ),
+            const SizedBox(height: 12),
+
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: (user?.hasVerifiedEmail == true)
+                    ? Theme.of(context).colorScheme.secondary.withValues(alpha: 0.08)
+                    : Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    (user?.hasVerifiedEmail == true)
+                        ? Icons.verified_outlined
+                        : Icons.info_outline,
+                    color: (user?.hasVerifiedEmail == true)
+                        ? Theme.of(context).colorScheme.secondary
+                        : Theme.of(context).colorScheme.primary,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      (user?.hasVerifiedEmail == true)
+                          ? 'Adresse e-mail vérifiée'
+                          : 'Adresse e-mail non vérifiée',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
+                    ),
+                  ),
+                  if (user?.hasVerifiedEmail != true)
+                    TextButton(
+                      onPressed: authProvider.isLoading
+                          ? null
+                          : () async {
+                              final sent = await authProvider
+                                  .resendEmailVerification();
+                              if (!mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    sent
+                                        ? 'Lien de vérification envoyé.'
+                                        : authProvider.errorMessage ??
+                                            'Impossible d’envoyer le lien.',
+                                  ),
+                                  behavior: SnackBarBehavior.floating,
+                                ),
+                              );
+                            },
+                      child: Text('Renvoyer'),
+                    ),
+                ],
+              ),
+            ),
+
             const SizedBox(height: 20),
 
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.08),
+                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Row(
@@ -189,7 +262,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     user?.isOwner == true
                         ? Icons.vpn_key_outlined
                         : Icons.house_outlined,
-                    color: AppColors.primary,
+                    color: Theme.of(context).colorScheme.primary,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -197,10 +270,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       user?.isOwner == true
                           ? 'Espace propriétaire'
                           : 'Espace locataire',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Poppins',
                         fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                   ),
@@ -213,13 +286,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
             // ============================================
             // SECTION MES ACTIVITÉS
             // ============================================
-            const Text(
+            Text(
               'MES ACTIVITÉS',
               style: TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textSecondary,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
                 letterSpacing: 1.5,
               ),
             ),
@@ -231,8 +304,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 icon: Icons.home_work_outlined,
                 title: 'Mes annonces',
                 subtitle: 'Gérer vos logements',
-                iconColor: AppColors.primary,
-                iconBackgroundColor: AppColors.primary.withValues(alpha: 0.1),
+                iconColor: Theme.of(context).colorScheme.primary,
+                iconBackgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
                 onTap: () {
                   Navigator.of(context).pushNamed(AppRoutes.myListings);
                 },
@@ -242,8 +315,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 icon: Icons.favorite_outline,
                 title: 'Mes favoris',
                 subtitle: 'Vos logements sauvegardés',
-                iconColor: AppColors.error,
-                iconBackgroundColor: AppColors.error.withValues(alpha: 0.1),
+                iconColor: Theme.of(context).colorScheme.error,
+                iconBackgroundColor: Theme.of(context).colorScheme.error.withValues(alpha: 0.1),
                 badge: '${listingFavoriteProvider.favorites.length}',
                 onTap: () {
                   Navigator.of(context).pushNamed(AppRoutes.listingFavorites);
@@ -251,31 +324,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
 
             const SizedBox(height: 10),
-            if (user?.isOwner == true) ...[
-              ProfileMenuItem(
-                icon: Icons.checklist_outlined,
-                title: 'Checklist de démarrage',
-                subtitle: 'Revoir les étapes de votre espace propriétaire',
-                iconColor: AppColors.primary,
-                iconBackgroundColor: AppColors.primary.withValues(alpha: 0.1),
-                onTap: () {
-                  Navigator.of(context).pushNamed(
-                    AppRoutes.ownerDashboard,
-                    arguments: {'showOnboarding': true},
-                  );
-                },
-              ),
-            ],
-            const SizedBox(height: 10),
             ProfileMenuItem(
               icon: Icons.event_note_outlined,
               title: user?.isOwner == true ? 'Visites reçues' : 'Mes visites',
               subtitle: user?.isOwner == true
                   ? 'Consulter les demandes de vos logements'
                   : 'Suivre vos demandes de visite',
-              iconColor: AppColors.primary,
-              iconBackgroundColor: AppColors.primary.withValues(alpha: 0.1),
-              badge: '${visitProvider.visits.length}',
+              iconColor: Theme.of(context).colorScheme.primary,
+              iconBackgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
               onTap: () {
                 Navigator.of(context).pushNamed(
                   user?.isOwner == true
@@ -287,15 +343,55 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
             const SizedBox(height: 10),
 
+            if (user?.isOwner == true) ...[
+              ProfileMenuItem(
+                icon: Icons.star_outline,
+                title: 'Mes avis et ma réputation',
+                subtitle: 'Consulter les avis reçus par logement',
+                iconColor: Theme.of(context).colorScheme.primary,
+                iconBackgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+                onTap: () {
+                  Navigator.of(context).pushNamed(AppRoutes.ownerReviews);
+                },
+              ),
+              const SizedBox(height: 10),
+              const SizedBox(height: 15),
+              Text(
+                'IDENTITÉ PUBLIQUE',
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  letterSpacing: 1.5,
+                ),
+              ),
+              const SizedBox(height: 12),
+              ProfileMenuItem(
+                icon: Icons.visibility_outlined,
+                title: 'Aperçu de mon profil public',
+                subtitle: 'Voir ce que les locataires peuvent consulter',
+                iconColor: Theme.of(context).colorScheme.primary,
+                iconBackgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+                onTap: () {
+                  Navigator.of(context).pushNamed(
+                    AppRoutes.ownerDetail,
+                    arguments: {'ownerId': user!.id, 'ownerPreview': true},
+                  );
+                },
+              ),
+              const SizedBox(height: 10),
+            ],
+
             const SizedBox(height: 25),
 
-            const Text(
+            Text(
               'PRÉFÉRENCES',
               style: TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textSecondary,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
                 letterSpacing: 1.5,
               ),
             ),
@@ -304,8 +400,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               icon: Icons.tune,
               title: 'Préférences',
               subtitle: 'Thème et notifications',
-              iconColor: AppColors.primary,
-              iconBackgroundColor: AppColors.primary.withValues(alpha: 0.1),
+              iconColor: Theme.of(context).colorScheme.primary,
+              iconBackgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
               onTap: () {
                 Navigator.of(context).pushNamed(AppRoutes.preferences);
               },
@@ -316,13 +412,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
             // ============================================
             // SECTION SÉCURITÉ
             // ============================================
-            const Text(
+            Text(
               'SÉCURITÉ',
               style: TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textSecondary,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
                 letterSpacing: 1.5,
               ),
             ),
@@ -336,8 +432,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               icon: Icons.lock_outline,
               title: 'Changer mot de passe',
               subtitle: 'Modifier votre mot de passe',
-              iconColor: AppColors.primary,
-              iconBackgroundColor: AppColors.primary.withValues(alpha: 0.1),
+              iconColor: Theme.of(context).colorScheme.primary,
+              iconBackgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
               onTap: () {
                 Navigator.of(context).pushNamed(AppRoutes.changePassword);
               },
@@ -369,13 +465,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
             // ============================================
             // SECTION SUPPORT
             // ============================================
-            const Text(
+            Text(
               'SUPPORT',
               style: TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textSecondary,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
                 letterSpacing: 1.5,
               ),
             ),
@@ -405,8 +501,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               icon: Icons.description_outlined,
               title: 'Conditions d\'utilisation',
               subtitle: 'Consultez les conditions de LogeFacile',
-              iconColor: AppColors.textSecondary,
-              iconBackgroundColor: AppColors.surface,
+              iconColor: Theme.of(context).colorScheme.onSurfaceVariant,
+              iconBackgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
               onTap: () {
                 Navigator.of(context).pushNamed(AppRoutes.termsConditions);
               },
@@ -421,8 +517,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               icon: Icons.privacy_tip_outlined,
               title: 'Politique de confidentialité',
               subtitle: 'Comment vos données sont utilisées',
-              iconColor: AppColors.textSecondary,
-              iconBackgroundColor: AppColors.surface,
+              iconColor: Theme.of(context).colorScheme.onSurfaceVariant,
+              iconBackgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
               onTap: () {
                 Navigator.of(context).pushNamed(AppRoutes.privacyPolicy);
               },
@@ -437,8 +533,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               icon: Icons.info_outline,
               title: 'À propos de LogeFacile',
               subtitle: 'Version 1.0.0',
-              iconColor: AppColors.textSecondary,
-              iconBackgroundColor: AppColors.surface,
+              iconColor: Theme.of(context).colorScheme.onSurfaceVariant,
+              iconBackgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
               onTap: () {
                 Navigator.of(context).pushNamed(AppRoutes.about);
               },
@@ -452,8 +548,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ProfileMenuItem(
               icon: Icons.logout,
               title: 'Se déconnecter',
-              iconColor: AppColors.error,
-              iconBackgroundColor: AppColors.error.withValues(alpha: 0.1),
+              iconColor: Theme.of(context).colorScheme.error,
+              iconBackgroundColor: Theme.of(context).colorScheme.error.withValues(alpha: 0.1),
               isDestructive: true,
               showArrow: false,
               onTap: () {
@@ -471,6 +567,102 @@ class _ProfileScreenState extends State<ProfileScreen> {
   // ============================================
   // DIALOG AVATAR
   // ============================================
+
+
+  Widget _buildActivitySummary(
+    BuildContext context,
+    ProfileSummaryProvider provider, {
+    required bool ownerMode,
+    required bool tenantMode,
+  }) {
+    final theme = Theme.of(context);
+    if (provider.isLoading && provider.summary == null) {
+      return const LinearProgressIndicator(minHeight: 2);
+    }
+    if (provider.hasError && provider.summary == null) {
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          onPressed: () => provider.load(force: true),
+          icon: Icon(Icons.refresh, size: 16),
+          label: const Text('Actualiser mes statistiques'),
+        ),
+      );
+    }
+    final summary = provider.summary;
+    if (summary == null || (!ownerMode && !tenantMode)) {
+      return const SizedBox.shrink();
+    }
+    final metrics = ownerMode
+        ? [
+            ('Annonces', summary.listingsTotal),
+            ('Visites reçues', summary.visitsReceived),
+            ('Avis reçus', summary.reviewsReceived),
+          ]
+        : [
+            ('Mes visites', summary.visitsTotal),
+            ('En attente', summary.visitsPending),
+            ('Favoris', summary.favoritesTotal),
+          ];
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'MON ACTIVITÉ',
+            style: theme.textTheme.labelMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.1,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: metrics.map((metric) {
+              final index = metrics.indexOf(metric);
+              return Expanded(
+                child: Container(
+                  margin: EdgeInsets.only(right: index == metrics.length - 1 ? 0 : 8),
+                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surfaceContainerHigh,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    children: [
+                      Text(
+                        metric.$2.toString(),
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: theme.colorScheme.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        metric.$1,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ],
+      ),
+    );
+  }
 
   void _showAvatarDialog(BuildContext context, String? avatarUrl, String name) {
     showDialog(
@@ -520,7 +712,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Text(
                     name,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
@@ -547,7 +739,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       color: Colors.black.withValues(alpha: 0.5),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.close,
                       size: 18,
                       color: Colors.white,
@@ -575,11 +767,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Center(
         child: Text(
           name.isNotEmpty ? name[0].toUpperCase() : '?',
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: 'Poppins',
             fontSize: 60,
             fontWeight: FontWeight.bold,
-            color: AppColors.primary,
+            color: Theme.of(context).colorScheme.primary,
           ),
         ),
       ),
@@ -595,7 +787,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          backgroundColor: Colors.white,
+          backgroundColor: Theme.of(context).colorScheme.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
@@ -603,26 +795,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
           // ==========================================
           // TITRE
           // ==========================================
-          title: const Text(
+          title: Text(
             'Se déconnecter ?',
             style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
 
           // ==========================================
           // MESSAGE
           // ==========================================
-          content: const Text(
+          content: Text(
             'Vous devrez vous reconnecter pour accéder à votre compte.',
             style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 14,
               fontWeight: FontWeight.w400,
-              color: AppColors.textSecondary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
               height: 1.5,
             ),
           ),
@@ -638,13 +830,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
               onPressed: () {
                 Navigator.of(dialogContext).pop();
               },
-              child: const Text(
+              child: Text(
                 'Annuler',
                 style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textSecondary,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
@@ -665,13 +857,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 }
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.error,
+                backgroundColor: Theme.of(context).colorScheme.error,
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
-              child: const Text(
+              child: Text(
                 'Déconnexion',
                 style: TextStyle(
                   fontFamily: 'Poppins',

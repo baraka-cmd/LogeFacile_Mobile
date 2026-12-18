@@ -46,6 +46,45 @@ void main() {
     expect(find.text('Les plus populaires'), findsNWidgets(2));
   });
 
+  testWidgets('national location filters are sent to the public housing API', (
+    tester,
+  ) async {
+    final api = _FakeListingApi();
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => SearchProvider()),
+          ChangeNotifierProvider(
+            create: (_) => PublicListingProvider(api: api),
+          ),
+          ChangeNotifierProvider(
+            create: (_) => ListingFavoriteProvider(api: api),
+          ),
+        ],
+        child: MaterialApp(home: ListingSearchScreen(api: api)),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Filtres'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('filter-province')), 'Nord-Kivu');
+    await tester.enterText(find.byKey(const ValueKey('filter-city')), 'Goma');
+    await tester.enterText(find.byKey(const ValueKey('filter-territory')), 'Nyiragongo');
+    await tester.enterText(find.byKey(const ValueKey('filter-commune')), 'Goma');
+    await tester.enterText(find.byKey(const ValueKey('filter-neighborhood')), 'Himbi');
+    await tester.ensureVisible(find.text('Appliquer'));
+    await tester.tap(find.text('Appliquer'));
+    await tester.pumpAndSettle();
+
+    expect(api.lastProvince, 'Nord-Kivu');
+    expect(api.lastCity, 'Goma');
+    expect(api.lastTerritory, 'Nyiragongo');
+    expect(api.lastCommune, 'Goma');
+    expect(api.lastNeighborhood, 'Himbi');
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('listing search displays API results', (tester) async {
     final api = _FakeListingApi();
     final provider = PublicListingProvider(api: api);
@@ -73,7 +112,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).at(0), '100');
     await tester.enterText(find.byType(TextFormField).at(1), '200');
-    await tester.enterText(find.byType(TextFormField).at(2), '3');
+    await tester.enterText(find.byKey(const ValueKey('filter-bedrooms')), '3');
+    await tester.tap(find.text('Toutes les devises'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('USD').last);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Appliquer'));
     await tester.tap(find.text('Appliquer'));
     await tester.pumpAndSettle();
 
@@ -86,6 +130,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Filtres'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Réinitialiser'));
     await tester.tap(find.text('Réinitialiser'));
     await tester.pumpAndSettle();
 
@@ -127,8 +172,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 450));
     await tester.pumpAndSettle();
 
-    final neighborhoodSuggestion = find.widgetWithText(ListTile, 'Himbi');
-    expect(neighborhoodSuggestion, findsOneWidget);
+    final neighborhoodSuggestion = find.widgetWithText(ListTile, 'Himbi').first;
     await tester.tap(neighborhoodSuggestion);
     await tester.pumpAndSettle();
 
@@ -222,6 +266,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Au moins ce nombre').last);
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Appliquer'));
     await tester.tap(find.text('Appliquer'));
     await tester.pumpAndSettle();
 
@@ -289,6 +334,10 @@ class _FakeListingApi extends ListingApi {
   final bool throwError;
   String? lastQuery;
   String? lastNeighborhood;
+  String? lastProvince;
+  String? lastCity;
+  String? lastTerritory;
+  String? lastCommune;
   double? lastMinRent;
   double? lastMaxRent;
   String? lastCurrency;
@@ -329,7 +378,12 @@ class _FakeListingApi extends ListingApi {
   @override
   Future<Map<String, dynamic>> publicList({
     int page = 1,
+    int perPage = 15,
     String? query,
+    String? province,
+    String? city,
+    String? territory,
+    String? commune,
     String? neighborhood,
     double? minRent,
     String? currency,
@@ -342,10 +396,14 @@ class _FakeListingApi extends ListingApi {
   }) async {
     lastQuery = query;
     lastNeighborhood = neighborhood;
+    lastProvince = province;
+    lastCity = city;
+    lastTerritory = territory;
+    lastCommune = commune;
     lastMinRent = minRent;
     lastMaxRent = maxRent;
     lastCurrency = currency;
-    lastBedrooms = bedrooms;
+    lastBedrooms = bedroomsMin ?? bedrooms;
     lastBedroomsMode = bedroomsMode;
     lastPropertyType = propertyType;
     lastSort = sort;

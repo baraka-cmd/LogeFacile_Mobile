@@ -1,7 +1,9 @@
 // ============================================
-// ROUTES DE L'APPLICATION - SHOPPRO
+// ROUTES DE L'APPLICATION LOGEFACILE
 // ============================================
 // Définition centralisée de tous les noms de routes.
+// Les constantes commerciales historiques sont conservées uniquement pour compatibilité ;
+// RouteGenerator les bloque dans LogeFacile.
 // Convention : snake_case, hiérarchie claire.
 // ============================================
 

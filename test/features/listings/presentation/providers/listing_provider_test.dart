@@ -26,12 +26,20 @@ void main() {
       filter: 'available',
       search: 'Himbi',
       propertyType: 'house',
+      currency: 'USD',
+      createdFrom: '2026-12-01',
+      createdTo: '2026-12-17',
       sort: 'visits',
     );
     expect(api.lastFilter, 'available');
     expect(api.lastSearch, 'Himbi');
     expect(api.lastPropertyType, 'house');
+    expect(api.lastCurrency, 'USD');
+    expect(api.lastCreatedFrom, '2026-12-01');
+    expect(api.lastCreatedTo, '2026-12-17');
     expect(api.lastSort, 'visits');
+    expect(provider.total, 2);
+    expect(provider.summary['total'], 2);
     expect(provider.hasMore, isTrue);
 
     await provider.loadMore();
@@ -49,7 +57,14 @@ void main() {
     await provider.load(search: 'new');
     api.oldResponse.complete({
       'data': [_listingJson(id: 1, title: 'Ancien résultat')],
-      'pagination': {'has_more': false},
+      'pagination': {
+        'total': 1,
+        'count': 1,
+        'per_page': 15,
+        'current_page': 1,
+        'last_page': 1,
+        'has_more': false,
+      },
     });
     await oldRequest;
 
@@ -63,6 +78,9 @@ class _FakeListingApi extends ListingApi {
   String? lastFilter;
   String? lastSearch;
   String? lastPropertyType;
+  String? lastCurrency;
+  String? lastCreatedFrom;
+  String? lastCreatedTo;
   String? lastSort;
   int lastPage = 0;
 
@@ -74,6 +92,9 @@ class _FakeListingApi extends ListingApi {
     String? filter,
     String? search,
     String? propertyType,
+    String? currency,
+    String? createdFrom,
+    String? createdTo,
     String sort = 'recent',
     int perPage = 15,
   }) async {
@@ -81,6 +102,9 @@ class _FakeListingApi extends ListingApi {
     lastFilter = filter;
     lastSearch = search;
     lastPropertyType = propertyType;
+    lastCurrency = currency;
+    lastCreatedFrom = createdFrom;
+    lastCreatedTo = createdTo;
     lastSort = sort;
     return {
       'data': [
@@ -90,7 +114,22 @@ class _FakeListingApi extends ListingApi {
           availabilityStatus: 'available',
         ),
       ],
-      'pagination': {'has_more': page == 1},
+      'summary': {
+        'total': 2,
+        'published_available': 2,
+        'drafts': 0,
+        'rented': 0,
+        'flagged': 0,
+        'archived': 0,
+      },
+      'pagination': {
+        'total': 2,
+        'count': 1,
+        'per_page': 1,
+        'current_page': page,
+        'last_page': 2,
+        'has_more': page == 1,
+      },
     };
   }
 
@@ -121,6 +160,9 @@ class _RaceListingApi extends ListingApi {
     String? filter,
     String? search,
     String? propertyType,
+    String? currency,
+    String? createdFrom,
+    String? createdTo,
     String sort = 'recent',
     int perPage = 15,
   }) {

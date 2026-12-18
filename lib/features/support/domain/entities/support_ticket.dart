@@ -6,6 +6,8 @@
 // Design ShopPro.
 // ============================================
 
+import '../../../../core/constants/app_color_values.dart';
+
 class SupportTicket {
   final int id;
   final String ticketNumber;
@@ -119,17 +121,17 @@ class SupportTicket {
   int get statusColorHex {
     switch (status) {
       case 'open':
-        return 0xFF087F5B; // Emerald
+        return AppColorValues.textSecondary;
       case 'pending':
-        return 0xFFF4B942; // Gold
+        return AppColorValues.accent;
       case 'resolved':
-        return 0xFF3B82F6; // Bleu
+        return AppColorValues.textSecondary;
       case 'closed':
-        return 0xFF68756F; // Gris
+        return AppColorValues.textMuted;
       case 'reopened':
-        return 0xFFFF6B6B; // Coral
+        return AppColorValues.textSecondary;
       default:
-        return 0xFF68756F;
+        return AppColorValues.textMuted;
     }
   }
 
@@ -139,11 +141,11 @@ class SupportTicket {
       case 'low':
         return 0xFF68756F; // Gris
       case 'medium':
-        return 0xFF3B82F6; // Bleu
+        return AppColorValues.textSecondary;
       case 'high':
-        return 0xFFF4B942; // Gold
+        return AppColorValues.accent;
       case 'urgent':
-        return 0xFFFF6B6B; // Coral
+        return AppColorValues.danger;
       default:
         return 0xFF68756F;
     }

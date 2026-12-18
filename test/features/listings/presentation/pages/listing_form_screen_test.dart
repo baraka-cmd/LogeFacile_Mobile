@@ -22,7 +22,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Présentez votre logement'), findsOneWidget);
-    expect(find.text('Étape 1/5'), findsOneWidget);
+    expect(find.text('Étape 1/6'), findsOneWidget);
     expect(find.text('Titre de l’annonce'), findsOneWidget);
     expect(find.text('Continuer'), findsOneWidget);
     expect(tester.takeException(), isNull);

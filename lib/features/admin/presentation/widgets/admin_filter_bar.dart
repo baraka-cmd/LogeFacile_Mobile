@@ -113,7 +113,7 @@ class AdminFilterBar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
         boxShadow: AppColors.cardShadow,
       ),
@@ -122,10 +122,10 @@ class AdminFilterBar extends StatelessWidget {
           // ============================================
           // ICÔNE FILTRE
           // ============================================
-          const Icon(
+          Icon(
             Icons.filter_list,
             size: 18,
-            color: AppColors.textTertiary,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
 
           const SizedBox(width: 10),
@@ -144,7 +144,7 @@ class AdminFilterBar extends StatelessWidget {
                     padding: EdgeInsets.only(
                       right: index < filters.length - 1 ? 8 : 0,
                     ),
-                    child: _buildFilterItem(filter),
+                    child: _buildFilterItem(context, filter),
                   );
                 }).toList(),
               ),
@@ -187,28 +187,28 @@ class AdminFilterBar extends StatelessWidget {
   // ============================================
 
   /// Construit un filtre individuel.
-  Widget _buildFilterItem(AdminFilterItem filter) {
+  Widget _buildFilterItem(BuildContext context, AdminFilterItem filter) {
     // Si le filtre a des options → dropdown
     if (filter.options != null && filter.options!.isNotEmpty) {
-      return _buildDropdownFilter(filter);
+      return _buildDropdownFilter(context, filter);
     }
 
     // Sinon → chip toggle
-    return _buildChipFilter(filter);
+    return _buildChipFilter(context, filter);
   }
 
   /// Construit un filtre dropdown.
-  Widget _buildDropdownFilter(AdminFilterItem filter) {
+  Widget _buildDropdownFilter(BuildContext context, AdminFilterItem filter) {
     final isActive = filter.value != null;
 
     return Container(
       height: 32,
       padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
-        color: isActive ? AppColors.primary : AppColors.surfaceAlt,
+        color: isActive ? Theme.of(context).colorScheme.primaryContainer : Theme.of(context).colorScheme.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: isActive ? AppColors.primary : AppColors.borderColor,
+          color: isActive ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.outlineVariant,
         ),
       ),
       child: DropdownButtonHideUnderline(
@@ -221,15 +221,15 @@ class AdminFilterBar extends StatelessWidget {
               Icon(
                 filter.icon,
                 size: 14,
-                color: AppColors.textTertiary,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
               const SizedBox(width: 6),
               Text(
                 filter.label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 12,
-                  color: AppColors.textTertiary,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ],
@@ -244,8 +244,8 @@ class AdminFilterBar extends StatelessWidget {
                   fontFamily: 'Poppins',
                   fontSize: 12,
                   color: filter.value == null
-                      ? AppColors.primary
-                      : AppColors.textTertiary,
+                      ? Theme.of(context).colorScheme.onSurfaceVariant
+                      : AppColors.primaryDark,
                 ),
               ),
             ),
@@ -257,15 +257,15 @@ class AdminFilterBar extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (option.icon != null) ...[
-                      Icon(option.icon, size: 14, color: AppColors.textTertiary),
+                      Icon(option.icon, size: 14, color: Theme.of(context).colorScheme.onSurfaceVariant),
                       const SizedBox(width: 4),
                     ],
                     Text(
                       option.label,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 12,
-                        color: AppColors.textSecondary,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -277,12 +277,12 @@ class AdminFilterBar extends StatelessWidget {
           icon: Icon(
             Icons.keyboard_arrow_down,
             size: 16,
-            color: isActive ? Colors.white : AppColors.textTertiary,
+            color: isActive ? Theme.of(context).colorScheme.onPrimaryContainer : Theme.of(context).colorScheme.onSurfaceVariant,
           ),
           style: TextStyle(
             fontFamily: 'Poppins',
             fontSize: 12,
-            color: isActive ? Colors.white : AppColors.textTertiary,
+            color: isActive ? Theme.of(context).colorScheme.onPrimaryContainer : Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
       ),
@@ -290,11 +290,11 @@ class AdminFilterBar extends StatelessWidget {
   }
 
   /// Construit un filtre chip (toggle).
-  Widget _buildChipFilter(AdminFilterItem filter) {
+  Widget _buildChipFilter(BuildContext context, AdminFilterItem filter) {
     final isActive = filter.value != null && filter.value == 'active';
 
     return Material(
-      color: isActive ? AppColors.primary : AppColors.surfaceAlt,
+      color: isActive ? Theme.of(context).colorScheme.primaryContainer : Theme.of(context).colorScheme.surfaceContainerHigh,
       borderRadius: BorderRadius.circular(8),
       child: InkWell(
         onTap: () {
@@ -307,7 +307,7 @@ class AdminFilterBar extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
-              color: isActive ? AppColors.primary : AppColors.borderColor,
+              color: isActive ? AppColors.primaryDark : Theme.of(context).colorScheme.outlineVariant,
             ),
           ),
           child: Row(
@@ -316,7 +316,7 @@ class AdminFilterBar extends StatelessWidget {
               Icon(
                 filter.icon,
                 size: 14,
-                color: isActive ? Colors.white : AppColors.textTertiary,
+                color: isActive ? Theme.of(context).colorScheme.onPrimaryContainer : Theme.of(context).colorScheme.onSurfaceVariant,
               ),
               const SizedBox(width: 6),
               Text(
@@ -325,15 +325,15 @@ class AdminFilterBar extends StatelessWidget {
                   fontFamily: 'Poppins',
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
-                  color: isActive ? Colors.white : AppColors.textTertiary,
+                  color: isActive ? Theme.of(context).colorScheme.onPrimaryContainer : Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
               if (isActive) ...[
                 const SizedBox(width: 4),
-                const Icon(
+                Icon(
                   Icons.check,
                   size: 14,
-                  color: Colors.white,
+                  color: Theme.of(context).colorScheme.onPrimaryContainer,
                 ),
               ],
             ],

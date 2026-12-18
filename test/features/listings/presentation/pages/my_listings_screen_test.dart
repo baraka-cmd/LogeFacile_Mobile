@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:logefacile/features/auth/domain/entities/user.dart';
@@ -65,6 +67,9 @@ class _FakeListingApi extends ListingApi {
     String? filter,
     String? search,
     String? propertyType,
+    String? currency,
+    String? createdFrom,
+    String? createdTo,
     String sort = 'recent',
     int perPage = 15,
   }) async => {
@@ -83,8 +88,26 @@ class _FakeListingApi extends ListingApi {
         'availability_status': 'available',
         'favorites_count': 4,
         'visits_count': 2,
+        'visit_requests_count': 2,
+        'confirmed_visits_count': 1,
+        'completed_visits_count': 0,
       },
     ],
-    'pagination': {'has_more': false},
+    'summary': {
+      'total': 1,
+      'published_available': 1,
+      'drafts': 0,
+      'rented': 0,
+      'flagged': 0,
+      'archived': 0,
+    },
+    'pagination': {
+      'total': 1,
+      'count': 1,
+      'per_page': 15,
+      'current_page': 1,
+      'last_page': 1,
+      'has_more': false,
+    },
   };
 }

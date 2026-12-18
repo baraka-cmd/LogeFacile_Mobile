@@ -47,17 +47,17 @@ class AdminRevenueChart extends StatelessWidget {
                 ),
                 child: const Icon(
                   Icons.show_chart_rounded,
-                  color: AppColors.primary,
+                  color: AppColors.primaryDark,
                   size: 26,
                 ),
               ),
               const SizedBox(height: 12),
-              const Text(
+              Text(
                 'Pas encore de données pour cette période',
                 style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 12,
-                  color: AppColors.textSecondary,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -88,7 +88,7 @@ class AdminRevenueChart extends StatelessWidget {
             drawVerticalLine: false,
             horizontalInterval: chartMaxY / 4,
             getDrawingHorizontalLine: (_) => FlLine(
-              color: AppColors.borderColor.withValues(alpha: 0.72),
+              color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.72),
               strokeWidth: 1,
             ),
           ),
@@ -110,10 +110,10 @@ class AdminRevenueChart extends StatelessWidget {
                   space: 8,
                   child: Text(
                     _compactValue(value),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 9,
-                      color: AppColors.textTertiary,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ),
@@ -137,10 +137,10 @@ class AdminRevenueChart extends StatelessWidget {
                     space: 8,
                     child: Text(
                       points[index].label,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 9,
-                        color: AppColors.textTertiary,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                   );
@@ -150,7 +150,7 @@ class AdminRevenueChart extends StatelessWidget {
           ),
           lineTouchData: LineTouchData(
             touchTooltipData: LineTouchTooltipData(
-              getTooltipColor: (_) => AppColors.textPrimary,
+              getTooltipColor: (_) => const Color(0xFF292929),
               getTooltipItems: (touchedSpots) => touchedSpots.map((spot) {
                 final index = spot.x.round();
                 if (index < 0 || index >= points.length) return null;
@@ -176,16 +176,16 @@ class AdminRevenueChart extends StatelessWidget {
               ],
               isCurved: points.length > 2,
               curveSmoothness: 0.2,
-              color: AppColors.primary,
+              color: AppColors.primaryDark,
               barWidth: 3,
               isStrokeCapRound: true,
               dotData: FlDotData(
                 show: points.length == 1,
                 getDotPainter: (_, _, _, _) => FlDotCirclePainter(
                   radius: 4,
-                  color: AppColors.primary,
+                  color: AppColors.primaryDark,
                   strokeWidth: 2,
-                  strokeColor: Colors.white,
+                  strokeColor: Theme.of(context).colorScheme.surface,
                 ),
               ),
               belowBarData: BarAreaData(

@@ -1,7 +1,14 @@
 import '../entities/visit.dart';
 
 abstract interface class VisitRepository {
-  Future<List<Visit>> getVisits({required bool ownerMode, int? listingId});
+  Future<VisitPage> getVisits({
+    required bool ownerMode,
+    int? listingId,
+    int page = 1,
+    int perPage = 20,
+    String? search,
+    String? category,
+  });
   Future<Visit> getVisit({required int id, required bool ownerMode});
   Future<Visit> requestVisit({
     required int listingId,
@@ -11,6 +18,7 @@ abstract interface class VisitRepository {
   Future<Visit> acceptVisit(int id);
   Future<Visit> rejectVisit(int id, {String? reason});
   Future<Visit> confirmVisit({required int id, required bool ownerMode});
+  Future<Visit> declineProposal({required int id, required bool ownerMode, String? reason});
   Future<Visit> proposeTime({
     required int id,
     required bool ownerMode,
@@ -22,5 +30,10 @@ abstract interface class VisitRepository {
     required bool ownerMode,
     String? reason,
   });
-  Future<Visit> completeVisit(int id, {required bool noShow});
+  Future<Visit> completeVisit(
+    int id, {
+    required bool noShow,
+    String? noShowBy,
+    String? reason,
+  });
 }

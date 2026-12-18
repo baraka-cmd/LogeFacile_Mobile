@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 class AppTextField extends StatelessWidget {
   const AppTextField({
     super.key,
+    this.fieldKey,
     required this.controller,
     required this.label,
     this.hint,
@@ -14,6 +15,7 @@ class AppTextField extends StatelessWidget {
     this.errorText,
   });
 
+  final Key? fieldKey;
   final TextEditingController controller;
   final String label;
   final String? hint;
@@ -27,6 +29,7 @@ class AppTextField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return TextFormField(
+      key: fieldKey,
       controller: controller,
       keyboardType: keyboardType,
       maxLines: maxLines,

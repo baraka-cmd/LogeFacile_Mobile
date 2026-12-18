@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:logefacile/features/owners/data/public_owner_api.dart';
@@ -51,7 +50,7 @@ void main() {
 }
 
 class _FakePublicOwnerApi extends PublicOwnerApi {
-  _FakePublicOwnerApi() : super(dio: Dio());
+  _FakePublicOwnerApi() : super();
 
   @override
   Future<PublicOwnerPage> list({int page = 1, String? query}) async =>

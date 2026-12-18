@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -7,9 +9,9 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/app_state_widgets.dart';
 import '../../../../core/widgets/app_status_badge.dart';
 import '../../../../routes/app_routes.dart';
-import '../../../auth/domain/entities/user_role.dart';
-import '../../../navigation/presentation/widgets/role_based_drawer.dart';
-import '../../../navigation/presentation/widgets/role_based_navigation.dart';
+import '../../../../shared/widgets/navigation/logefacile_drawer.dart';
+import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
+import '../../../../shared/widgets/navigation/logefacile_app_bar.dart';
 import '../../domain/entities/listing.dart';
 import '../providers/listing_provider.dart';
 import 'listing_detail_screen.dart';
@@ -18,7 +20,11 @@ class MyListingsScreen extends StatefulWidget {
   final String? availabilityStatus;
   final String? initialFilter;
 
-  const MyListingsScreen({super.key, this.availabilityStatus, this.initialFilter});
+  const MyListingsScreen({
+    super.key,
+    this.availabilityStatus,
+    this.initialFilter,
+  });
 
   @override
   State<MyListingsScreen> createState() => _MyListingsScreenState();
@@ -31,6 +37,8 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
   String _filter = 'all';
   String _sort = 'recent';
   String? _propertyType;
+  String? _currency;
+  DateTimeRange? _createdRange;
 
   static const _filters = [
     ('all', 'Toutes'),
@@ -74,8 +82,41 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
     filter: _filter,
     search: _searchController.text,
     propertyType: _propertyType,
+    currency: _currency,
+    createdFrom: _createdRange == null ? null : _dateKey(_createdRange!.start),
+    createdTo: _createdRange == null ? null : _dateKey(_createdRange!.end),
     sort: _sort,
   );
+
+  String _dateKey(DateTime value) =>
+      '${value.year.toString().padLeft(4, '0')}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';
+
+  Future<void> _selectCreatedRange() async {
+    final now = DateTime.now();
+    final selected = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(now.year + 1, 12, 31),
+      initialDateRange: _createdRange,
+      helpText: 'Période de création des annonces',
+      saveText: 'Appliquer',
+    );
+    if (!mounted || selected == null) return;
+    setState(() => _createdRange = selected);
+    await _load();
+  }
+
+  Future<void> _resetFilters() async {
+    setState(() {
+      _filter = 'all';
+      _propertyType = null;
+      _currency = null;
+      _createdRange = null;
+      _sort = 'recent';
+      _searchController.clear();
+    });
+    await _load();
+  }
 
   void _onSearchChanged(String _) {
     setState(() {});
@@ -111,7 +152,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Archiver cette annonce ?'),
+        title: Text('Archiver cette annonce ?'),
         content: Text(
           '« ${listing.title} » sera retirée de votre liste active. '
           'Ses visites, favoris et avis seront conservés.',
@@ -119,11 +160,11 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Annuler'),
+            child: Text('Annuler'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Archiver'),
+            child: Text('Archiver'),
           ),
         ],
       ),
@@ -166,11 +207,11 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Annuler'),
+            child: Text('Annuler'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Confirmer'),
+            child: Text('Confirmer'),
           ),
         ],
       ),
@@ -216,39 +257,24 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      drawer: const RoleBasedDrawer(),
-      bottomNavigationBar: RoleBasedNavigation(
-        roleItems: {UserRole.owner: RoleNavigationItems.ownerItems},
-      ),
-      appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              widget.availabilityStatus == 'rented'
-                  ? 'Logements loués'
-                  : widget.availabilityStatus == 'available'
-                  ? 'Logements disponibles'
-                  : 'Mes annonces',
-            ),
-            Text(
-              'Gérez vos logements en toute simplicité',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: AppColors.textSecondary,
-                fontSize: 11,
-              ),
-            ),
-          ],
-        ),
+      drawer: const LogeFacileDrawer(),
+      bottomNavigationBar: const LogeFacileBottomNavigation(),
+      appBar: LogeFacileAppBar(
+        title: widget.availabilityStatus == 'rented'
+            ? 'Logements loués'
+            : widget.availabilityStatus == 'available'
+                ? 'Logements disponibles'
+                : 'Mes annonces',
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openForm(),
-        icon: const Icon(Icons.add),
-        label: const Text('Ajouter un logement'),
+        icon: Icon(Icons.add),
+        label: Text('Ajouter un logement'),
       ),
       body: Column(
         children: [
           _buildControls(),
+          _buildPortfolioSummary(),
           Expanded(
             child: Consumer<ListingProvider>(
               builder: (context, provider, _) {
@@ -291,14 +317,33 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                     itemBuilder: (context, index) {
                       if (index >= provider.listings.length) {
                         if (provider.loadingMore) {
-                          return const Padding(
+                          return Padding(
                             padding: EdgeInsets.all(18),
                             child: Center(child: CircularProgressIndicator()),
                           );
                         }
-                        return TextButton(
-                          onPressed: provider.loadMore,
-                          child: const Text('Charger plus d’annonces'),
+                        return Column(
+                          children: [
+                            if (provider.error != null)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 8),
+                                child: Text(
+                                  'Impossible de charger la suite : ${provider.error}',
+                                  textAlign: TextAlign.center,
+                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: AppColors.error,
+                                  ),
+                                ),
+                              ),
+                            TextButton(
+                              onPressed: provider.loadMore,
+                              child: Text(
+                                provider.error == null
+                                    ? 'Charger plus d’annonces'
+                                    : 'Réessayer',
+                              ),
+                            ),
+                          ],
                         );
                       }
                       final listing = provider.listings[index];
@@ -326,12 +371,80 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
     );
   }
 
+  Widget _buildPortfolioSummary() {
+    return Consumer<ListingProvider>(
+      builder: (context, provider, _) {
+        if (provider.loading || provider.listings.isEmpty) {
+          return const SizedBox.shrink();
+        }
+
+        final metrics = [
+          ('Portefeuille', provider.summary['total'] ?? provider.total, Icons.home_work_outlined),
+          ('Disponibles', provider.summary['published_available'] ?? 0, Icons.check_circle_outline),
+          ('Brouillons', provider.summary['drafts'] ?? 0, Icons.edit_note_outlined),
+          ('Loués', provider.summary['rented'] ?? 0, Icons.key_outlined),
+          ('À vérifier', provider.summary['flagged'] ?? 0, Icons.flag_outlined),
+        ];
+
+        return SizedBox(
+          height: 82,
+          child: ListView.separated(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+            scrollDirection: Axis.horizontal,
+            itemCount: metrics.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 9),
+            itemBuilder: (context, index) {
+              final (label, value, icon) = metrics[index];
+              return Container(
+                width: 132,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surface,
+                  borderRadius: BorderRadius.circular(15),
+                  border: Border.all(color: AppColors.borderColor),
+                ),
+                child: Row(
+                  children: [
+                    Icon(icon, color: Theme.of(context).colorScheme.onPrimaryContainer, size: 20),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '$value',
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          Text(
+                            label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+
   Widget _buildControls() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: AppColors.borderColor.withValues(alpha: .8),
@@ -349,13 +462,13 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'Votre parc immobilier',
                 style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 3),
@@ -363,7 +476,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                 'Retrouvez et suivez chacune de vos annonces.',
                 style: Theme.of(
                   context,
-                ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+                ).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: 14),
               TextField(
@@ -372,7 +485,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
                   hintText: 'Titre, quartier, description ou type',
-                  prefixIcon: const Icon(Icons.search_rounded),
+                  prefixIcon: Icon(Icons.search_rounded),
                   suffixIcon: _searchController.text.isEmpty
                       ? null
                       : IconButton(
@@ -381,10 +494,10 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                             _searchController.clear();
                             _load();
                           },
-                          icon: const Icon(Icons.close),
+                          icon: Icon(Icons.close),
                         ),
                   filled: true,
-                  fillColor: AppColors.surfaceAlt,
+                  fillColor: Theme.of(context).colorScheme.surfaceContainerHigh,
                   contentPadding: const EdgeInsets.symmetric(vertical: 14),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
@@ -396,8 +509,8 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(
-                      color: AppColors.primary,
+                    borderSide: BorderSide(
+                      color: Theme.of(context).colorScheme.onPrimaryContainer,
                       width: 1.4,
                     ),
                   ),
@@ -417,16 +530,16 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                       selected: _filter == value,
                       showCheckmark: false,
                       selectedColor: AppColors.primary,
-                      backgroundColor: AppColors.surfaceAlt,
+                      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
                       side: BorderSide(
                         color: _filter == value
                             ? AppColors.primary
-                            : AppColors.borderColor,
+                            : Theme.of(context).colorScheme.outlineVariant,
                       ),
                       labelStyle: TextStyle(
                         color: _filter == value
-                            ? Colors.white
-                            : AppColors.textSecondary,
+                            ? Theme.of(context).colorScheme.onPrimary
+                            : Theme.of(context).colorScheme.onSurfaceVariant,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -451,7 +564,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                         labelText: 'Type',
                         isDense: true,
                         filled: true,
-                        fillColor: AppColors.surfaceAlt,
+                        fillColor: Theme.of(context).colorScheme.surfaceContainerHigh,
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 10,
@@ -495,7 +608,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                         labelText: 'Trier',
                         isDense: true,
                         filled: true,
-                        fillColor: AppColors.surfaceAlt,
+                        fillColor: Theme.of(context).colorScheme.surfaceContainerHigh,
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 10,
@@ -513,7 +626,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                           ),
                         ),
                       ),
-                      items: const [
+                      items: [
                         DropdownMenuItem(
                           value: 'recent',
                           child: Text('Récents'),
@@ -524,10 +637,12 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                         ),
                         DropdownMenuItem(
                           value: 'rent_asc',
+                          enabled: _currency != null,
                           child: Text('Loyer croissant'),
                         ),
                         DropdownMenuItem(
                           value: 'rent_desc',
+                          enabled: _currency != null,
                           child: Text('Loyer décroissant'),
                         ),
                         DropdownMenuItem(
@@ -549,11 +664,68 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                 ],
               ),
               const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: DropdownButtonFormField<String?>(
+                      initialValue: _currency,
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        labelText: 'Devise',
+                        isDense: true,
+                        filled: true,
+                        fillColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: AppColors.borderColor),
+                        ),
+                      ),
+                      items: const [
+                        DropdownMenuItem<String?>(child: Text('Toutes les devises')),
+                        DropdownMenuItem<String?>(value: 'USD', child: Text('USD')),
+                        DropdownMenuItem<String?>(value: 'CDF', child: Text('CDF')),
+                      ],
+                      onChanged: (value) {
+                        setState(() {
+                          _currency = value;
+                          if (value == null && (_sort == 'rent_asc' || _sort == 'rent_desc')) {
+                            _sort = 'recent';
+                          }
+                        });
+                        _load();
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton.outlined(
+                    tooltip: _createdRange == null
+                        ? 'Filtrer par période'
+                        : 'Période sélectionnée',
+                    onPressed: _selectCreatedRange,
+                    icon: Icon(
+                      Icons.calendar_month_outlined,
+                      color: _createdRange == null
+                          ? Theme.of(context).colorScheme.onSurfaceVariant
+                          : Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Réinitialiser les filtres',
+                    onPressed: _resetFilters,
+                    icon: Icon(Icons.filter_alt_off_outlined),
+                  ),
+                ],
+              ),
               Consumer<ListingProvider>(
                 builder: (context, provider, _) => Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    '${provider.listings.length} annonce${provider.listings.length == 1 ? '' : 's'} chargée${provider.listings.length == 1 ? '' : 's'}'
+                    '${provider.total} annonce${provider.total == 1 ? '' : 's'} au total · '
+                    '${provider.listings.length} affichée${provider.listings.length == 1 ? '' : 's'}'
                     '${provider.hasMore ? ' · faites défiler pour en voir plus' : ''}',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -598,7 +770,7 @@ class _OwnerListingCard extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       margin: EdgeInsets.zero,
-      color: Colors.white,
+      color: theme.colorScheme.surface,
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(22),
@@ -641,10 +813,10 @@ class _OwnerListingCard extends StatelessWidget {
                   const SizedBox(height: 7),
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.location_on_outlined,
                         size: 16,
-                        color: AppColors.textSecondary,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                       const SizedBox(width: 4),
                       Expanded(
@@ -653,14 +825,14 @@ class _OwnerListingCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: AppColors.textSecondary,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ),
                       Text(
-                        '${listing.bedrooms} ch.',
+                        listing.bedrooms == null ? 'À compléter' : '${listing.bedrooms} ch.',
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: AppColors.textSecondary,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -679,7 +851,7 @@ class _OwnerListingCard extends StatelessWidget {
                                   ? '${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency}'
                                   : 'Loyer à compléter',
                               style: theme.textTheme.titleLarge?.copyWith(
-                                color: AppColors.primary,
+                                color: Theme.of(context).colorScheme.onPrimaryContainer,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
@@ -687,7 +859,7 @@ class _OwnerListingCard extends StatelessWidget {
                             Text(
                               'par mois',
                               style: theme.textTheme.bodySmall?.copyWith(
-                                color: AppColors.textSecondary,
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
                               ),
                             ),
                           ],
@@ -710,14 +882,13 @@ class _OwnerListingCard extends StatelessWidget {
                     runSpacing: 8,
                     children: [
                       _PublicationPill(listing: listing),
-                      if (listing.isPublished &&
-                          listing.moderationStatus == 'normal')
+                      if (listing.isPublished)
                         AppStatusBadge(
                           availabilityStatus: listing.availabilityStatus,
                         ),
                     ],
                   ),
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.symmetric(vertical: 13),
                     child: Divider(height: 1),
                   ),
@@ -733,8 +904,15 @@ class _OwnerListingCard extends StatelessWidget {
                       Expanded(
                         child: _Stat(
                           icon: Icons.event_available_outlined,
-                          label: 'Visites',
-                          value: listing.visitsCount,
+                          label: 'Demandes',
+                          value: listing.visitRequestsCount,
+                        ),
+                      ),
+                      Expanded(
+                        child: _Stat(
+                          icon: Icons.event_available_outlined,
+                          label: 'Confirmées',
+                          value: listing.confirmedVisitsCount,
                         ),
                       ),
                     ],
@@ -764,11 +942,11 @@ class _OwnerListingCard extends StatelessWidget {
                           Expanded(
                             child: OutlinedButton.icon(
                               onPressed: onPreview,
-                              icon: const Icon(
+                              icon: Icon(
                                 Icons.visibility_outlined,
                                 size: 18,
                               ),
-                              label: const Text('Aperçu'),
+                              label: Text('Aperçu'),
                             ),
                           ),
                         if (listing.isPublished &&
@@ -777,8 +955,8 @@ class _OwnerListingCard extends StatelessWidget {
                         Expanded(
                           child: FilledButton.icon(
                             onPressed: onEdit,
-                            icon: const Icon(Icons.tune_rounded, size: 18),
-                            label: const Text('Gérer l’annonce'),
+                            icon: Icon(Icons.tune_rounded, size: 18),
+                            label: Text('Gérer l’annonce'),
                           ),
                         ),
                       ],
@@ -796,7 +974,7 @@ class _OwnerListingCard extends StatelessWidget {
   Widget _actionsMenu() => PopupMenuButton<String>(
     tooltip: 'Actions de l’annonce',
     padding: EdgeInsets.zero,
-    icon: const Icon(Icons.more_horiz_rounded),
+    icon: Icon(Icons.more_horiz_rounded),
     onSelected: (action) {
       switch (action) {
         case 'restore':
@@ -946,7 +1124,7 @@ class _OwnerListingCard extends StatelessWidget {
               children: [
                 _coverTag(
                   Icons.bed_outlined,
-                  '${listing.bedrooms} chambre${listing.bedrooms == 1 ? '' : 's'}',
+                  listing.bedrooms == null ? 'Chambres à compléter' : '${listing.bedrooms} chambre${listing.bedrooms == 1 ? '' : 's'}',
                 ),
                 const SizedBox(width: 7),
                 _coverTag(Icons.home_work_outlined, listing.propertyTypeLabel),
@@ -959,11 +1137,11 @@ class _OwnerListingCard extends StatelessWidget {
   }
 
   Widget _coverPlaceholder(BuildContext context) => ColoredBox(
-    color: AppColors.primarySoft,
+    color: Theme.of(context).colorScheme.primaryContainer,
     child: Center(
       child: Icon(
         Icons.home_work_outlined,
-        color: AppColors.primary.withValues(alpha: .75),
+        color: Theme.of(context).colorScheme.onPrimaryContainer,
         size: 54,
       ),
     ),
@@ -982,7 +1160,7 @@ class _OwnerListingCard extends StatelessWidget {
         const SizedBox(width: 5),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             color: Colors.white,
             fontSize: 11,
             fontWeight: FontWeight.w600,
@@ -1037,28 +1215,34 @@ class _Stat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    final theme = Theme.of(context);
+    return Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Icon(icon, size: 18, color: AppColors.primary),
-        const SizedBox(width: 7),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
+            Icon(icon, size: 16, color: AppColors.primary),
+            const SizedBox(width: 5),
             Text(
               '$value',
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+              style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
+                color: theme.colorScheme.onSurface,
               ),
             ),
-            Text(
-              label,
-              style: Theme.of(
-                context,
-              ).textTheme.labelSmall?.copyWith(color: AppColors.textSecondary),
-            ),
           ],
+        ),
+        const SizedBox(height: 2),
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
         ),
       ],
     );

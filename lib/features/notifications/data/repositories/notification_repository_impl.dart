@@ -83,8 +83,15 @@ class NotificationRepositoryImpl implements NotificationRepository {
 
   @override
   Future<int> getUnreadCount() async {
-    final notifications = await getNotifications();
-    return notifications.where((n) => !n.isRead && !n.isArchived).length;
+    try {
+      // The backend provides an aggregate endpoint; do not download the list
+      // merely to render the unread badge in the profile.
+      return await _api.getUnreadCount();
+    } catch (_) {
+      final cached = await _localDataSource.getNotifications();
+      return cached.where((notification) =>
+          !notification.isRead && !notification.isArchived).length;
+    }
   }
 
   @override

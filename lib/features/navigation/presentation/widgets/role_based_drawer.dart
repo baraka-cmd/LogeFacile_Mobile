@@ -22,7 +22,7 @@ class RoleBasedDrawer extends StatelessWidget {
     final user = authProvider.user;
 
     return Drawer(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.horizontal(right: Radius.circular(25)),
       ),
@@ -30,7 +30,7 @@ class RoleBasedDrawer extends StatelessWidget {
         child: Column(
           children: [
             // En-tête du drawer
-            _buildDrawerHeader(currentRole, user),
+            _buildDrawerHeader(context, currentRole, user),
 
             const SizedBox(height: 10),
 
@@ -53,19 +53,17 @@ class RoleBasedDrawer extends StatelessWidget {
   // ============================================
   // EN-TÊTE DU DRAWER
   // ============================================
-  Widget _buildDrawerHeader(UserRole role, dynamic user) {
+  Widget _buildDrawerHeader(BuildContext context, UserRole role, dynamic user) {
     if (role == UserRole.owner) {
-      return _buildOwnerDrawerHeader(user);
+      return _buildOwnerDrawerHeader(context, user);
     }
-
-    final roleColor = _getColorForRole(role);
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 25),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [roleColor, roleColor.withValues(alpha: 0.75)],
+          colors: [Color(0xFF292929), Color(0xFF121212)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -79,7 +77,7 @@ class RoleBasedDrawer extends StatelessWidget {
             height: 60,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 2),
+              border: Border.all(color: Theme.of(context).colorScheme.surface, width: 2),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.15),
@@ -170,13 +168,13 @@ class RoleBasedDrawer extends StatelessWidget {
     );
   }
 
-  Widget _buildOwnerDrawerHeader(dynamic user) {
+  Widget _buildOwnerDrawerHeader(BuildContext context, dynamic user) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [AppColors.primary, AppColors.successDark],
+          colors: [Color(0xFF292929), Color(0xFF121212)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -188,7 +186,7 @@ class RoleBasedDrawer extends StatelessWidget {
             width: 58,
             height: 58,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(18),
               boxShadow: [
                 BoxShadow(
@@ -204,16 +202,16 @@ class RoleBasedDrawer extends StatelessWidget {
                     child: Image.network(
                       user.avatar!,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => const Icon(
+                      errorBuilder: (_, _, _) => Icon(
                         Icons.home_work_outlined,
-                        color: AppColors.primary,
+                        color: Theme.of(context).colorScheme.onPrimaryContainer,
                         size: 30,
                       ),
                     ),
                   )
-                : const Icon(
+                 : Icon(
                     Icons.home_work_outlined,
-                    color: AppColors.primary,
+                    color: Theme.of(context).colorScheme.onPrimaryContainer,
                     size: 30,
                   ),
           ),
@@ -331,21 +329,21 @@ class RoleBasedDrawer extends StatelessWidget {
         icon: Icons.dashboard_outlined,
         title: 'Dashboard',
         route: AppRoutes.adminDashboard,
-        color: AppColors.primaryDark,
+        color: Theme.of(context).colorScheme.onPrimaryContainer,
       ),
       _buildDrawerItem(
         context: context,
         icon: Icons.inventory_2_outlined,
         title: 'Produits',
         route: AppRoutes.adminProducts,
-        color: AppColors.primaryDark,
+        color: Theme.of(context).colorScheme.onPrimaryContainer,
       ),
       _buildDrawerItem(
         context: context,
         icon: Icons.receipt_long_outlined,
         title: 'Commandes',
         route: AppRoutes.adminOrders,
-        color: AppColors.primaryDark,
+        color: Theme.of(context).colorScheme.onPrimaryContainer,
         badge: '12',
       ),
       _buildDrawerItem(
@@ -353,28 +351,28 @@ class RoleBasedDrawer extends StatelessWidget {
         icon: Icons.people_outline,
         title: 'Utilisateurs',
         route: AppRoutes.adminUsers,
-        color: AppColors.primaryDark,
+        color: Theme.of(context).colorScheme.onPrimaryContainer,
       ),
       _buildDrawerItem(
         context: context,
         icon: Icons.storefront_outlined,
         title: 'Marques',
         route: AppRoutes.adminBrands,
-        color: AppColors.primaryDark,
+        color: Theme.of(context).colorScheme.onPrimaryContainer,
       ),
       _buildDrawerItem(
         context: context,
         icon: Icons.category_outlined,
         title: 'Catégories',
         route: AppRoutes.adminCategories,
-        color: AppColors.primaryDark,
+        color: Theme.of(context).colorScheme.onPrimaryContainer,
       ),
       _buildDrawerItem(
         context: context,
         icon: Icons.local_offer_outlined,
         title: 'Promotions',
         route: AppRoutes.adminPromotions,
-        color: AppColors.primaryDark,
+        color: Theme.of(context).colorScheme.onPrimaryContainer,
       ),
 
       _buildSectionLabel('SYSTÈME'),
@@ -397,7 +395,7 @@ class RoleBasedDrawer extends StatelessWidget {
         icon: Icons.settings_outlined,
         title: 'Paramètres',
         route: AppRoutes.adminSettings,
-        color: AppColors.textSecondary,
+        color: Theme.of(context).colorScheme.onPrimaryContainer,
       ),
       if (context.watch<AuthProvider>().isDeliveryDriver)
         _buildDrawerItem(
@@ -730,11 +728,11 @@ class RoleBasedDrawer extends StatelessWidget {
       ),
       title: Text(
         title,
-        style: const TextStyle(
+        style: TextStyle(
           fontFamily: 'Poppins',
           fontSize: 13,
           fontWeight: FontWeight.w500,
-          color: AppColors.textPrimary,
+          color: Theme.of(context).colorScheme.onSurface,
         ),
       ),
       trailing: badge != null
@@ -832,7 +830,7 @@ class RoleBasedDrawer extends StatelessWidget {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          backgroundColor: Colors.white,
+          backgroundColor: Theme.of(dialogContext).colorScheme.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
@@ -842,7 +840,6 @@ class RoleBasedDrawer extends StatelessWidget {
               fontFamily: 'Poppins',
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
             ),
           ),
           content: const Text(
@@ -850,7 +847,6 @@ class RoleBasedDrawer extends StatelessWidget {
             style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 14,
-              color: AppColors.textSecondary,
             ),
           ),
           actions: [
@@ -860,7 +856,6 @@ class RoleBasedDrawer extends StatelessWidget {
                 'Annuler',
                 style: TextStyle(
                   fontFamily: 'Poppins',
-                  color: AppColors.textSecondary,
                 ),
               ),
             ),
@@ -908,26 +903,4 @@ class RoleBasedDrawer extends StatelessWidget {
     return UserRole.fromList(userRoles);
   }
 
-  // ============================================
-  // COULEUR SELON LE RÔLE
-  // ============================================
-  Color _getColorForRole(UserRole role) {
-    switch (role) {
-      case UserRole.admin:
-      case UserRole.adminStaff:
-        return AppColors.primaryDark;
-      case UserRole.seller:
-        return AppColors.warning;
-      case UserRole.owner:
-        return AppColors.primary;
-      case UserRole.tenant:
-        return AppColors.primary;
-      case UserRole.deliveryDriver:
-        return AppColors.primary;
-      case UserRole.client:
-        return AppColors.primary;
-      case UserRole.guest:
-        return AppColors.textSecondary;
-    }
-  }
 }

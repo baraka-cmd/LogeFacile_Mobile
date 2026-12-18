@@ -11,6 +11,8 @@ import '../../../../core/constants/app_colors.dart';
 class ProfileHeader extends StatelessWidget {
   final String name;
   final String email;
+  final String? phone;
+  final bool emailVerified;
   final String? avatarUrl;
   final String? role;
   final Color roleColor;
@@ -21,6 +23,8 @@ class ProfileHeader extends StatelessWidget {
     super.key,
     required this.name,
     required this.email,
+    this.phone,
+    this.emailVerified = false,
     this.avatarUrl,
     this.role,
     this.roleColor = AppColors.primary,
@@ -34,11 +38,11 @@ class ProfileHeader extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 25),
       decoration: BoxDecoration(
-        gradient: AppColors.primaryGradient,
+        color: Theme.of(context).colorScheme.primaryContainer,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.3),
+            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.18),
             blurRadius: 15,
             offset: const Offset(0, 5),
           ),
@@ -57,7 +61,7 @@ class ProfileHeader extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: Colors.white,
+                  color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.7),
                   width: 3,
                 ),
                 boxShadow: [
@@ -75,14 +79,14 @@ class ProfileHeader extends StatelessWidget {
                         fit: BoxFit.cover,
                         loadingBuilder: (context, child, loadingProgress) {
                           if (loadingProgress == null) return child;
-                          return _buildInitialsAvatar();
+                          return _buildInitialsAvatar(context);
                         },
                         errorBuilder: (context, error, stackTrace) {
-                          return _buildInitialsAvatar();
+                          return _buildInitialsAvatar(context);
                         },
                       ),
                     )
-                  : _buildInitialsAvatar(),
+                  : _buildInitialsAvatar(context),
             ),
           ),
 
@@ -95,11 +99,11 @@ class ProfileHeader extends StatelessWidget {
             name,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 20,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: Theme.of(context).colorScheme.onPrimaryContainer,
             ),
           ),
 
@@ -116,8 +120,54 @@ class ProfileHeader extends StatelessWidget {
               fontFamily: 'Poppins',
               fontSize: 13,
               fontWeight: FontWeight.w400,
-              color: Colors.white.withValues(alpha: 0.8),
+              color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.8),
             ),
+          ),
+
+          if (phone != null && phone!.trim().isNotEmpty) ...[
+            const SizedBox(height: 5),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.phone_outlined,
+                  size: 13,
+                  color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.7),
+                ),
+                const SizedBox(width: 5),
+                Text(
+                  phone!.trim(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 12,
+                    color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.85),
+                  ),
+                ),
+              ],
+            ),
+          ],
+
+          const SizedBox(height: 5),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                emailVerified ? Icons.verified_outlined : Icons.info_outline,
+                size: 13,
+                color: emailVerified ? Theme.of(context).colorScheme.onPrimaryContainer : Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.72),
+              ),
+              const SizedBox(width: 5),
+              Text(
+                emailVerified ? 'E-mail vérifié' : 'E-mail non vérifié',
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 11,
+                  color: emailVerified ? Colors.white : Colors.amber.shade100,
+                ),
+              ),
+            ],
           ),
 
           // ============================================
@@ -131,10 +181,10 @@ class ProfileHeader extends StatelessWidget {
                 vertical: 5,
               ),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.2),
+                color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.3),
+                  color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.25),
                   width: 1,
                 ),
               ),
@@ -149,11 +199,11 @@ class ProfileHeader extends StatelessWidget {
                   const SizedBox(width: 5),
                   Text(
                     role!.toUpperCase(),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: Theme.of(context).colorScheme.onPrimaryContainer,
                       letterSpacing: 1,
                     ),
                   ),
@@ -176,7 +226,7 @@ class ProfileHeader extends StatelessWidget {
                 vertical: 10,
               ),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(25),
                 boxShadow: [
                   BoxShadow(
@@ -188,19 +238,19 @@ class ProfileHeader extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.edit_outlined,
                     size: 16,
-                    color: AppColors.primary,
+                    color: Theme.of(context).colorScheme.primary,
                   ),
                   const SizedBox(width: 8),
-                  const Text(
+                  Text(
                     'Modifier le profil',
                     style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.primary,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                 ],
@@ -216,18 +266,18 @@ class ProfileHeader extends StatelessWidget {
   // AVATAR AVEC INITIALES
   // ============================================
 
-  Widget _buildInitialsAvatar() {
+  Widget _buildInitialsAvatar(BuildContext context) {
     final initials = _getInitials(name);
 
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
       ),
       child: Center(
         child: Text(
           initials,
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: 'Poppins',
             fontSize: 28,
             fontWeight: FontWeight.bold,
@@ -268,6 +318,7 @@ class ProfileHeader extends StatelessWidget {
         return Icons.storefront_outlined;
       case 'owner':
       case 'proprietaire':
+      case 'propriétaire':
         return Icons.home_work_outlined;
       case 'tenant':
       case 'locataire':

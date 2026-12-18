@@ -85,7 +85,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(api.lastQuery, 'Himbi');
-    expect(find.text('Himbi'), findsOneWidget);
+    expect(
+      tester.widget<TextField>(find.byType(TextField).first).controller?.text,
+      'Himbi',
+    );
     expect(tester.takeException(), isNull);
   });
 }
@@ -110,7 +113,12 @@ class _FakeListingApi extends ListingApi {
   @override
   Future<Map<String, dynamic>> publicList({
     int page = 1,
+    int perPage = 15,
     String? query,
+    String? province,
+    String? city,
+    String? territory,
+    String? commune,
     String? neighborhood,
     double? minRent,
     double? maxRent,

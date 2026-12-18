@@ -120,13 +120,13 @@ class _VisitRequestSheetState extends State<VisitRequestSheet> {
                 ),
               ),
               const SizedBox(height: 18),
-              const Text(
+              Text(
                 'Demander une visite',
                 style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 4),
@@ -134,10 +134,10 @@ class _VisitRequestSheetState extends State<VisitRequestSheet> {
                 '${widget.listing.title} · ${widget.listing.neighborhood}',
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 12,
-                  color: AppColors.textSecondary,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
               const SizedBox(height: 18),
@@ -172,7 +172,7 @@ class _VisitRequestSheetState extends State<VisitRequestSheet> {
                   hintText: 'Présentez-vous ou précisez vos disponibilités',
                   alignLabelWithHint: true,
                   filled: true,
-                  fillColor: AppColors.surface,
+                  fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(13),
                     borderSide: BorderSide.none,
@@ -186,13 +186,13 @@ class _VisitRequestSheetState extends State<VisitRequestSheet> {
                   color: AppColors.info.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Text(
+                child: Text(
                   'La demande ne réserve pas le logement. Le propriétaire doit accepter la date, puis vous devrez confirmer le créneau.',
                   style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 10,
                     height: 1.4,
-                    color: AppColors.textSecondary,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
               ),
@@ -204,20 +204,20 @@ class _VisitRequestSheetState extends State<VisitRequestSheet> {
                   child: FilledButton.icon(
                     onPressed: provider.isSubmitting ? null : _submit,
                     icon: provider.isSubmitting
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 18,
                             height: 18,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Colors.white,
+                              color: Theme.of(context).colorScheme.onPrimary,
                             ),
                           )
-                        : const Icon(Icons.send_outlined),
+                        : Icon(Icons.send_outlined),
                     label: Text(
                       provider.isSubmitting
                           ? 'Envoi en cours…'
                           : 'Envoyer la demande',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Poppins',
                         fontWeight: FontWeight.w700,
                       ),
@@ -255,7 +255,7 @@ class _PickerTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.surface,
+      color: Theme.of(context).colorScheme.surfaceContainerHigh,
       borderRadius: BorderRadius.circular(13),
       child: InkWell(
         borderRadius: BorderRadius.circular(13),
@@ -274,10 +274,10 @@ class _PickerTile extends StatelessWidget {
                       label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 9,
-                        color: AppColors.textSecondary,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ),
@@ -286,11 +286,11 @@ class _PickerTile extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 value,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
             ],

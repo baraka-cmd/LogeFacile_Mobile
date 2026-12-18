@@ -25,6 +25,7 @@ class ListingReviewsProvider extends ChangeNotifier {
   String _sortBy = 'recent';
   int _requestGeneration = 0;
   bool _authenticated = false;
+  int? _activeUserId;
 
   List<ListingReviewEntry> get reviews => List.unmodifiable(_reviews);
   ListingReviewSummary get summary => _summary;
@@ -39,6 +40,35 @@ class ListingReviewsProvider extends ChangeNotifier {
   int? get ratingFilter => _ratingFilter;
   bool get withPhotosFilter => _withPhotosFilter;
   String get sortBy => _sortBy;
+
+
+  void onAuthenticationChanged({required bool authenticated, int? userId}) {
+    final nextUserId = authenticated ? userId : null;
+    if (_authenticated == authenticated && _activeUserId == nextUserId) return;
+    _authenticated = authenticated;
+    _activeUserId = nextUserId;
+    clearSessionState(notify: false);
+  }
+
+  void clearSessionState({bool notify = true}) {
+    _requestGeneration++;
+    _reviews = [];
+    _summary = const ListingReviewSummary();
+    _eligibility = null;
+    _listingId = null;
+    _currentPage = 1;
+    _lastPage = 1;
+    _loading = false;
+    _loadingMore = false;
+    _submitting = false;
+    _error = null;
+    _eligibilityError = null;
+    _submitError = null;
+    _ratingFilter = null;
+    _withPhotosFilter = false;
+    _sortBy = 'recent';
+    if (notify) notifyListeners();
+  }
 
   Future<void> loadListing(int listingId, {bool authenticated = false}) async {
     final generation = ++_requestGeneration;

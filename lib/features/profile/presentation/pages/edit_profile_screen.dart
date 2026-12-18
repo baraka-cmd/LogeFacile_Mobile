@@ -37,8 +37,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   bool _isSaving = false;
   String? _errorMessage;
   String? _selectedImagePath;
-  String? _selectedLanguage;
-  String? _selectedCurrency;
   bool _contactPhoneVisible = false;
 
   @override
@@ -80,8 +78,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         _countryController.text = user.country ?? 'RDC';
         _cityController.text = user.city ?? '';
         _addressController.text = user.address ?? ''; // ✅ AJOUTÉ
-        _selectedLanguage = user.language ?? 'Français';
-        _selectedCurrency = user.currency ?? 'FCFA';
       });
     }
   }
@@ -152,8 +148,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         'country': _countryController.text.trim(),
         'city': _cityController.text.trim(),
         'address': _addressController.text.trim(),
-        'language': _selectedLanguage,
-        'currency': _selectedCurrency,
       };
 
       final success = await authProvider.updateProfile(data);
@@ -202,23 +196,23 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     return Scaffold(
       backgroundColor: AppColors.cream,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0,
         leading: IconButton(
           onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_ios,
-            color: AppColors.textPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
             size: 20,
           ),
         ),
-        title: const Text(
+        title: Text(
           'Modifier le profil',
           style: TextStyle(
             fontFamily: 'Poppins',
             fontSize: 18,
             fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
         actions: [
@@ -230,16 +224,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     height: 18,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: AppColors.primary,
+                      color: AppColors.primaryDark,
                     ),
                   )
-                : const Text(
+                : Text(
                     'Enregistrer',
                     style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
+                      color: AppColors.primaryDark,
                     ),
                   ),
           ),
@@ -286,7 +280,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.error_outline,
                         color: AppColors.error,
                         size: 20,
@@ -295,7 +289,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       Expanded(
                         child: Text(
                           _errorMessage!,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
@@ -309,7 +303,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             _errorMessage = null;
                           });
                         },
-                        child: const Icon(
+                        child: Icon(
                           Icons.close,
                           color: AppColors.error,
                           size: 18,
@@ -339,18 +333,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 countryController: _countryController,
                 cityController: _cityController,
                 addressController: _addressController,
-                selectedLanguage: _selectedLanguage,
-                selectedCurrency: _selectedCurrency,
-                onLanguageChanged: (value) {
-                  setState(() {
-                    _selectedLanguage = value;
-                  });
-                },
-                onCurrencyChanged: (value) {
-                  setState(() {
-                    _selectedCurrency = value;
-                  });
-                },
               ),
 
               const SizedBox(height: 30),
@@ -362,7 +344,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 onPressed: _isSaving ? null : _handleSave,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
+                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
                   minimumSize: const Size(double.infinity, 55),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
@@ -374,15 +356,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   ),
                 ),
                 child: _isSaving
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 24,
                         height: 24,
                         child: CircularProgressIndicator(
-                          color: Colors.white,
+                          color: Theme.of(context).colorScheme.onPrimary,
                           strokeWidth: 2.5,
                         ),
                       )
-                    : const Text(
+                    : Text(
                         'ENREGISTRER LES MODIFICATIONS',
                         style: TextStyle(
                           fontFamily: 'Poppins',

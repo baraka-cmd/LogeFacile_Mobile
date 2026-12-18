@@ -6,6 +6,8 @@
 // Design ShopPro.
 // ============================================
 
+import '../../../../core/constants/app_color_values.dart';
+
 class AppNotification {
   final int id;
   final String title;
@@ -139,27 +141,27 @@ class AppNotification {
   int get typeColorHex {
     switch (type) {
       case typeOrder:
-        return 0xFF3B82F6; // Bleu
+        return AppColorValues.textSecondary;
       case typePromotion:
-        return 0xFFF4B942; // Gold
+        return AppColorValues.accent;
       case typePriceAlert:
-        return 0xFFFF6B6B; // Coral
+        return AppColorValues.accent;
       case typeStockAlert:
-        return 0xFF087F5B; // Emerald
+        return AppColorValues.textSecondary;
       case typeDelivery:
-        return 0xFF20C997; // Mint
+        return AppColorValues.textSecondary;
       case typeListingPublished:
       case typeListingRestored:
       case typeFavoriteListingAvailable:
-        return 0xFF087F5B;
+        return AppColorValues.textSecondary;
       case typeListingHidden:
-        return 0xFFEF4444;
+        return AppColorValues.danger;
       case typeFavoriteListingRented:
-        return 0xFFF59E0B; // Mint
+        return AppColorValues.textMuted;
       case typeSystem:
-        return 0xFF68756F; // Gris
+        return AppColorValues.textMuted;
       default:
-        return 0xFF68756F;
+        return AppColorValues.textMuted;
     }
   }
 
