@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../lib/routes/app_routes.dart';
-import '../../lib/routes/route_generator.dart';
+import 'package:logefacile/routes/app_routes.dart';
+import 'package:logefacile/routes/route_generator.dart';
 
 void main() {
   const disabledMessage =
@@ -28,6 +28,7 @@ void main() {
     for (final routeName in legacyRoutes) {
       await tester.pumpWidget(
         MaterialApp(
+          key: ValueKey(routeName),
           home: Builder(
             builder: (context) => Scaffold(
               body: TextButton(
