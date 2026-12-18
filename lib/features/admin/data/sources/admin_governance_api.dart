@@ -126,17 +126,21 @@ class AdminGovernanceApi {
     );
   }
 
-  Future<void> submitLegalDocumentForReview(int id) async =>
-      _request('POST', '/admin/legal-documents/$id/submit-review');
+  Future<void> submitLegalDocumentForReview(int id) async {
+    await _request('POST', '/admin/legal-documents/$id/submit-review');
+  }
 
-  Future<void> approveLegalDocument(int id) async =>
-      _request('POST', '/admin/legal-documents/$id/approve');
+  Future<void> approveLegalDocument(int id) async {
+    await _request('POST', '/admin/legal-documents/$id/approve');
+  }
 
-  Future<void> unpublishLegalDocument(int id) async =>
-      _request('POST', '/admin/legal-documents/$id/unpublish');
+  Future<void> unpublishLegalDocument(int id) async {
+    await _request('POST', '/admin/legal-documents/$id/unpublish');
+  }
 
-  Future<void> archiveLegalDocument(int id) async =>
-      _request('DELETE', '/admin/legal-documents/$id');
+  Future<void> archiveLegalDocument(int id) async {
+    await _request('DELETE', '/admin/legal-documents/$id');
+  }
 
   Future<List<Map<String, dynamic>>> getFaqs() async =>
       _listData(await _request('GET', '/admin/faqs'));
@@ -197,23 +201,27 @@ class AdminGovernanceApi {
     );
   }
 
-  Future<void> setFaqPublished(int id, bool published) async =>
-      _request(
-        'POST',
-        '/admin/faqs/$id/${published ? 'publish' : 'unpublish'}',
-      );
+  Future<void> setFaqPublished(int id, bool published) async {
+    await _request(
+      'POST',
+      '/admin/faqs/$id/${published ? 'publish' : 'unpublish'}',
+    );
+  }
 
-  Future<void> setFaqCategoryPublished(int id, bool published) async =>
-      _request(
-        'POST',
-        '/admin/faq-categories/$id/${published ? 'publish' : 'unpublish'}',
-      );
+  Future<void> setFaqCategoryPublished(int id, bool published) async {
+    await _request(
+      'POST',
+      '/admin/faq-categories/$id/${published ? 'publish' : 'unpublish'}',
+    );
+  }
 
-  Future<void> archiveFaq(int id) async =>
-      _request('DELETE', '/admin/faqs/$id');
+  Future<void> archiveFaq(int id) async {
+    await _request('DELETE', '/admin/faqs/$id');
+  }
 
-  Future<void> archiveFaqCategory(int id) async =>
-      _request('DELETE', '/admin/faq-categories/$id');
+  Future<void> archiveFaqCategory(int id) async {
+    await _request('DELETE', '/admin/faq-categories/$id');
+  }
 
   List<Map<String, dynamic>> _listData(http.Response response) {
     final data = _envelope(response)['data'];
