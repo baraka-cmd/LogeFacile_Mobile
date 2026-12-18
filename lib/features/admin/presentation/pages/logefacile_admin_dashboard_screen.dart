@@ -6,7 +6,9 @@ import '../../domain/entities/logefacile_admin.dart';
 import '../providers/logefacile_admin_provider.dart';
 
 class LogeFacileAdminDashboardScreen extends StatefulWidget {
-  const LogeFacileAdminDashboardScreen({super.key});
+  const LogeFacileAdminDashboardScreen({super.key, this.initialTab = 0});
+
+  final int initialTab;
 
   @override
   State<LogeFacileAdminDashboardScreen> createState() =>
@@ -21,7 +23,11 @@ class _LogeFacileAdminDashboardScreenState
   @override
   void initState() {
     super.initState();
-    _tabs = TabController(length: 3, vsync: this);
+    _tabs = TabController(
+      length: 3,
+      vsync: this,
+      initialIndex: widget.initialTab.clamp(0, 2).toInt(),
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<LogeFacileAdminProvider>().loadAll();
     });
