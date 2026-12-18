@@ -237,6 +237,8 @@ class RouteGenerator {
     AppRoutes.adminPromotionForm,
     AppRoutes.adminReviews,
     AppRoutes.adminReviewDetail,
+    AppRoutes.adminUserDetail,
+    AppRoutes.adminUserCreate,
     AppRoutes.sellerDashboard,
     AppRoutes.sellerProducts,
     AppRoutes.sellerProductDetail,
@@ -746,7 +748,10 @@ class RouteGenerator {
       // 👑 ROUTE ADMIN - UTILISATEURS
       // ============================================
       case AppRoutes.adminUsers:
-        return _buildRoute(settings: settings, page: const AdminUsersScreen());
+        return _buildRoute(
+          settings: settings,
+          page: const LogeFacileAdminDashboardScreen(initialTab: 1),
+        );
 
       case AppRoutes.adminSellers:
         return _buildRoute(
