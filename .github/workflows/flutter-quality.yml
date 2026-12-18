@@ -1,0 +1,79 @@
+name: Flutter quality checks
+
+on:
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  analyze-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze changed favorites code
+        run: >
+          flutter analyze --no-fatal-infos
+          lib/core/constants/app_colors.dart
+          lib/core/navigation/navigation_config.dart
+          lib/shared/widgets/navigation/logefacile_app_bar.dart
+          lib/shared/widgets/navigation/logefacile_bottom_navigation.dart
+          lib/shared/widgets/navigation/logefacile_drawer.dart
+          lib/shared/widgets/navigation/logefacile_profile_menu.dart
+          lib/features/categories/presentation/pages/category_list_screen.dart
+          lib/features/listings/presentation/pages/my_listings_screen.dart
+          lib/features/listings/presentation/pages/listing_search_screen.dart
+          lib/features/owner_dashboard/presentation/pages/owner_dashboard_screen.dart
+          lib/features/reviews/presentation/pages/owner_reviews_screen.dart
+          lib/features/notifications/presentation/pages/notifications_screen.dart
+          lib/features/preferences/presentation/pages/preferences_screen.dart
+          test/core/navigation/navigation_config_test.dart
+          test/features/owner_dashboard/presentation/pages/owner_dashboard_screen_test.dart
+          lib/core/network/api_client.dart
+          lib/features/home/presentation/pages/home_screen.dart
+          lib/features/home/presentation/widgets/home_appbar.dart
+          lib/features/profile/presentation/pages/profile_screen.dart
+          lib/features/listings/data/listing_api.dart
+          lib/features/listings/domain/entities/listing.dart
+          lib/features/listings/presentation/pages/listing_detail_screen.dart
+          lib/features/listings/presentation/pages/listing_favorites_screen.dart
+          lib/features/listings/presentation/providers/listing_favorite_provider.dart
+          lib/features/listings/presentation/widgets/listing_favorite_button.dart
+          lib/features/visits/data/models/visit_model.dart
+          lib/features/visits/data/repositories/visit_repository_impl.dart
+          lib/features/visits/data/sources/visit_api.dart
+          lib/features/visits/domain/entities/visit.dart
+          lib/features/visits/domain/repositories/visit_repository.dart
+          lib/features/visits/presentation/pages/visit_detail_screen.dart
+          lib/features/visits/presentation/pages/visit_list_screen.dart
+          lib/features/visits/presentation/providers/visit_provider.dart
+          lib/features/visits/presentation/widgets/visit_card.dart
+          lib/features/visits/presentation/widgets/visit_status_badge.dart
+          test/features/visits/data/models/visit_model_test.dart
+          test/features/visits/presentation/pages/visit_list_screen_test.dart
+          test/features/visits/presentation/providers/visit_provider_test.dart
+          lib/main.dart
+          test/features/home/presentation/widgets/home_appbar_test.dart
+          test/features/listings/data/listing_api_favorites_test.dart
+          test/features/listings/presentation/pages/listing_detail_screen_test.dart
+          test/features/listings/presentation/pages/listing_favorites_screen_test.dart
+          test/features/listings/presentation/providers/listing_favorite_provider_test.dart
+          test/features/owners/presentation/pages/owner_detail_screen_test.dart
+
+      - name: Run Flutter tests
+        run: flutter test
