@@ -108,8 +108,6 @@ class _HomeScreenState extends State<HomeScreen> {
       context.read<PublicOwnerProvider>().loadOwners(refresh: true),
       if (authProvider.isAuthenticated && isTenant)
         context.read<ListingFavoriteProvider>().loadFavorites(),
-      if (authProvider.isAuthenticated && isTenant)
-        context.read<NotificationProvider>().loadNotifications(),
     ]);
   }
 
