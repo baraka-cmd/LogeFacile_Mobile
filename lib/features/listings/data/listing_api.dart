@@ -385,7 +385,7 @@ class ListingApi {
     Future<http.Response> Function(Map<String, String> headers) request, {
     bool json = true,
   }) async {
-    final timeout = Duration(seconds: ApiConstants.receiveTimeout);
+    final timeout = Duration(milliseconds: ApiConstants.receiveTimeout);
     var response = await request(await _headers(json: json)).timeout(timeout);
 
     if (response.statusCode == 401) {
