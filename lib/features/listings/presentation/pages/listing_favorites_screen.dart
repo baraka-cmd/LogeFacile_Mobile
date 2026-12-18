@@ -143,8 +143,8 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final auth = context.watch<AuthProvider>();
-    final showGlobalNavigation = auth.isOwner || auth.isTenant;
+    final auth = context.watch<AuthProvider?>();
+    final showGlobalNavigation = auth?.isOwner == true || auth?.isTenant == true;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       drawer: showGlobalNavigation ? const LogeFacileDrawer() : null,
