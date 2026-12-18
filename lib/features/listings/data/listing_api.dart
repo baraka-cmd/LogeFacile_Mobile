@@ -78,14 +78,14 @@ class ListingApi {
     final uri = Uri.parse(
       '${ApiConstants.baseUrl}/owner/listings',
     ).replace(queryParameters: query);
-    final response = await _authenticatedRequest((headers) => _client.get(uri, headers: headers()));
+    final response = await _authenticatedRequest((headers) => _client.get(uri, headers: headers));
     return _decodeResponse(response);
   }
 
   Future<Listing> create(Map<String, dynamic> payload) async {
     final response = await _authenticatedRequest((headers) => _client.post(
       Uri.parse('${ApiConstants.baseUrl}/owner/listings'),
-      headers: headers(),
+      headers: headers,
       body: jsonEncode(payload),
     ));
     final decoded = _decodeResponse(response);
@@ -95,7 +95,7 @@ class ListingApi {
   Future<Listing> update(int id, Map<String, dynamic> payload) async {
     final response = await _authenticatedRequest((headers) => _client.put(
       Uri.parse('${ApiConstants.baseUrl}/owner/listings/$id'),
-      headers: headers(),
+      headers: headers,
       body: jsonEncode(payload),
     ));
     final decoded = _decodeResponse(response);
@@ -105,7 +105,7 @@ class ListingApi {
   Future<void> delete(int id) async {
     final response = await _authenticatedRequest((headers) => _client.delete(
       Uri.parse('${ApiConstants.baseUrl}/owner/listings/$id'),
-      headers: headers(),
+      headers: headers,
     ));
     _decodeResponse(response);
   }
@@ -113,7 +113,7 @@ class ListingApi {
   Future<Listing> restore(int id) async {
     final response = await _authenticatedRequest((headers) => _client.post(
       Uri.parse('${ApiConstants.baseUrl}/owner/listings/$id/restore'),
-      headers: headers(),
+      headers: headers,
     ));
     final decoded = _decodeResponse(response);
     return Listing.fromJson(decoded['data'] as Map<String, dynamic>);
@@ -122,7 +122,7 @@ class ListingApi {
   Future<Listing> publish(int id) async {
     final response = await _authenticatedRequest((headers) => _client.post(
       Uri.parse('${ApiConstants.baseUrl}/owner/listings/$id/publish'),
-      headers: headers(),
+      headers: headers,
     ));
     final decoded = _decodeResponse(response);
     return Listing.fromJson(decoded['data'] as Map<String, dynamic>);
@@ -131,7 +131,7 @@ class ListingApi {
   Future<Listing> unpublish(int id) async {
     final response = await _authenticatedRequest((headers) => _client.post(
       Uri.parse('${ApiConstants.baseUrl}/owner/listings/$id/unpublish'),
-      headers: headers(),
+      headers: headers,
     ));
     final decoded = _decodeResponse(response);
     return Listing.fromJson(decoded['data'] as Map<String, dynamic>);
@@ -145,7 +145,7 @@ class ListingApi {
       Uri.parse(
         '${ApiConstants.baseUrl}/owner/listings/$listingId/availability',
       ),
-      headers: headers(),
+      headers: headers,
       body: jsonEncode({'availability_status': availabilityStatus}),
     ));
     final decoded = _decodeResponse(response);
@@ -190,7 +190,7 @@ class ListingApi {
   Future<Listing> getById(int id) async {
     final response = await _authenticatedRequest((headers) => _client.get(
       Uri.parse('${ApiConstants.baseUrl}/owner/listings/$id'),
-      headers: headers(),
+      headers: headers,
     ));
     final decoded = _decodeResponse(response);
     return Listing.fromJson(decoded['data'] as Map<String, dynamic>);
@@ -199,7 +199,7 @@ class ListingApi {
   Future<void> deletePhoto(int listingId) async {
     final response = await _authenticatedRequest((headers) => _client.delete(
       Uri.parse('${ApiConstants.baseUrl}/owner/listings/$listingId/photo'),
-      headers: headers(),
+      headers: headers,
     ));
     _decodeResponse(response);
   }
@@ -209,7 +209,7 @@ class ListingApi {
       Uri.parse(
         '${ApiConstants.baseUrl}/owner/listings/$listingId/photos/$photoId',
       ),
-      headers: headers(),
+      headers: headers,
     ));
     final decoded = _decodeResponse(response);
     return Listing.fromJson(decoded['data'] as Map<String, dynamic>);
@@ -220,7 +220,7 @@ class ListingApi {
       Uri.parse(
         '${ApiConstants.baseUrl}/owner/listings/$listingId/photos/order',
       ),
-      headers: headers(),
+      headers: headers,
       body: jsonEncode({'photo_ids': photoIds}),
     ));
     final decoded = _decodeResponse(response);
@@ -267,14 +267,14 @@ class ListingApi {
     final uri = Uri.parse(
       '${ApiConstants.baseUrl}/annonces',
     ).replace(queryParameters: queryParameters);
-    final response = await _authenticatedRequest((headers) => _client.get(uri, headers: headers()));
+    final response = await _authenticatedRequest((headers) => _client.get(uri, headers: headers));
     return _decodeResponse(response);
   }
 
 
   Future<List<Map<String, dynamic>>> publicCategories() async {
     final uri = Uri.parse('${ApiConstants.baseUrl}/annonces/categories');
-    final response = await _authenticatedRequest((headers) => _client.get(uri, headers: headers()));
+    final response = await _authenticatedRequest((headers) => _client.get(uri, headers: headers));
     final decoded = _decodeResponse(response);
     final data = decoded['data'];
     if (data is! List) {
@@ -298,7 +298,7 @@ class ListingApi {
     }
     final uri = Uri.parse('${ApiConstants.baseUrl}/annonces/suggestions')
         .replace(queryParameters: normalized.isEmpty ? null : {'q': normalized});
-    final response = await _authenticatedRequest((headers) => _client.get(uri, headers: headers()));
+    final response = await _authenticatedRequest((headers) => _client.get(uri, headers: headers));
     final decoded = _decodeResponse(response);
     final data = decoded['data'];
     if (data is! Map) throw const FormatException('Suggestions invalides.');
@@ -308,7 +308,7 @@ class ListingApi {
   Future<Listing> publicGetById(int id) async {
     final response = await _authenticatedRequest((headers) => _client.get(
       Uri.parse('${ApiConstants.baseUrl}/annonces/$id'),
-      headers: headers(),
+      headers: headers,
     ));
     final decoded = _decodeResponse(response);
     return Listing.fromJson(decoded['data'] as Map<String, dynamic>);
