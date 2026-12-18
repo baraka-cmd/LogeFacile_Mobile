@@ -38,6 +38,8 @@ import '../../../listings/presentation/providers/listing_favorite_provider.dart'
 import '../../../listings/presentation/providers/public_listing_provider.dart';
 import '../../../listings/presentation/widgets/listing_card.dart';
 import '../../../listings/presentation/widgets/listing_favorite_button.dart';
+import '../../../owner_dashboard/presentation/pages/owner_dashboard_screen.dart';
+import '../../../admin/presentation/pages/logefacile_admin_dashboard_screen.dart';
 import '../../../owners/presentation/providers/public_owner_provider.dart';
 import '../../../owners/presentation/widgets/featured_owners_section.dart';
 import '../../../navigation/presentation/widgets/role_based_navigation.dart';
@@ -104,6 +106,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _loadAllData() async {
     final authProvider = context.read<AuthProvider>();
+    if (authProvider.isOwner ||
+        authProvider.isAdmin ||
+        (authProvider.user?.isAdminStaff ?? false)) {
+      return;
+    }
     if (authProvider.isTenant || authProvider.isOwner || authProvider.isSeller || !authProvider.isAuthenticated) {
       await Future.wait<void>([
         context.read<BannerProvider>().loadBanners(
@@ -172,6 +179,14 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
+    if (authProvider.isAdmin) {
+      return const LogeFacileAdminDashboardScreen();
+    }
+    if (authProvider.isOwner &&
+        !authProvider.isAdmin &&
+        !(authProvider.user?.isAdminStaff ?? false)) {
+      return const OwnerDashboardScreen();
+    }
     final productProvider = context.watch<ProductProvider>();
     final categoryProvider = context.watch<CategoryProvider>();
     final bannerProvider = context.watch<BannerProvider>();
