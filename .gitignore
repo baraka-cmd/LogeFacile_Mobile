@@ -52,3 +52,12 @@ android/app/*.jks
 android/app/*.keystore
 *.jks
 *.keystore
+
+# Android and Flutter generated local files
+/android/.gradle/
+/android/build/
+/android/local.properties
+/android/key.properties
+**/build/
+.flutter-plugins
+.flutter-plugins-dependencies
