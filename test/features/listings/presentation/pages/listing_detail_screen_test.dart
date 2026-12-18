@@ -104,7 +104,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 
-    expect(find.text('Déjà loué'), findsWidgets);
+    expect(find.text('Loué'), findsWidgets);
     expect(find.text('Demander une visite'), findsNothing);
 
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -700));
