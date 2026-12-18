@@ -28,7 +28,6 @@ void main() {
     for (final routeName in legacyRoutes) {
       await tester.pumpWidget(
         MaterialApp(
-          onGenerateRoute: RouteGenerator.generate,
           home: Builder(
             builder: (context) => Scaffold(
               body: TextButton(
