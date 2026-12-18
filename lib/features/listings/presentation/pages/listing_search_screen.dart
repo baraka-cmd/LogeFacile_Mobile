@@ -329,6 +329,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 AppTextField(
+                  fieldKey: const ValueKey('filter-bedrooms'),
                   controller: _bedrooms,
                   label: 'Nombre de chambres',
                   keyboardType: TextInputType.number,
@@ -392,6 +393,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 AppTextField(
+                  fieldKey: const ValueKey('filter-province'),
                   controller: _province,
                   label: 'Province',
                   prefixIcon: Icons.map_outlined,
@@ -401,6 +403,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                   children: [
                     Expanded(
                       child: AppTextField(
+                        fieldKey: const ValueKey('filter-city'),
                         controller: _city,
                         label: 'Ville',
                         prefixIcon: Icons.location_city_outlined,
@@ -409,6 +412,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: AppTextField(
+                        fieldKey: const ValueKey('filter-territory'),
                         controller: _territory,
                         label: 'Territoire',
                         prefixIcon: Icons.public_outlined,
@@ -418,12 +422,14 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 AppTextField(
+                  fieldKey: const ValueKey('filter-commune'),
                   controller: _commune,
                   label: 'Commune',
                   prefixIcon: Icons.place_outlined,
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 AppTextField(
+                  fieldKey: const ValueKey('filter-neighborhood'),
                   controller: _neighborhood,
                   label: 'Quartier',
                   prefixIcon: Icons.location_on_outlined,
