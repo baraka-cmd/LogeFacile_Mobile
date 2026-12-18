@@ -21,7 +21,7 @@ class AdminGovernanceApi {
     String path, {
     Map<String, String>? query,
     Map<String, dynamic>? body,
-  }) {
+  }) async {
     final response = await _apiClient.sendAuthenticatedHttp(
       method: method,
       uri: _uri(path, query),
