@@ -1,0 +1,43 @@
+name: LogeFacile design system quality
+
+on:
+  pull_request:
+    branches: [logefacile-phase-1]
+  push:
+    branches: [feature/logefacile-four-color-design-system]
+
+permissions:
+  contents: read
+
+jobs:
+  design-system:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze the complete Flutter application
+        run: |
+          set +e
+          flutter analyze > "$RUNNER_TEMP/design-system-analyze.log" 2>&1
+          analyzer_status=$?
+          set -e
+          cat "$RUNNER_TEMP/design-system-analyze.log"
+          if grep -Eq ' error - ' "$RUNNER_TEMP/design-system-analyze.log"; then
+            exit 1
+          fi
+          if [ "$analyzer_status" -gt 3 ]; then
+            exit "$analyzer_status"
+          fi
+
+      - name: Run the complete Flutter test suite
+        run: flutter test --reporter expanded
