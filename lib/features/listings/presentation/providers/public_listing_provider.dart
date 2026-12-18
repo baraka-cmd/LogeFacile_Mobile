@@ -50,6 +50,7 @@ class PublicListingProvider extends ChangeNotifier {
   double? _maxRent;
   String? _currency;
   int? _bedrooms;
+  String _bedroomsMode = 'exact';
   String? _propertyType;
   String _sort = 'recent';
 
@@ -209,6 +210,7 @@ class PublicListingProvider extends ChangeNotifier {
     maxRent: _maxRent,
     currency: _currency,
     bedrooms: _bedrooms,
+    bedroomsMode: _bedroomsMode,
     propertyType: _propertyType,
     sort: _sort,
   );
@@ -225,6 +227,7 @@ class PublicListingProvider extends ChangeNotifier {
     double? maxRent,
     String? currency,
     int? bedrooms,
+    String bedroomsMode = 'exact',
     String? propertyType,
     String sort = 'recent',
   }) async {
@@ -248,6 +251,7 @@ class PublicListingProvider extends ChangeNotifier {
             ? 'USD'
             : null);
     _bedrooms = bedrooms;
+    _bedroomsMode = bedroomsMode;
     final normalizedPropertyType = propertyType?.trim();
     _propertyType =
         normalizedPropertyType == null || normalizedPropertyType.isEmpty
@@ -276,6 +280,7 @@ class PublicListingProvider extends ChangeNotifier {
         maxRent: _maxRent,
         currency: _currency,
         bedrooms: _bedrooms,
+        bedroomsMode: _bedroomsMode,
         propertyType: _propertyType,
         sort: _sort,
       );
