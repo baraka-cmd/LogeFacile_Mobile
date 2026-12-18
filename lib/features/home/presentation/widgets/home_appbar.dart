@@ -17,7 +17,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
-import '../../../cart/presentation/providers/cart_provider.dart';
 import '../../../listings/presentation/providers/listing_favorite_provider.dart';
 import '../../../notifications/presentation/providers/notification_provider.dart';
 
@@ -213,57 +212,9 @@ class HomeAppBar extends StatelessWidget {
     );
   }
 
-  // ============================================
-  // BOUTON PANIER (ESPACE PROPRIÉTAIRE / COMMERCE HISTORIQUE)
-  // ============================================
-
-  Widget _buildCartButton(BuildContext context) {
-    final cartProvider = context.watch<CartProvider>();
-    final cartCount = cartProvider.totalItems;
-
-    return Stack(
-      children: [
-        IconButton(
-          onPressed: () => Navigator.of(context).pushNamed(AppRoutes.cart),
-          icon: const Icon(
-            Icons.shopping_bag_outlined,
-            size: 22,
-            color: AppColors.textPrimary,
-          ),
-          tooltip: 'Panier',
-          visualDensity: VisualDensity.compact,
-        ),
-        if (cartCount > 0)
-          Positioned(
-            top: 5,
-            right: 5,
-            child: Container(
-              padding: const EdgeInsets.all(3),
-              decoration: BoxDecoration(
-                color: AppColors.primary,
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.background, width: 1.5),
-              ),
-              constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
-              child: Text(
-                cartCount > 99 ? '99+' : '$cartCount',
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontFamily: 'Poppins',
-                  fontSize: 8,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-
   Widget _buildTenantFavoritesButton(BuildContext context) {
     final count = isAuthenticated
-        ? context.watch<ListingFavoriteProvider>().favorites.length
+        ? context.watch<ListingFavoriteProvider>().allCount
         : 0;
 
     return Stack(
