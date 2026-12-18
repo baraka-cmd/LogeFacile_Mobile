@@ -10,7 +10,7 @@ Application Flutter de mise en relation entre **propriétaires** et **locataires
 - Notifications, profil, préférences et paramètres communs.
 - Thème clair, sombre ou système, avec une palette LogeFacile centralisée.
 
-Les parcours commerciaux hérités de SHOPPRO (panier, commandes, paiements, livraison et stock) ne font pas partie du parcours fonctionnel LogeFacile.
+Les parcours commerciaux hérités de SHOPPRO (panier, commandes, paiements, livraison, stocks, promotions et boutiques) ne font pas partie du produit LogeFacile. Les routes mobiles correspondantes sont bloquées par `RouteGenerator`, et leurs providers ne sont plus initialisés dans `main.dart`. Les anciennes constantes de routes restent uniquement pour éviter de casser les modules archivés.
 
 ## Prérequis
 
