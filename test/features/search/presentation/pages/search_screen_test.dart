@@ -85,7 +85,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(api.lastQuery, 'Himbi');
-    expect(find.text('Himbi'), findsOneWidget);
+    expect(
+      tester.widget<TextField>(find.byType(TextField).first).controller?.text,
+      'Himbi',
+    );
     expect(tester.takeException(), isNull);
   });
 }
