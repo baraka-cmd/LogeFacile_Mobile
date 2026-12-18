@@ -39,8 +39,8 @@ class AdminNotificationApi {
   }) {
     return _request(
       'GET',
-      '/admin/notifications/search',
-      query: {'q': query, 'limit': '$limit'},
+      '/admin/notifications',
+      query: {'search': query, 'per_page': '$limit'},
     );
   }
 
