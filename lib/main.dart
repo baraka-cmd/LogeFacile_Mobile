@@ -66,7 +66,6 @@ import 'features/support/presentation/providers/support_provider.dart';
 // ============================================
 // IMPORTS PROVIDERS - ADMIN
 // ============================================
-import 'features/admin/presentation/providers/admin_user_provider.dart';
 import 'features/admin/presentation/providers/admin_setting_provider.dart';
 import 'features/admin/presentation/providers/admin_notification_provider.dart';
 import 'features/admin/presentation/providers/logefacile_admin_provider.dart';
@@ -181,9 +180,6 @@ Future<void> main() async {
         // ============================================
         ChangeNotifierProvider<LogeFacileAdminProvider>(
           create: (_) => LogeFacileAdminProvider(),
-        ),
-        ChangeNotifierProvider<AdminUserProvider>(
-          create: (_) => AdminUserProvider(),
         ),
         ChangeNotifierProvider<AdminSettingProvider>(
           create: (_) => AdminSettingProvider(),
