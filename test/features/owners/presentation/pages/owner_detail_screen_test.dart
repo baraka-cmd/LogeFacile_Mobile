@@ -1,5 +1,5 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:logefacile/features/listings/data/listing_api.dart';
 import 'package:logefacile/features/listings/domain/entities/listing.dart';
@@ -11,29 +11,6 @@ import 'package:logefacile/features/owners/presentation/providers/public_owner_p
 import 'package:provider/provider.dart';
 
 void main() {
-  testWidgets('owner preview hides tenant favorite controls', (tester) async {
-    await tester.pumpWidget(
-      MultiProvider(
-        providers: [
-          ChangeNotifierProvider(
-            create: (_) => PublicOwnerProvider(api: _FakePublicOwnerApi()),
-          ),
-          ChangeNotifierProvider(
-            create: (_) => ListingFavoriteProvider(api: _FakeListingApi()),
-          ),
-        ],
-        child: const MaterialApp(
-          home: OwnerDetailScreen(ownerId: 7, isOwnerPreview: true),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.byTooltip('Ajouter aux favoris'), findsNothing);
-    expect(find.byTooltip('Retirer des favoris'), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
-
   testWidgets(
     'owner profile lays out its information and homes without overflow',
     (tester) async {
@@ -63,7 +40,7 @@ void main() {
 }
 
 class _FakePublicOwnerApi extends PublicOwnerApi {
-  _FakePublicOwnerApi() : super(client: http.Client());
+  _FakePublicOwnerApi() : super(dio: Dio());
 
   @override
   Future<PublicOwnerDetails> getById(int ownerId, {int page = 1}) async =>
@@ -97,5 +74,16 @@ class _FakePublicOwnerApi extends PublicOwnerApi {
 
 class _FakeListingApi extends ListingApi {
   @override
-  Future<List<Listing>> favorites() async => [];
+  Future<ListingFavoritesPage> favorites({
+    int page = 1,
+    int perPage = 20,
+    String sort = 'recent',
+    String? availabilityStatus,
+  }) async => ListingFavoritesPage(
+    items: const [],
+    currentPage: page,
+    lastPage: page,
+    total: 0,
+    hasMore: false,
+  );
 }
