@@ -1,4 +1,4 @@
-import '../../../../core/constants/app_color_values.dart';
+import '../../../../../core/constants/app_color_values.dart';
 
 // Entité Stock (Domaine)
 // Représente le stock d'un produit
