@@ -1,246 +1,36 @@
-📦 FICHIER : docs/04-routes.md
+# Navigation LogeFacile
 
----
+Ce document décrit uniquement les routes fonctionnelles de LogeFacile.
 
-```markdown
-# 🧭 ROUTES - NAVIGATION - SHOPPRO
+## Routes actives
 
----
+| Domaine | Routes |
+|---|---|
+| Authentification | `/`, `/onboarding`, `/login`, `/register`, `/register/tenant`, `/register/owner`, `/forgot-password` |
+| Découverte | `/home`, `/explore`, `/search`, `/listings`, `/listings/detail` |
+| Propriétaires | `/proprietaires`, `/proprietaires/detail` |
+| Locataire | `/listings/favorites`, `/visits`, `/visits/detail` |
+| Espace propriétaire | `/owner/dashboard`, `/owner/listings`, `/owner/listings/form`, `/owner/visits`, `/owner/reviews` |
+| Avis | `/listings/reviews`, `/owner/reviews/detail` |
+| Administration | `/admin/dashboard`, `/admin/users`, `/admin/users/detail`, `/admin/access`, `/admin/settings`, `/admin/notifications`, `/admin/notifications/campaigns`, `/admin/audit`, `/admin/legal`, `/admin/faq`, `/admin/banners`, `/admin/listings/detail` |
+| Profil et préférences | `/profile`, `/profile/edit`, `/profile/change-password`, `/profile/preferences` |
+| Support et légal | `/support`, `/faq`, `/contact-us`, `/support/my-tickets`, `/support/ticket-detail`, `/terms-conditions`, `/privacy-policy`, `/about` |
 
-## 📋 FICHIERS DE ROUTES
+## Contrôle d'accès
 
-| Fichier | Rôle |
-|---------|------|
-| `lib/routes/app_routes.dart` | Définition des noms de routes |
-| `lib/routes/route_generator.dart` | Génération des routes avec paramètres |
+- Les routes locataire sont protégées par le contrôle de rôle locataire/client.
+- Les routes propriétaire exigent le rôle propriétaire.
+- Les routes administratives appliquent le contrôle des permissions.
+- Les comptes hérités vendeur/livreur sont dirigés vers un écran de conversion ; ils ne peuvent pas ouvrir les anciens espaces commerciaux.
 
----
+## Routes historiques désactivées
 
-## 🗺️ LISTE COMPLÈTE DES ROUTES
+Les constantes suivantes sont conservées temporairement dans `lib/routes/app_routes.dart` pour éviter de casser les anciens fichiers archivés. Elles ne sont pas des fonctionnalités disponibles :
 
-### 🚀 Démarrage
-| Route | Constante | Écran |
-|-------|-----------|-------|
-| `/` | `splash` | SplashScreen |
-| `/onboarding` | `onboarding` | OnboardingScreen |
+- Panier, checkout, commandes et paiements.
+- Produits, boutiques, marques et catégories commerciales.
+- Adresses de livraison, stocks et promotions.
+- Espaces vendeur, livreur et KYC vendeur.
+- Rapports de ventes et avis de produits.
 
-### 🔐 Authentification
-| Route | Constante | Écran |
-|-------|-----------|-------|
-| `/login` | `login` | LoginScreen |
-| `/register` | `register` | RegisterScreen |
-| `/forgot-password` | `forgotPassword` | ForgotPasswordScreen |
-
-### 🏠 Principal
-| Route | Constante | Écran |
-|-------|-----------|-------|
-| `/home` | `home` | HomeScreen |
-
-### 👤 Profil
-| Route | Constante | Écran |
-|-------|-----------|-------|
-| `/profile` | `profile` | ProfileScreen |
-| `/profile/edit` | `editProfile` | EditProfileScreen |
-| `/profile/change-password` | `changePassword` | ChangePasswordScreen |
-
-### 🛒 Panier & Commandes
-| Route | Constante | Écran |
-|-------|-----------|-------|
-| `/cart` | `cart` | CartScreen |
-| `/checkout` | `checkout` | CheckoutScreen |
-| `/orders` | `orders` | OrdersScreen |
-| `/order/detail` | `orderDetail` | OrderDetailScreen |
-
-### ❤️ Favoris
-| Route | Constante | Écran |
-|-------|-----------|-------|
-| `/favorites` | `favorites` | FavoritesScreen |
-
-### 📍 Adresses
-| Route | Constante | Écran |
-|-------|-----------|-------|
-| `/addresses` | `addresses` | AddressListScreen |
-
-### 📦 Produits & Catégories
-| Route | Constante | Écran |
-|-------|-----------|-------|
-| `/product/list` | `productList` | ProductListScreen |
-| `/product/detail` | `productDetail` | ProductDetailScreen |
-| `/product/grid` | `productGrid` | ProductGridScreen |
-| `/category/detail` | `categoryDetail` | CategoryDetailScreen |
-| `/category/list` | `categoryList` | CategoryListScreen |
-
-### 🔍 Recherche
-| Route | Constante | Écran |
-|-------|-----------|-------|
-| `/search` | `search` | SearchScreen |
-
-### 👑 Admin
-| Route | Constante | Écran |
-|-------|-----------|-------|
-| `/admin/dashboard` | `adminDashboard` | AdminDashboard |
-| `/admin/products` | `adminProducts` | AdminProducts |
-| `/admin/users` | `adminUsers` | AdminUsers |
-| `/admin/orders` | `adminOrders` | AdminOrders |
-| `/admin/settings` | `adminSettings` | AdminSettings |
-
-### 🏪 Vendeur
-| Route | Constante | Écran |
-|-------|-----------|-------|
-| `/seller/dashboard` | `sellerDashboard` | SellerDashboard |
-| `/seller/products` | `sellerProducts` | SellerProducts |
-| `/seller/orders` | `sellerOrders` | SellerOrders |
-| `/seller/stats` | `sellerStats` | SellerStats |
-
----
-
-## 📝 ROUTES AVEC PARAMÈTRES
-
-### ProductDetailScreen
-```dart
-Navigator.pushNamed(
-  context,
-  AppRoutes.productDetail,
-  arguments: {'product_id': productId},
-);
-```
-
-OrderDetailScreen
-
-```dart
-Navigator.pushNamed(
-  context,
-  AppRoutes.orderDetail,
-  arguments: {'order_id': orderId},
-);
-```
-
-CategoryDetailScreen
-
-```dart
-Navigator.pushNamed(
-  context,
-  AppRoutes.categoryDetail,
-  arguments: {
-    'category_id': categoryId,
-    'category_name': categoryName,
-  },
-);
-```
-
-ProductListScreen
-
-```dart
-Navigator.pushNamed(
-  context,
-  AppRoutes.productList,
-  arguments: {
-    'title': 'Produits',
-    'category_id': categoryId,  // Optionnel
-    'brand_id': brandId,        // Optionnel
-    'search_query': query,      // Optionnel
-  },
-);
-```
-
----
-
-🔄 NAVIGATION PAR RÔLE
-
-Bottom Navigation (Client)
-
-Index Onglet Route
-0 Accueil Rien (reste)
-1 Catégories /category/list
-2 Panier /cart
-3 Favoris /favorites
-4 Profil /profile
-
-Bottom Navigation (Vendeur)
-
-Index Onglet Route
-0 Dashboard /seller/dashboard
-1 Produits /seller/products
-2 Commandes /seller/orders
-3 Stats /seller/stats
-4 Profil /profile
-
-Bottom Navigation (Admin)
-
-Index Onglet Route
-0 Dashboard /admin/dashboard
-1 Produits /admin/products
-2 Commandes /admin/orders
-3 Utilisateurs /admin/users
-4 Paramètres /admin/settings
-
----
-
-🔧 ROUTES IMPLÉMENTÉES ✅ / À VENIR ❌
-
-Route Statut
-SplashScreen ✅
-OnboardingScreen ✅
-LoginScreen ✅
-RegisterScreen ✅
-ForgotPasswordScreen ✅
-HomeScreen ✅
-CartScreen ✅
-CheckoutScreen ✅
-OrdersScreen ✅
-OrderDetailScreen ✅
-FavoritesScreen ✅
-ProductListScreen ✅
-ProductDetailScreen ✅
-CategoryListScreen ✅
-CategoryDetailScreen ✅
-SearchScreen ✅
-ProfileScreen ✅
-EditProfileScreen ✅
-ChangePasswordScreen ✅
-AddressListScreen ❌ À créer
-Admin Dashboard ❌ À créer
-Admin Products ❌ À créer
-Admin Users ❌ À créer
-Seller Dashboard ❌ À créer
-Seller Products ❌ À créer
-
-```
-
----
-
-## 📋 RÉSUMÉ
-
-Ce fichier documente :
-- ✅ Les 30+ routes
-- ✅ Les paramètres
-- ✅ La navigation par rôle
-- ✅ Les routes implémentées vs à venir
-```
-
----
-
----
-
-## 🔄 ROUTES AJOUTÉES (31/08/2026)
-
-### 💳 Paiement
-| Route | Constante | Écran |
-|-------|-----------|-------|
-| `/payment` | `payment` | PaymentScreen |
-
-### 🔔 Notifications
-| Route | Constante | Écran |
-|-------|-----------|-------|
-| `/notifications` | `notifications` | NotificationsScreen |
-
-### 📦 Stock
-| Route | Constante | Écran |
-|-------|-----------|-------|
-| `/stock/detail` | `stockDetail` | StockDetailScreen |
-
-### 📍 Adresses
-| Route | Constante | Écran |
-|-------|-----------|-------|
-| `/addresses` | `addresses` | AddressListScreen |
-| `/address/form` | `addressForm` | AddressFormScreen |
+`RouteGenerator` intercepte ces noms et affiche un écran indiquant que la fonctionnalité n'est pas disponible dans LogeFacile. Les providers correspondants ne sont plus enregistrés dans `main.dart`.
