@@ -14,13 +14,13 @@ class LogeFacileDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final auth = context.watch<AuthProvider>();
-    final user = auth.user;
-    final role = !auth.isAuthenticated
+    final auth = context.watch<AuthProvider?>();
+    final user = auth?.user;
+    final role = !(auth?.isAuthenticated ?? false)
         ? UserRole.guest
-        : (user?.isOwner == true || auth.isOwner)
+        : (user?.isOwner == true || auth?.isOwner == true)
             ? UserRole.owner
-            : (user?.isTenant == true || auth.isTenant)
+            : (user?.isTenant == true || auth?.isTenant == true)
                 ? UserRole.tenant
                 : UserRole.guest;
     final config = LogeFacileNavigationConfig.forRole(role);
@@ -63,7 +63,7 @@ class LogeFacileDrawer extends StatelessWidget {
                 ],
               ),
             ),
-            if (auth.isAuthenticated)
+            if (auth?.isAuthenticated == true)
               _DrawerFooter(onLogout: () => _confirmLogout(context)),
           ],
         ),
