@@ -41,7 +41,12 @@ class ListingSearchScreen extends StatefulWidget {
 
 class _ListingSearchScreenState extends State<ListingSearchScreen> {
   final _formKey = GlobalKey<FormState>();
+  final _searchQuery = TextEditingController();
   final _neighborhood = TextEditingController();
+  final _province = TextEditingController();
+  final _city = TextEditingController();
+  final _territory = TextEditingController();
+  final _commune = TextEditingController();
   final _minRent = TextEditingController();
   final _maxRent = TextEditingController();
   final _bedrooms = TextEditingController();
@@ -66,7 +71,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   void initState() {
     super.initState();
     _suggestionsApi = widget.api ?? ListingApi();
-    _neighborhood.text = widget.initialQuery ?? '';
+    _searchQuery.text = widget.initialQuery ?? '';
     _selectedPropertyType = widget.initialPropertyType;
     _sort = widget.initialSort;
     _scrollController.addListener(_onScroll);
@@ -83,7 +88,12 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   @override
   void dispose() {
     _searchDebounce?.cancel();
+    _searchQuery.dispose();
     _neighborhood.dispose();
+    _province.dispose();
+    _city.dispose();
+    _territory.dispose();
+    _commune.dispose();
     _minRent.dispose();
     _maxRent.dispose();
     _bedrooms.dispose();
@@ -103,7 +113,14 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
 
   Future<void> _search() {
     return context.read<PublicListingProvider>().search(
-      query: _neighborhood.text.trim(),
+      query: _searchQuery.text.trim(),
+      neighborhood: _neighborhood.text.trim().isNotEmpty
+          ? _neighborhood.text.trim()
+          : _selectedNeighborhood,
+      province: _province.text.trim(),
+      city: _city.text.trim(),
+      territory: _territory.text.trim(),
+      commune: _commune.text.trim(),
       minRent: double.tryParse(_minRent.text.trim()),
       maxRent: double.tryParse(_maxRent.text.trim()),
       currency: _selectedCurrency,
@@ -138,7 +155,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
     if (normalized.isEmpty) return;
     _ignoreNextSearchChange = normalized;
     _selectedNeighborhood = null;
-    _neighborhood.value = TextEditingValue(
+    _searchQuery.value = TextEditingValue(
       text: normalized,
       selection: TextSelection.collapsed(offset: normalized.length),
     );
@@ -160,7 +177,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   void _selectSearchHistory(String query) {
     _ignoreNextSearchChange = query;
     _selectedNeighborhood = null;
-    _neighborhood.value = TextEditingValue(
+    _searchQuery.value = TextEditingValue(
       text: query,
       selection: TextSelection.collapsed(offset: query.length),
     );
@@ -178,7 +195,12 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   Future<void> _resetFilters({bool closeFilterSheet = false}) async {
     _searchDebounce?.cancel();
     _ignoreNextSearchChange = '';
+    _searchQuery.clear();
     _neighborhood.clear();
+    _province.clear();
+    _city.clear();
+    _territory.clear();
+    _commune.clear();
     _minRent.clear();
     _maxRent.clear();
     _bedrooms.clear();
@@ -369,6 +391,44 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                   ],
                   onChanged: (value) => setState(() => _selectedPropertyType = value),
                 ),
+                const SizedBox(height: AppSpacing.md),
+                AppTextField(
+                  controller: _province,
+                  label: 'Province',
+                  prefixIcon: Icons.map_outlined,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Row(
+                  children: [
+                    Expanded(
+                      child: AppTextField(
+                        controller: _city,
+                        label: 'Ville',
+                        prefixIcon: Icons.location_city_outlined,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: AppTextField(
+                        controller: _territory,
+                        label: 'Territoire',
+                        prefixIcon: Icons.public_outlined,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                AppTextField(
+                  controller: _commune,
+                  label: 'Commune',
+                  prefixIcon: Icons.place_outlined,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                AppTextField(
+                  controller: _neighborhood,
+                  label: 'Quartier',
+                  prefixIcon: Icons.location_on_outlined,
+                ),
                 const SizedBox(height: AppSpacing.lg),
                 Row(
                   children: [
@@ -440,7 +500,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                   children: [
                     Expanded(
                       child: shop_search.CustomSearchBar(
-                        controller: _neighborhood,
+                        controller: _searchQuery,
                         autoFocus: false,
                         debounceDuration: Duration.zero,
                         hintText: 'Titre, quartier ou type de logement...',
@@ -541,11 +601,11 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                     ),
                   ),
                 ),
-              if (_neighborhood.text.trim().isEmpty && !provider.hasActiveFilters)
+              if (_searchQuery.text.trim().isEmpty && !provider.hasActiveFilters)
                 SearchHistory(onSearchSelected: _selectSearchHistory),
               if (!_searchSubmitted &&
-                  ((_neighborhood.text.trim().isEmpty && !provider.hasActiveFilters) ||
-                      _neighborhood.text.trim().isNotEmpty))
+                  ((_searchQuery.text.trim().isEmpty && !provider.hasActiveFilters) ||
+                      _searchQuery.text.trim().isNotEmpty))
                 _buildCatalogSuggestions(),
               // Les annonces suggérées sont déjà fournies par le catalogue via
               // _buildCatalogSuggestions. Ne pas dupliquer les mêmes résultats
@@ -738,12 +798,12 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
 
   Widget _buildActiveFilterChips() {
     final chips = <Widget>[];
-    final query = _neighborhood.text.trim();
+    final query = _searchQuery.text.trim();
     if (query.isNotEmpty) {
       chips.add(_activeChip(query, () {
         _searchDebounce?.cancel();
         _ignoreNextSearchChange = '';
-        _neighborhood.clear();
+        _searchQuery.clear();
         setState(() => _searchSubmitted = false);
         _search();
       }));
@@ -869,7 +929,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   Future<void> _selectNeighborhoodSuggestion(String neighborhood) async {
     _ignoreNextSearchChange = neighborhood;
     _selectedNeighborhood = neighborhood;
-    _neighborhood.value = TextEditingValue(
+    _searchQuery.value = TextEditingValue(
       text: neighborhood,
       selection: TextSelection.collapsed(offset: neighborhood.length),
     );
@@ -886,7 +946,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   }
 
   Widget _buildCatalogSuggestions() {
-    final query = _neighborhood.text.trim();
+    final query = _searchQuery.text.trim();
     final isPopular = query.isEmpty;
     final hasSuggestions = _neighborhoodSuggestions.isNotEmpty ||
         _propertyTypeSuggestions.isNotEmpty ||
