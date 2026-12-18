@@ -6,7 +6,7 @@ import '../../data/repositories/visit_repository_impl.dart';
 
 class VisitProvider extends ChangeNotifier {
   VisitProvider({VisitRepository? repository})
-      : _repository = repository ?? VisitRepositoryImpl();
+    : _repository = repository ?? VisitRepositoryImpl();
 
   final VisitRepository _repository;
   List<Visit> _visits = [];
@@ -18,7 +18,7 @@ class VisitProvider extends ChangeNotifier {
   String? _errorMessage;
   int _currentPage = 0;
   int _total = 0;
-  int _perPage = 20;
+  final int _perPage = 20;
   bool _hasMore = false;
   bool? _ownerMode;
   int? _listingId;
@@ -43,11 +43,13 @@ class VisitProvider extends ChangeNotifier {
 
   int get pendingCount => _ownerMode == true
       ? (_summary['pending_action'] ?? 0) + (_summary['reschedule_action'] ?? 0)
-      : (_summary['tenant_confirmation'] ?? 0) + (_summary['reschedule_action'] ?? 0);
+      : _summary['in_progress'] ??
+            ((_summary['pending_action'] ?? 0) +
+                (_summary['tenant_confirmation'] ?? 0) +
+                (_summary['reschedule_action'] ?? 0));
   int get confirmedCount => _summary['confirmed'] ?? 0;
   int get todayCount => _summary['today'] ?? 0;
   int get completedCount => _summary['completed'] ?? 0;
-
 
   void onAuthenticationChanged({required bool authenticated, int? userId}) {
     final nextUserId = authenticated ? userId : null;
@@ -143,7 +145,10 @@ class VisitProvider extends ChangeNotifier {
       );
       if (requestToken != _listRequestToken) return;
       final knownIds = _visits.map((visit) => visit.id).toSet();
-      _visits = [..._visits, ...page.visits.where((visit) => !knownIds.contains(visit.id))];
+      _visits = [
+        ..._visits,
+        ...page.visits.where((visit) => !knownIds.contains(visit.id)),
+      ];
       _currentPage = page.currentPage;
       _total = page.total;
       _hasMore = page.hasMore;
@@ -170,7 +175,9 @@ class VisitProvider extends ChangeNotifier {
       _currentVisit = visit;
       _replaceVisit(_currentVisit!);
     } catch (error) {
-      if (requestToken == _detailRequestToken) _errorMessage = _cleanError(error);
+      if (requestToken == _detailRequestToken) {
+        _errorMessage = _cleanError(error);
+      }
     } finally {
       if (requestToken == _detailRequestToken) {
         _isLoading = false;
@@ -208,26 +215,50 @@ class VisitProvider extends ChangeNotifier {
 
   Future<bool> acceptVisit(int id) =>
       _performAction(id, (repository) => repository.acceptVisit(id));
-  Future<bool> rejectVisit(int id, {String? reason}) =>
-      _performAction(id, (repository) => repository.rejectVisit(id, reason: reason));
+  Future<bool> rejectVisit(int id, {String? reason}) => _performAction(
+    id,
+    (repository) => repository.rejectVisit(id, reason: reason),
+  );
   Future<bool> confirmVisit({required int id, required bool ownerMode}) =>
-      _performAction(id, (repository) => repository.confirmVisit(id: id, ownerMode: ownerMode));
-  Future<bool> declineProposal({required int id, required bool ownerMode, String? reason}) =>
-      _performAction(id, (repository) => repository.declineProposal(
-        id: id, ownerMode: ownerMode, reason: reason,
-      ));
+      _performAction(
+        id,
+        (repository) => repository.confirmVisit(id: id, ownerMode: ownerMode),
+      );
+  Future<bool> declineProposal({
+    required int id,
+    required bool ownerMode,
+    String? reason,
+  }) => _performAction(
+    id,
+    (repository) => repository.declineProposal(
+      id: id,
+      ownerMode: ownerMode,
+      reason: reason,
+    ),
+  );
   Future<bool> proposeTime({
     required int id,
     required bool ownerMode,
     required DateTime proposedFor,
     String? reason,
-  }) => _performAction(id, (repository) => repository.proposeTime(
-    id: id, ownerMode: ownerMode, proposedFor: proposedFor, reason: reason,
-  ));
-  Future<bool> cancelVisit({required int id, required bool ownerMode, String? reason}) =>
-      _performAction(id, (repository) => repository.cancelVisit(
-        id: id, ownerMode: ownerMode, reason: reason,
-      ));
+  }) => _performAction(
+    id,
+    (repository) => repository.proposeTime(
+      id: id,
+      ownerMode: ownerMode,
+      proposedFor: proposedFor,
+      reason: reason,
+    ),
+  );
+  Future<bool> cancelVisit({
+    required int id,
+    required bool ownerMode,
+    String? reason,
+  }) => _performAction(
+    id,
+    (repository) =>
+        repository.cancelVisit(id: id, ownerMode: ownerMode, reason: reason),
+  );
   Future<bool> completeVisit(
     int id, {
     required bool noShow,
@@ -301,8 +332,12 @@ class VisitProvider extends ChangeNotifier {
       'upcoming' => visit.isUpcoming,
       'completed' => visit.status == 'completed' || visit.status == 'no_show',
       'history' => const {
-          'rejected', 'cancelled', 'expired', 'completed', 'no_show',
-        }.contains(visit.status),
+        'rejected',
+        'cancelled',
+        'expired',
+        'completed',
+        'no_show',
+      }.contains(visit.status),
       _ => true,
     };
   }

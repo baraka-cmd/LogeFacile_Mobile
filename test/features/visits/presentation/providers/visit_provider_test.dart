@@ -22,6 +22,19 @@ void main() {
     },
   );
 
+  test(
+    'tenant pending count includes requests waiting for the owner',
+    () async {
+      final provider = VisitProvider(repository: _FakeVisitRepository());
+
+      await provider.loadVisits(ownerMode: false);
+
+      expect(provider.pendingCount, 1);
+      expect(provider.confirmedCount, 0);
+      expect(provider.todayCount, 0);
+    },
+  );
+
   test('provider surfaces failed actions without reporting success', () async {
     final repository = _FakeVisitRepository()..failActions = true;
     final provider = VisitProvider(repository: repository);
@@ -69,6 +82,7 @@ class _FakeVisitRepository implements VisitRepository {
       perPage: perPage,
       hasMore: false,
       summary: const {
+        'in_progress': 1,
         'pending_action': 1,
         'tenant_confirmation': 0,
         'reschedule_action': 0,
@@ -105,8 +119,11 @@ class _FakeVisitRepository implements VisitRepository {
   }) async => _action(visit(status: 'confirmed'));
 
   @override
-  Future<Visit> declineProposal({required int id, required bool ownerMode, String? reason}) async =>
-      _action(visit(status: 'confirmed'));
+  Future<Visit> declineProposal({
+    required int id,
+    required bool ownerMode,
+    String? reason,
+  }) async => _action(visit(status: 'confirmed'));
 
   @override
   Future<Visit> proposeTime({
@@ -129,8 +146,7 @@ class _FakeVisitRepository implements VisitRepository {
     required bool noShow,
     String? noShowBy,
     String? reason,
-  }) async =>
-      _action(visit(status: noShow ? 'no_show' : 'completed'));
+  }) async => _action(visit(status: noShow ? 'no_show' : 'completed'));
 
   @override
   Future<Visit> requestVisit({

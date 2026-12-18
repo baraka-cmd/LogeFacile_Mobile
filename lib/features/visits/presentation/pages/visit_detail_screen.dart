@@ -6,6 +6,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/theme/app_theme_extensions.dart';
 import '../../../../core/widgets/app_state_widgets.dart';
 import '../../../../routes/app_routes.dart';
+import '../../../messaging/presentation/providers/messaging_provider.dart';
 import '../../domain/entities/visit.dart';
 import '../providers/visit_provider.dart';
 import '../widgets/visit_format.dart';
@@ -54,10 +55,29 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
     ).showSnackBar(SnackBar(content: Text(message)));
   }
 
+  Future<void> _openConversation(Visit visit) async {
+    final provider = context.read<MessagingProvider>();
+    final conversation = await provider.startConversation(visitId: visit.id);
+    if (!mounted) return;
+    if (conversation == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            provider.error ?? 'Impossible d’ouvrir la conversation.',
+          ),
+        ),
+      );
+      return;
+    }
+    Navigator.of(context).pushNamed(
+      AppRoutes.conversationChat,
+      arguments: {'conversation_uuid': conversation.uuid},
+    );
+  }
+
   Future<void> _proposeTime(Visit visit) async {
     final now = DateTime.now();
-    final current =
-        visit.displayDateTime;
+    final current = visit.displayDateTime;
     final initialDate = current?.isAfter(now) == true
         ? current!
         : now.add(const Duration(days: 1));
@@ -184,7 +204,6 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
     );
   }
 
-
   Future<void> _markNoShow(Visit visit) async {
     final reasonController = TextEditingController();
     var noShowBy = 'tenant';
@@ -200,16 +219,28 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
               Text('Qui ne s’est pas présenté au rendez-vous ?'),
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(
-                value: noShowBy,
+                initialValue: noShowBy,
                 decoration: const InputDecoration(
                   labelText: 'Personne concernée',
                   border: OutlineInputBorder(),
                 ),
                 items: const [
-                  DropdownMenuItem(value: 'tenant', child: Text('Le locataire')),
-                  DropdownMenuItem(value: 'owner', child: Text('Le propriétaire')),
-                  DropdownMenuItem(value: 'both', child: Text('Les deux parties')),
-                  DropdownMenuItem(value: 'unknown', child: Text('Non déterminée')),
+                  DropdownMenuItem(
+                    value: 'tenant',
+                    child: Text('Le locataire'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'owner',
+                    child: Text('Le propriétaire'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'both',
+                    child: Text('Les deux parties'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'unknown',
+                    child: Text('Non déterminée'),
+                  ),
                 ],
                 onChanged: (value) {
                   if (value != null) setDialogState(() => noShowBy = value);
@@ -296,7 +327,11 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
     if (isRequired && (result == null || result.trim().length < 3)) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Un motif de refus d’au moins 3 caractères est obligatoire.')),
+          const SnackBar(
+            content: Text(
+              'Un motif de refus d’au moins 3 caractères est obligatoire.',
+            ),
+          ),
         );
       }
       return null;
@@ -308,7 +343,8 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
     final digits = phone.replaceAll(RegExp(r'[^0-9]'), '');
     if (digits.isEmpty) return;
     final uri = Uri.https('wa.me', '/$digits');
-    if (!await launchUrl(uri, mode: LaunchMode.externalApplication) && mounted) {
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication) &&
+        mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Impossible d’ouvrir WhatsApp.')),
       );
@@ -333,10 +369,13 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
       builder: (context, provider, _) {
         final visit = provider.currentVisit;
         return Scaffold(
-          backgroundColor: Theme.of(context).colorScheme.surface,
+          backgroundColor: Theme.of(context).colorScheme.surfaceContainerLowest,
           appBar: AppBar(
-            backgroundColor: Colors.white,
+            backgroundColor: Theme.of(
+              context,
+            ).colorScheme.surfaceContainerLowest,
             elevation: 0,
+            scrolledUnderElevation: 0,
             title: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -363,7 +402,9 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
           ),
           body: provider.isLoading && visit == null
               ? Center(
-                  child: CircularProgressIndicator(color: Theme.of(context).colorScheme.primary),
+                  child: CircularProgressIndicator(
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
                 )
               : provider.errorMessage != null && visit == null
               ? AppErrorState(
@@ -420,18 +461,61 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
                 ? null
                 : '${visit.neighborhood} · ${visit.ownerName}',
             onCall: personPhone == null ? null : () => _openPhone(personPhone),
-            onWhatsApp: personPhone == null ? null : () => _openWhatsApp(personPhone),
+            onWhatsApp: personPhone == null
+                ? null
+                : () => _openWhatsApp(personPhone),
           ),
-          if (visit.proposedFor != null && visit.status == 'reschedule_pending') ...[
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: () => _openConversation(visit),
+              icon: const Icon(Icons.forum_outlined),
+              label: Text(
+                widget.ownerMode
+                    ? 'Écrire au locataire'
+                    : 'Écrire au propriétaire',
+              ),
+            ),
+          ),
+          if (visit.proposedFor != null &&
+              visit.status == 'reschedule_pending') ...[
             const SizedBox(height: 12),
             _InfoCard(
               title: 'Nouvelle date proposée',
               icon: Icons.event_repeat_outlined,
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(formatVisitDateTime(visit.proposedFor), style: TextStyle(fontFamily: 'Poppins', fontSize: 13, fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.onSurface)),
-                if (visit.proposedByName != null) Text('Proposée par ${visit.proposedByName}', style: TextStyle(fontFamily: 'Poppins', fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant)),
-                if (visit.scheduledAt != null) Text('Ancien rendez-vous : ${formatVisitDateTime(visit.scheduledAt)}', style: TextStyle(fontFamily: 'Poppins', fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant)),
-              ]),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    formatVisitDateTime(visit.proposedFor),
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+                  ),
+                  if (visit.proposedByName != null)
+                    Text(
+                      'Proposée par ${visit.proposedByName}',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 10,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  if (visit.scheduledAt != null)
+                    Text(
+                      'Ancien rendez-vous : ${formatVisitDateTime(visit.scheduledAt)}',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 10,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                ],
+              ),
             ),
           ],
           if (visit.message?.isNotEmpty == true) ...[
@@ -484,10 +568,15 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
     );
   }
 
-  Widget _buildActions(BuildContext context, Visit visit, VisitProvider provider) {
+  Widget _buildActions(
+    BuildContext context,
+    Visit visit,
+    VisitProvider provider,
+  ) {
     final isBusy = provider.updatingVisitId == visit.id;
     final canConfirm = visit.permissions['can_confirm'] == true;
-    final canDeclineProposal = visit.permissions['can_decline_proposal'] == true;
+    final canDeclineProposal =
+        visit.permissions['can_decline_proposal'] == true;
     final canAccept = visit.permissions['can_accept'] == true;
     final canReject = visit.permissions['can_reject'] == true;
     final canProposeTime = visit.permissions['can_propose_time'] == true;
@@ -506,9 +595,12 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
           onPressed: () async {
             if (!await _confirmAction(
               title: 'Accepter la demande ?',
-              message: 'Le créneau demandé sera transmis au locataire pour confirmation.',
+              message:
+                  'Le créneau demandé sera transmis au locataire pour confirmation.',
               confirmLabel: 'Accepter',
-            )) return;
+            )) {
+              return;
+            }
             await _act(
               (provider) => provider.acceptVisit(visit.id),
               'La date est acceptée. Le locataire doit la confirmer.',
@@ -516,13 +608,15 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
           },
         ),
       );
-      if (canReject) buttons.add(
-        _ActionButton(
-          label: 'Refuser',
-          icon: Icons.close_rounded,
-          onPressed: isBusy ? null : () => _reject(visit),
-        ),
-      );
+      if (canReject) {
+        buttons.add(
+          _ActionButton(
+            label: 'Refuser',
+            icon: Icons.close_rounded,
+            onPressed: isBusy ? null : () => _reject(visit),
+          ),
+        );
+      }
     }
     if (canConfirm) {
       buttons.add(
@@ -536,7 +630,9 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
               title: 'Confirmer ce rendez-vous ?',
               message: 'La date proposée deviendra le rendez-vous confirmé.',
               confirmLabel: 'Confirmer',
-            )) return;
+            )) {
+              return;
+            }
             await _act(
               (provider) => provider.confirmVisit(
                 id: visit.id,
@@ -568,42 +664,48 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
         ),
       );
     }
-    if (canCancel) buttons.add(
+    if (canCancel) {
+      buttons.add(
         _ActionButton(
           label: 'Annuler la visite',
           icon: Icons.event_busy_outlined,
           onPressed: isBusy ? null : () => _cancel(visit),
         ),
       );
+    }
     if (canComplete || canMarkNoShow) {
-      if (canComplete) buttons.add(
-        _ActionButton(
-          label: 'Marquer terminée',
-          icon: Icons.check_circle_outline,
-          primary: true,
-          isLoading: isBusy,
-          onPressed: () async {
-            if (!await _confirmAction(
-              title: 'Clôturer la visite ?',
-              message: 'Confirmez-vous que le rendez-vous a bien eu lieu ?',
-              confirmLabel: 'Terminer la visite',
-            )) return;
-            await _act(
-              (provider) => provider.completeVisit(visit.id, noShow: false),
-              'La visite est terminée.',
-            );
-          },
-        ),
-      );
-      if (canMarkNoShow) buttons.add(
-        _ActionButton(
-          label: 'Visite non honorée',
-          icon: Icons.person_off_outlined,
-          onPressed: isBusy
-              ? null
-: () => _markNoShow(visit),
-        ),
-      );
+      if (canComplete) {
+        buttons.add(
+          _ActionButton(
+            label: 'Marquer terminée',
+            icon: Icons.check_circle_outline,
+            primary: true,
+            isLoading: isBusy,
+            onPressed: () async {
+              if (!await _confirmAction(
+                title: 'Clôturer la visite ?',
+                message: 'Confirmez-vous que le rendez-vous a bien eu lieu ?',
+                confirmLabel: 'Terminer la visite',
+              )) {
+                return;
+              }
+              await _act(
+                (provider) => provider.completeVisit(visit.id, noShow: false),
+                'La visite est terminée.',
+              );
+            },
+          ),
+        );
+      }
+      if (canMarkNoShow) {
+        buttons.add(
+          _ActionButton(
+            label: 'Visite non honorée',
+            icon: Icons.person_off_outlined,
+            onPressed: isBusy ? null : () => _markNoShow(visit),
+          ),
+        );
+      }
     }
     if (buttons.isEmpty) return const SizedBox.shrink();
 
@@ -654,27 +756,64 @@ class _VisitHeaderCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(
-                child: Text(
-                  visit.reference,
-                  style: TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: AppColors.accentSoft,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Icon(
+                  Icons.event_note_rounded,
+                  color: AppColors.accentPressed,
                 ),
               ),
-              VisitStatusBadge(visit: visit, ownerMode: ownerMode),
+              const SizedBox(width: 11),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'RÉFÉRENCE',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 9,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: .8,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      visit.reference,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 9),
+          VisitStatusBadge(visit: visit, ownerMode: ownerMode),
+          const SizedBox(height: 14),
+          Divider(
+            height: 1,
+            color: Theme.of(context).colorScheme.outlineVariant,
+          ),
+          const SizedBox(height: 12),
           Row(
             children: [
               Icon(
                 Icons.schedule_rounded,
-                size: 15,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                size: 16,
+                color: AppColors.accentPressed,
               ),
               const SizedBox(width: 6),
               Expanded(
@@ -683,6 +822,7 @@ class _VisitHeaderCard extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 11,
+                    fontWeight: FontWeight.w600,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
@@ -693,34 +833,62 @@ class _VisitHeaderCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               'Date initialement demandée : ${formatVisitDateTime(visit.requestedFor)}',
-              style: TextStyle(fontFamily: 'Poppins', fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant),
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 10,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ],
           const SizedBox(height: 10),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(11),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.06),
-              borderRadius: BorderRadius.circular(12),
+              color: AppColors.accentSoft,
+              borderRadius: BorderRadius.circular(15),
             ),
             child: Row(
               children: [
-                Icon(
-                  Icons.event_outlined,
-                  size: 18,
-                  color: Theme.of(context).colorScheme.primary,
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: AppColors.accent.withValues(alpha: .5),
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: const Icon(
+                    Icons.calendar_month_rounded,
+                    size: 18,
+                    color: AppColors.black,
+                  ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 10),
                 Expanded(
-                  child: Text(
-                    formatVisitDateTime(visit.displayDateTime),
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'CRÉNEAU DE VISITE',
+                        style: TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 9,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: .6,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        formatVisitDateTime(visit.displayDateTime),
+                        style: TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          color: Theme.of(context).colorScheme.onSurface,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -740,29 +908,71 @@ class _NextActionHint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final waitingForMe = visit.nextActionBy == (ownerMode ? 'owner' : 'tenant');
     final message = visit.nextActionBy == 'none'
         ? 'Aucune action en attente.'
         : waitingForMe
-            ? 'Une action est attendue de votre part.'
-            : 'En attente de la réponse de l’autre participant.';
-    final detail = visit.status == 'reschedule_pending' && visit.proposedByName != null
+        ? 'Une action est attendue de votre part.'
+        : 'En attente de la réponse de l’autre participant.';
+    final detail =
+        visit.status == 'reschedule_pending' && visit.proposedByName != null
         ? 'Créneau proposé par ${visit.proposedByName}.'
         : null;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(13),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
       decoration: BoxDecoration(
-        color: waitingForMe ? Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.10) : Theme.of(context).colorScheme.primary.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(13),
+        color: waitingForMe ? AppColors.accentSoft : theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: waitingForMe
+              ? AppColors.accent.withValues(alpha: .35)
+              : theme.colorScheme.outlineVariant,
+        ),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(message, style: TextStyle(fontFamily: 'Poppins', fontSize: 12, fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.onSurface)),
-        if (detail != null) ...[
-          const SizedBox(height: 3),
-          Text(detail, style: TextStyle(fontFamily: 'Poppins', fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant)),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            waitingForMe
+                ? Icons.notifications_active_outlined
+                : Icons.hourglass_top_rounded,
+            color: waitingForMe
+                ? AppColors.accentPressed
+                : AppColors.textSecondary,
+            size: 19,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  message,
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: theme.colorScheme.onSurface,
+                  ),
+                ),
+                if (detail != null) ...[
+                  const SizedBox(height: 3),
+                  Text(
+                    detail,
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 10,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
         ],
-      ]),
+      ),
     );
   }
 }
@@ -814,7 +1024,9 @@ class _TimelineEvent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = current ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.onSurfaceVariant;
+    final color = current
+        ? Theme.of(context).colorScheme.primary
+        : Theme.of(context).colorScheme.onSurfaceVariant;
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -829,20 +1041,26 @@ class _TimelineEvent extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: current
                         ? Theme.of(context).colorScheme.primary
-                        : Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+                        : Theme.of(
+                            context,
+                          ).colorScheme.primary.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     current ? Icons.check_rounded : Icons.circle,
                     size: current ? 14 : 7,
-                    color: current ? Colors.white : Theme.of(context).colorScheme.primary,
+                    color: current
+                        ? Colors.white
+                        : Theme.of(context).colorScheme.primary,
                   ),
                 ),
                 if (!last)
                   Expanded(
                     child: Container(
                       width: 2,
-                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.18),
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.primary.withValues(alpha: 0.18),
                     ),
                   ),
               ],
@@ -861,23 +1079,37 @@ class _TimelineEvent extends StatelessWidget {
                       fontFamily: 'Poppins',
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: current ? Theme.of(context).colorScheme.onSurface : color,
+                      color: current
+                          ? Theme.of(context).colorScheme.onSurface
+                          : color,
                     ),
                   ),
                   if (event.actorName?.isNotEmpty == true)
                     Text(
                       'Par ${event.actorName}',
-                      style: TextStyle(fontFamily: 'Poppins', fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 10,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   if (event.proposedFor != null)
                     Text(
                       'Créneau proposé : ${formatVisitDateTime(event.proposedFor)}',
-                      style: TextStyle(fontFamily: 'Poppins', fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 10,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   if (event.previousScheduledAt != null)
                     Text(
                       'Ancien rendez-vous : ${formatVisitDateTime(event.previousScheduledAt)}',
-                      style: TextStyle(fontFamily: 'Poppins', fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 10,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   if (event.createdAt != null)
                     Text(
@@ -937,7 +1169,9 @@ class _ListingCard extends StatelessWidget {
                       visit.photoUrl!,
                       fit: BoxFit.cover,
                       errorBuilder: (_, _, _) => ColoredBox(
-                        color: Theme.of(context).colorScheme.surfaceContainerHigh,
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.surfaceContainerHigh,
                         child: Icon(
                           Icons.home_work_outlined,
                           color: Theme.of(context).colorScheme.primary,
@@ -976,7 +1210,11 @@ class _ListingCard extends StatelessWidget {
                     visit.availabilityStatus == 'available'
                         ? 'Logement disponible'
                         : 'Disponibilité : ${visit.availabilityStatus}',
-                    style: TextStyle(fontFamily: 'Poppins', fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 10,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ],
                 if (visit.monthlyRent != null) ...[
@@ -1039,25 +1277,36 @@ class _ParticipantCard extends StatelessWidget {
       icon: Icons.person_outline,
       trailing: onCall == null && onWhatsApp == null
           ? null
-          : Row(mainAxisSize: MainAxisSize.min, children: [
-              if (onWhatsApp != null)
-                IconButton(
-                  tooltip: 'WhatsApp',
-                  onPressed: onWhatsApp,
-                  icon: Icon(Icons.chat_outlined, color: context.semanticColors.success),
-                ),
-              if (onCall != null)
-                IconButton(
-                  tooltip: 'Appeler',
-                  onPressed: onCall,
-                  icon: Icon(Icons.call_outlined, color: Theme.of(context).colorScheme.primary),
-                ),
-            ]),
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (onWhatsApp != null)
+                  IconButton(
+                    tooltip: 'WhatsApp',
+                    onPressed: onWhatsApp,
+                    icon: Icon(
+                      Icons.chat_outlined,
+                      color: context.semanticColors.success,
+                    ),
+                  ),
+                if (onCall != null)
+                  IconButton(
+                    tooltip: 'Appeler',
+                    onPressed: onCall,
+                    icon: Icon(
+                      Icons.call_outlined,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
+              ],
+            ),
       child: Row(
         children: [
           CircleAvatar(
             radius: 21,
-            backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+            backgroundColor: Theme.of(
+              context,
+            ).colorScheme.primary.withValues(alpha: 0.1),
             child: Text(
               name.isEmpty ? '?' : name.trim()[0].toUpperCase(),
               style: TextStyle(
@@ -1144,14 +1393,23 @@ class _InfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return _CardShell(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(icon, size: 17, color: Theme.of(context).colorScheme.primary),
-              const SizedBox(width: 7),
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: AppColors.accentSoft,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icon, size: 17, color: AppColors.accentPressed),
+              ),
+              const SizedBox(width: 9),
               Expanded(
                 child: Text(
                   title,
@@ -1159,7 +1417,7 @@ class _InfoCard extends StatelessWidget {
                     fontFamily: 'Poppins',
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: Theme.of(context).colorScheme.onSurface,
+                    color: theme.colorScheme.onSurface,
                   ),
                 ),
               ),
@@ -1183,10 +1441,14 @@ class _CardShell extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(15),
     decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(17),
-      border: Border.all(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.6)),
-      boxShadow: AppColors.softShadow,
+      color: Theme.of(context).colorScheme.surface,
+      borderRadius: BorderRadius.circular(20),
+      border: Border.all(
+        color: Theme.of(
+          context,
+        ).colorScheme.outlineVariant.withValues(alpha: 0.6),
+      ),
+      boxShadow: AppColors.cardShadow,
     ),
     child: child,
   );

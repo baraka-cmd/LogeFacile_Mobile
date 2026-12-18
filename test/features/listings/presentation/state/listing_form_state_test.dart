@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:logefacile/features/listings/domain/entities/listing.dart';
 import 'package:logefacile/features/listings/presentation/state/listing_form_state.dart';
@@ -52,6 +54,29 @@ void main() {
       expect(state.rent.text, '150.75');
       expect(state.bedrooms.text, isEmpty);
       expect(state.propertyType, isNull);
+    });
+
+    test('adds multiple photos without exceeding the gallery limit', () {
+      final state = ListingFormState()
+        ..existingPhotos = [
+          const ListingPhoto(id: 1, url: 'https://example.test/cover.jpg'),
+          const ListingPhoto(id: 2, url: 'https://example.test/room.jpg'),
+          const ListingPhoto(id: 3, url: 'https://example.test/kitchen.jpg'),
+          const ListingPhoto(id: 4, url: 'https://example.test/garden.jpg'),
+          const ListingPhoto(id: 5, url: 'https://example.test/bathroom.jpg'),
+          const ListingPhoto(id: 6, url: 'https://example.test/entry.jpg'),
+          const ListingPhoto(id: 7, url: 'https://example.test/view.jpg'),
+        ];
+      addTearDown(state.dispose);
+
+      final ignoredCount = state.addPhotos([
+        File('photo-1.jpg'),
+        File('photo-2.jpg'),
+      ]);
+
+      expect(state.newPhotos, hasLength(1));
+      expect(state.newPhotos.single.path, 'photo-1.jpg');
+      expect(ignoredCount, 1);
     });
   });
 }

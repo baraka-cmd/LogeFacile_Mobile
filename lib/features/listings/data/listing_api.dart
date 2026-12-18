@@ -158,7 +158,7 @@ class ListingApi {
     void Function(double)? onProgress,
   }) async {
     final uri = Uri.parse(
-      '${ApiConstants.baseUrl}/owner/listings/$listingId/photo',
+      '${ApiConstants.baseUrl}/owner/listings/$listingId/photos',
     );
     final response = await _authenticatedRequest((headers) async {
       final request = http.MultipartRequest('POST', uri);

@@ -71,7 +71,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       drawer: showGlobalNavigation ? const LogeFacileDrawer() : null,
-      bottomNavigationBar: showGlobalNavigation ? const LogeFacileBottomNavigation() : null,
+      bottomNavigationBar: showGlobalNavigation
+          ? const LogeFacileBottomNavigation()
+          : null,
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0,
@@ -85,7 +87,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               )
             : IconButton(
                 onPressed: () => Navigator.of(context).maybePop(),
-                icon: Icon(Icons.arrow_back_ios, color: Theme.of(context).colorScheme.onSurface, size: 20),
+                icon: Icon(
+                  Icons.arrow_back_ios,
+                  color: Theme.of(context).colorScheme.onSurface,
+                  size: 20,
+                ),
               ),
         title: Consumer<NotificationProvider>(
           builder: (context, provider, child) {
@@ -139,7 +145,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         builder: (context, provider, child) {
           if (provider.isLoading) {
             return Center(
-              child: CircularProgressIndicator(color: Theme.of(context).colorScheme.primary),
+              child: CircularProgressIndicator(
+                color: Theme.of(context).colorScheme.primary,
+              ),
             );
           }
 
@@ -259,8 +267,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final selectedForeground = chipColor == scheme.error
         ? scheme.onError
         : chipColor == scheme.primary
-            ? scheme.onPrimary
-            : Colors.white;
+        ? scheme.onPrimary
+        : Colors.white;
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -275,7 +283,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             width: 1.5,
           ),
           boxShadow: isSelected
-              ? [BoxShadow(color: chipColor.withValues(alpha: 0.25), blurRadius: 5)]
+              ? [
+                  BoxShadow(
+                    color: chipColor.withValues(alpha: 0.25),
+                    blurRadius: 5,
+                  ),
+                ]
               : null,
         ),
         child: Row(
@@ -306,7 +319,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     fontFamily: 'Poppins',
                     fontSize: 9,
                     fontWeight: FontWeight.bold,
-                    color: isSelected ? selectedForeground : scheme.onSurfaceVariant,
+                    color: isSelected
+                        ? selectedForeground
+                        : scheme.onSurfaceVariant,
                   ),
                 ),
               ),
@@ -323,6 +338,19 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   void _navigateToDestination(dynamic notification) {
     if (!notification.isActionable) return;
+
+    if (notification.type == 'chat') {
+      final conversationUuid = notification.targetType == 'conversation'
+          ? notification.targetId
+          : null;
+      Navigator.of(context).pushNamed(
+        conversationUuid == null ? '/messages' : '/messages/conversation',
+        arguments: conversationUuid == null
+            ? null
+            : {'conversation_uuid': conversationUuid},
+      );
+      return;
+    }
 
     final route = notification.navigationRoute;
     final arguments = {

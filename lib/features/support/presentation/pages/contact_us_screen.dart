@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../preferences/presentation/widgets/settings_ui.dart';
 import '../providers/support_provider.dart';
 import '../widgets/contact_form.dart';
 
@@ -22,29 +23,10 @@ class ContactUsScreen extends StatefulWidget {
 class _ContactUsScreenState extends State<ContactUsScreen> {
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        elevation: 0,
-        leading: IconButton(
-          onPressed: () => Navigator.of(context).pop(),
-          icon: Icon(
-            Icons.arrow_back_ios,
-            color: AppColors.textPrimary,
-            size: 20,
-          ),
-        ),
-        title: const Text(
-          'Nous contacter',
-          style: TextStyle(
-            fontFamily: 'Poppins',
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
-          ),
-        ),
-      ),
+      backgroundColor: theme.colorScheme.surface,
+      appBar: AppBar(title: const Text('Nous contacter')),
       body: Consumer<SupportProvider>(
         builder: (context, provider, child) {
           if (!context.watch<AuthProvider>().isAuthenticated) {
@@ -56,10 +38,13 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                   children: [
                     Icon(Icons.lock_outline, size: 42),
                     const SizedBox(height: 12),
-                    const Text('Connectez-vous pour envoyer une demande d’assistance.'),
+                    const Text(
+                      'Connectez-vous pour envoyer une demande d’assistance.',
+                    ),
                     const SizedBox(height: 12),
                     ElevatedButton(
-                      onPressed: () => Navigator.of(context).pushNamed('/login'),
+                      onPressed: () =>
+                          Navigator.of(context).pushNamed('/login'),
                       child: const Text('Se connecter'),
                     ),
                   ],
@@ -68,39 +53,17 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
             );
           }
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.fromLTRB(18, 14, 18, 28),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // ============================================
-                // TITRE
-                // ============================================
-                const Text(
-                  'Comment pouvons-nous vous aider ?',
-                  style: TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
-                  ),
+                const SettingsIntroCard(
+                  icon: Icons.support_agent_rounded,
+                  title: 'Comment pouvons-nous vous aider ?',
+                  description:
+                      'Décrivez votre demande et notre équipe vous répondra dès que possible.',
                 ),
-
-                const SizedBox(height: 5),
-
-                const Text(
-                  'Notre équipe vous répondra rapidement.',
-                  style: TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 13,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-
-                const SizedBox(height: 25),
-
-                // ============================================
-                // FORMULAIRE
-                // ============================================
+                const SizedBox(height: 18),
                 ContactForm(
                   isLoading: provider.isCreating,
                   onSubmit: (data) async {
@@ -113,7 +76,7 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                       attachmentPath: data['attachment_path'] as String?,
                     );
 
-                    if (!mounted) return;
+                    if (!context.mounted) return;
                     if (success != null) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
@@ -158,19 +121,12 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                   },
                 ),
 
-                const SizedBox(height: 20),
-
-                const Text(
-                  'Les coordonnées officielles sont affichées dans À propos lorsqu’elles ont été vérifiées et publiées. Pour obtenir de l’aide, envoyez votre demande depuis ce formulaire.',
-                  style: TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
-                    height: 1.5,
-                  ),
+                const SizedBox(height: 16),
+                SettingsInfoBanner(
+                  icon: Icons.verified_user_outlined,
+                  message:
+                      'Les coordonnées officielles sont affichées dans À propos lorsqu’elles ont été vérifiées et publiées. Pour obtenir de l’aide, envoyez votre demande depuis ce formulaire.',
                 ),
-
-                const SizedBox(height: 30),
               ],
             ),
           );
@@ -178,5 +134,4 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
       ),
     );
   }
-
 }

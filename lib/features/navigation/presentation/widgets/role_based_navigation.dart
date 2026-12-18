@@ -34,7 +34,6 @@ class _RoleBasedNavigationState extends State<RoleBasedNavigation> {
   @override
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
-    final colors = Theme.of(context).colorScheme;
     final currentRole = _getCurrentRole(authProvider);
     final avatarUrl = authProvider.user?.avatar;
 
@@ -46,22 +45,22 @@ class _RoleBasedNavigationState extends State<RoleBasedNavigation> {
     }
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      margin: const EdgeInsets.fromLTRB(12, 6, 12, 8),
+      padding: const EdgeInsets.fromLTRB(5, 8, 5, 8),
       decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: colors.outlineVariant),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(25),
+        border: Border.all(color: AppColors.borderColor),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
+            color: AppColors.black.withValues(alpha: 0.075),
+            blurRadius: 18,
+            offset: const Offset(0, 5),
           ),
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 4,
-            offset: const Offset(0, 1),
+            color: AppColors.accent.withValues(alpha: 0.08),
+            blurRadius: 12,
+            offset: const Offset(0, 2),
           ),
         ],
       ),
@@ -133,7 +132,7 @@ class _RoleBasedNavigationState extends State<RoleBasedNavigation> {
     String? avatarUrl,
     required VoidCallback onTap,
   }) {
-    final colors = Theme.of(context).colorScheme;
+    final usesBrandAccent = item.selectedColor == AppColors.accentPressed;
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
@@ -153,14 +152,19 @@ class _RoleBasedNavigationState extends State<RoleBasedNavigation> {
                 AnimatedContainer(
                   duration: const Duration(milliseconds: 220),
                   curve: Curves.easeOut,
-                  width: 42,
-                  height: 34,
-                  padding: const EdgeInsets.all(6),
+                  width: isSelected ? 48 : 42,
+                  height: 36,
+                  padding: const EdgeInsets.all(5),
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? item.selectedColor.withValues(alpha: 0.12)
+                        ? AppColors.accentSoft
                         : Colors.transparent,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(15),
+                    border: isSelected
+                        ? Border.all(
+                            color: AppColors.accent.withValues(alpha: .24),
+                          )
+                        : null,
                   ),
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 200),
@@ -182,10 +186,12 @@ class _RoleBasedNavigationState extends State<RoleBasedNavigation> {
                         : Icon(
                             isSelected ? item.selectedIcon : item.icon,
                             key: ValueKey<bool>(isSelected),
-                            size: 21,
+                            size: isSelected ? 24 : 22,
                             color: isSelected
                                 ? item.selectedColor
-                                : colors.onSurfaceVariant,
+                                : usesBrandAccent
+                                ? AppColors.accentPressed.withValues(alpha: .7)
+                                : AppColors.textSecondary,
                           ),
                   ),
                 ),
@@ -209,7 +215,7 @@ class _RoleBasedNavigationState extends State<RoleBasedNavigation> {
                         decoration: BoxDecoration(
                           color: AppColors.error,
                           shape: BoxShape.circle,
-                          border: Border.all(color: colors.surface, width: 1.5),
+                          border: Border.all(color: Colors.white, width: 1.5),
                         ),
                         constraints: const BoxConstraints(
                           minWidth: 16,
@@ -241,10 +247,10 @@ class _RoleBasedNavigationState extends State<RoleBasedNavigation> {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: 'Poppins',
-                  fontSize: 9.5,
+                  fontSize: 11,
                   height: 1.1,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected ? item.selectedColor : colors.onSurfaceVariant,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                  color: isSelected ? AppColors.black : AppColors.textSecondary,
                 ),
               ),
             ),
@@ -355,36 +361,36 @@ class RoleNavigationItems {
       label: 'Accueil',
       icon: Icons.home_outlined,
       selectedIcon: Icons.home,
-      selectedColor: Color(0xFF087F5B),
-      unselectedColor: Color(0xFF68756F),
+      selectedColor: AppColors.accentPressed,
+      unselectedColor: AppColors.textSecondary,
     ),
     const NavigationItem(
       label: 'Explorer',
       icon: Icons.grid_view_outlined,
       selectedIcon: Icons.grid_view,
-      selectedColor: Color(0xFF087F5B),
-      unselectedColor: Color(0xFF68756F),
+      selectedColor: AppColors.accentPressed,
+      unselectedColor: AppColors.textSecondary,
     ),
     const NavigationItem(
       label: 'Favoris',
       icon: Icons.favorite_outline,
       selectedIcon: Icons.favorite,
-      selectedColor: Color(0xFF087F5B),
-      unselectedColor: Color(0xFF68756F),
+      selectedColor: AppColors.accentPressed,
+      unselectedColor: AppColors.textSecondary,
     ),
     const NavigationItem(
       label: 'Panier',
       icon: Icons.shopping_bag_outlined,
       selectedIcon: Icons.shopping_bag,
-      selectedColor: Color(0xFF087F5B),
-      unselectedColor: Color(0xFF68756F),
+      selectedColor: AppColors.accentPressed,
+      unselectedColor: AppColors.textSecondary,
     ),
     const NavigationItem(
       label: 'Profil',
       icon: Icons.person_outline,
       selectedIcon: Icons.person,
-      selectedColor: Color(0xFF087F5B),
-      unselectedColor: Color(0xFF68756F),
+      selectedColor: AppColors.accentPressed,
+      unselectedColor: AppColors.textSecondary,
       isProfile: true,
     ),
   ];
@@ -395,40 +401,40 @@ class RoleNavigationItems {
       label: 'Accueil',
       icon: Icons.home_outlined,
       selectedIcon: Icons.home,
-      selectedColor: Color(0xFF087F5B),
-      unselectedColor: Color(0xFF68756F),
+      selectedColor: AppColors.accentPressed,
+      unselectedColor: AppColors.textSecondary,
       routeName: AppRoutes.home,
     ),
     const NavigationItem(
       label: 'Explorer',
       icon: Icons.search_outlined,
       selectedIcon: Icons.search,
-      selectedColor: Color(0xFF087F5B),
-      unselectedColor: Color(0xFF68756F),
-      routeName: AppRoutes.categoryList,
+      selectedColor: AppColors.accentPressed,
+      unselectedColor: AppColors.textSecondary,
+      routeName: AppRoutes.explore,
     ),
     const NavigationItem(
       label: 'Favoris',
       icon: Icons.favorite_outline,
       selectedIcon: Icons.favorite,
-      selectedColor: Color(0xFF087F5B),
-      unselectedColor: Color(0xFF68756F),
+      selectedColor: AppColors.accentPressed,
+      unselectedColor: AppColors.textSecondary,
       routeName: AppRoutes.listingFavorites,
     ),
     const NavigationItem(
       label: 'Visites',
       icon: Icons.event_note_outlined,
       selectedIcon: Icons.event_available,
-      selectedColor: Color(0xFF087F5B),
-      unselectedColor: Color(0xFF68756F),
+      selectedColor: AppColors.accentPressed,
+      unselectedColor: AppColors.textSecondary,
       routeName: AppRoutes.visits,
     ),
     const NavigationItem(
       label: 'Profil',
       icon: Icons.person_outline,
       selectedIcon: Icons.person,
-      selectedColor: Color(0xFF087F5B),
-      unselectedColor: Color(0xFF68756F),
+      selectedColor: AppColors.accentPressed,
+      unselectedColor: AppColors.textSecondary,
       isProfile: true,
       routeName: AppRoutes.profile,
     ),
@@ -480,40 +486,40 @@ class RoleNavigationItems {
       label: 'Accueil',
       icon: Icons.dashboard_outlined,
       selectedIcon: Icons.dashboard,
-      selectedColor: AppColors.primary,
-      unselectedColor: Color(0xFF68756F),
+      selectedColor: AppColors.accentPressed,
+      unselectedColor: AppColors.textSecondary,
       routeName: AppRoutes.ownerDashboard,
     ),
     const NavigationItem(
       label: 'Annonces',
       icon: Icons.home_work_outlined,
       selectedIcon: Icons.home_work,
-      selectedColor: AppColors.primary,
-      unselectedColor: Color(0xFF68756F),
+      selectedColor: AppColors.accentPressed,
+      unselectedColor: AppColors.textSecondary,
       routeName: AppRoutes.myListings,
     ),
     const NavigationItem(
       label: 'Visites',
       icon: Icons.event_note_outlined,
       selectedIcon: Icons.event_available,
-      selectedColor: AppColors.primary,
-      unselectedColor: Color(0xFF68756F),
+      selectedColor: AppColors.accentPressed,
+      unselectedColor: AppColors.textSecondary,
       routeName: AppRoutes.ownerVisits,
     ),
     const NavigationItem(
       label: 'Avis',
       icon: Icons.star_outline,
       selectedIcon: Icons.star,
-      selectedColor: AppColors.primary,
-      unselectedColor: Color(0xFF68756F),
+      selectedColor: AppColors.accentPressed,
+      unselectedColor: AppColors.textSecondary,
       routeName: AppRoutes.ownerReviews,
     ),
     const NavigationItem(
       label: 'Profil',
       icon: Icons.person_outline,
       selectedIcon: Icons.person,
-      selectedColor: AppColors.primary,
-      unselectedColor: Color(0xFF68756F),
+      selectedColor: AppColors.accentPressed,
+      unselectedColor: AppColors.textSecondary,
       routeName: AppRoutes.profile,
     ),
   ];
@@ -563,32 +569,32 @@ class RoleNavigationItems {
       label: 'Accueil',
       icon: Icons.home_outlined,
       selectedIcon: Icons.home,
-      selectedColor: Color(0xFF087F5B),
-      unselectedColor: Color(0xFF68756F),
+      selectedColor: AppColors.accentPressed,
+      unselectedColor: AppColors.textSecondary,
       routeName: AppRoutes.home,
     ),
     const NavigationItem(
       label: 'Explorer',
       icon: Icons.grid_view_outlined,
       selectedIcon: Icons.grid_view,
-      selectedColor: Color(0xFF087F5B),
-      unselectedColor: Color(0xFF68756F),
-      routeName: AppRoutes.categoryList,
+      selectedColor: AppColors.accentPressed,
+      unselectedColor: AppColors.textSecondary,
+      routeName: AppRoutes.explore,
     ),
     const NavigationItem(
       label: 'Favoris',
       icon: Icons.favorite_outline,
       selectedIcon: Icons.favorite,
-      selectedColor: Color(0xFF087F5B),
-      unselectedColor: Color(0xFF68756F),
+      selectedColor: AppColors.accentPressed,
+      unselectedColor: AppColors.textSecondary,
       routeName: AppRoutes.listingFavorites,
     ),
     const NavigationItem(
       label: 'Connexion',
       icon: Icons.person_outline,
       selectedIcon: Icons.person,
-      selectedColor: Color(0xFF087F5B),
-      unselectedColor: Color(0xFF68756F),
+      selectedColor: AppColors.accentPressed,
+      unselectedColor: AppColors.textSecondary,
       routeName: AppRoutes.login,
     ),
   ];

@@ -8,6 +8,20 @@ import '../features/auth/presentation/providers/auth_provider.dart';
 import 'app_routes.dart';
 
 class RoleRouteGuard {
+  static Route<dynamic> messagingRoute({
+    required RouteSettings settings,
+    required Widget page,
+  }) {
+    return PageRouteBuilder(
+      settings: settings,
+      pageBuilder: (context, animation, secondaryAnimation) =>
+          _MessagingRouteGate(page: page),
+      transitionsBuilder: (context, animation, secondaryAnimation, child) =>
+          FadeTransition(opacity: animation, child: child),
+      transitionDuration: const Duration(milliseconds: 300),
+    );
+  }
+
   static Route<dynamic> deliveryDriverRoute({
     required RouteSettings settings,
     required Widget page,
@@ -426,6 +440,43 @@ class RoleRouteGuard {
   static void _redirectToHome(BuildContext context) {
     showAccessDenied(context);
     Navigator.of(context).pushReplacementNamed(AppRoutes.home);
+  }
+}
+
+class _MessagingRouteGate extends StatefulWidget {
+  const _MessagingRouteGate({required this.page});
+
+  final Widget page;
+
+  @override
+  State<_MessagingRouteGate> createState() => _MessagingRouteGateState();
+}
+
+class _MessagingRouteGateState extends State<_MessagingRouteGate> {
+  bool _redirectScheduled = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = context.watch<AuthProvider>();
+    final user = auth.user;
+    if (auth.isAuthenticated &&
+        user != null &&
+        user.canAccess &&
+        (user.isOwner || user.isTenant || user.isClient)) {
+      return widget.page;
+    }
+
+    if (!_redirectScheduled) {
+      _redirectScheduled = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          Navigator.of(context).pushReplacementNamed(
+            auth.isAuthenticated ? AppRoutes.home : AppRoutes.login,
+          );
+        }
+      });
+    }
+    return const Scaffold(body: Center(child: CircularProgressIndicator()));
   }
 }
 

@@ -54,6 +54,7 @@ class AppNotification {
       'favorite_listing_available';
   static const String typeListingRestored = 'listing_restored';
   static const String typeSystem = 'system';
+  static const String typeChat = 'chat';
 
   /// Liste des types valides
   static const List<String> validTypes = [
@@ -63,6 +64,7 @@ class AppNotification {
     typeStockAlert,
     typeDelivery,
     typeSystem,
+    typeChat,
     typeListingPublished,
     typeListingHidden,
     typeFavoriteListingRented,
@@ -97,6 +99,8 @@ class AppNotification {
         return 'Logement disponible';
       case typeSystem:
         return 'Système';
+      case typeChat:
+        return 'Message';
       default:
         return type;
     }
@@ -118,6 +122,8 @@ class AppNotification {
         return '📦';
       case typeDelivery:
         return '🚚';
+      case typeChat:
+        return '💬';
       case typeListingPublished:
       case typeListingRestored:
         return '🏠';
@@ -160,6 +166,8 @@ class AppNotification {
         return AppColorValues.textMuted;
       case typeSystem:
         return AppColorValues.textMuted;
+      case typeChat:
+        return AppColorValues.accent;
       default:
         return AppColorValues.textMuted;
     }
@@ -180,6 +188,8 @@ class AppNotification {
         return '/product/detail';
       case typePromotion:
         return '/product/list';
+      case typeChat:
+        return '/messages';
       case typeListingPublished:
       case typeListingHidden:
       case typeListingRestored:

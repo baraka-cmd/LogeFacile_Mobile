@@ -7,6 +7,14 @@ import 'package:logefacile/features/preferences/domain/repositories/preferences_
 import 'package:logefacile/features/preferences/presentation/providers/preferences_provider.dart';
 
 void main() {
+  test('reads messaging notification preference from the account payload', () {
+    final preferences = UserPreferences.fromJson({
+      'notifications': {'messages': false},
+    });
+
+    expect(preferences.messages, isFalse);
+  });
+
   test('rejects unsupported preference data', () {
     expect(
       () => UserPreferences.fromJson({'theme_mode': 'sepia'}),
@@ -38,77 +46,93 @@ void main() {
     provider.dispose();
   });
 
-  test('loads and persists the selected theme locally when signed out', () async {
-    repository.devicePreferences = const UserPreferences(themeMode: 'dark');
+  test(
+    'loads and persists the selected theme locally when signed out',
+    () async {
+      repository.devicePreferences = const UserPreferences(themeMode: 'dark');
 
-    await provider.initializeLocal();
-    expect(provider.themeMode.name, 'dark');
+      await provider.initializeLocal();
+      expect(provider.themeMode.name, 'dark');
 
-    await provider.setThemeMode('light');
-    expect(repository.devicePreferences.themeMode, 'light');
-    expect(repository.accountPreferences, isEmpty);
-    expect(repository.savedPayloads, isEmpty);
-  });
+      await provider.setThemeMode('light');
+      expect(repository.devicePreferences.themeMode, 'light');
+      expect(repository.accountPreferences, isEmpty);
+      expect(repository.savedPayloads, isEmpty);
+    },
+  );
 
-  test('restores an isolated local preference cache for each account', () async {
-    repository.failRemoteReads = true;
-    repository.devicePreferences = const UserPreferences(themeMode: 'dark');
-    repository.accountPreferences[7] = const UserPreferences(favoriteAvailability: false);
-    repository.accountPreferences[8] = const UserPreferences(favoriteAvailability: true);
+  test(
+    'restores an isolated local preference cache for each account',
+    () async {
+      repository.failRemoteReads = true;
+      repository.devicePreferences = const UserPreferences(themeMode: 'dark');
+      repository.accountPreferences[7] = const UserPreferences(
+        favoriteAvailability: false,
+      );
+      repository.accountPreferences[8] = const UserPreferences(
+        favoriteAvailability: true,
+      );
 
-    await provider.initializeLocal();
-    provider.onAuthenticationChanged(authenticated: true, userId: 7);
-    await Future<void>.delayed(Duration.zero);
-    expect(provider.preferences.themeMode, 'dark');
-    expect(provider.preferences.favoriteAvailability, isFalse);
+      await provider.initializeLocal();
+      provider.onAuthenticationChanged(authenticated: true, userId: 7);
+      await Future<void>.delayed(Duration.zero);
+      expect(provider.preferences.themeMode, 'dark');
+      expect(provider.preferences.favoriteAvailability, isFalse);
 
-    provider.onAuthenticationChanged(authenticated: true, userId: 8);
-    await Future<void>.delayed(Duration.zero);
-    expect(provider.preferences.themeMode, 'dark');
-    expect(provider.preferences.favoriteAvailability, isTrue);
-  });
+      provider.onAuthenticationChanged(authenticated: true, userId: 8);
+      await Future<void>.delayed(Duration.zero);
+      expect(provider.preferences.themeMode, 'dark');
+      expect(provider.preferences.favoriteAvailability, isTrue);
+    },
+  );
 
-  test('recovers remote preferences when an account cache is corrupted', () async {
-    repository.failAccountCacheReads = true;
-    repository.remote = const UserPreferences(
-      themeMode: 'dark',
-      favoriteAvailability: false,
-    );
+  test(
+    'recovers remote preferences when an account cache is corrupted',
+    () async {
+      repository.failAccountCacheReads = true;
+      repository.remote = const UserPreferences(
+        themeMode: 'dark',
+        favoriteAvailability: false,
+      );
 
-    provider.onAuthenticationChanged(authenticated: true, userId: 11);
-    await Future<void>.delayed(Duration.zero);
+      provider.onAuthenticationChanged(authenticated: true, userId: 11);
+      await Future<void>.delayed(Duration.zero);
 
-    expect(provider.themeMode, ThemeMode.system);
-    expect(provider.preferences.favoriteAvailability, isFalse);
-    expect(provider.error, isNull);
-    expect(repository.accountPreferences[11]!.themeMode, 'system');
-  });
+      expect(provider.themeMode, ThemeMode.system);
+      expect(provider.preferences.favoriteAvailability, isFalse);
+      expect(provider.error, isNull);
+      expect(repository.accountPreferences[11]!.themeMode, 'system');
+    },
+  );
 
-  test('keeps offline notification changes pending across logout and relogin', () async {
-    provider.onAuthenticationChanged(authenticated: true, userId: 15);
-    await Future<void>.delayed(Duration.zero);
-    repository.failRemoteUpdates = true;
+  test(
+    'keeps offline notification changes pending across logout and relogin',
+    () async {
+      provider.onAuthenticationChanged(authenticated: true, userId: 15);
+      await Future<void>.delayed(Duration.zero);
+      repository.failRemoteUpdates = true;
 
-    await expectLater(
-      provider.setNotificationPreference('visit_requests', false),
-      throwsException,
-    );
-    expect(repository.pendingChanges[15], {
-      'notifications': {'visit_requests': false},
-    });
+      await expectLater(
+        provider.setNotificationPreference('visit_requests', false),
+        throwsException,
+      );
+      expect(repository.pendingChanges[15], {
+        'notifications': {'visit_requests': false},
+      });
 
-    provider.onAuthenticationChanged(authenticated: false);
-    await Future<void>.delayed(Duration.zero);
-    expect(provider.hasPendingChanges, isFalse);
+      provider.onAuthenticationChanged(authenticated: false);
+      await Future<void>.delayed(Duration.zero);
+      expect(provider.hasPendingChanges, isFalse);
 
-    repository.failRemoteUpdates = false;
-    provider.onAuthenticationChanged(authenticated: true, userId: 15);
-    await Future<void>.delayed(Duration.zero);
+      repository.failRemoteUpdates = false;
+      provider.onAuthenticationChanged(authenticated: true, userId: 15);
+      await Future<void>.delayed(Duration.zero);
 
-    expect(repository.remote.visitRequests, isFalse);
-    expect(repository.pendingChanges.containsKey(15), isFalse);
-    expect(provider.hasPendingChanges, isFalse);
-  });
+      expect(repository.remote.visitRequests, isFalse);
+      expect(repository.pendingChanges.containsKey(15), isFalse);
+      expect(provider.hasPendingChanges, isFalse);
+    },
+  );
 
   test('keeps appearance local and stable when accounts change', () async {
     await provider.initializeLocal();
@@ -129,19 +153,22 @@ void main() {
     expect(repository.savedPayloads, isEmpty);
   });
 
-  test('synchronizes tenant notification preferences for the authenticated account', () async {
-    provider.onAuthenticationChanged(authenticated: true, userId: 7);
-    await Future<void>.delayed(Duration.zero);
+  test(
+    'synchronizes tenant notification preferences for the authenticated account',
+    () async {
+      provider.onAuthenticationChanged(authenticated: true, userId: 7);
+      await Future<void>.delayed(Duration.zero);
 
-    await provider.setNotificationPreference('favorite_availability', false);
+      await provider.setNotificationPreference('favorite_availability', false);
 
-    expect(repository.remote.favoriteAvailability, isFalse);
-    expect(repository.savedPayloads, [
-      {
-        'notifications': {'favorite_availability': false},
-      },
-    ]);
-  });
+      expect(repository.remote.favoriteAvailability, isFalse);
+      expect(repository.savedPayloads, [
+        {
+          'notifications': {'favorite_availability': false},
+        },
+      ]);
+    },
+  );
 
   test('synchronizes owner visit notification preferences', () async {
     provider.onAuthenticationChanged(authenticated: true, userId: 8);
@@ -153,8 +180,12 @@ void main() {
     expect(repository.remote.visitRequests, isFalse);
     expect(repository.remote.visitUpdates, isFalse);
     expect(repository.savedPayloads, [
-      {'notifications': {'visit_requests': false}},
-      {'notifications': {'visit_updates': false}},
+      {
+        'notifications': {'visit_requests': false},
+      },
+      {
+        'notifications': {'visit_updates': false},
+      },
     ]);
   });
 
@@ -167,6 +198,18 @@ void main() {
     expect(repository.remote.platformAnnouncements, isFalse);
     expect(repository.savedPayloads.single, {
       'notifications': {'platform_announcements': false},
+    });
+  });
+
+  test('synchronizes the messaging notification preference', () async {
+    provider.onAuthenticationChanged(authenticated: true, userId: 18);
+    await Future<void>.delayed(Duration.zero);
+
+    await provider.setNotificationPreference('messages', false);
+
+    expect(repository.remote.messages, isFalse);
+    expect(repository.savedPayloads.single, {
+      'notifications': {'messages': false},
     });
   });
 
@@ -185,12 +228,15 @@ void main() {
     expect(provider.error, contains('non autorisée'));
   });
 
-  test('requires an authenticated account to change notification preferences', () async {
-    await expectLater(
-      provider.setNotificationPreference('platform_announcements', false),
-      throwsStateError,
-    );
-  });
+  test(
+    'requires an authenticated account to change notification preferences',
+    () async {
+      await expectLater(
+        provider.setNotificationPreference('platform_announcements', false),
+        throwsStateError,
+      );
+    },
+  );
 
   test('rejects unsupported preference keys and theme values', () {
     expect(() => provider.setThemeMode('sepia'), throwsArgumentError);
@@ -200,26 +246,29 @@ void main() {
     );
   });
 
-  test('retry sync sends pending notification changes without replacing other settings', () async {
-    repository.remote = const UserPreferences(favoriteAvailability: false);
-    provider.onAuthenticationChanged(authenticated: true, userId: 7);
-    await Future<void>.delayed(Duration.zero);
-    repository.failRemoteUpdates = true;
+  test(
+    'retry sync sends pending notification changes without replacing other settings',
+    () async {
+      repository.remote = const UserPreferences(favoriteAvailability: false);
+      provider.onAuthenticationChanged(authenticated: true, userId: 7);
+      await Future<void>.delayed(Duration.zero);
+      repository.failRemoteUpdates = true;
 
-    await expectLater(
-      provider.setNotificationPreference('visit_updates', false),
-      throwsException,
-    );
-    repository.failRemoteUpdates = false;
-    await provider.retrySync();
+      await expectLater(
+        provider.setNotificationPreference('visit_updates', false),
+        throwsException,
+      );
+      repository.failRemoteUpdates = false;
+      await provider.retrySync();
 
-    expect(repository.remote.visitUpdates, isFalse);
-    expect(repository.remote.favoriteAvailability, isFalse);
-    expect(repository.savedPayloads.last, {
-      'notifications': {'visit_updates': false},
-    });
-    expect(provider.hasPendingChanges, isFalse);
-  });
+      expect(repository.remote.visitUpdates, isFalse);
+      expect(repository.remote.favoriteAvailability, isFalse);
+      expect(repository.savedPayloads.last, {
+        'notifications': {'visit_updates': false},
+      });
+      expect(provider.hasPendingChanges, isFalse);
+    },
+  );
 }
 
 class _FakePreferencesRepository implements PreferencesRepository {
@@ -282,10 +331,7 @@ class _FakePreferencesRepository implements PreferencesRepository {
   }
 
   @override
-  Future<void> saveLocal(
-    UserPreferences preferences, {
-    int? userId,
-  }) async {
+  Future<void> saveLocal(UserPreferences preferences, {int? userId}) async {
     if (userId == null) {
       devicePreferences = preferences;
     } else {
@@ -309,8 +355,8 @@ class _FakePreferencesRepository implements PreferencesRepository {
         favoriteAvailability: notifications['favorite_availability'] as bool?,
         visitRequests: notifications['visit_requests'] as bool?,
         visitUpdates: notifications['visit_updates'] as bool?,
-        platformAnnouncements:
-            notifications['platform_announcements'] as bool?,
+        platformAnnouncements: notifications['platform_announcements'] as bool?,
+        messages: notifications['messages'] as bool?,
       );
     }
     if (themeMode is String) remote = remote.copyWith(themeMode: themeMode);

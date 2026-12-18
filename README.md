@@ -41,7 +41,7 @@ php artisan key:generate
 Configurez ensuite la base de données dans `.env`. Pour XAMPP/MariaDB, utilisez par exemple :
 
 ```dotenv
-APP_URL=http://127.0.0.1:8002
+APP_URL=http://127.0.0.1:8001
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
@@ -86,7 +86,7 @@ flutter run --dart-define=LOGEFACILE_API_BASE_URL=http://10.0.2.2:8002/api/v1
 ```powershell
 $adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
 & $adb reverse tcp:8002 tcp:8002
-flutter run --dart-define=LOGEFACILE_API_BASE_URL=http://127.0.0.1:8002/api/v1
+flutter run --dart-define=LOGEFACILE_API_BASE_URL=http://127.0.0.1:8001/api/v1
 ```
 
 **Téléphone sur le même réseau Wi-Fi :**
@@ -102,7 +102,7 @@ flutter run --dart-define=LOGEFACILE_API_BASE_URL=http://ADRESSE_IPV4_DU_PC:8002
 **Application Web :**
 
 ```powershell
-flutter run -d chrome --dart-define=LOGEFACILE_API_BASE_URL=http://127.0.0.1:8002/api/v1
+flutter run -d chrome --dart-define=LOGEFACILE_API_BASE_URL=http://127.0.0.1:8001/api/v1
 ```
 
 N'utilisez pas `127.0.0.1` depuis un émulateur Android : cette adresse désigne l'émulateur lui-même. Utilisez `10.0.2.2` ou fournissez une URL explicite.

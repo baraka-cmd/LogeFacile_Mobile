@@ -7,6 +7,7 @@ class UserPreferences {
     this.visitRequests = true,
     this.visitUpdates = true,
     this.platformAnnouncements = true,
+    this.messages = true,
   });
 
   final String themeMode;
@@ -16,6 +17,7 @@ class UserPreferences {
   final bool visitRequests;
   final bool visitUpdates;
   final bool platformAnnouncements;
+  final bool messages;
 
   UserPreferences copyWith({
     String? themeMode,
@@ -25,6 +27,7 @@ class UserPreferences {
     bool? visitRequests,
     bool? visitUpdates,
     bool? platformAnnouncements,
+    bool? messages,
   }) {
     return UserPreferences(
       themeMode: themeMode ?? this.themeMode,
@@ -35,6 +38,7 @@ class UserPreferences {
       visitUpdates: visitUpdates ?? this.visitUpdates,
       platformAnnouncements:
           platformAnnouncements ?? this.platformAnnouncements,
+      messages: messages ?? this.messages,
     );
   }
 
@@ -47,6 +51,7 @@ class UserPreferences {
       'visit_requests': visitRequests,
       'visit_updates': visitUpdates,
       'platform_announcements': platformAnnouncements,
+      'messages': messages,
     },
   };
 
@@ -76,6 +81,7 @@ class UserPreferences {
       'visit_requests',
       'visit_updates',
       'platform_announcements',
+      'messages',
     };
     if (notificationMap.keys.any(
       (key) => !supportedNotificationKeys.contains(key),
@@ -100,6 +106,7 @@ class UserPreferences {
       visitRequests: notificationEnabled('visit_requests'),
       visitUpdates: notificationEnabled('visit_updates'),
       platformAnnouncements: notificationEnabled('platform_announcements'),
+      messages: notificationEnabled('messages'),
     );
   }
 }

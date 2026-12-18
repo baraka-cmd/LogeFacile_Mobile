@@ -182,6 +182,8 @@ import '../features/listings/presentation/pages/listing_search_screen.dart';
 import '../features/owner_dashboard/presentation/pages/owner_dashboard_screen.dart';
 import '../features/visits/presentation/pages/visit_list_screen.dart';
 import '../features/visits/presentation/pages/visit_detail_screen.dart';
+import '../features/messaging/presentation/pages/conversation_chat_screen.dart';
+import '../features/messaging/presentation/pages/conversation_inbox_screen.dart';
 import '../features/reviews/presentation/pages/owner_reviews_screen.dart';
 import '../features/reviews/presentation/pages/owner_review_detail_screen.dart';
 import '../features/reviews/presentation/pages/listing_reviews_screen.dart';
@@ -957,6 +959,52 @@ class RouteGenerator {
             ? RoleRouteGuard.ownerRoute(settings: settings, page: page)
             : RoleRouteGuard.clientRoute(settings: settings, page: page);
 
+      case AppRoutes.conversations:
+        return RoleRouteGuard.messagingRoute(
+          settings: settings,
+          page: const ConversationInboxScreen(),
+        );
+
+      case AppRoutes.conversationChat:
+        final conversationUuid = arguments?['conversation_uuid'] as String?;
+        if (conversationUuid == null || conversationUuid.isEmpty) {
+          return _buildRoute(
+            settings: settings,
+            page: const Scaffold(
+              body: Center(child: Text('Conversation invalide')),
+            ),
+          );
+        }
+        return RoleRouteGuard.messagingRoute(
+          settings: settings,
+          page: ConversationChatScreen(conversationUuid: conversationUuid),
+        );
+
+      case AppRoutes.conversationEmail:
+        final conversationUuid = arguments?['conversation_uuid'] as String?;
+        final recipientName = arguments?['recipient_name'] as String?;
+        final recipientEmail = arguments?['recipient_email'] as String?;
+        if (conversationUuid == null ||
+            conversationUuid.isEmpty ||
+            recipientName == null ||
+            recipientEmail == null ||
+            recipientEmail.isEmpty) {
+          return _buildRoute(
+            settings: settings,
+            page: const Scaffold(
+              body: Center(child: Text('Contact indisponible')),
+            ),
+          );
+        }
+        return RoleRouteGuard.messagingRoute(
+          settings: settings,
+          page: ContactEmailScreen(
+            conversationUuid: conversationUuid,
+            recipientName: recipientName,
+            recipientEmail: recipientEmail,
+          ),
+        );
+
       case AppRoutes.owners:
         return RoleRouteGuard.clientRoute(
           settings: settings,
@@ -1134,7 +1182,6 @@ class RouteGenerator {
     );
   }
 }
-
 
 /// Écran explicite pour les anciens liens de commerce qui ne font plus partie
 /// du produit LogeFacile.

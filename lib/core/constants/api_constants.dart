@@ -42,16 +42,16 @@ class ApiConstants {
       return Uri(
         scheme: scheme,
         host: host,
-        port: 8002,
+        port: 8001,
         path: '/api/v1',
       ).toString();
     }
 
     if (targetPlatform == TargetPlatform.android) {
-      return 'http://127.0.0.1:8002/api/v1';
+      return 'http://127.0.0.1:8001/api/v1';
     }
 
-    return 'http://127.0.0.1:8002/api/v1';
+    return 'http://127.0.0.1:8001/api/v1';
   }
 
   // ⏱️ Timeouts
@@ -76,7 +76,8 @@ class ApiConstants {
   static const String uploadAvatar = '/auth/upload-avatar';
   static const String checkToken = '/auth/check-token';
   static const String verifyEmail = '/auth/verify-email';
-  static const String resendVerification = '/auth/email/verification-notification';
+  static const String resendVerification =
+      '/auth/email/verification-notification';
   static const String refreshToken = '/auth/refresh-token';
 
   // ============================================

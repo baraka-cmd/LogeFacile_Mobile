@@ -86,6 +86,13 @@ class AppRoutes {
   static const String visitDetail = '/visits/detail';
 
   // ============================================
+  // 💬 MESSAGERIE
+  // ============================================
+  static const String conversations = '/messages';
+  static const String conversationChat = '/messages/conversation';
+  static const String conversationEmail = '/messages/email';
+
+  // ============================================
   // 💳 PAIEMENT
   // ============================================
   static const String payment = '/payment';

@@ -10,6 +10,7 @@ import '../../../navigation/presentation/widgets/role_based_navigation.dart';
 import '../../../navigation/presentation/widgets/role_based_drawer.dart';
 import '../providers/owner_dashboard_provider.dart';
 import '../widgets/owner_dashboard_components.dart';
+import '../widgets/owner_dashboard_hero.dart';
 
 class OwnerDashboardScreen extends StatefulWidget {
   final bool showOnboarding;
@@ -140,9 +141,12 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                         Expanded(
                           child: Text(
                             'Actualisation impossible. Les dernières données chargées sont conservées.',
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Theme.of(context).colorScheme.onErrorContainer,
-                            ),
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onErrorContainer,
+                                ),
                           ),
                         ),
                         TextButton(
@@ -152,92 +156,14 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                       ],
                     ),
                   ),
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [AppColors.primary, AppColors.successDark],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(18),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.primary.withValues(alpha: 0.18),
-                        blurRadius: 16,
-                        offset: const Offset(0, 7),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 48,
-                        height: 48,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.16),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: dashboard.ownerAvatarUrl != null &&
-                                dashboard.ownerAvatarUrl!.trim().isNotEmpty
-                            ? ClipRRect(
-                                borderRadius: BorderRadius.circular(14),
-                                child: Image.network(
-                                  dashboard.ownerAvatarUrl!,
-                                  width: 48,
-                                  height: 48,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => const Icon(
-                                    Icons.home_work_outlined,
-                                    color: Colors.white,
-                                    size: 26,
-                                  ),
-                                ),
-                              )
-                            : const Icon(
-                                Icons.home_work_outlined,
-                                color: Colors.white,
-                                size: 26,
-                              ),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Bonjour ${dashboard.ownerName.isEmpty ? 'propriétaire' : dashboard.ownerName}',
-                              style: Theme.of(context).textTheme.titleLarge
-                                  ?.copyWith(
-                                    fontWeight: FontWeight.w800,
-                                    color: Colors.white,
-                                    height: 1.2,
-                                  ),
-                            ),
-                            const SizedBox(height: 5),
-                            Text(
-                              'Voici l’activité de vos logements. Gérez vos annonces et vos visites au même endroit.',
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(
-                                    color: Colors.white.withValues(alpha: 0.88),
-                                    height: 1.35,
-                                  ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+                OwnerDashboardHero(
+                  ownerName: dashboard.ownerName,
+                  ownerAvatarUrl: dashboard.ownerAvatarUrl,
+                  listings: dashboard.recentListings,
+                  onAddListing: () =>
+                      Navigator.pushNamed(context, AppRoutes.listingForm),
                 ),
                 const SizedBox(height: 14),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: FilledButton.icon(
-                    onPressed: () => Navigator.pushNamed(context, AppRoutes.listingForm),
-                    icon: const Icon(Icons.add_home_outlined),
-                    label: const Text('Ajouter un logement'),
-                  ),
-                ),
                 const SizedBox(height: 20),
                 Text(
                   'Vue d’ensemble',
@@ -273,8 +199,11 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                       value: dashboard.statistics.averageRating,
                       icon: Icons.star_outline,
                       color: AppColors.warning,
-                      suffix: dashboard.statistics.publishedReviews == 0 ? null : '/5',
-                      emptyValueLabel: dashboard.statistics.publishedReviews == 0
+                      suffix: dashboard.statistics.publishedReviews == 0
+                          ? null
+                          : '/5',
+                      emptyValueLabel:
+                          dashboard.statistics.publishedReviews == 0
                           ? 'Pas encore d’avis'
                           : null,
                     ),
@@ -285,13 +214,34 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    OwnerDashboardCountChip(label: 'Annonces', value: dashboard.statistics.totalListings),
-                    OwnerDashboardCountChip(label: 'Loués', value: dashboard.statistics.rentedListings),
-                    OwnerDashboardCountChip(label: 'Brouillons', value: dashboard.statistics.draftListings),
-                    OwnerDashboardCountChip(label: 'À corriger', value: dashboard.statistics.listingsNeedingAttention),
-                    OwnerDashboardCountChip(label: 'À venir', value: dashboard.statistics.upcomingVisits),
-                    OwnerDashboardCountChip(label: 'Avis reçus', value: dashboard.statistics.totalReviews),
-                    OwnerDashboardCountChip(label: 'Avis sans réponse', value: dashboard.statistics.unansweredReviews),
+                    OwnerDashboardCountChip(
+                      label: 'Annonces',
+                      value: dashboard.statistics.totalListings,
+                    ),
+                    OwnerDashboardCountChip(
+                      label: 'Loués',
+                      value: dashboard.statistics.rentedListings,
+                    ),
+                    OwnerDashboardCountChip(
+                      label: 'Brouillons',
+                      value: dashboard.statistics.draftListings,
+                    ),
+                    OwnerDashboardCountChip(
+                      label: 'À corriger',
+                      value: dashboard.statistics.listingsNeedingAttention,
+                    ),
+                    OwnerDashboardCountChip(
+                      label: 'À venir',
+                      value: dashboard.statistics.upcomingVisits,
+                    ),
+                    OwnerDashboardCountChip(
+                      label: 'Avis reçus',
+                      value: dashboard.statistics.totalReviews,
+                    ),
+                    OwnerDashboardCountChip(
+                      label: 'Avis sans réponse',
+                      value: dashboard.statistics.unansweredReviews,
+                    ),
                   ],
                 ),
                 OwnerDashboardVisitTrendChart(points: dashboard.visitTrend),
@@ -316,16 +266,24 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                             final route = switch (alert.action) {
                               'owner_reviews' => AppRoutes.ownerReviews,
                               'owner_profile' => AppRoutes.profile,
-                              'owner_listings_attention' || 'owner_listings_drafts' =>
-                                AppRoutes.myListings,
+                              'owner_listings_attention' ||
+                              'owner_listings_drafts' => AppRoutes.myListings,
                               _ => AppRoutes.ownerVisits,
                             };
                             final arguments = switch (alert.action) {
-                              'owner_listings_attention' => {'initialFilter': 'flagged'},
-                              'owner_listings_drafts' => {'initialFilter': 'draft'},
+                              'owner_listings_attention' => {
+                                'initialFilter': 'flagged',
+                              },
+                              'owner_listings_drafts' => {
+                                'initialFilter': 'draft',
+                              },
                               _ => null,
                             };
-                            Navigator.pushNamed(context, route, arguments: arguments);
+                            Navigator.pushNamed(
+                              context,
+                              route,
+                              arguments: arguments,
+                            );
                           },
                           child: Container(
                             padding: const EdgeInsets.all(14),
@@ -409,7 +367,8 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                   const OwnerDashboardInlineEmpty(
                     icon: Icons.pending_actions_outlined,
                     title: 'Aucune demande en attente',
-                    message: 'Les nouvelles demandes à traiter apparaîtront ici.',
+                    message:
+                        'Les nouvelles demandes à traiter apparaîtront ici.',
                   )
                 else
                   ...dashboard.pendingVisits
@@ -427,7 +386,8 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                   const OwnerDashboardInlineEmpty(
                     icon: Icons.today_outlined,
                     title: 'Aucune visite aujourd’hui',
-                    message: 'Vos rendez-vous confirmés du jour apparaîtront ici.',
+                    message:
+                        'Vos rendez-vous confirmés du jour apparaîtront ici.',
                   )
                 else
                   ...dashboard.todayVisits
@@ -445,7 +405,8 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                   const OwnerDashboardInlineEmpty(
                     icon: Icons.history_outlined,
                     title: 'Aucune activité récente',
-                    message: 'Les visites terminées ou passées apparaîtront ici.',
+                    message:
+                        'Les visites terminées ou passées apparaîtront ici.',
                   )
                 else
                   ...dashboard.recentVisits
@@ -487,7 +448,9 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                 else
                   ...dashboard.recentReviews
                       .take(3)
-                      .map((review) => OwnerDashboardReviewTile(review: review)),
+                      .map(
+                        (review) => OwnerDashboardReviewTile(review: review),
+                      ),
                 const SizedBox(height: 24),
                 Text(
                   'Actions rapides',
@@ -543,7 +506,10 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                   ],
                 ),
                 const SizedBox(height: 24),
-                if (widget.showOnboarding || (!dashboard.onboarding.dismissed && dashboard.onboarding.completedCount < dashboard.onboarding.totalCount)) ...[
+                if (widget.showOnboarding ||
+                    (!dashboard.onboarding.dismissed &&
+                        dashboard.onboarding.completedCount <
+                            dashboard.onboarding.totalCount)) ...[
                   const SizedBox(height: 24),
                   Card(
                     color: Theme.of(context).cardTheme.color,
@@ -598,7 +564,9 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                                   );
                                   return;
                                 }
-                                final route = _routeForOnboardingAction(step.action);
+                                final route = _routeForOnboardingAction(
+                                  step.action,
+                                );
                                 if (route != null) {
                                   Navigator.pushNamed(context, route);
                                 }
@@ -661,24 +629,34 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                                   ? () => Navigator.of(context).pop()
                                   : () async {
                                       if (!mounted) return;
-                                      final messenger = ScaffoldMessenger.of(context);
-                                      final provider = context.read<OwnerDashboardProvider>();
-                                      final success = await provider.dismissOnboarding();
+                                      final messenger = ScaffoldMessenger.of(
+                                        context,
+                                      );
+                                      final provider = context
+                                          .read<OwnerDashboardProvider>();
+                                      final success = await provider
+                                          .dismissOnboarding();
                                       if (!mounted) return;
                                       if (success) {
                                         messenger.showSnackBar(
-                                          const SnackBar(content: Text('Checklist masquée')),
+                                          const SnackBar(
+                                            content: Text('Checklist masquée'),
+                                          ),
                                         );
                                       }
                                     },
-                              child: Text(widget.showOnboarding ? 'Fermer' : 'Masquer'),
+                              child: Text(
+                                widget.showOnboarding ? 'Fermer' : 'Masquer',
+                              ),
                             ),
                           ),
                         ],
                       ),
                     ),
                   ),
-                ] else if (dashboard.onboarding.dismissed && dashboard.onboarding.completedCount < dashboard.onboarding.totalCount) ...[
+                ] else if (dashboard.onboarding.dismissed &&
+                    dashboard.onboarding.completedCount <
+                        dashboard.onboarding.totalCount) ...[
                   const SizedBox(height: 16),
                   Align(
                     alignment: Alignment.centerLeft,
@@ -706,7 +684,8 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                       ),
                     ),
                     TextButton(
-                      onPressed: () => Navigator.pushNamed(context, AppRoutes.myListings),
+                      onPressed: () =>
+                          Navigator.pushNamed(context, AppRoutes.myListings),
                       child: const Text('Voir tout'),
                     ),
                   ],
@@ -718,9 +697,12 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                         Navigator.pushNamed(context, AppRoutes.listingForm),
                   )
                 else
-                  ...dashboard.recentListings.map(
-                    (listing) => OwnerDashboardListingTile(listing: listing),
-                  ),
+                  ...dashboard.recentListings
+                      .take(3)
+                      .map(
+                        (listing) =>
+                            OwnerDashboardListingTile(listing: listing),
+                      ),
               ],
             ),
           );
