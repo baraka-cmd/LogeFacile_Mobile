@@ -14,12 +14,12 @@ class LogeFacileBottomNavigation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final auth = context.watch<AuthProvider>();
-    final role = !auth.isAuthenticated
+    final auth = context.watch<AuthProvider?>();
+    final role = !(auth?.isAuthenticated ?? false)
         ? UserRole.guest
-        : (auth.user?.isOwner == true || auth.isOwner)
+        : (auth?.user?.isOwner == true || auth?.isOwner == true)
             ? UserRole.owner
-            : (auth.user?.isTenant == true || auth.isTenant)
+            : (auth?.user?.isTenant == true || auth?.isTenant == true)
                 ? UserRole.tenant
                 : UserRole.guest;
     final destinations =
@@ -60,7 +60,7 @@ class LogeFacileBottomNavigation extends StatelessWidget {
                     destination: destinations[index],
                     selected: selectedIndex == index,
                     avatar: destinations[index].label == 'Profil'
-                        ? auth.user?.avatar
+                        ? auth?.user?.avatar
                         : null,
                     onTap: () => _navigate(context, destinations[index].route),
                   ),
