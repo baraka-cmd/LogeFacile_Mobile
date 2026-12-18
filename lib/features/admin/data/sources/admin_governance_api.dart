@@ -22,11 +22,15 @@ class AdminGovernanceApi {
     Map<String, String>? query,
     Map<String, dynamic>? body,
   }) {
-    return _apiClient.sendAuthenticatedHttp(
+    final response = await _apiClient.sendAuthenticatedHttp(
       method: method,
       uri: _uri(path, query),
       body: body,
     );
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw _httpError(response);
+    }
+    return response;
   }
 
   Map<String, dynamic> _envelope(http.Response response) {
