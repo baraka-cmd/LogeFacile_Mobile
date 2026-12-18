@@ -130,6 +130,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Filtres'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Réinitialiser'));
     await tester.tap(find.text('Réinitialiser'));
     await tester.pumpAndSettle();
 
