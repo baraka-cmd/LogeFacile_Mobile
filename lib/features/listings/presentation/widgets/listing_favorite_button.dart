@@ -15,7 +15,7 @@ class ListingFavoriteButton extends StatelessWidget {
     return Consumer<ListingFavoriteProvider>(
       builder: (context, provider, _) {
         final isFavorite = provider.isFavorite(listingId);
-        final isAuthenticated = context.watch<AuthProvider>().isAuthenticated;
+        final isAuthenticated = context.watch<AuthProvider?>()?.isAuthenticated ?? false;
         return IconButton(
           tooltip: isAuthenticated
               ? (isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris')
