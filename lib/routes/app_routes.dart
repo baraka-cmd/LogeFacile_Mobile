@@ -1,5 +1,5 @@
 // ============================================
-// ROUTES DE L'APPLICATION - SHOPPRO
+// ROUTES DE L'APPLICATION LOGEFACILE
 // ============================================
 // Définition centralisée de tous les noms de routes.
 // Convention : snake_case, hiérarchie claire.
