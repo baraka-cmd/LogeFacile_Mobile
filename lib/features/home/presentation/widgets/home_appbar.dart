@@ -332,7 +332,7 @@ class HomeAppBar extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                isHousingCatalog
+                (isTenant || isHousingCatalog)
                     ? 'Toute la RDC · Ville, quartier ou logement...'
                     : 'Rechercher un logement...',
                 style: TextStyle(
