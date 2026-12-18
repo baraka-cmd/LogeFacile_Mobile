@@ -131,6 +131,11 @@ class AdminSettingApi {
   }
 
   Map<String, dynamic> _parseResponse(http.Response response) {
+    if (response.body.trim().isEmpty &&
+        response.statusCode >= 200 &&
+        response.statusCode < 300) {
+      return {'success': true, 'data': null};
+    }
     dynamic decoded;
     try {
       decoded = jsonDecode(response.body);
