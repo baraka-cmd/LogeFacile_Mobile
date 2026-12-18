@@ -22,6 +22,7 @@ dependencies:
   # ============================================
   # RÉSEAU / API
   # ============================================
+  # Conservé uniquement pour les anciens modules SHOPPRO désactivés.
   dio: ^5.11.0
   http: ^1.7.0
   connectivity_plus: ^7.3.1
