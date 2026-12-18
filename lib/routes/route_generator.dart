@@ -53,6 +53,7 @@ import '../features/owners/presentation/pages/owners_screen.dart';
 // IMPORTS CATÉGORIES
 // ============================================
 import '../features/categories/presentation/pages/category_detail_screen.dart';
+import '../features/categories/presentation/pages/category_list_screen.dart';
 
 // ============================================
 // IMPORTS RECHERCHE
