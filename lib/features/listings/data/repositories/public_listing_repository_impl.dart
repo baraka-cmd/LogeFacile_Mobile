@@ -22,6 +22,7 @@ class PublicListingRepositoryImpl implements PublicListingRepository {
     double? maxRent,
     String? currency,
     int? bedrooms,
+    String bedroomsMode = 'exact',
     String? propertyType,
     String sort = 'recent',
   }) async {
@@ -38,6 +39,7 @@ class PublicListingRepositoryImpl implements PublicListingRepository {
       maxRent: maxRent,
       currency: currency,
       bedrooms: bedrooms,
+      bedroomsMode: bedroomsMode,
       propertyType: propertyType,
       sort: sort,
     );
