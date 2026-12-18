@@ -30,7 +30,11 @@ void main() {
         child: const MaterialApp(
           home: Scaffold(
             drawer: Drawer(),
-            body: HomeAppBar(isTenant: true, isAuthenticated: true),
+            body: HomeAppBar(
+              isTenant: true,
+              isAuthenticated: true,
+              isHousingCatalog: true,
+            ),
           ),
         ),
       ),
