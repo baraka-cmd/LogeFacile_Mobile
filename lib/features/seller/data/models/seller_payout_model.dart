@@ -10,6 +10,7 @@
 //   - Gérer les valeurs null (parsing défensif)
 // ============================================
 
+import '../../../../core/constants/app_color_values.dart';
 import '../../domain/entities/seller_payout.dart';
 
 // ============================================
@@ -75,7 +76,9 @@ class SellerPayoutModel extends SellerPayout {
       accountMasked: _parseNullableString(json['account_masked']),
       status: SellerPayoutStatus.fromCode(json['status'] as String?),
       statusLabel: _parseString(json['status_label'], 'Inconnu'),
-      statusColorHex: _parseColorHex(json['status_color']),
+      statusColorHex: _colorForPayoutStatus(
+        SellerPayoutStatus.fromCode(json['status'] as String?),
+      ),
       isPending: _parseBool(json['is_pending']),
       isProcessing: _parseBool(json['is_processing']),
       isCompleted: _parseBool(json['is_completed']),
@@ -401,6 +404,17 @@ class SellerPayoutStatsModel extends SellerPayoutStats {
 // ============================================
 // HELPERS DE PARSING
 // ============================================
+
+
+int _colorForPayoutStatus(SellerPayoutStatus status) {
+  return switch (status) {
+    SellerPayoutStatus.pending => AppColorValues.accent,
+    SellerPayoutStatus.failed => AppColorValues.danger,
+    SellerPayoutStatus.processing ||
+    SellerPayoutStatus.completed => AppColorValues.textSecondary,
+    SellerPayoutStatus.cancelled => AppColorValues.textMuted,
+  };
+}
 
 int _parseInt(dynamic value, {int defaultValue = 0}) {
   if (value == null) return defaultValue;
