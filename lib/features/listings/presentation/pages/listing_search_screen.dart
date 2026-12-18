@@ -315,7 +315,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) return null;
                     final bedrooms = int.tryParse(value.trim());
-                    return bedrooms == null || bedrooms < 0 || bedrooms > 100
+                    return bedrooms == null || bedrooms < 1 || bedrooms > 100
                         ? 'Nombre invalide'
                         : null;
                   },
@@ -831,10 +831,14 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
       if (!mounted || revision != _suggestionRevision) return;
 
       final normalized = query.trim().toLowerCase();
-      final exactNeighborhood = neighborhoods
-          .map((item) => item['label']?.toString().trim() ?? '')
-          .where((label) => label.toLowerCase() == normalized)
-          .firstOrNull;
+      String? exactNeighborhood;
+      for (final item in neighborhoods) {
+        final label = item['label']?.toString().trim() ?? '';
+        if (label.isNotEmpty && label.toLowerCase() == normalized) {
+          exactNeighborhood = label;
+          break;
+        }
+      }
 
       setState(() {
         _neighborhoodSuggestions = neighborhoods;
@@ -973,7 +977,9 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-              subtitle: Text(listing.neighborhood),
+              subtitle: Text(
+                '${listing.neighborhood} · ${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency}/mois',
+              ),
               onTap: () => Navigator.pushNamed(
                 context,
                 AppRoutes.listingDetail,
