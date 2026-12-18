@@ -7,9 +7,14 @@ import '../../../../core/network/api_client.dart';
 import '../models/legal_document_model.dart';
 
 class LegalApi {
-  LegalApi({ApiClient? apiClient}) : _apiClient = apiClient ?? ApiClient();
+  LegalApi({ApiClient? apiClient, http.Client? client, String? baseUrl})
+    : _apiClient = apiClient ?? ApiClient(),
+      _client = client,
+      _baseUrl = baseUrl ?? ApiConstants.baseUrl;
 
   final ApiClient _apiClient;
+  final http.Client? _client;
+  final String _baseUrl;
 
   Future<Map<String, dynamic>> acceptDocument(
     int documentId, {
@@ -76,12 +81,24 @@ class LegalApi {
     String method,
     String path, {
     Object? body,
-  }) {
-    return _apiClient.sendAuthenticatedHttp(
-      method: method,
-      uri: Uri.parse('${ApiConstants.baseUrl}$path'),
-      body: body,
-    );
+  }) async {
+    final uri = Uri.parse('$_baseUrl$path');
+    if (_client == null) {
+      return _apiClient.sendAuthenticatedHttp(
+        method: method,
+        uri: uri,
+        body: body,
+      );
+    }
+
+    final request = http.Request(method, uri)
+      ..headers['Accept'] = 'application/json';
+    if (body != null) {
+      request.headers['Content-Type'] = 'application/json';
+      request.body = jsonEncode(body);
+    }
+    final streamed = await _client.send(request);
+    return http.Response.fromStream(streamed);
   }
 
   Map<String, dynamic> _decodeEnvelope(String body) {
