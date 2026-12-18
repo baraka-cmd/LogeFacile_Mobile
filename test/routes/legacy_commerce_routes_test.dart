@@ -32,7 +32,9 @@ void main() {
           home: Builder(
             builder: (context) => Scaffold(
               body: TextButton(
-                onPressed: () => Navigator.of(context).pushNamed(routeName),
+                onPressed: () => Navigator.of(context).push(
+                  RouteGenerator.generate(RouteSettings(name: routeName))!,
+                ),
                 child: const Text('Open legacy route'),
               ),
             ),
