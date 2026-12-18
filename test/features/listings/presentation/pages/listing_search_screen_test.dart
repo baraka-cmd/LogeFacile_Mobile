@@ -399,7 +399,7 @@ class _FakeListingApi extends ListingApi {
     lastMinRent = minRent;
     lastMaxRent = maxRent;
     lastCurrency = currency;
-    lastBedrooms = bedrooms;
+    lastBedrooms = bedroomsMin ?? bedrooms;
     lastBedroomsMode = bedroomsMode;
     lastPropertyType = propertyType;
     lastSort = sort;
