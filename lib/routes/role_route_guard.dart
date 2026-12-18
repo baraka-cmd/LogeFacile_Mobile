@@ -403,7 +403,7 @@ class RoleRouteGuard {
         permissions.contains('admin.reports.view')) {
       return AppRoutes.adminDashboard;
     }
-    return AppRoutes.adminDashboard;
+    return AppRoutes.home;
   }
 
   /// Afficher un message d'accès refusé
@@ -507,6 +507,14 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
   }
 
   bool _hasRoutePermission(List<String> permissions, String route) {
+    if (route == AppRoutes.adminDashboard) {
+      return permissions.any((permission) => permission.startsWith('admin.'));
+    }
+    if (route == AppRoutes.adminUsers || route == AppRoutes.adminUserDetail) {
+      return permissions.contains('admin.users.view') ||
+          permissions.contains('admin.sellers.view') ||
+          permissions.contains('admin.kyc.view');
+    }
     if (route == AppRoutes.adminMarketplaceReports) {
       return permissions.contains('admin.reports.financial') ||
           permissions.contains('admin.reports.view');
