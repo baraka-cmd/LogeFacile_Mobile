@@ -1048,16 +1048,12 @@ class _AdminNotificationCampaignsScreenState
                     items: const [
                       DropdownMenuItem(
                         value: 'all',
-                        child: Text('Clients, vendeurs et livreurs'),
+                        child: Text('Locataires et propriétaires'),
                       ),
-                      DropdownMenuItem(value: 'client', child: Text('Clients')),
+                      DropdownMenuItem(value: 'tenant', child: Text('Locataires')),
                       DropdownMenuItem(
-                        value: 'seller',
-                        child: Text('Vendeurs'),
-                      ),
-                      DropdownMenuItem(
-                        value: 'delivery_driver',
-                        child: Text('Livreurs'),
+                        value: 'owner',
+                        child: Text('Propriétaires'),
                       ),
                     ],
                     onChanged: (value) {
@@ -1194,10 +1190,9 @@ class _AdminNotificationCampaignsScreenState
   }
 
   String _audienceLabel(String audience) => switch (audience) {
-    'client' => 'Clients',
-    'seller' => 'Vendeurs',
-    'delivery_driver' => 'Livreurs',
-    _ => 'Clients, vendeurs et livreurs',
+    'tenant' || 'client' => 'Locataires',
+    'owner' || 'seller' => 'Propriétaires',
+    _ => 'Locataires et propriétaires',
   };
 
   String _statusLabel(String status) => switch (status) {
