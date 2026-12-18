@@ -192,12 +192,80 @@ import '../features/reviews/presentation/pages/listing_reviews_screen.dart';
 // ============================================
 
 class RouteGenerator {
+  /// Routes de commerce héritées du projet source SHOPPRO.
+  /// Elles restent déclarées pour compatibilité de compilation, mais ne sont
+  /// plus accessibles dans LogeFacile.
+  static const Set<String> _disabledLegacyRoutes = {
+    AppRoutes.favorites,
+    AppRoutes.cart,
+    AppRoutes.checkout,
+    AppRoutes.orders,
+    AppRoutes.orderDetail,
+    AppRoutes.orderTracking,
+    AppRoutes.addresses,
+    AppRoutes.addressForm,
+    AppRoutes.productList,
+    AppRoutes.productDetail,
+    AppRoutes.productGrid,
+    AppRoutes.stores,
+    AppRoutes.storeDetail,
+    AppRoutes.categoryList,
+    AppRoutes.categoryDetail,
+    AppRoutes.payment,
+    AppRoutes.paymentSuccess,
+    AppRoutes.stockDetail,
+    AppRoutes.refundPolicy,
+    AppRoutes.shippingPolicy,
+    AppRoutes.adminStats,
+    AppRoutes.adminSalesReport,
+    AppRoutes.adminMarketplaceReports,
+    AppRoutes.adminProducts,
+    AppRoutes.adminProductForm,
+    AppRoutes.adminCategories,
+    AppRoutes.adminCategoryForm,
+    AppRoutes.adminBrands,
+    AppRoutes.adminBrandForm,
+    AppRoutes.adminOrders,
+    AppRoutes.adminOrderDetail,
+    AppRoutes.adminSellers,
+    AppRoutes.adminSellerDetail,
+    AppRoutes.adminKyc,
+    AppRoutes.adminKycDetail,
+    AppRoutes.adminStocks,
+    AppRoutes.adminStockMovements,
+    AppRoutes.adminPromotions,
+    AppRoutes.adminPromotionForm,
+    AppRoutes.adminReviews,
+    AppRoutes.adminReviewDetail,
+    AppRoutes.sellerDashboard,
+    AppRoutes.sellerProducts,
+    AppRoutes.sellerProductDetail,
+    AppRoutes.sellerProductForm,
+    AppRoutes.sellerPayouts,
+    AppRoutes.sellerOrders,
+    AppRoutes.sellerOrderDetail,
+    AppRoutes.sellerReviews,
+    AppRoutes.sellerStocks,
+    AppRoutes.sellerStats,
+    AppRoutes.sellerAccountProfile,
+    AppRoutes.sellerProfile,
+    AppRoutes.sellerNotifications,
+    AppRoutes.driverDashboard,
+    AppRoutes.allReviews,
+  };
+
   // ============================================
   // GÉNÉRATION DES ROUTES
   // ============================================
 
   static Route<dynamic>? generate(RouteSettings settings) {
     final routeName = settings.name;
+    if (_disabledLegacyRoutes.contains(routeName)) {
+      return _buildRoute(
+        settings: settings,
+        page: const _LegacyCommerceDisabledScreen(),
+      );
+    }
     final arguments = settings.arguments as Map<String, dynamic>?;
 
     switch (routeName) {
@@ -283,7 +351,7 @@ class RouteGenerator {
       case AppRoutes.explore:
         return _buildRoute(
           settings: settings,
-          page: const CategoryListScreen(),
+          page: const ListingSearchScreen(),
         );
 
       // ============================================
@@ -1057,6 +1125,48 @@ class RouteGenerator {
       },
       transitionDuration: const Duration(milliseconds: 250),
       reverseTransitionDuration: const Duration(milliseconds: 200),
+    );
+  }
+}
+
+
+/// Écran explicite pour les anciens liens de commerce qui ne font plus partie
+/// du produit LogeFacile.
+class _LegacyCommerceDisabledScreen extends StatelessWidget {
+  const _LegacyCommerceDisabledScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Fonctionnalité indisponible')),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.home_work_outlined,
+                size: 48,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Cette fonctionnalité commerciale héritée de SHOPPRO '
+                'n’est pas disponible dans LogeFacile.',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 20),
+              FilledButton(
+                onPressed: () => Navigator.of(
+                  context,
+                ).pushNamedAndRemoveUntil(AppRoutes.home, (route) => false),
+                child: const Text('Retour à LogeFacile'),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
