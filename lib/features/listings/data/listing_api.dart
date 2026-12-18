@@ -157,31 +157,32 @@ class ListingApi {
     File photo, {
     void Function(double)? onProgress,
   }) async {
-    final request = http.MultipartRequest(
-      'POST',
-      Uri.parse('${ApiConstants.baseUrl}/owner/listings/$listingId/photo'),
+    final uri = Uri.parse(
+      '${ApiConstants.baseUrl}/owner/listings/$listingId/photo',
     );
-    request.headers.addAll(await _headers(json: false));
-    final length = await photo.length();
-    var sentBytes = 0;
-    final fileStream = http.ByteStream(
-      photo.openRead().map((chunk) {
-        sentBytes += chunk.length;
-        if (length > 0) onProgress?.call(sentBytes / length);
-        return chunk;
-      }),
-    );
-    request.files.add(
-      http.MultipartFile(
-        'photo',
-        fileStream,
-        length,
-        filename: photo.uri.pathSegments.last,
-      ),
-    );
-
-    final streamed = await request.send();
-    final response = await http.Response.fromStream(streamed);
+    final response = await _authenticatedRequest((headers) async {
+      final request = http.MultipartRequest('POST', uri);
+      request.headers.addAll(headers);
+      final length = await photo.length();
+      var sentBytes = 0;
+      final fileStream = http.ByteStream(
+        photo.openRead().map((chunk) {
+          sentBytes += chunk.length;
+          if (length > 0) onProgress?.call(sentBytes / length);
+          return chunk;
+        }),
+      );
+      request.files.add(
+        http.MultipartFile(
+          'photo',
+          fileStream,
+          length,
+          filename: photo.uri.pathSegments.last,
+        ),
+      );
+      final streamed = await _client.send(request);
+      return http.Response.fromStream(streamed);
+    }, json: false);
     final decoded = _decodeResponse(response);
     onProgress?.call(1);
     return Listing.fromJson(decoded['data'] as Map<String, dynamic>);
