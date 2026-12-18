@@ -53,10 +53,20 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   bool _isGridView = true;
   bool _searchSubmitted = false;
   String? _ignoreNextSearchChange;
+  String? _selectedNeighborhood;
+  String _bedroomsMode = 'exact';
+  late final ListingApi _suggestionsApi;
+  List<Map<String, dynamic>> _neighborhoodSuggestions = [];
+  List<Map<String, dynamic>> _propertyTypeSuggestions = [];
+  List<Map<String, dynamic>> _catalogListingSuggestions = [];
+  List<Map<String, dynamic>> _popularSearches = [];
+  int _suggestionRevision = 0;
 
   @override
   void initState() {
     super.initState();
+    _suggestionsApi = widget.api ?? ListingApi();
+    _neighborhood.text = widget.initialQuery ?? '';
     _selectedPropertyType = widget.initialPropertyType;
     _sort = widget.initialSort;
     _scrollController.addListener(_onScroll);
@@ -66,6 +76,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
         propertyType: _selectedPropertyType,
         sort: _sort,
       );
+      _loadCatalogSuggestions(widget.initialQuery ?? '');
     });
   }
 
@@ -97,6 +108,8 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
       maxRent: double.tryParse(_maxRent.text.trim()),
       currency: _selectedCurrency,
       bedrooms: int.tryParse(_bedrooms.text.trim()),
+      bedroomsMode: _bedroomsMode,
+      neighborhood: _selectedNeighborhood,
       propertyType: _selectedPropertyType,
       sort: _sort,
     );
@@ -107,10 +120,15 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
       _ignoreNextSearchChange = null;
       return;
     }
-    setState(() => _searchSubmitted = false);
+    setState(() {
+      _searchSubmitted = false;
+      _selectedNeighborhood = null;
+    });
     _searchDebounce?.cancel();
     _searchDebounce = Timer(const Duration(milliseconds: 350), () {
-      if (mounted) _search();
+      if (!mounted) return;
+      _loadCatalogSuggestions(query);
+      _search();
     });
   }
 
@@ -119,24 +137,29 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
     final normalized = query.trim();
     if (normalized.isEmpty) return;
     _ignoreNextSearchChange = normalized;
+    _selectedNeighborhood = null;
     _neighborhood.value = TextEditingValue(
       text: normalized,
       selection: TextSelection.collapsed(offset: normalized.length),
     );
     setState(() => _searchSubmitted = true);
     await SearchHistory.addToHistory(normalized);
+    await _loadCatalogSuggestions(normalized);
     await _search();
   }
 
   void _clearSearch() {
     _searchDebounce?.cancel();
     _ignoreNextSearchChange = '';
+    _selectedNeighborhood = null;
     setState(() => _searchSubmitted = false);
+    _loadCatalogSuggestions('');
     _search();
   }
 
   void _selectSearchHistory(String query) {
     _ignoreNextSearchChange = query;
+    _selectedNeighborhood = null;
     _neighborhood.value = TextEditingValue(
       text: query,
       selection: TextSelection.collapsed(offset: query.length),
@@ -159,14 +182,17 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
     _minRent.clear();
     _maxRent.clear();
     _bedrooms.clear();
+    _selectedNeighborhood = null;
     setState(() {
       _selectedPropertyType = null;
       _selectedCurrency = null;
+      _bedroomsMode = 'exact';
       _sort = widget.initialSort;
       _searchSubmitted = false;
     });
     if (_scrollController.hasClients) _scrollController.jumpTo(0);
     await context.read<PublicListingProvider>().search(sort: _sort);
+    _loadCatalogSuggestions('');
     if (closeFilterSheet && mounted) Navigator.of(context).pop();
   }
 
@@ -292,6 +318,30 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                     return bedrooms == null || bedrooms < 0 || bedrooms > 100
                         ? 'Nombre invalide'
                         : null;
+                  },
+                ),
+                const SizedBox(height: AppSpacing.md),
+                DropdownButtonFormField<String>(
+                  key: const ValueKey('listing-bedroom-mode-filter'),
+                  value: _bedroomsMode,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Filtre des chambres',
+                    prefixIcon: Icon(Icons.bed_outlined),
+                    border: OutlineInputBorder(),
+                  ),
+                  items: const [
+                    DropdownMenuItem(
+                      value: 'exact',
+                      child: Text('Exactement ce nombre'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'minimum',
+                      child: Text('Au moins ce nombre'),
+                    ),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) setState(() => _bedroomsMode = value);
                   },
                 ),
                 const SizedBox(height: AppSpacing.md),
@@ -491,8 +541,12 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
                   ),
                 ),
               if (_neighborhood.text.trim().isEmpty && !provider.hasActiveFilters)
-                SearchHistory(onSearchSelected: _selectSearchHistory)
-              else if (_neighborhood.text.trim().isNotEmpty && !_searchSubmitted)
+                SearchHistory(onSearchSelected: _selectSearchHistory),
+              if (!_searchSubmitted &&
+                  ((_neighborhood.text.trim().isEmpty && !provider.hasActiveFilters) ||
+                      _neighborhood.text.trim().isNotEmpty))
+                _buildCatalogSuggestions(),
+              if (_neighborhood.text.trim().isNotEmpty && !_searchSubmitted)
                 _buildListingSuggestions(provider),
               if (provider.error != null)
                 Padding(
@@ -749,6 +803,186 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
       context,
       AppRoutes.listingDetail,
       arguments: {'listingId': listingId},
+    );
+  }
+
+
+  Future<void> _loadCatalogSuggestions(String query) async {
+    final revision = ++_suggestionRevision;
+    try {
+      final response = await _suggestionsApi.publicSuggestions(query);
+      final payload = response['data'] is Map
+          ? Map<String, dynamic>.from(response['data'] as Map)
+          : response;
+
+      List<Map<String, dynamic>> readList(String key) {
+        final value = payload[key];
+        if (value is! List) return [];
+        return value
+            .whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item))
+            .toList(growable: false);
+      }
+
+      final neighborhoods = readList('neighborhoods');
+      final propertyTypes = readList('property_types');
+      final listings = readList('listings');
+      final popular = readList('popular_searches');
+      if (!mounted || revision != _suggestionRevision) return;
+
+      final normalized = query.trim().toLowerCase();
+      final exactNeighborhood = neighborhoods
+          .map((item) => item['label']?.toString().trim() ?? '')
+          .where((label) => label.toLowerCase() == normalized)
+          .firstOrNull;
+
+      setState(() {
+        _neighborhoodSuggestions = neighborhoods;
+        _propertyTypeSuggestions = propertyTypes;
+        _catalogListingSuggestions = listings;
+        _popularSearches = popular;
+        if (exactNeighborhood != null && exactNeighborhood.isNotEmpty) {
+          _selectedNeighborhood = exactNeighborhood;
+        }
+      });
+
+      if (exactNeighborhood != null && exactNeighborhood.isNotEmpty) {
+        await _search();
+      }
+    } catch (_) {
+      if (!mounted || revision != _suggestionRevision) return;
+      setState(() {
+        _neighborhoodSuggestions = [];
+        _propertyTypeSuggestions = [];
+        _catalogListingSuggestions = [];
+        _popularSearches = [];
+      });
+    }
+  }
+
+  Future<void> _selectNeighborhoodSuggestion(String neighborhood) async {
+    _ignoreNextSearchChange = neighborhood;
+    _selectedNeighborhood = neighborhood;
+    _neighborhood.value = TextEditingValue(
+      text: neighborhood,
+      selection: TextSelection.collapsed(offset: neighborhood.length),
+    );
+    setState(() => _searchSubmitted = true);
+    await _search();
+  }
+
+  Future<void> _selectPropertyTypeSuggestion(String propertyType) async {
+    setState(() {
+      _selectedPropertyType = propertyType;
+      _searchSubmitted = true;
+    });
+    await _search();
+  }
+
+  Widget _buildCatalogSuggestions() {
+    final query = _neighborhood.text.trim();
+    final isPopular = query.isEmpty;
+    final hasSuggestions = _neighborhoodSuggestions.isNotEmpty ||
+        _propertyTypeSuggestions.isNotEmpty ||
+        _catalogListingSuggestions.isNotEmpty ||
+        _popularSearches.isNotEmpty;
+    if (!hasSuggestions) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.xs,
+        AppSpacing.lg,
+        AppSpacing.sm,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            isPopular ? 'SUGGESTIONS DU CATALOGUE' : 'SUGGESTIONS',
+            style: TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.7,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+          if (isPopular)
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: _popularSearches.map((item) {
+                final label = item['label']?.toString() ?? '';
+                final queryValue = item['query']?.toString() ?? label;
+                final count = item['count'];
+                return ActionChip(
+                  label: Text(
+                    count is num ? '$label · $count annonces' : label,
+                  ),
+                  onPressed: queryValue.trim().isEmpty
+                      ? null
+                      : () => _submitSearch(queryValue),
+                );
+              }).toList(),
+            ),
+          ..._neighborhoodSuggestions.map((item) {
+            final label = item['label']?.toString() ?? '';
+            return ListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(
+                Icons.location_on_outlined,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              title: Text(label),
+              subtitle: const Text('Quartier'),
+              onTap: label.isEmpty
+                  ? null
+                  : () => _selectNeighborhoodSuggestion(label),
+            );
+          }),
+          ..._propertyTypeSuggestions.map((item) {
+            final label = item['label']?.toString() ?? '';
+            final value = item['value']?.toString() ?? '';
+            return ListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(
+                Icons.home_work_outlined,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              title: Text(label),
+              subtitle: const Text('Type de logement'),
+              onTap: value.isEmpty
+                  ? null
+                  : () => _selectPropertyTypeSuggestion(value),
+            );
+          }),
+          ..._catalogListingSuggestions.map((item) {
+            final listing = Listing.fromJson(item);
+            return ListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(
+                Icons.home_outlined,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              title: Text(
+                listing.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              subtitle: Text(listing.neighborhood),
+              onTap: () => Navigator.pushNamed(
+                context,
+                AppRoutes.listingDetail,
+                arguments: {'listingId': listing.id},
+              ),
+            );
+          }),
+        ],
+      ),
     );
   }
 
