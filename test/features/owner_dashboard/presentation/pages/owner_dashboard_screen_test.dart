@@ -80,6 +80,8 @@ void main() {
         expect(find.text('Visites'), findsOneWidget);
         await tester.tap(find.byTooltip('Ouvrir le menu'));
         await tester.pumpAndSettle();
+        await tester.tap(find.text('RELATIONS AVEC LES LOCATAIRES'));
+        await tester.pumpAndSettle();
         expect(find.text('Avis de mes logements'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
