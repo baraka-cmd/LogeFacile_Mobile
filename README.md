@@ -55,6 +55,7 @@ Créez la base `logefacile` dans MariaDB, puis exécutez :
 ```powershell
 php artisan migrate
 php artisan storage:link
+php artisan db:seed
 php artisan serve --host=0.0.0.0 --port=8002
 ```
 
