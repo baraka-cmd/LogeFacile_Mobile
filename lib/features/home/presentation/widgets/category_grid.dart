@@ -13,15 +13,15 @@
 
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../products/domain/entities/category.dart';
+import '../../../listings/domain/entities/listing_category.dart';
 
 // ============================================
 // WIDGET PRINCIPAL
 // ============================================
 
 class CategoryGrid extends StatelessWidget {
-  final List<Category> categories;
-  final ValueChanged<Category>? onCategoryTap;
+  final List<ListingCategory> categories;
+  final ValueChanged<ListingCategory>? onCategoryTap;
 
   const CategoryGrid({super.key, required this.categories, this.onCategoryTap});
 
@@ -85,7 +85,7 @@ class CategoryGrid extends StatelessWidget {
   // ITEM DE CATÉGORIE
   // ============================================
 
-  Widget _buildCategoryItem(Category category, Color bgColor, Color iconColor) {
+  Widget _buildCategoryItem(ListingCategory category, Color bgColor, Color iconColor) {
     return GestureDetector(
       onTap: () => onCategoryTap?.call(category),
       child: Container(
@@ -138,7 +138,7 @@ class CategoryGrid extends StatelessWidget {
             ),
             const SizedBox(height: 2),
             Text(
-              '${category.productsCount}',
+              '${category.listingsCount}',
               maxLines: 1,
               style: const TextStyle(
                 fontFamily: 'Poppins',
@@ -156,7 +156,7 @@ class CategoryGrid extends StatelessWidget {
   // ICÔNE SELON LA CATÉGORIE
   // ============================================
 
-  IconData _getCategoryIcon(Category category) {
+  IconData _getCategoryIcon(ListingCategory category) {
     switch (category.icon) {
       case 'apartment':
         return Icons.apartment_outlined;
@@ -183,32 +183,8 @@ class CategoryGrid extends StatelessWidget {
     if (name.contains('maison') || name.contains('house')) {
       return Icons.home_outlined;
     }
-    if (name.contains('tech') || name.contains('electron')) {
-      return Icons.devices_outlined;
-    }
-    if (name.contains('mode') || name.contains('vet')) {
-      return Icons.checkroom_outlined;
-    }
     if (name.contains('maison') || name.contains('home')) {
       return Icons.home_outlined;
-    }
-    if (name.contains('beaut') || name.contains('soin')) {
-      return Icons.spa_outlined;
-    }
-    if (name.contains('sport')) {
-      return Icons.sports_basketball_outlined;
-    }
-    if (name.contains('jouet') || name.contains('toy')) {
-      return Icons.toys_outlined;
-    }
-    if (name.contains('livre') || name.contains('book')) {
-      return Icons.menu_book_outlined;
-    }
-    if (name.contains('auto') || name.contains('voiture')) {
-      return Icons.directions_car_outlined;
-    }
-    if (name.contains('aliment') || name.contains('food')) {
-      return Icons.restaurant_outlined;
     }
 
     return Icons.category_outlined;
