@@ -912,81 +912,91 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
-          if (isPopular)
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: _popularSearches.map((item) {
-                final label = item['label']?.toString() ?? '';
-                final queryValue = item['query']?.toString() ?? label;
-                final count = item['count'];
-                return ActionChip(
-                  label: Text(
-                    count is num ? '$label · $count annonces' : label,
-                  ),
-                  onPressed: queryValue.trim().isEmpty
-                      ? null
-                      : () => _submitSearch(queryValue),
-                );
-              }).toList(),
+          const SizedBox(height: 4),
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: isPopular ? 170 : 250),
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  if (isPopular)
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: _popularSearches.map((item) {
+                        final label = item['label']?.toString() ?? '';
+                        final queryValue = item['query']?.toString() ?? label;
+                        final count = item['count'];
+                        return ActionChip(
+                          label: Text(
+                            count is num ? '$label · $count annonces' : label,
+                          ),
+                          onPressed: queryValue.trim().isEmpty
+                              ? null
+                              : () => _submitSearch(queryValue),
+                        );
+                      }).toList(),
+                    ),
+                  ..._neighborhoodSuggestions.map((item) {
+                    final label = item['label']?.toString() ?? '';
+                    return ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(
+                        Icons.location_on_outlined,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      title: Text(label),
+                      subtitle: const Text('Quartier'),
+                      onTap: label.isEmpty
+                          ? null
+                          : () => _selectNeighborhoodSuggestion(label),
+                    );
+                  }),
+                  ..._propertyTypeSuggestions.map((item) {
+                    final label = item['label']?.toString() ?? '';
+                    final value = item['value']?.toString() ?? '';
+                    return ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(
+                        Icons.home_work_outlined,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      title: Text(label),
+                      subtitle: const Text('Type de logement'),
+                      onTap: value.isEmpty
+                          ? null
+                          : () => _selectPropertyTypeSuggestion(value),
+                    );
+                  }),
+                  ..._catalogListingSuggestions.map((item) {
+                    final listing = Listing.fromJson(item);
+                    return ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(
+                        Icons.home_outlined,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      title: Text(
+                        listing.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      subtitle: Text(
+                        '${listing.neighborhood} · ${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency}/mois',
+                      ),
+                      onTap: () => Navigator.pushNamed(
+                        context,
+                        AppRoutes.listingDetail,
+                        arguments: {'listingId': listing.id},
+                      ),
+                    );
+                  }),
+                ],
+              ),
             ),
-          ..._neighborhoodSuggestions.map((item) {
-            final label = item['label']?.toString() ?? '';
-            return ListTile(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(
-                Icons.location_on_outlined,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              title: Text(label),
-              subtitle: const Text('Quartier'),
-              onTap: label.isEmpty
-                  ? null
-                  : () => _selectNeighborhoodSuggestion(label),
-            );
-          }),
-          ..._propertyTypeSuggestions.map((item) {
-            final label = item['label']?.toString() ?? '';
-            final value = item['value']?.toString() ?? '';
-            return ListTile(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(
-                Icons.home_work_outlined,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              title: Text(label),
-              subtitle: const Text('Type de logement'),
-              onTap: value.isEmpty
-                  ? null
-                  : () => _selectPropertyTypeSuggestion(value),
-            );
-          }),
-          ..._catalogListingSuggestions.map((item) {
-            final listing = Listing.fromJson(item);
-            return ListTile(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(
-                Icons.home_outlined,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              title: Text(
-                listing.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              subtitle: Text(
-                '${listing.neighborhood} · ${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency}/mois',
-              ),
-              onTap: () => Navigator.pushNamed(
-                context,
-                AppRoutes.listingDetail,
-                arguments: {'listingId': listing.id},
-              ),
-            );
-          }),
+          ),
         ],
       ),
     );
