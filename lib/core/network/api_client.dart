@@ -1,5 +1,6 @@
-// Client HTTP (Dio) avec gestion complète des tokens
-// Ajoute automatiquement le token, gère les erreurs 401 et le refresh token
+// Client réseau LogeFacile.
+// Les requêtes actives utilisent package:http avec refresh token partagé.
+// Le transport Dio ci-dessous reste uniquement pour les modules SHOPPRO bloqués.
 
 import 'dart:convert';
 
@@ -108,7 +109,8 @@ class ApiClient {
   VoidCallback? onUnauthorized;
   Future<bool>? _refreshFuture;
 
-  /// Initialiser le client HTTP
+  /// Initialiser le transport Dio historique des modules SHOPPRO désactivés.
+  /// Ne pas appeler depuis le démarrage normal de LogeFacile.
   void init() {
     final apiUri = Uri.tryParse(ApiConstants.baseUrl);
     if (apiUri == null || !apiUri.hasAuthority) {
