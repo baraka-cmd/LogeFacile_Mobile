@@ -181,6 +181,12 @@ class ApiClient {
   }
 
   /// Rafraîchir le token expiré
+  /// Expose le mécanisme de refresh partagé aux clients HTTP spécialisés.
+  Future<bool> refreshAuthentication() => _refreshToken();
+
+  /// Expose la déconnexion centralisée après un second 401.
+  Future<void> handleUnauthorizedResponse() => _handleUnauthorized();
+
   Future<bool> _refreshToken() {
     final inFlight = _refreshFuture;
     if (inFlight != null) {
