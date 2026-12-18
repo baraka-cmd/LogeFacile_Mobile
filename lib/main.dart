@@ -9,6 +9,8 @@
 // ============================================
 // IMPORTS FLUTTER & PACKAGES
 // ============================================
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -100,6 +102,9 @@ Future<void> main() async {
   // INITIALISATION DU PROVIDER D'AUTHENTIFICATION
   // ============================================
   final authProvider = AuthProvider();
+  ApiClient().setOnUnauthorized(() {
+    unawaited(authProvider.logout());
+  });
   final preferencesProvider = PreferencesProvider();
   await preferencesProvider.initializeLocal();
 
