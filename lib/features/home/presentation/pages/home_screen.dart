@@ -1,16 +1,13 @@
 // ============================================
-// ÉCRAN D'ACCUEIL - VERSION FINALE PRO
+// ÉCRAN D'ACCUEIL LOGEFACILE
 // ============================================
-// Assemble toutes les sections :
-// - HomeAppBar (salutation + recherche + badges)
-// - BannerCarousel (hero auto-play)
-// - CategoryGrid (navigation rapide)
-// - FlashSaleSection (urgence avec timer)
-// - BestSellersSection (confiance)
-// - RecommendedSection (personnalisation)
-// - BlogSection (inspiration)
-// - AdBanner (publicités intégrées)
-// - Bottom Navigation flottante
+// Assemble les espaces de découverte immobilière :
+// - Recherche globale de logements
+// - Bannières éditoriales
+// - Catégories de logements
+// - Propriétaires à découvrir
+// - Annonces récentes, populaires et accessibles
+// - Favoris et navigation locataire
 // ============================================
 
 // ============================================
