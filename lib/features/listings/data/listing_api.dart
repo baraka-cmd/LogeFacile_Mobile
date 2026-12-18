@@ -16,6 +16,7 @@ typedef ListingAuthenticatedHttpRequest = Future<http.Response> Function(
 );
 
 class ListingApi {
+  // ignore: prefer_initializing_formals
   ListingApi({
     ListingAuthenticatedHttpRequest? authenticatedHttpRequest,
     http.Client? client,
@@ -30,8 +31,9 @@ class ListingApi {
   final Future<String?> Function()? _authorizationHeaderProvider;
 
   Future<Map<String, String>> _headers({bool json = true}) async {
-    final authorization = _authorizationHeaderProvider != null
-        ? await _authorizationHeaderProvider!()
+    final authorizationProvider = _authorizationHeaderProvider;
+    final authorization = authorizationProvider != null
+        ? await authorizationProvider()
         : await _tokens.getAuthorizationHeader();
     final headers = <String, String>{'Accept': 'application/json'};
     if (json) headers['Content-Type'] = 'application/json';
@@ -247,7 +249,7 @@ class ListingApi {
       if (commune?.trim().isNotEmpty == true) 'commune': commune!.trim(),
       if (minRent != null) 'loyer_min': minRent.toString(),
       if (maxRent != null) 'loyer_max': maxRent.toString(),
-      if (currency != null) 'currency': currency,
+      if (currency case final value?) 'currency': value,
       if (bedrooms != null && bedroomsMode == 'exact') 'chambres': '$bedrooms',
       if (bedroomsMin != null || (bedrooms != null && bedroomsMode == 'minimum'))
         'bedrooms_min': '${bedroomsMin ?? bedrooms}',
