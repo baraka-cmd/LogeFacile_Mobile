@@ -90,6 +90,8 @@ flutter run --dart-define=LOGEFACILE_API_BASE_URL=http://127.0.0.1:8002/api/v1
 
 **Téléphone sur le même réseau Wi-Fi :**
 
+Le seeder local crée des comptes de démonstration : `proprietaire1@logefacile.test` et `locataire1@logefacile.test` (mot de passe commun `LogeFacileDemo2026!`). Ces comptes sont réservés au développement local.
+
 Démarrez Laravel avec `--host=0.0.0.0`, autorisez le port 8002 dans le pare-feu Windows, puis utilisez l'adresse IPv4 du PC :
 
 ```powershell
