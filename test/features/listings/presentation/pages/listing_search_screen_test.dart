@@ -68,11 +68,11 @@ void main() {
 
     await tester.tap(find.byTooltip('Filtres'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField).at(3), 'Nord-Kivu');
-    await tester.enterText(find.byType(TextFormField).at(4), 'Goma');
-    await tester.enterText(find.byType(TextFormField).at(5), 'Nyiragongo');
-    await tester.enterText(find.byType(TextFormField).at(6), 'Goma');
-    await tester.enterText(find.byType(TextFormField).at(7), 'Himbi');
+    await tester.enterText(find.byWidgetPredicate((w) => w is TextFormField && w.decoration.labelText == 'Province'), 'Nord-Kivu');
+    await tester.enterText(find.byWidgetPredicate((w) => w is TextFormField && w.decoration.labelText == 'Ville'), 'Goma');
+    await tester.enterText(find.byWidgetPredicate((w) => w is TextFormField && w.decoration.labelText == 'Territoire'), 'Nyiragongo');
+    await tester.enterText(find.byWidgetPredicate((w) => w is TextFormField && w.decoration.labelText == 'Commune'), 'Goma');
+    await tester.enterText(find.byWidgetPredicate((w) => w is TextFormField && w.decoration.labelText == 'Quartier'), 'Himbi');
     await tester.tap(find.text('Appliquer'));
     await tester.pumpAndSettle();
 
@@ -111,7 +111,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).at(0), '100');
     await tester.enterText(find.byType(TextFormField).at(1), '200');
-    await tester.enterText(find.byType(TextFormField).at(2), '3');
+    await tester.enterText(find.byWidgetPredicate((w) => w is TextFormField && w.decoration.labelText == 'Nombre de chambres'), '3');
     await tester.tap(find.text('Toutes les devises'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('USD').last);
