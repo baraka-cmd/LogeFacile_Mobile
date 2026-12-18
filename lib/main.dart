@@ -95,7 +95,6 @@ Future<void> main() async {
   // ============================================
   // INITIALISATION DU CLIENT HTTP
   // ============================================
-  ApiClient().init();
 
   // ============================================
   // INITIALISATION DU PROVIDER D'AUTHENTIFICATION
