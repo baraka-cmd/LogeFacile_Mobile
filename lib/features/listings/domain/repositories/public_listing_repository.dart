@@ -14,6 +14,7 @@ abstract interface class PublicListingRepository {
     double? maxRent,
     String? currency,
     int? bedrooms,
+    String bedroomsMode = 'exact',
     String? propertyType,
     String sort = 'recent',
   });
