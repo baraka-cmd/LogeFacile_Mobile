@@ -129,9 +129,16 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
 
-    if (authProvider.isAdmin ||
-        (authProvider.user?.isAdminStaff ?? false)) {
+    if (authProvider.isAdmin) {
       return const LogeFacileAdminDashboardScreen();
+    }
+    if (authProvider.user?.isAdminStaff == true) {
+      final hasAdminPermission = authProvider.user!.permissions.any(
+        (permission) => permission.startsWith('admin.'),
+      );
+      return hasAdminPermission
+          ? const LogeFacileAdminDashboardScreen()
+          : _buildAdminAccessNotice(context);
     }
     if (authProvider.isOwner) {
       return const OwnerDashboardScreen();
@@ -184,6 +191,39 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
       bottomNavigationBar: const LogeFacileBottomNavigation(),
+    );
+  }
+
+  Widget _buildAdminAccessNotice(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Accès administratif')),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.admin_panel_settings_outlined,
+                size: 48,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Aucune permission administrative active n’est associée '
+                'à ce compte. Contactez l’administrateur de LogeFacile.',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 20),
+              FilledButton(
+                onPressed: () =>
+                    Navigator.of(context).pushNamed(AppRoutes.support),
+                child: const Text('Contacter l’assistance'),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
