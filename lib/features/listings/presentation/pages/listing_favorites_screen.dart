@@ -26,43 +26,40 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) context.read<ListingFavoriteProvider>().loadFavorites();
+      if (mounted) {
+        final provider = context.read<ListingFavoriteProvider>();
+        if ((!provider.hasLoaded && !provider.loading && !provider.refreshing) ||
+            provider.sort != _currentSort ||
+            provider.availabilityStatus != null) {
+          provider.loadFavorites(
+            sort: _currentSort,
+            clearAvailabilityStatus: true,
+          );
+        }
+      }
     });
   }
 
-  List<Listing> _filteredFavorites(List<Listing> favorites) {
-    final filtered = switch (_selectedFilter) {
-      'available' => favorites.where((listing) => listing.isAvailable).toList(),
-      'rented' => favorites.where((listing) => listing.isRented).toList(),
-      _ => List<Listing>.of(favorites),
-    };
-
-    switch (_currentSort) {
-      case 'rent_asc':
-        filtered.sort((a, b) => a.monthlyRent.compareTo(b.monthlyRent));
-      case 'rent_desc':
-        filtered.sort((a, b) => b.monthlyRent.compareTo(a.monthlyRent));
-    }
-    return filtered;
-  }
+  List<Listing> _filteredFavorites(List<Listing> favorites) =>
+      List<Listing>.of(favorites);
 
   Future<void> _confirmClearFavorites(ListingFavoriteProvider provider) async {
     final shouldClear = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Vider les favoris ?'),
-        content: Text(
+        title: const Text('Vider les favoris ?'),
+        content: const Text(
           'Tous vos logements favoris seront retirés de votre liste.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text('Annuler'),
+            child: const Text('Annuler'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () => Navigator.pop(context, true),
-            child: Text('Vider'),
+            child: const Text('Vider'),
           ),
         ],
       ),
@@ -94,7 +91,7 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
   Future<void> _showSortOptions() async {
     final selectedSort = await showModalBottomSheet<String>(
       context: context,
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -108,18 +105,18 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.outlineVariant,
+                  color: AppColors.borderColor,
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
-              Text(
+              const Text(
                 'Trier les logements',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
               ),
               _sortOption(context, 'recent', 'Plus récents'),
-              _sortOption(context, 'rent_asc', 'Loyer croissant'),
-              _sortOption(context, 'rent_desc', 'Loyer décroissant'),
+              _sortOption(context, 'rent_asc', 'Loyer croissant (par devise)'),
+              _sortOption(context, 'rent_desc', 'Loyer décroissant (par devise)'),
             ],
           ),
         ),
@@ -128,6 +125,9 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
 
     if (selectedSort != null && mounted) {
       setState(() => _currentSort = selectedSort);
+      context.read<ListingFavoriteProvider>().loadFavorites(
+        sort: selectedSort,
+      );
     }
   }
 
@@ -135,57 +135,64 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
     return ListTile(
       title: Text(label),
       trailing: _currentSort == value
-          ? Icon(Icons.check_circle, color: Theme.of(context).colorScheme.primary)
-          : Icon(Icons.circle_outlined, color: Theme.of(context).colorScheme.onSurfaceVariant),
+          ? const Icon(Icons.check_circle, color: AppColors.primary)
+          : const Icon(Icons.circle_outlined, color: AppColors.textTertiary),
       onTap: () => Navigator.pop(context, value),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final auth = context.watch<AuthProvider?>();
-    final showGlobalNavigation = auth?.isOwner == true || auth?.isTenant == true;
+    var useLogeFacileNavigation = false;
+    try {
+      final auth = context.watch<AuthProvider>();
+      useLogeFacileNavigation = auth.isOwner || auth.isTenant;
+    } on ProviderNotFoundException {
+      // Tests de présentation isolés : la navigation globale n'est pas montée.
+    }
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      drawer: showGlobalNavigation ? const LogeFacileDrawer() : null,
-      bottomNavigationBar: showGlobalNavigation ? const LogeFacileBottomNavigation() : null,
+      backgroundColor: AppColors.cream,
+      drawer: useLogeFacileNavigation ? const LogeFacileDrawer() : null,
+      bottomNavigationBar: useLogeFacileNavigation
+          ? const LogeFacileBottomNavigation()
+          : null,
       appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        surfaceTintColor: Colors.transparent,
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.white,
         elevation: 0,
-        leading: showGlobalNavigation
+        leading: useLogeFacileNavigation
             ? Builder(
                 builder: (drawerContext) => IconButton(
                   tooltip: 'Ouvrir le menu',
                   onPressed: () => Scaffold.of(drawerContext).openDrawer(),
-                  icon: Icon(Icons.menu_rounded, size: 23),
+                  icon: const Icon(Icons.menu_rounded, size: 23),
                 ),
               )
             : IconButton(
                 tooltip: 'Retour',
                 onPressed: () => Navigator.of(context).maybePop(),
-                icon: Icon(Icons.arrow_back_ios_new, size: 20),
+                icon: const Icon(Icons.arrow_back_ios_new, size: 20),
               ),
         title: Consumer<ListingFavoriteProvider>(
           builder: (context, provider, _) => Text(
-            provider.favorites.isEmpty
+            provider.allCount == 0
                 ? 'Favoris'
-                : 'Favoris (${provider.favorites.length})',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                : 'Favoris (${provider.allCount})',
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
           ),
         ),
         actions: [
           Consumer<ListingFavoriteProvider>(
-            builder: (context, provider, _) => provider.favorites.isEmpty
+            builder: (context, provider, _) => provider.allCount == 0
                 ? const SizedBox(width: 12)
                 : IconButton(
                     tooltip: 'Vider les favoris',
-                    onPressed: provider.updating || provider.loading
+                    onPressed: provider.updating || provider.loading || provider.refreshing
                         ? null
                         : () => _confirmClearFavorites(provider),
-                    icon: Icon(
+                    icon: const Icon(
                       Icons.delete_outline,
-                      color: Theme.of(context).colorScheme.error,
+                      color: AppColors.error,
                     ),
                   ),
           ),
@@ -204,7 +211,7 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
               onRetry: provider.loadFavorites,
             );
           }
-          if (provider.favorites.isEmpty) {
+          if (provider.allCount == 0) {
             return AppEmptyState(
               title: 'Aucun favori',
               message:
@@ -216,10 +223,8 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
           }
 
           final favorites = _filteredFavorites(provider.favorites);
-          final availableCount = provider.favorites
-              .where((listing) => listing.isAvailable)
-              .length;
-          final rentedCount = provider.favorites.length - availableCount;
+          final availableCount = provider.availableCount;
+          final rentedCount = provider.rentedCount;
 
           return Column(
             children: [
@@ -235,7 +240,7 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
                     _filterChip(
                       key: const ValueKey('filter-all'),
                       label: 'Tous',
-                      count: provider.favorites.length,
+                      count: provider.allCount,
                       value: 'all',
                     ),
                     const SizedBox(width: AppSpacing.sm),
@@ -244,7 +249,7 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
                       label: 'Disponibles',
                       count: availableCount,
                       value: 'available',
-                      color: Theme.of(context).colorScheme.secondary,
+                      color: AppColors.success,
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     _filterChip(
@@ -252,7 +257,7 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
                       label: 'Loués',
                       count: rentedCount,
                       value: 'rented',
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      color: AppColors.textSecondary,
                     ),
                   ],
                 ),
@@ -265,11 +270,11 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
                 child: Row(
                   children: [
                     Text(
-                      '${favorites.length} logement${favorites.length == 1 ? '' : 's'}',
-                      style: TextStyle(
+                      '${favorites.length} affiché${favorites.length == 1 ? '' : 's'} sur ${provider.totalCount} logement${provider.totalCount == 1 ? '' : 's'}',
+                      style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                     const Spacer(),
@@ -283,24 +288,24 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
                           vertical: 7,
                         ),
                         decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.surfaceContainerLow,
+                          color: Colors.white,
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+                          border: Border.all(color: AppColors.borderColor),
                         ),
                         child: Row(
                           children: [
-                            Icon(
+                            const Icon(
                               Icons.sort,
                               size: 15,
-                              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                              color: AppColors.textSecondary,
                             ),
                             const SizedBox(width: AppSpacing.xs),
                             Text(
                               _sortLabel,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
-                                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                color: AppColors.textSecondary,
                               ),
                             ),
                           ],
@@ -312,7 +317,7 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
               ),
               Expanded(
                 child: RefreshIndicator(
-                  color: Theme.of(context).colorScheme.onSurface,
+                  color: AppColors.primary,
                   onRefresh: provider.loadFavorites,
                   child: favorites.isEmpty
                       ? ListView(
@@ -326,37 +331,67 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
                             ),
                             Center(
                               child: TextButton(
-                                onPressed: () =>
-                                    setState(() => _selectedFilter = 'all'),
-                                child: Text('Effacer le filtre'),
+                                onPressed: () {
+                                  setState(() => _selectedFilter = 'all');
+                                  provider.loadFavorites(
+                                    clearAvailabilityStatus: true,
+                                  );
+                                },
+                                child: const Text('Effacer le filtre'),
                               ),
                             ),
                           ],
                         )
-                      : ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(
-                            AppSpacing.lg,
-                            AppSpacing.sm,
-                            AppSpacing.lg,
-                            AppSpacing.xl,
-                          ),
-                          itemCount: favorites.length,
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(height: AppSpacing.md),
-                          itemBuilder: (context, index) {
-                            final listing = favorites[index];
-                            return _FavoriteListingCard(
-                              key: ValueKey('favorite-${listing.id}'),
-                              listing: listing,
-                              onTap: () => Navigator.of(context).pushNamed(
-                                AppRoutes.listingDetail,
-                                arguments: {'listingId': listing.id},
-                              ),
-                              onRemove: provider.updating
-                                  ? null
-                                  : () => _removeFavorite(provider, listing),
-                            );
+                      : NotificationListener<ScrollNotification>(
+                          onNotification: (notification) {
+                            if (notification.metrics.pixels >=
+                                    notification.metrics.maxScrollExtent - 180 &&
+                                provider.hasMore &&
+                                !provider.loadingMore) {
+                              provider.loadMore();
+                            }
+                            return false;
                           },
+                          child: ListView.separated(
+                            padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.lg,
+                              AppSpacing.sm,
+                              AppSpacing.lg,
+                              AppSpacing.xl,
+                            ),
+                            itemCount:
+                                favorites.length + (provider.hasMore ? 1 : 0),
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(height: AppSpacing.md),
+                            itemBuilder: (context, index) {
+                              if (index >= favorites.length) {
+                                return const Padding(
+                                  padding: EdgeInsets.all(AppSpacing.lg),
+                                  child: Center(
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  ),
+                                );
+                              }
+                              final listing = favorites[index];
+                              return _FavoriteListingCard(
+                                key: ValueKey('favorite-${listing.id}'),
+                                listing: listing,
+                                onTap: listing.isUnavailable || !listing.isAvailable
+                                    ? null
+                                    : () => Navigator.of(context).pushNamed(
+                                        AppRoutes.listingDetail,
+                                        arguments: {'listingId': listing.id},
+                                      ),
+                                onRemove:
+                                    provider.isUpdating(listing.id) ||
+                                        provider.clearing
+                                    ? null
+                                    : () => _removeFavorite(provider, listing),
+                              );
+                            },
+                          ),
                         ),
                 ),
               ),
@@ -368,8 +403,8 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
   }
 
   String get _sortLabel => switch (_currentSort) {
-    'rent_asc' => 'Loyer ↑',
-    'rent_desc' => 'Loyer ↓',
+    'rent_asc' => 'Loyer ↑ / devise',
+    'rent_desc' => 'Loyer ↓ / devise',
     _ => 'Récents',
   };
 
@@ -378,18 +413,23 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
     required String label,
     required int count,
     required String value,
-    Color? color,
+    Color color = AppColors.primary,
   }) {
-    final chipColor = color ?? Theme.of(context).colorScheme.primary;
     final isSelected = _selectedFilter == value;
     return ChoiceChip(
       key: key,
       selected: isSelected,
       showCheckmark: false,
-      onSelected: (_) => setState(() => _selectedFilter = value),
-      selectedColor: chipColor,
-      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
-      side: BorderSide(color: isSelected ? chipColor : Theme.of(context).colorScheme.outlineVariant),
+      onSelected: (_) {
+        setState(() => _selectedFilter = value);
+        context.read<ListingFavoriteProvider>().loadFavorites(
+          availabilityStatus: value == 'all' ? null : value,
+          clearAvailabilityStatus: value == 'all',
+        );
+      },
+      selectedColor: color,
+      backgroundColor: Colors.white,
+      side: BorderSide(color: isSelected ? color : AppColors.borderColor),
       label: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -399,16 +439,16 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
             decoration: BoxDecoration(
               color: isSelected
-                  ? Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.16)
-                  : Theme.of(context).colorScheme.surfaceContainerHigh,
+                  ? Colors.white.withValues(alpha: 0.25)
+                  : AppColors.surface,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Text('$count', style: TextStyle(fontSize: 10)),
+            child: Text('$count', style: const TextStyle(fontSize: 10)),
           ),
         ],
       ),
       labelStyle: TextStyle(
-        color: isSelected ? Theme.of(context).colorScheme.onPrimary : Theme.of(context).colorScheme.onSurface,
+        color: isSelected ? Colors.white : AppColors.textPrimary,
         fontSize: 12,
         fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
       ),
@@ -425,13 +465,15 @@ class _FavoriteListingCard extends StatelessWidget {
   });
 
   final Listing listing;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final VoidCallback? onRemove;
 
   @override
   Widget build(BuildContext context) {
+    if (listing.isUnavailable) return _unavailableCard();
+
     return Material(
-      color: Theme.of(context).colorScheme.surface,
+      color: Colors.white,
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         onTap: onTap,
@@ -441,7 +483,7 @@ class _FavoriteListingCard extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
-              color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.45),
+              color: AppColors.borderColor.withValues(alpha: 0.45),
             ),
             boxShadow: [
               BoxShadow(
@@ -463,11 +505,11 @@ class _FavoriteListingCard extends StatelessWidget {
                       listing.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                         height: 1.25,
-                        color: Theme.of(context).colorScheme.onSurface,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xs),
@@ -475,22 +517,20 @@ class _FavoriteListingCard extends StatelessWidget {
                       '${listing.propertyTypeLabel} · ${listing.neighborhood}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 10,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
-                      listing.monthlyRent > 0
-                          ? '${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency} / mois'
-                          : 'Loyer à compléter',
+                      '${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency} / mois',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        color: Theme.of(context).colorScheme.primary,
+                        color: AppColors.primary,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xs),
@@ -500,10 +540,8 @@ class _FavoriteListingCard extends StatelessWidget {
                           Icons.circle,
                           size: 7,
                           color: listing.isAvailable
-                              ? (Theme.of(context).brightness == Brightness.dark
-                                  ? const Color(0xFF75D5A7)
-                                  : Theme.of(context).colorScheme.secondary)
-                              : Theme.of(context).colorScheme.onSurfaceVariant,
+                              ? AppColors.success
+                              : AppColors.textTertiary,
                         ),
                         const SizedBox(width: AppSpacing.xs),
                         Text(
@@ -516,28 +554,36 @@ class _FavoriteListingCard extends StatelessWidget {
                             fontSize: 10,
                             fontWeight: FontWeight.w600,
                             color: listing.isAvailable
-                                ? (Theme.of(context).brightness == Brightness.dark
-                                    ? const Color(0xFF75D5A7)
-                                    : Theme.of(context).colorScheme.secondary)
-                                : Theme.of(context).colorScheme.onSurfaceVariant,
+                                ? AppColors.success
+                                : AppColors.textSecondary,
                           ),
                         ),
                         const SizedBox(width: AppSpacing.sm),
-                        Icon(
+                        const Icon(
                           Icons.bed_outlined,
                           size: 12,
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          color: AppColors.textTertiary,
                         ),
                         const SizedBox(width: AppSpacing.xs),
                         Text(
-                          '${listing.bedrooms == null ? 'À compléter' : '${listing.bedrooms} ch.'}',
-                          style: TextStyle(
+                          '${listing.bedrooms} ch.',
+                          style: const TextStyle(
                             fontSize: 10,
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            color: AppColors.textSecondary,
                           ),
                         ),
                       ],
                     ),
+                    if (listing.favoritedAt != null) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        'Ajouté le ${listing.favoritedAt!.toLocal().day.toString().padLeft(2, '0')}/${listing.favoritedAt!.toLocal().month.toString().padLeft(2, '0')}/${listing.favoritedAt!.toLocal().year}',
+                        style: const TextStyle(
+                          fontSize: 9,
+                          color: AppColors.textTertiary,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -547,13 +593,82 @@ class _FavoriteListingCard extends StatelessWidget {
                 onPressed: onRemove,
                 visualDensity: VisualDensity.compact,
                 style: IconButton.styleFrom(
-                  backgroundColor: Theme.of(context).colorScheme.errorContainer.withValues(alpha: 0.65),
-                  foregroundColor: Theme.of(context).colorScheme.error,
+                  backgroundColor: AppColors.errorLight.withValues(alpha: 0.65),
+                  foregroundColor: AppColors.error,
                 ),
-                icon: Icon(Icons.delete_outline, size: 19),
+                icon: const Icon(Icons.delete_outline, size: 19),
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _unavailableCard() {
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
+      child: Container(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: AppColors.borderColor.withValues(alpha: 0.45),
+          ),
+        ),
+        child: Row(
+          children: [
+            const _FavoriteListingImage(photoUrl: null),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    listing.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  const Text(
+                    'Les informations de cette annonce ne sont plus accessibles.',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  if (listing.favoritedAt != null) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      'Ajouté le ${listing.favoritedAt!.toLocal().day.toString().padLeft(2, '0')}/${listing.favoritedAt!.toLocal().month.toString().padLeft(2, '0')}/${listing.favoritedAt!.toLocal().year}',
+                      style: const TextStyle(
+                        fontSize: 9,
+                        color: AppColors.textTertiary,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            IconButton(
+              tooltip: 'Retirer des favoris',
+              onPressed: onRemove,
+              visualDensity: VisualDensity.compact,
+              style: IconButton.styleFrom(
+                backgroundColor: AppColors.errorLight.withValues(alpha: 0.65),
+                foregroundColor: AppColors.error,
+              ),
+              icon: const Icon(Icons.delete_outline, size: 19),
+            ),
+          ],
         ),
       ),
     );
@@ -573,11 +688,11 @@ class _FavoriteListingImage extends StatelessWidget {
         width: 80,
         height: 80,
         child: photoUrl == null || photoUrl!.isEmpty
-            ? _placeholder(context)
+            ? _placeholder()
             : Image.network(
                 photoUrl!,
                 fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => _placeholder(context),
+                errorBuilder: (_, _, _) => _placeholder(),
                 loadingBuilder: (context, child, progress) {
                   if (progress == null) return child;
                   return const Center(
@@ -593,10 +708,10 @@ class _FavoriteListingImage extends StatelessWidget {
     );
   }
 
-  Widget _placeholder(BuildContext context) {
-    return ColoredBox(
-      color: Theme.of(context).colorScheme.surfaceContainerHigh,
-      child: Icon(Icons.home_work_outlined, color: Theme.of(context).colorScheme.primary, size: 34),
+  Widget _placeholder() {
+    return const ColoredBox(
+      color: AppColors.surface,
+      child: Icon(Icons.home_work_outlined, color: AppColors.primary, size: 34),
     );
   }
 }
