@@ -17,7 +17,7 @@ class AdminNotificationCampaignApi {
     String path, {
     Map<String, dynamic>? body,
     Map<String, String>? query,
-  }) {
+  }) async {
     final uri = Uri.parse('${ApiConstants.baseUrl}$path');
     final response = await _apiClient.sendAuthenticatedHttp(
       method: method,
