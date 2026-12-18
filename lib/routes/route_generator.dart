@@ -1102,7 +1102,9 @@ class RouteGenerator {
       settings: settings,
       pageBuilder: (context, animation, secondaryAnimation) {
         final routeName = settings.name;
-        if (routeName != null && routeName.startsWith('/admin')) {
+        if (routeName != null &&
+            routeName.startsWith('/admin') &&
+            !_disabledLegacyRoutes.contains(routeName)) {
           return RoleRouteGuard.adminGate(routeName: routeName, child: page);
         }
         return page;
