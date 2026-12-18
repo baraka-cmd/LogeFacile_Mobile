@@ -19,11 +19,15 @@ class AdminNotificationCampaignApi {
     Map<String, String>? query,
   }) {
     final uri = Uri.parse('${ApiConstants.baseUrl}$path');
-    return _apiClient.sendAuthenticatedHttp(
+    final response = await _apiClient.sendAuthenticatedHttp(
       method: method,
       uri: query == null ? uri : uri.replace(queryParameters: query),
       body: body,
     );
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw Exception('Erreur HTTP ${response.statusCode}.');
+    }
+    return response;
   }
 
   Future<List<AdminNotificationCampaignModel>> getCampaigns() async {
