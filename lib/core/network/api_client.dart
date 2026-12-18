@@ -67,6 +67,43 @@ class ApiClient {
     return retriedResponse;
   }
 
+  /// Envoie une requête multipart authentifiée avec un retry 401.
+  /// Le builder est rappelé après le refresh afin de recréer le flux de fichier.
+  Future<http.Response> sendAuthenticatedMultipart({
+    required Future<http.MultipartRequest> Function(
+      Map<String, String> headers,
+    ) buildRequest,
+  }) async {
+    Future<http.Response> sendOnce() async {
+      final headers = <String, String>{'Accept': 'application/json'};
+      final authorization = await _tokenService.getAuthorizationHeader();
+      if (authorization != null) {
+        headers['Authorization'] = authorization;
+      }
+
+      final request = await buildRequest(headers);
+      request.headers.addAll(headers);
+      final streamed = await _httpClient.send(request);
+      return http.Response.fromStream(streamed).timeout(
+        const Duration(milliseconds: ApiConstants.receiveTimeout),
+      );
+    }
+
+    final response = await sendOnce();
+    if (response.statusCode != 401) return response;
+
+    if (!await _refreshToken()) {
+      await _handleUnauthorized();
+      return response;
+    }
+
+    final retriedResponse = await sendOnce();
+    if (retriedResponse.statusCode == 401) {
+      await _handleUnauthorized();
+    }
+    return retriedResponse;
+  }
+
   // Callback pour gérer la déconnexion automatique
   VoidCallback? onUnauthorized;
   Future<bool>? _refreshFuture;
