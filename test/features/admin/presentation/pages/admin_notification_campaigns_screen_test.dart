@@ -65,7 +65,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Lancement été'), findsNothing);
-    expect(find.text('Info livraison'), findsOneWidget);
+    expect(find.text('Info visites'), findsOneWidget);
   });
 }
 
