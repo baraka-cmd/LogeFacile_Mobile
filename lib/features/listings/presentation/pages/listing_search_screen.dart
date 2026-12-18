@@ -401,6 +401,7 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       backgroundColor: Theme.of(context).colorScheme.surface,
       drawer: const LogeFacileDrawer(),
       bottomNavigationBar: const LogeFacileBottomNavigation(),
