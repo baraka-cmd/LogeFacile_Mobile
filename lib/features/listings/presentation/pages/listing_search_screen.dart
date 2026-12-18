@@ -126,7 +126,6 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
       currency: _selectedCurrency,
       bedrooms: int.tryParse(_bedrooms.text.trim()),
       bedroomsMode: _bedroomsMode,
-      neighborhood: _selectedNeighborhood,
       propertyType: _selectedPropertyType,
       sort: _sort,
     );
@@ -850,6 +849,21 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
           _search();
         },
       ));
+    }
+    for (final entry in <(String, TextEditingController)>[
+      ('Province', _province),
+      ('Ville', _city),
+      ('Territoire', _territory),
+      ('Commune', _commune),
+      ('Quartier', _neighborhood),
+    ]) {
+      final value = entry.$2.text.trim();
+      if (value.isEmpty) continue;
+      chips.add(_activeChip('${entry.$1} : $value', () {
+        _searchDebounce?.cancel();
+        entry.$2.clear();
+        _search();
+      }));
     }
     return Wrap(spacing: 6, runSpacing: 4, children: chips);
   }
