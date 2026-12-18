@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:http/http.dart' as http;
+
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/network/api_client.dart';
 import '../models/legal_document_model.dart';
@@ -59,7 +61,7 @@ class LegalApi {
     return _findDocumentByType(await getLegalDocuments(), type);
   }
 
-  Future<dynamic> _getDocumentEndpoint(String path) async {
+  Future<http.Response> _getDocumentEndpoint(String path) async {
     final response = await _request('GET', path);
     if (response.statusCode != 404) return response;
 
@@ -70,7 +72,7 @@ class LegalApi {
     return _request('GET', legacyPath);
   }
 
-  Future<dynamic> _request(
+  Future<http.Response> _request(
     String method,
     String path, {
     Object? body,
