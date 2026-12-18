@@ -29,6 +29,8 @@ class Listing {
   final int completedVisitsCount;
   final String? ownerName;
   final String? ownerPhone;
+  final DateTime? favoritedAt;
+  final bool isUnavailable;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -61,6 +63,8 @@ class Listing {
     this.completedVisitsCount = 0,
     this.ownerName,
     this.ownerPhone,
+    this.favoritedAt,
+    this.isUnavailable = false,
     this.createdAt,
     this.updatedAt,
   });
@@ -145,6 +149,8 @@ class Listing {
       ownerPhone: owner is Map<String, dynamic>
           ? owner['telephone'] as String?
           : null,
+      favoritedAt: DateTime.tryParse(json['favorited_at']?.toString() ?? ''),
+      isUnavailable: json['is_unavailable'] as bool? ?? false,
       createdAt: DateTime.tryParse(json['created_at']?.toString() ?? ''),
       updatedAt: DateTime.tryParse(json['updated_at']?.toString() ?? ''),
     );
