@@ -1,11 +1,8 @@
-// ============================================
-// SERVICE API SUPPORT - VERSION PREMIUM
-// ============================================
-// Contient toutes les requêtes HTTP vers le
-// backend Laravel pour le support et FAQ.
-// ============================================
+import 'dart:convert';
 
-import 'package:dio/dio.dart';
+import 'package:http/http.dart' as http;
+
+import '../../../../core/constants/api_constants.dart';
 import '../../../../core/network/api_client.dart';
 import '../models/faq_model.dart';
 import '../models/faq_category_model.dart';
@@ -13,210 +10,142 @@ import '../models/support_ticket_model.dart';
 import '../models/ticket_message_model.dart';
 
 class SupportApi {
-  final Dio _dio = ApiClient().dio;
+  SupportApi({ApiClient? apiClient})
+    : _apiClient = apiClient ?? ApiClient();
 
-  // ============================================
+  final ApiClient _apiClient;
+
+  Uri _uri(String path, [Map<String, String>? query]) {
+    final uri = Uri.parse('${ApiConstants.baseUrl}$path');
+    return query == null ? uri : uri.replace(queryParameters: query);
+  }
+
+  Future<http.Response> _request(
+    String method,
+    String path, {
+    Map<String, String>? query,
+    Object? body,
+  }) {
+    return _apiClient.sendAuthenticatedHttp(
+      method: method,
+      uri: _uri(path, query),
+      body: body,
+    );
+  }
+
+  Map<String, dynamic>? _envelope(http.Response response) {
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw _handleError(response.statusCode, response.body);
+    }
+    final decoded = jsonDecode(response.body);
+    if (decoded is! Map) return null;
+    return Map<String, dynamic>.from(decoded);
+  }
+
+  dynamic _data(http.Response response) {
+    final envelope = _envelope(response);
+    if (envelope?['success'] != true) return null;
+    return envelope?['data'];
+  }
+
+  List<T> _list<T>(
+    http.Response response,
+    T Function(Map<String, dynamic>) fromJson,
+  ) {
+    final data = _data(response);
+    if (data is! List) return [];
+    return data
+        .whereType<Map>()
+        .map((entry) => fromJson(Map<String, dynamic>.from(entry)))
+        .toList(growable: false);
+  }
+
+  T? _item<T>(
+    http.Response response,
+    T Function(Map<String, dynamic>) fromJson,
+  ) {
+    final data = _data(response);
+    if (data is! Map) return null;
+    return fromJson(Map<String, dynamic>.from(data));
+  }
+
   // FAQ
-  // ============================================
 
-  /// Récupérer la liste des FAQs
   Future<List<FaqModel>> getFaqs() async {
-    try {
-      final response = await _dio.get('/faqs');
-
-      if (response.statusCode == 200 && response.data['success'] == true) {
-        final data = response.data['data'];
-        if (data is List) {
-          return data
-              .whereType<Map<String, dynamic>>()
-              .map((json) => FaqModel.fromJson(json))
-              .toList();
-        }
-      }
-
-      return [];
-    } on DioException catch (e) {
-      throw _handleError(e);
-    }
+    return _list(await _request('GET', '/faqs'), FaqModel.fromJson);
   }
 
-  /// Récupérer une FAQ par ID
   Future<FaqModel?> getFaqById(int faqId) async {
-    try {
-      final response = await _dio.get('/faqs/$faqId');
-
-      if (response.statusCode == 200 && response.data['success'] == true) {
-        final data = response.data['data'];
-        if (data is Map<String, dynamic>) {
-          return FaqModel.fromJson(data);
-        }
-      }
-
-      return null;
-    } on DioException catch (e) {
-      throw _handleError(e);
-    }
+    return _item(
+      await _request('GET', '/faqs/$faqId'),
+      FaqModel.fromJson,
+    );
   }
 
-  /// Récupérer les FAQs populaires
   Future<List<FaqModel>> getPopularFaqs({int limit = 10}) async {
-    try {
-      final response = await _dio.get(
+    return _list(
+      await _request(
+        'GET',
         '/faqs',
-        queryParameters: {'popular': true, 'limit': limit},
-      );
-
-      if (response.statusCode == 200 && response.data['success'] == true) {
-        final data = response.data['data'];
-        if (data is List) {
-          return data
-              .whereType<Map<String, dynamic>>()
-              .map((json) => FaqModel.fromJson(json))
-              .toList();
-        }
-      }
-
-      return [];
-    } on DioException catch (e) {
-      throw _handleError(e);
-    }
+        query: {'popular': 'true', 'limit': '$limit'},
+      ),
+      FaqModel.fromJson,
+    );
   }
 
-  /// Rechercher des FAQs
   Future<List<FaqModel>> searchFaqs(String query) async {
-    try {
-      final response = await _dio.get(
-        '/faqs',
-        queryParameters: {'search': query},
-      );
-
-      if (response.statusCode == 200 && response.data['success'] == true) {
-        final data = response.data['data'];
-        if (data is List) {
-          return data
-              .whereType<Map<String, dynamic>>()
-              .map((json) => FaqModel.fromJson(json))
-              .toList();
-        }
-      }
-
-      return [];
-    } on DioException catch (e) {
-      throw _handleError(e);
-    }
+    return _list(
+      await _request('GET', '/faqs', query: {'search': query}),
+      FaqModel.fromJson,
+    );
   }
 
-  /// Récupérer les FAQs par catégorie
   Future<List<FaqModel>> getFaqsByCategory(int categoryId) async {
-    try {
-      final response = await _dio.get(
+    return _list(
+      await _request(
+        'GET',
         '/faqs',
-        queryParameters: {'category_id': categoryId},
-      );
-
-      if (response.statusCode == 200 && response.data['success'] == true) {
-        final data = response.data['data'];
-        if (data is List) {
-          return data
-              .whereType<Map<String, dynamic>>()
-              .map((json) => FaqModel.fromJson(json))
-              .toList();
-        }
-      }
-
-      return [];
-    } on DioException catch (e) {
-      throw _handleError(e);
-    }
+        query: {'category_id': '$categoryId'},
+      ),
+      FaqModel.fromJson,
+    );
   }
 
-  /// Marquer une FAQ comme utile
   Future<int?> markFaqHelpful(int faqId) async {
-    try {
-      final response = await _dio.post('/faqs/$faqId/helpful');
-
-      if (response.statusCode == 200 && response.data['success'] == true) {
-        final data = response.data['data'];
-        if (data is Map<String, dynamic> && data['helpful_count'] is num) {
-          return (data['helpful_count'] as num).toInt();
-        }
-      }
-
-      return null;
-    } on DioException catch (e) {
-      throw _handleError(e);
+    final data = _data(
+      await _request('POST', '/faqs/$faqId/helpful'),
+    );
+    if (data is Map && data['helpful_count'] is num) {
+      return (data['helpful_count'] as num).toInt();
     }
+    return null;
   }
 
-  // ============================================
-  // CATÉGORIES DE FAQ
-  // ============================================
+  // FAQ categories
 
-  /// Récupérer les catégories de FAQ
   Future<List<FaqCategoryModel>> getFaqCategories() async {
-    try {
-      final response = await _dio.get('/faq-categories');
-
-      if (response.statusCode == 200 && response.data['success'] == true) {
-        final data = response.data['data'];
-        if (data is List) {
-          return data
-              .whereType<Map<String, dynamic>>()
-              .map((json) => FaqCategoryModel.fromJson(json))
-              .toList();
-        }
-      }
-
-      return [];
-    } on DioException catch (e) {
-      throw _handleError(e);
-    }
+    return _list(
+      await _request('GET', '/faq-categories'),
+      FaqCategoryModel.fromJson,
+    );
   }
 
-  // ============================================
-  // TICKETS DE SUPPORT
-  // ============================================
+  // Support tickets
 
-  /// Récupérer les tickets de l'utilisateur
   Future<List<SupportTicketModel>> getTickets() async {
-    try {
-      final response = await _dio.get('/support/tickets');
-
-      if (response.statusCode == 200 && response.data['success'] == true) {
-        final data = response.data['data'];
-        if (data is List) {
-          return data
-              .whereType<Map<String, dynamic>>()
-              .map((json) => SupportTicketModel.fromJson(json))
-              .toList();
-        }
-      }
-
-      return [];
-    } on DioException catch (e) {
-      throw _handleError(e);
-    }
+    return _list(
+      await _request('GET', '/support/tickets'),
+      SupportTicketModel.fromJson,
+    );
   }
 
-  /// Récupérer un ticket par ID
   Future<SupportTicketModel?> getTicketById(int ticketId) async {
-    try {
-      final response = await _dio.get('/support/tickets/$ticketId');
-
-      if (response.statusCode == 200 && response.data['success'] == true) {
-        final data = response.data['data'];
-        if (data is Map<String, dynamic>) {
-          return SupportTicketModel.fromJson(data);
-        }
-      }
-
-      return null;
-    } on DioException catch (e) {
-      throw _handleError(e);
-    }
+    return _item(
+      await _request('GET', '/support/tickets/$ticketId'),
+      SupportTicketModel.fromJson,
+    );
   }
 
-  /// Créer un ticket
   Future<SupportTicketModel?> createTicket({
     required String subject,
     required String description,
@@ -225,107 +154,76 @@ class SupportApi {
     int? orderId,
     String? attachmentPath,
   }) async {
-    try {
-      final payload = <String, dynamic>{
-        'subject': subject,
-        'description': description,
-        'category': category,
-        'priority': priority,
-        'annonce_id': null,
-      };
-      if (attachmentPath != null && attachmentPath.trim().isNotEmpty) {
-        payload['attachment'] = await MultipartFile.fromFile(attachmentPath);
-      }
+    final payload = <String, dynamic>{
+      'subject': subject,
+      'description': description,
+      'category': category,
+      'priority': priority,
+      'annonce_id': null,
+    };
 
-      final response = await _dio.post(
-        '/support/tickets',
-        data: attachmentPath != null && attachmentPath.trim().isNotEmpty
-            ? FormData.fromMap(payload)
-            : payload,
+    final hasAttachment =
+        attachmentPath != null && attachmentPath.trim().isNotEmpty;
+    final http.Response response;
+    if (hasAttachment) {
+      response = await _apiClient.sendAuthenticatedMultipart(
+        buildRequest: (headers) async {
+          final request = http.MultipartRequest(
+            'POST',
+            _uri('/support/tickets'),
+          );
+          request.headers.addAll(headers);
+          payload.forEach((key, value) {
+            if (value != null) request.fields[key] = value.toString();
+          });
+          request.files.add(
+            await http.MultipartFile.fromPath('attachment', attachmentPath),
+          );
+          return request;
+        },
       );
-
-      if (response.statusCode == 201 && response.data['success'] == true) {
-        final data = response.data['data'];
-        if (data is Map<String, dynamic>) {
-          return SupportTicketModel.fromJson(data);
-        }
-      }
-
-      return null;
-    } on DioException catch (e) {
-      throw _handleError(e);
+    } else {
+      response = await _request(
+        'POST',
+        '/support/tickets',
+        body: payload,
+      );
     }
+
+    return _item(response, SupportTicketModel.fromJson);
   }
 
-  /// Fermer un ticket
   Future<SupportTicketModel?> closeTicket(int ticketId) async {
-    try {
-      final response = await _dio.post('/support/tickets/$ticketId/close');
-
-      if (response.statusCode == 200 && response.data['success'] == true) {
-        final data = response.data['data'];
-        if (data is Map<String, dynamic>) {
-          return SupportTicketModel.fromJson(data);
-        }
-      }
-
-      return null;
-    } on DioException catch (e) {
-      throw _handleError(e);
-    }
+    return _item(
+      await _request('POST', '/support/tickets/$ticketId/close'),
+      SupportTicketModel.fromJson,
+    );
   }
 
-  /// Récupérer les messages d'un ticket
   Future<List<TicketMessageModel>> getTicketMessages(int ticketId) async {
-    try {
-      final response = await _dio.get('/support/tickets/$ticketId/messages');
-
-      if (response.statusCode == 200 && response.data['success'] == true) {
-        final data = response.data['data'];
-        if (data is List) {
-          return data
-              .whereType<Map<String, dynamic>>()
-              .map((json) => TicketMessageModel.fromJson(json))
-              .toList();
-        }
-      }
-
-      return [];
-    } on DioException catch (e) {
-      throw _handleError(e);
-    }
+    return _list(
+      await _request('GET', '/support/tickets/$ticketId/messages'),
+      TicketMessageModel.fromJson,
+    );
   }
 
-  /// Envoyer un message dans un ticket
   Future<TicketMessageModel?> sendTicketMessage({
     required int ticketId,
     required String message,
     String? attachment,
   }) async {
-    try {
-      final response = await _dio.post(
+    return _item(
+      await _request(
+        'POST',
         '/support/tickets/$ticketId/messages',
-        data: {'message': message, 'attachment': attachment},
-      );
-
-      if (response.statusCode == 201 && response.data['success'] == true) {
-        final data = response.data['data'];
-        if (data is Map<String, dynamic>) {
-          return TicketMessageModel.fromJson(data);
-        }
-      }
-
-      return null;
-    } on DioException catch (e) {
-      throw _handleError(e);
-    }
+        body: {'message': message, 'attachment': attachment},
+      ),
+      TicketMessageModel.fromJson,
+    );
   }
 
-  // ============================================
-  // CONTACT
-  // ============================================
+  // Contact
 
-  /// Envoyer un message de contact
   Future<SupportTicketModel?> sendContactMessage({
     required String subject,
     required String message,
@@ -333,69 +231,42 @@ class SupportApi {
     String priority = 'medium',
     int? orderId,
   }) async {
-    try {
-      final response = await _dio.post(
+    return _item(
+      await _request(
+        'POST',
         '/contact',
-        data: {
+        body: {
           'subject': subject,
           'message': message,
           'category': category,
           'priority': priority,
           'annonce_id': null,
         },
-      );
-
-      if (response.statusCode == 201 && response.data['success'] == true) {
-        final data = response.data['data'];
-        if (data is Map<String, dynamic>) {
-          return SupportTicketModel.fromJson(data);
-        }
-      }
-
-      return null;
-    } on DioException catch (e) {
-      throw _handleError(e);
-    }
+      ),
+      SupportTicketModel.fromJson,
+    );
   }
 
-  // ============================================
-  // GESTION DES ERREURS
-  // ============================================
-
-  Exception _handleError(DioException e) {
-    switch (e.type) {
-      case DioExceptionType.connectionTimeout:
-      case DioExceptionType.receiveTimeout:
-      case DioExceptionType.sendTimeout:
-        return Exception(
-          'Connexion lente. Vérifiez votre réseau et réessayez.',
-        );
-
-      case DioExceptionType.connectionError:
-        return Exception('Impossible de se connecter au serveur.');
-
-      case DioExceptionType.badResponse:
-        final statusCode = e.response?.statusCode;
-        final data = e.response?.data;
-
-        if (data is Map<String, dynamic> && data['message'] != null) {
-          return Exception(data['message'].toString());
-        }
-
-        if (statusCode == 401) {
-          return Exception('Session expirée. Veuillez vous reconnecter.');
-        }
-        if (statusCode == 404) {
-          return Exception('Ressource introuvable.');
-        }
-        if (statusCode == 422) {
-          return Exception('Données invalides. Vérifiez les champs saisis.');
-        }
-
-        return Exception('Erreur ${statusCode ?? 'inconnue'}.');
-
-      default:
-        return Exception('Une erreur est survenue. Veuillez réessayer.');
+  Exception _handleError(int statusCode, String body) {
+    try {
+      final decoded = jsonDecode(body);
+      if (decoded is Map && decoded['message'] != null) {
+        return Exception(decoded['message'].toString());
+      }
+    } catch (_) {
+      // Le corps peut être vide ou non JSON.
     }
+
+    if (statusCode == 401) {
+      return Exception('Session expirée. Veuillez vous reconnecter.');
+    }
+    if (statusCode == 404) return Exception('Ressource introuvable.');
+    if (statusCode == 422) {
+      return Exception('Données invalides. Vérifiez les champs saisis.');
+    }
+    if (statusCode >= 500) {
+      return Exception('Le serveur rencontre un problème. Réessayez plus tard.');
+    }
+    return Exception('Erreur HTTP $statusCode.');
   }
 }
