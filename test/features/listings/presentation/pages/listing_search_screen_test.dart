@@ -46,6 +46,44 @@ void main() {
     expect(find.text('Les plus populaires'), findsNWidgets(2));
   });
 
+  testWidgets('national location filters are sent to the public housing API', (
+    tester,
+  ) async {
+    final api = _FakeListingApi();
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => SearchProvider()),
+          ChangeNotifierProvider(
+            create: (_) => PublicListingProvider(api: api),
+          ),
+          ChangeNotifierProvider(
+            create: (_) => ListingFavoriteProvider(api: api),
+          ),
+        ],
+        child: MaterialApp(home: ListingSearchScreen(api: api)),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Filtres'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).at(3), 'Nord-Kivu');
+    await tester.enterText(find.byType(TextFormField).at(4), 'Goma');
+    await tester.enterText(find.byType(TextFormField).at(5), 'Nyiragongo');
+    await tester.enterText(find.byType(TextFormField).at(6), 'Goma');
+    await tester.enterText(find.byType(TextFormField).at(7), 'Himbi');
+    await tester.tap(find.text('Appliquer'));
+    await tester.pumpAndSettle();
+
+    expect(api.lastProvince, 'Nord-Kivu');
+    expect(api.lastCity, 'Goma');
+    expect(api.lastTerritory, 'Nyiragongo');
+    expect(api.lastCommune, 'Goma');
+    expect(api.lastNeighborhood, 'Himbi');
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('listing search displays API results', (tester) async {
     final api = _FakeListingApi();
     final provider = PublicListingProvider(api: api);
@@ -292,6 +330,10 @@ class _FakeListingApi extends ListingApi {
   final bool throwError;
   String? lastQuery;
   String? lastNeighborhood;
+  String? lastProvince;
+  String? lastCity;
+  String? lastTerritory;
+  String? lastCommune;
   double? lastMinRent;
   double? lastMaxRent;
   String? lastCurrency;
@@ -350,6 +392,10 @@ class _FakeListingApi extends ListingApi {
   }) async {
     lastQuery = query;
     lastNeighborhood = neighborhood;
+    lastProvince = province;
+    lastCity = city;
+    lastTerritory = territory;
+    lastCommune = commune;
     lastMinRent = minRent;
     lastMaxRent = maxRent;
     lastCurrency = currency;
