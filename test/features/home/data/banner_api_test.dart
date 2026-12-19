@@ -39,10 +39,7 @@ void main() {
     );
 
     expect(request.url.path, '/api/v1/banners');
-    expect(request.url.queryParameters, {
-      'audience': 'tenant',
-      'position': 'home',
-    });
+    expect(request.url.queryParameters, {'position': 'home'});
     expect(banners.single.audience, 'tenant');
   });
 }
