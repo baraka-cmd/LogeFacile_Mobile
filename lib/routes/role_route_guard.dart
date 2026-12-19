@@ -264,7 +264,7 @@ class RoleRouteGuard {
 
     if (authProvider.user?.isAdminStaff == true) {
       Navigator.of(context).pushReplacementNamed(
-        _adminStaffLandingRoute(authProvider.user!.permissions),
+        _adminStaffLandingRoute(authProvider),
       );
       return;
     }
@@ -275,7 +275,7 @@ class RoleRouteGuard {
         break;
       case UserRole.adminStaff:
         Navigator.of(context).pushReplacementNamed(
-          _adminStaffLandingRoute(authProvider.user?.permissions ?? const []),
+          _adminStaffLandingRoute(authProvider),
         );
         break;
       case UserRole.seller:
@@ -377,9 +377,9 @@ class RoleRouteGuard {
         role == UserRole.admin;
   }
 
-  static String _adminStaffLandingRoute(List<String> permissions) {
-    final user = null;
-    return AppRoutes.home;
+  static String _adminStaffLandingRoute(AuthProvider authProvider) {
+    return AdminNavigationResolver.firstAvailableRoute(authProvider.user) ??
+        AppRoutes.home;
   }
 
   /// Afficher un message d'accès refusé
@@ -463,7 +463,7 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
     final user = auth.user;
     if (auth.isAuthenticated && user != null && user.canAccess) {
       if (user.isAdmin ||
-          _hasRoutePermission(user.permissions, widget.routeName)) {
+          _hasRoutePermission(widget.routeName)) {
         return widget.child;
       }
     }
@@ -473,7 +473,7 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         final nextRoute = auth.isAuthenticated && user != null
-            ? _adminStaffLandingRoute(user.permissions)
+            ? _adminStaffLandingRoute()
             : AppRoutes.login;
         Navigator.of(context).pushReplacementNamed(nextRoute);
       });
@@ -482,12 +482,12 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
     return const Scaffold(body: Center(child: CircularProgressIndicator()));
   }
 
-  bool _hasRoutePermission(List<String> permissions, String route) {
+  bool _hasRoutePermission(String route) {
     final user = context.read<AuthProvider>().user;
     return AdminNavigationResolver.canAccessRoute(user, route);
   }
 
-  String _adminStaffLandingRoute(List<String> permissions) {
+  String _adminStaffLandingRoute() {
     final user = context.read<AuthProvider>().user;
     return AdminNavigationResolver.firstAvailableRoute(user) ??
         AppRoutes.home;
