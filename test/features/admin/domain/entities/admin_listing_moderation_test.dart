@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:logefacile_mobile/features/admin/domain/entities/logefacile_admin.dart';
+import 'package:logefacile/features/admin/domain/entities/logefacile_admin.dart';
 
 void main() {
   group('AdminListingSummary', () {
