@@ -11,14 +11,14 @@ class AdminNavItem {
     required this.icon,
     required this.activeIcon,
     required this.route,
-    this.permission,
+    this.permissions = const {},
   });
 
   final String label;
   final IconData icon;
   final IconData activeIcon;
   final String route;
-  final String? permission;
+  final Set<String> permissions;
 }
 
 /// Navigation inférieure mobile limitée à cinq destinations.
@@ -40,28 +40,28 @@ class AdminBottomNavBar extends StatelessWidget {
       icon: Icons.space_dashboard_outlined,
       activeIcon: Icons.space_dashboard_rounded,
       route: AppRoutes.adminDashboard,
-      permission: 'admin.dashboard.view',
+      permissions: {'admin.dashboard.view', 'admin.reports.view'},
     ),
     AdminNavItem(
       label: 'Comptes',
       icon: Icons.people_alt_outlined,
       activeIcon: Icons.people_alt_rounded,
       route: AppRoutes.adminUsers,
-      permission: 'admin.users.view',
+      permissions: {'admin.users.view'},
     ),
     AdminNavItem(
       label: 'Alertes',
       icon: Icons.notifications_none_rounded,
       activeIcon: Icons.notifications_rounded,
       route: AppRoutes.adminNotifications,
-      permission: 'admin.notifications.view',
+      permissions: {'admin.notifications.view'},
     ),
     AdminNavItem(
       label: 'Audit',
       icon: Icons.history_rounded,
       activeIcon: Icons.history_rounded,
       route: AppRoutes.adminAudit,
-      permission: 'admin.audit.view',
+      permissions: {'admin.audit.view'},
     ),
     AdminNavItem(
       label: 'Plus',
@@ -77,8 +77,7 @@ class AdminBottomNavBar extends StatelessWidget {
     if (user.isAdmin) return _items;
     final visible = _items.where((item) {
       if (item.route.isEmpty) return false;
-      final permission = item.permission;
-      return permission != null && user.permissions.contains(permission);
+      return item.permissions.any(user.permissions.contains);
     }).take(4).toList();
     return [...visible, _items.last];
   }
