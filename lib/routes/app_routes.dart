@@ -162,6 +162,7 @@ class AppRoutes {
   // 👑 ROUTES ADMIN - UTILISATEURS
   // ============================================
   static const String adminUsers = '/admin/users';
+  static const String adminListings = '/admin/listings';
   static const String adminUserDetail = '/admin/users/detail';
   static const String adminAccess = '/admin/access';
 
