@@ -238,7 +238,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
               _buildTextField(
                 controller: _titleController,
                 label: 'Titre *',
-                hint: 'Ex: Soldes d\'été -50%',
+                hint: 'Ex : Conseils pour organiser une visite',
                 icon: Icons.title,
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
@@ -251,14 +251,14 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
               _buildTextField(
                 controller: _subtitleController,
                 label: 'Sous-titre',
-                hint: 'Offre limitée',
+                hint: 'Information destinée aux locataires ou propriétaires',
                 icon: Icons.subtitles_outlined,
               ),
               const SizedBox(height: 12),
               _buildTextArea(
                 controller: _descriptionController,
                 label: 'Description',
-                hint: 'Description de la bannière...',
+                hint: 'Expliquez clairement l’information à communiquer...',
               ),
             ],
           ),
