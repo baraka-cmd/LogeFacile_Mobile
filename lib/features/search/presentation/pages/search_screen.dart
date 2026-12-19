@@ -11,5 +11,5 @@ class SearchScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      ListingSearchScreen(initialQuery: initialQuery, api: api);
+      ListingSearchScreen(initialQuery: initialQuery);
 }
