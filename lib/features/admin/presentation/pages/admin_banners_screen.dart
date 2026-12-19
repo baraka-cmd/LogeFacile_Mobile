@@ -556,7 +556,7 @@ class _AdminBannersScreenState extends State<AdminBannersScreen> {
     final Color background;
     final Color foreground;
     if (banner.isActive != true) {
-      label = 'Désactivée';
+      label = 'Brouillon / désactivée';
       background = AppColors.statusInactiveBg;
       foreground = AppColors.statusInactiveText;
     } else if (startDate != null && todayDate.isBefore(startDate)) {
