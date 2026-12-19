@@ -172,7 +172,8 @@ class OwnerVerificationApi {
   Future<Map<String, dynamic>> uploadOwnerDocument({
     required int caseId,
     required String documentType,
-    required String filePath,
+    required Uint8List bytes,
+    required String fileName,
     int? replacesDocumentId,
   }) async {
     final response = await _client.sendAuthenticatedMultipart(
@@ -186,7 +187,7 @@ class OwnerVerificationApi {
         if (replacesDocumentId != null) {
           request.fields['replaces_document_id'] = '$replacesDocumentId';
         }
-        request.files.add(await http.MultipartFile.fromPath('document', filePath));
+        request.files.add(http.MultipartFile.fromBytes('document', bytes, filename: fileName));
         return request;
       },
     );
