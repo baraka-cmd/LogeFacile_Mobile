@@ -147,6 +147,9 @@ class _OverviewTab extends StatelessWidget {
     final registrationRows = dashboard.charts['inscriptions'] ?? const [];
     final publicationRows = dashboard.charts['publications_annonces'] ?? const [];
     final visitRows = dashboard.charts['visites_creees'] ?? const [];
+    final reviewRows = dashboard.charts['avis_crees'] ?? const [];
+    final reviewReportRows = dashboard.charts['signalements_avis'] ?? const [];
+    final supportRows = dashboard.charts['tickets_support_crees'] ?? const [];
 
     return RefreshIndicator(
       onRefresh: () => provider.loadDashboard(),
@@ -226,6 +229,7 @@ class _OverviewTab extends StatelessWidget {
                 _StatCard('Loués', dashboard.rentedListings),
                 _StatCard('Retirées', dashboard.removedListings),
                 _StatCard('Brouillons', dashboard.draftListings),
+                _StatCard('En attente de modération', _mapInt(dashboard.totalPendingModeration)),
                 _StatCard('Signalées', dashboard.flaggedListings),
               ],
             ),
@@ -287,6 +291,10 @@ class _OverviewTab extends StatelessWidget {
                 ],
               ),
             _VisitStatusSummary(visits: dashboard.visits),
+            _DashboardDistributionCard(
+              title: 'Répartition des visites par statut',
+              rows: dashboard.distributions['visites_par_statut'] ?? const [],
+            ),
           ],
           if (dashboard.canView('reviews') || dashboard.canView('support')) ...[
             const _DashboardSectionTitle(title: 'Qualité et assistance'),
@@ -307,6 +315,42 @@ class _OverviewTab extends StatelessWidget {
                 ],
               ],
             ),
+            if (dashboard.canView('reviews') && reviewRows.isNotEmpty)
+              _DashboardChartCard(
+                title: 'Avis créés',
+                rows: reviewRows,
+                series: [
+                  _DashboardChartSeries(
+                    key: 'count',
+                    label: 'Avis',
+                    color: colorScheme.tertiary,
+                  ),
+                ],
+              ),
+            if (dashboard.canView('reviews') && reviewReportRows.isNotEmpty)
+              _DashboardChartCard(
+                title: 'Signalements d’avis créés',
+                rows: reviewReportRows,
+                series: [
+                  _DashboardChartSeries(
+                    key: 'count',
+                    label: 'Signalements',
+                    color: colorScheme.error,
+                  ),
+                ],
+              ),
+            if (dashboard.canView('support') && supportRows.isNotEmpty)
+              _DashboardChartCard(
+                title: 'Tickets de support créés',
+                rows: supportRows,
+                series: [
+                  _DashboardChartSeries(
+                    key: 'count',
+                    label: 'Tickets',
+                    color: colorScheme.secondary,
+                  ),
+                ],
+              ),
           ],
           if (dashboard.canView('listings')) ...[
             const _DashboardSectionTitle(title: 'Répartition du parc immobilier'),
@@ -318,6 +362,10 @@ class _OverviewTab extends StatelessWidget {
               title: 'Annonces par type de logement',
               rows: dashboard.distributions['types_logements'] ?? const [],
             ),
+          ],
+          if (dashboard.unavailableMetrics.isNotEmpty) ...[
+            const _DashboardSectionTitle(title: 'Indicateurs non disponibles'),
+            _UnavailableMetricsCard(metrics: dashboard.unavailableMetrics),
           ],
           const _DashboardSectionTitle(title: 'Activité récente'),
           _RecentActivityList(
@@ -361,6 +409,52 @@ class _OverviewTab extends StatelessWidget {
   static int _mapInt(dynamic value) {
     if (value is num) return value.toInt();
     return int.tryParse(value?.toString() ?? '') ?? 0;
+  }
+}
+
+class _UnavailableMetricsCard extends StatelessWidget {
+  final Map<String, String> metrics;
+
+  const _UnavailableMetricsCard({required this.metrics});
+
+  static const _labels = <String, String>{
+    'owners_pending_verification': 'Vérification des propriétaires',
+    'visits_disputed': 'Visites contestées',
+    'admin_notifications_pending': 'Notifications administratives à traiter',
+    'available_homes_historical': 'Évolution historique des logements disponibles',
+    'review_publication_history': 'Historique des publications d’avis',
+  };
+
+  static const _reasons = <String, String>{
+    'owner_verification_workflow_not_available':
+        'Le workflow de vérification des propriétaires n’est pas encore disponible.',
+    'visit_dispute_workflow_not_available':
+        'Aucun mécanisme de contestation des visites n’est enregistré.',
+    'admin_notification_inbox_not_available':
+        'La boîte de réception administrative n’est pas implémentée.',
+    'listing_availability_history_not_available':
+        'Les transitions historiques de disponibilité ne sont pas conservées.',
+    'review_published_at_not_available':
+        'Le modèle ne conserve pas la date de publication des avis.',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Column(
+        children: [
+          for (final entry in metrics.entries)
+            ListTile(
+              dense: true,
+              title: Text(_labels[entry.key] ?? entry.key),
+              subtitle: Text(
+                _reasons[entry.value] ?? 'Donnée indisponible.',
+              ),
+              leading: const Icon(Icons.info_outline),
+            ),
+        ],
+      ),
+    );
   }
 }
 
@@ -682,7 +776,7 @@ class _RecentActivityList extends StatelessWidget {
       (item.targetType == 'listing' || item.targetType == 'user');
 
   IconData _iconFor(String type) => switch (type) {
-        'listing' => Icons.home_work_outlined,
+        'listing' || 'listing_published' => Icons.home_work_outlined,
         'visit' => Icons.calendar_month_outlined,
         'review_report' => Icons.rate_review_outlined,
         'support_ticket' => Icons.support_agent_outlined,
