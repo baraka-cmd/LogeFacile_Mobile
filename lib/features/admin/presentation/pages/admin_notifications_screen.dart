@@ -77,7 +77,7 @@ class _AdminNotificationsScreenState extends State<AdminNotificationsScreen> {
         }
       },
       onNotificationsTap: () {},
-      onLogout: () {},
+      onLogout: null,
       child: _buildContent(),
     );
   }

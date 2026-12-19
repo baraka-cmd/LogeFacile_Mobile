@@ -70,7 +70,7 @@ class _AdminReviewsScreenState extends State<AdminReviewsScreen> {
       onNotificationsTap: () {
         Navigator.of(context).pushNamed(AppRoutes.adminNotifications);
       },
-      onLogout: () {},
+      onLogout: null,
       child: _buildContent(),
     );
   }

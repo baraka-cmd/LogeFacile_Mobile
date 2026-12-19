@@ -94,7 +94,7 @@ class _AdminStocksScreenState extends State<AdminStocksScreen> {
       onNotificationsTap: () {
         Navigator.of(context).pushNamed(AppRoutes.adminNotifications);
       },
-      onLogout: () {},
+      onLogout: null,
       floatingActionButton: FloatingActionButton(
         onPressed: _showCreateStockDialog,
         backgroundColor: AppColors.primary,

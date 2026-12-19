@@ -76,7 +76,7 @@ class _AdminSellersScreenState extends State<AdminSellersScreen> {
       },
       onNotificationsTap: () =>
           Navigator.of(context).pushNamed(AppRoutes.adminNotifications),
-      onLogout: () {},
+      
       child: ColoredBox(
         color: AppColors.surfaceAlt,
         child: Column(
@@ -889,7 +889,7 @@ class _AdminSellerDetailScreenState extends State<AdminSellerDetailScreen> {
       onNavigate: (route) {
         if (route.isNotEmpty) Navigator.of(context).pushNamed(route);
       },
-      onLogout: () {},
+      onLogout: null,
       child: ColoredBox(
         color: AppColors.cream,
         child: _loading

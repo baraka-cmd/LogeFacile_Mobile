@@ -175,7 +175,7 @@ class _AdminProductFormScreenState extends State<AdminProductFormScreen> {
           Navigator.of(context).pushNamed(route);
         }
       },
-      onLogout: () {},
+      onLogout: null,
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: _buildForm(provider),

@@ -116,7 +116,7 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
     onNotificationsTap: () {
       Navigator.of(context).pushNamed(AppRoutes.adminNotifications);
     },
-    onLogout: () {},
+    
     child: _body(),
   );
 

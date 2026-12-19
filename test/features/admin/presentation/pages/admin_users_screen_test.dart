@@ -4,11 +4,50 @@ import 'package:provider/provider.dart';
 import 'package:logefacile/features/admin/domain/entities/admin_user.dart';
 import 'package:logefacile/features/admin/domain/repositories/admin_user_repository.dart';
 import 'package:logefacile/features/admin/presentation/pages/admin_users_screen.dart';
+import 'package:logefacile/routes/app_routes.dart';
 import 'package:logefacile/features/admin/presentation/providers/admin_user_provider.dart';
 import 'package:logefacile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:logefacile/features/auth/presentation/providers/auth_provider.dart';
 
 void main() {
+  testWidgets('admin user directory performs a real logout action', (
+    tester,
+  ) async {
+    final authRepository = _AuthRepositoryFake();
+    final provider = AdminUserProvider(
+      repository: _AdminUserRepositoryFake(const []),
+    );
+    addTearDown(provider.dispose);
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<AdminUserProvider>.value(value: provider),
+          ChangeNotifierProvider<AuthProvider>(
+            create: (_) => AuthProvider(authRepository: authRepository),
+          ),
+        ],
+        child: MaterialApp(
+          routes: {
+            AppRoutes.login: (_) => const Scaffold(
+              body: Center(child: Text('Écran de connexion')),
+            ),
+          },
+          home: const AdminUsersScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.menu_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Déconnexion'));
+    await tester.pumpAndSettle();
+
+    expect(authRepository.logoutCalled, isTrue);
+    expect(find.text('Écran de connexion'), findsOneWidget);
+  });
+
   testWidgets('user directory remains readable on a compact mobile viewport', (
     tester,
   ) async {
@@ -84,6 +123,13 @@ class _AdminUserRepositoryFake implements AdminUserRepository {
 }
 
 class _AuthRepositoryFake implements AuthRepository {
+  bool logoutCalled = false;
+
+  @override
+  Future<void> logout() async {
+    logoutCalled = true;
+  }
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

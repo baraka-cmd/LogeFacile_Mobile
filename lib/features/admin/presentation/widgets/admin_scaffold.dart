@@ -13,6 +13,10 @@
 
 // Flutter
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../../../routes/app_routes.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 
 // Core
 
@@ -33,6 +37,15 @@ import 'admin_bottom_nav_bar.dart';
 /// - [AdminBottomNavBar] : barre inférieure 5 onglets (dans SafeArea)
 /// - Contenu de la page
 class AdminScaffold extends StatelessWidget {
+  Future<void> _performLogout(BuildContext context) async {
+    await context.read<AuthProvider>().logout();
+    if (!context.mounted) return;
+    Navigator.of(context).pushNamedAndRemoveUntil(
+      AppRoutes.login,
+      (route) => false,
+    );
+  }
+
   // ============================================
   // CLÉ SCAFFOLD (pour ouvrir le Drawer)
   // ============================================
@@ -160,7 +173,7 @@ class AdminScaffold extends StatelessWidget {
           // Naviguer
           onNavigate?.call(route);
         },
-        onLogout: onLogout,
+        onLogout: onLogout ?? () => _performLogout(context),
       ),
 
       // ============================================

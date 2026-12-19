@@ -1,25 +1,30 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
-import '../../data/sources/admin_marketplace_api.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../data/sources/admin_governance_api.dart';
 import '../widgets/admin_scaffold.dart';
 
 class AdminAccessScreen extends StatefulWidget {
-  const AdminAccessScreen({super.key});
+  const AdminAccessScreen({super.key, this.api});
+
+  final AdminGovernanceApi? api;
 
   @override
   State<AdminAccessScreen> createState() => _AdminAccessScreenState();
 }
 
 class _AdminAccessScreenState extends State<AdminAccessScreen> {
-  final _api = AdminMarketplaceApi();
+  late final AdminGovernanceApi _api = widget.api ?? AdminGovernanceApi();
   final _staffSearchController = TextEditingController();
   List<Map<String, dynamic>> _permissions = [];
   List<Map<String, dynamic>> _roles = [];
   List<Map<String, dynamic>> _staff = [];
   final Set<String> _selected = {};
   int _assignedUsers = 0;
+  int _staffRoleVersion = 0;
   bool _loading = true;
   bool _saving = false;
   bool _staffLoading = false;
@@ -64,6 +69,7 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
           ..clear()
           ..addAll(assignedPermissions);
         _assignedUsers = (role['assigned_users_count'] as num?)?.toInt() ?? 0;
+        _staffRoleVersion = (role['lock_version'] as num?)?.toInt() ?? 0;
         _roles = values[2] as List<Map<String, dynamic>>;
         _loading = false;
       });
@@ -92,7 +98,7 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
       onNavigate: (route) {
         if (route.isNotEmpty) Navigator.of(context).pushNamed(route);
       },
-      onLogout: () {},
+      onLogout: _logout,
       child: DefaultTabController(
         length: 3,
         child: ColoredBox(
@@ -911,7 +917,10 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
               : AppColors.borderColor.withValues(alpha: 0.7),
         ),
       ),
-      child: CheckboxListTile(
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(13),
+        child: CheckboxListTile(
         value: isSelected,
         dense: true,
         visualDensity: const VisualDensity(vertical: -1),
@@ -945,6 +954,7 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
             }
           });
         },
+        ),
       ),
     );
   }
@@ -1168,6 +1178,8 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
                   value['slug'] = slugController.text.trim();
                 } else {
                   value['is_active'] = active;
+                  value['expected_version'] =
+                      (role['lock_version'] as num?)?.toInt() ?? 0;
                 }
                 Navigator.pop(context, value);
               },
@@ -1305,10 +1317,22 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
     }
   }
 
+  Future<void> _logout() async {
+    await context.read<AuthProvider>().logout();
+    if (!mounted) return;
+    Navigator.of(context).pushNamedAndRemoveUntil(
+      AppRoutes.login,
+      (route) => false,
+    );
+  }
+
   Future<void> _save() async {
     setState(() => _saving = true);
     try {
-      await _api.updateStaffPermissions(_selected.toList()..sort());
+      await _api.updateStaffPermissions(
+        _selected.toList()..sort(),
+        expectedVersion: _staffRoleVersion,
+      );
       await _load();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

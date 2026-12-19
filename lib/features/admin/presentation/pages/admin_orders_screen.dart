@@ -97,7 +97,7 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
       onNotificationsTap: () {
         Navigator.of(context).pushNamed(AppRoutes.adminNotifications);
       },
-      onLogout: () {},
+      onLogout: null,
       child: _buildContent(),
     );
   }
