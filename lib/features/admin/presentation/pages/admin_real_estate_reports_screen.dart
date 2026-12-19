@@ -267,7 +267,43 @@ class _AdminRealEstateReportsScreenState extends State<AdminRealEstateReportsScr
     return Wrap(
       spacing: 10,
       runSpacing: 8,
-      children: options.entries.map((entry) {
+      children: [
+        if (_selected == _ReportTab.listings)
+          SizedBox(
+            width: 175,
+            child: TextFormField(
+              key: ValueKey('neighborhood-${_filters['neighborhood'] ?? ''}'),
+              initialValue: _filters['neighborhood'],
+              decoration: const InputDecoration(labelText: 'Quartier', isDense: true, border: OutlineInputBorder()),
+              onFieldSubmitted: (value) {
+                setState(() {
+                  if (value.trim().isEmpty) { _filters.remove('neighborhood'); }
+                  else { _filters['neighborhood'] = value.trim(); }
+                  _data = null;
+                });
+                _load();
+              },
+            ),
+          ),
+        if (_selected == _ReportTab.visits || _selected == _ReportTab.reviews)
+          SizedBox(
+            width: 175,
+            child: TextFormField(
+              key: ValueKey('listing-id-${_filters['listing_id'] ?? ''}'),
+              initialValue: _filters['listing_id'],
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'ID de l’annonce', isDense: true, border: OutlineInputBorder()),
+              onFieldSubmitted: (value) {
+                setState(() {
+                  if (value.trim().isEmpty) { _filters.remove('listing_id'); }
+                  else { _filters['listing_id'] = value.trim(); }
+                  _data = null;
+                });
+                _load();
+              },
+            ),
+          ),
+        ...options.entries.map((entry) {
         final selected = _filters[entry.key] ?? '';
         return SizedBox(
           width: 175,
@@ -301,6 +337,7 @@ class _AdminRealEstateReportsScreenState extends State<AdminRealEstateReportsScr
           ),
         );
       }).toList(),
+      ],
     );
   }
 
