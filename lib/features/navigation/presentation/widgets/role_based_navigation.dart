@@ -366,7 +366,7 @@ class RoleNavigationItems {
       selectedIcon: Icons.search,
       selectedColor: AppColors.black,
       unselectedColor: AppColors.textMuted,
-      routeName: AppRoutes.categoryList,
+      routeName: AppRoutes.listingList,
     ),
     const NavigationItem(
       label: 'Visites',
