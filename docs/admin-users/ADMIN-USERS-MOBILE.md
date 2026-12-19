@@ -58,4 +58,4 @@ Les appels HTTP restent hors des widgets.
 Tests existants adaptés :
 - `test/features/admin/presentation/pages/admin_users_screen_test.dart`.
 
-Vérifications CI attendues : `flutter analyze`, tests unitaires et tests widget. Le résultat final doit être lu dans le pull request avant fusion.
+Validation CI confirmée : Flutter quality checks, analyse et tests, design system, owner listings, review quality, intégration mobile et régression mobile sont tous terminés avec succès sur le commit validé.
