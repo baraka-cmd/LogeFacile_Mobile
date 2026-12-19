@@ -15,7 +15,7 @@ import '../widgets/admin_loading_state.dart';
 import '../widgets/admin_scaffold.dart';
 
 enum _ReportTab {
-  overview('Vue générale', 'overview', 'admin.dashboard.view'),
+  overview('Vue générale', 'overview', 'admin.reports.view'),
   users('Utilisateurs', 'users', 'admin.users.view'),
   listings('Annonces', 'listings', 'admin.listings.view'),
   visits('Visites', 'visits', 'admin.visits.view'),
