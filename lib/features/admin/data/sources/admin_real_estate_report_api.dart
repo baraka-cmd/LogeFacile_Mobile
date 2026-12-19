@@ -55,4 +55,44 @@ class AdminRealEstateReportApi {
     }
     return Map<String, dynamic>.from(decoded['data'] as Map);
   }
+
+  Future<Uint8List> exportReport({
+    required String report,
+    required String format,
+    String period = '30d',
+    String? timezone,
+    String? from,
+    String? to,
+    Map<String, String> filters = const {},
+  }) async {
+    const supportedReports = {'users', 'listings', 'visits', 'reviews', 'support'};
+    const supportedFormats = {'csv', 'xlsx', 'pdf'};
+    if (!supportedReports.contains(report) || !supportedFormats.contains(format)) {
+      throw ArgumentError('Format ou domaine de rapport non pris en charge.');
+    }
+
+    final query = <String, String>{
+      'period': period,
+      'format': format,
+      if (from != null) 'from': from,
+      if (to != null) 'to': to,
+      if (timezone != null && timezone.isNotEmpty) 'timezone': timezone,
+      ...filters,
+    };
+    final uri = Uri.parse('${ApiConstants.baseUrl}/admin/reports/$report/export')
+        .replace(queryParameters: query);
+    final authorization = await _tokens.getAuthorizationHeader();
+    final response = await http.get(uri, headers: {
+      'Accept': format == 'pdf'
+          ? 'application/pdf'
+          : format == 'xlsx'
+              ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+              : 'text/csv',
+      if (authorization != null) 'Authorization': authorization,
+    });
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw Exception('Échec de génération de l’export (HTTP ${response.statusCode}).');
+    }
+    return response.bodyBytes;
+  }
 }
