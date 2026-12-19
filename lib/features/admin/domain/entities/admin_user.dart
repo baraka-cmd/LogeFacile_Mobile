@@ -269,7 +269,7 @@ class AdminUser {
   bool get isAdminStaff => roles.contains(AdminUserRole.adminStaff);
 
   /// Vrai si l'utilisateur est vendeur
-  bool get isOwner => profileType == 'owner' || roles.contains(AdminUserRole.owner);
+  bool get isOwner => profileType == 'owner' || roles.contains(AdminUserRole.owner) || roles.contains(AdminUserRole.seller);
   bool get isTenant => profileType == 'tenant' || roles.contains(AdminUserRole.tenant) || roles.contains(AdminUserRole.client);
   bool get isSeller => roles.contains(AdminUserRole.seller);
 
