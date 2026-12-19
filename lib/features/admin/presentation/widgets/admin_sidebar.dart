@@ -97,6 +97,7 @@ class AdminSidebar extends StatelessWidget {
               .expand((section) => section.items)
               .take(5)
               .toList(growable: false);
+          if (railItems.isEmpty) return const SizedBox.shrink();
           final activeIndex = railItems.indexWhere(
             (item) => _isActive(item.route),
           );
