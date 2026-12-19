@@ -33,7 +33,7 @@ void main() {
       dashboard: dashboard,
     );
 
-    expect(find.text('Administration LogeFacile'), findsOneWidget);
+    expect(find.text('Tableau de bord'), findsOneWidget);
     expect(find.text('Fuseau de la plateforme : UTC'), findsOneWidget);
     expect(find.text('Utilisateurs'), findsWidgets);
 

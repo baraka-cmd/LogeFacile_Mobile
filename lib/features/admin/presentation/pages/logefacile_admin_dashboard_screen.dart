@@ -6,6 +6,7 @@ import '../../../../routes/app_routes.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../domain/entities/logefacile_admin.dart';
 import '../providers/logefacile_admin_provider.dart';
+import '../widgets/admin_scaffold.dart';
 
 class LogeFacileAdminDashboardScreen extends StatefulWidget {
   const LogeFacileAdminDashboardScreen({super.key, this.initialTab = 0});
@@ -35,7 +36,10 @@ class _LogeFacileAdminDashboardScreenState
     _canViewDashboard = isAdministrator ||
         permissions.contains('admin.dashboard.view') ||
         permissions.contains('admin.reports.view');
-    _canViewUsers = isAdministrator || permissions.contains('admin.users.view');
+    _canViewUsers = isAdministrator ||
+        permissions.contains('admin.users.view') ||
+        permissions.contains('admin.sellers.view') ||
+        permissions.contains('admin.kyc.view');
     _canViewListings =
         isAdministrator || permissions.contains('admin.listings.view');
 
@@ -68,64 +72,79 @@ class _LogeFacileAdminDashboardScreenState
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Administration LogeFacile'),
-        bottom: TabBar(
-          controller: _tabs,
-          tabs: [
-            for (final kind in _tabKinds)
-              Tab(text: switch (kind) {
-                'dashboard' => 'Vue globale',
-                'users' => 'Utilisateurs',
-                'listings' => 'Annonces',
-                _ => 'Accès',
-              }),
-          ],
-        ),
-      ),
-      body: Consumer<LogeFacileAdminProvider>(
-        builder: (context, provider, _) {
-          final hasData = provider.dashboard != null ||
-              provider.users.isNotEmpty ||
-              provider.listings.isNotEmpty;
-          if (provider.loading && !hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (_tabKinds.length == 1 && _tabKinds.single == 'denied') {
-            return const Center(
-              child: Padding(
-                padding: EdgeInsets.all(24),
-                child: Text(
-                  'Votre compte ne possède aucune permission pour consulter le back-office.',
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            );
-          }
-          if (provider.error != null && !hasData) {
-            return _ErrorState(
-              message: provider.error!,
-              onRetry: () => provider.loadAvailable(
-                canViewDashboard: _canViewDashboard,
-                canViewUsers: _canViewUsers,
-                canViewListings: _canViewListings,
-              ),
-            );
-          }
-          return TabBarView(
-            controller: _tabs,
-            children: [
-              for (final kind in _tabKinds)
-                switch (kind) {
-                  'dashboard' => _OverviewTab(provider: provider),
-                  'users' => _UsersTab(provider: provider),
-                  'listings' => _ListingsTab(provider: provider),
-                  _ => const Center(child: Text('Accès non autorisé.')),
-                },
-            ],
-          );
-        },
+    return AdminScaffold(
+      title: 'Tableau de bord',
+      subtitle: 'Pilotage de l’activité LogeFacile',
+      currentRoute: AppRoutes.adminDashboard,
+      onNavigate: (route) {
+        if (route.isNotEmpty) Navigator.of(context).pushNamed(route);
+      },
+      onNotificationsTap: () =>
+          Navigator.of(context).pushNamed(AppRoutes.adminNotifications),
+      child: Column(
+        children: [
+          Material(
+            color: Theme.of(context).colorScheme.surface,
+            child: TabBar(
+              controller: _tabs,
+              isScrollable: true,
+              tabs: [
+                for (final kind in _tabKinds)
+                  Tab(text: switch (kind) {
+                    'dashboard' => 'Vue globale',
+                    'users' => 'Utilisateurs',
+                    'listings' => 'Annonces',
+                    _ => 'Accès',
+                  }),
+              ],
+            ),
+          ),
+          Expanded(
+            child: Consumer<LogeFacileAdminProvider>(
+              builder: (context, provider, _) {
+                final hasData = provider.dashboard != null ||
+                    provider.users.isNotEmpty ||
+                    provider.listings.isNotEmpty;
+                if (provider.loading && !hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (_tabKinds.length == 1 && _tabKinds.single == 'denied') {
+                  return const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Text(
+                        'Votre compte ne possède aucune permission pour consulter le back-office.',
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  );
+                }
+                if (provider.error != null && !hasData) {
+                  return _ErrorState(
+                    message: provider.error!,
+                    onRetry: () => provider.loadAvailable(
+                      canViewDashboard: _canViewDashboard,
+                      canViewUsers: _canViewUsers,
+                      canViewListings: _canViewListings,
+                    ),
+                  );
+                }
+                return TabBarView(
+                  controller: _tabs,
+                  children: [
+                    for (final kind in _tabKinds)
+                      switch (kind) {
+                        'dashboard' => _OverviewTab(provider: provider),
+                        'users' => _UsersTab(provider: provider),
+                        'listings' => _ListingsTab(provider: provider),
+                        _ => const Center(child: Text('Accès non autorisé.')),
+                      },
+                  ],
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -162,15 +181,11 @@ class _OverviewTab extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      const Expanded(
-                        child: Text(
-                          'Période d’analyse',
-                          style: TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                      ),
-                      DropdownButton<String>(
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final periodSelector = DropdownButton<String>(
+                        isExpanded: true,
+                        padding: EdgeInsets.zero,
                         value: provider.selectedPeriod,
                         underline: const SizedBox.shrink(),
                         items: const [
@@ -189,8 +204,30 @@ class _OverviewTab extends StatelessWidget {
                                   provider.loadDashboard(period: value);
                                 }
                               },
-                      ),
-                    ],
+                      );
+                      const periodTitle = Text(
+                        'Période d’analyse',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      );
+                      if (constraints.maxWidth < 340) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            periodTitle,
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: periodSelector,
+                            ),
+                          ],
+                        );
+                      }
+                      return Row(
+                        children: [
+                          const Expanded(child: periodTitle),
+                          periodSelector,
+                        ],
+                      );
+                    },
                   ),
                   Text(
                     'Fuseau de la plateforme : ${dashboard.timezone}',

@@ -1,356 +1,460 @@
-// ============================================
-// WIDGET : AdminSidebar
-// ============================================
-// Sidebar de navigation du backoffice admin.
-// Design moderne avec couleur primaire bleu profond.
-//
-// Structure :
-// - Logo ShopPro en haut
-// - Menu de navigation avec icônes
-// - Élément actif mis en évidence
-// - Déconnexion en bas
-// ============================================
-
-// ============================================
-// IMPORTS
-// ============================================
-
-// Flutter
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-// Core
 import '../../../../core/constants/app_colors.dart';
+import '../../../../routes/app_routes.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 
-// ============================================
-// MODÈLE D'ÉLÉMENT DE MENU
-// ============================================
-
-/// Élément du menu de la sidebar
 class AdminMenuItem {
-  final String label;
-  final IconData icon;
-  final String route;
-
   const AdminMenuItem({
     required this.label,
     required this.icon,
     required this.route,
+    this.permissions = const {},
+    this.adminOnly = false,
   });
+
+  final String label;
+  final IconData icon;
+  final String route;
+  final Set<String> permissions;
+  final bool adminOnly;
 }
 
-// ============================================
-// WIDGET PRINCIPAL
-// ============================================
-
-/// Sidebar de navigation de l'administration.
-///
-/// Affiche :
-/// - Le logo ShopPro
-/// - Les liens de navigation
-/// - L'élément actif en surbrillance
-/// - Le bouton de déconnexion
+/// Navigation persistante du backoffice, alimentée par les permissions du profil.
 class AdminSidebar extends StatelessWidget {
-  // ============================================
-  // PROPRIÉTÉS
-  // ============================================
-
-  /// Route actuellement active
-  final String currentRoute;
-
-  /// Callback quand un élément est sélectionné
-  final Function(String route)? onNavigate;
-
-  /// Callback pour la déconnexion
-  final VoidCallback? onLogout;
-
-  /// Largeur de la sidebar
-  final double width;
-
-  // ============================================
-  // CONSTRUCTEUR
-  // ============================================
-
   const AdminSidebar({
     super.key,
     required this.currentRoute,
     this.onNavigate,
     this.onLogout,
-    this.width = 250,
+    this.width = 264,
+    this.compact = false,
+    this.adminName = 'Administration LogeFacile',
+    this.adminEmail = '',
+    this.adminAvatar,
   });
 
-  // ============================================
-  // LISTE DES MENUS
-  // ============================================
+  final String currentRoute;
+  final ValueChanged<String>? onNavigate;
+  final VoidCallback? onLogout;
+  final double width;
+  final bool compact;
+  final String adminName;
+  final String adminEmail;
+  final String? adminAvatar;
 
-  static final List<AdminMenuItem> _menuItems = [
-    const AdminMenuItem(
-      label: 'Dashboard',
-      icon: Icons.dashboard_outlined,
-      route: '/admin/dashboard',
-    ),
-    const AdminMenuItem(
-      label: 'Produits',
-      icon: Icons.inventory_2_outlined,
-      route: '/admin/products',
-    ),
-    const AdminMenuItem(
-      label: 'Catégories',
-      icon: Icons.category_outlined,
-      route: '/admin/categories',
-    ),
-    const AdminMenuItem(
-      label: 'Marques',
-      icon: Icons.storefront_outlined,
-      route: '/admin/brands',
-    ),
-    const AdminMenuItem(
-      label: 'Commandes',
-      icon: Icons.receipt_long_outlined,
-      route: '/admin/orders',
-    ),
-    const AdminMenuItem(
-      label: 'Utilisateurs',
-      icon: Icons.people_outline,
-      route: '/admin/users',
-    ),
-    const AdminMenuItem(
-      label: 'Stocks',
-      icon: Icons.warehouse_outlined,
-      route: '/admin/stocks',
-    ),
-    const AdminMenuItem(
-      label: 'Promotions',
-      icon: Icons.local_offer_outlined,
-      route: '/admin/promotions',
-    ),
-    const AdminMenuItem(
-      label: 'Avis',
-      icon: Icons.star_outline,
-      route: '/admin/reviews',
-    ),
-    const AdminMenuItem(
-      label: 'Bannières',
-      icon: Icons.image_outlined,
-      route: '/admin/banners',
-    ),
-    const AdminMenuItem(
-      label: 'Paramètres',
-      icon: Icons.settings_outlined,
-      route: '/admin/settings',
-    ),
+  static const List<_AdminMenuSection> _sections = [
+    _AdminMenuSection('PILOTAGE', [
+      AdminMenuItem(
+        label: 'Tableau de bord',
+        icon: Icons.space_dashboard_outlined,
+        route: AppRoutes.adminDashboard,
+        permissions: {'admin.dashboard.view', 'admin.reports.view'},
+      ),
+      AdminMenuItem(
+        label: 'Analyses immobilières',
+        icon: Icons.query_stats_outlined,
+        route: AppRoutes.adminMarketplaceReports,
+        permissions: {
+          'admin.dashboard.view',
+          'admin.users.view',
+          'admin.listings.view',
+          'admin.visits.view',
+          'admin.listing_reviews.view',
+          'admin.support.view',
+        },
+      ),
+    ]),
+    _AdminMenuSection('UTILISATEURS', [
+      AdminMenuItem(
+        label: 'Comptes et profils',
+        icon: Icons.people_alt_outlined,
+        route: AppRoutes.adminUsers,
+        permissions: {'admin.users.view', 'admin.sellers.view', 'admin.kyc.view'},
+      ),
+    ]),
+    _AdminMenuSection('COMMUNICATION', [
+      AdminMenuItem(
+        label: 'Notifications',
+        icon: Icons.notifications_none_rounded,
+        route: AppRoutes.adminNotifications,
+        permissions: {'admin.notifications.manage'},
+      ),
+      AdminMenuItem(
+        label: 'Campagnes',
+        icon: Icons.campaign_outlined,
+        route: AppRoutes.adminNotificationCampaigns,
+        permissions: {
+          'admin.notifications.manage',
+        },
+      ),
+      AdminMenuItem(
+        label: 'FAQ et assistance',
+        icon: Icons.support_agent_outlined,
+        route: AppRoutes.adminFaq,
+        permissions: {
+          'admin.faq.manage',
+        },
+      ),
+    ]),
+    _AdminMenuSection('CONTENUS', [
+      AdminMenuItem(
+        label: 'Bannières',
+        icon: Icons.image_outlined,
+        route: AppRoutes.adminBanners,
+        adminOnly: true,
+      ),
+      AdminMenuItem(
+        label: 'Documents légaux',
+        icon: Icons.policy_outlined,
+        route: AppRoutes.adminLegal,
+        permissions: {
+          'admin.legal.manage',
+          'admin.legal.approve',
+          'admin.legal.publish',
+        },
+      ),
+    ]),
+    _AdminMenuSection('GOUVERNANCE', [
+      AdminMenuItem(
+        label: 'Droits du personnel',
+        icon: Icons.admin_panel_settings_outlined,
+        route: AppRoutes.adminAccess,
+        adminOnly: true,
+      ),
+      AdminMenuItem(
+        label: 'Journal d’audit',
+        icon: Icons.history_rounded,
+        route: AppRoutes.adminAudit,
+        permissions: {'admin.audit.view'},
+      ),
+      AdminMenuItem(
+        label: 'Paramètres',
+        icon: Icons.settings_outlined,
+        route: AppRoutes.adminSettings,
+        permissions: {'admin.settings.view'},
+      ),
+    ]),
   ];
 
-  // ============================================
-  // BUILD
-  // ============================================
+  List<_AdminMenuSection> _visibleSections(BuildContext context) {
+    final user = context.watch<AuthProvider>().user;
+    final sections = <_AdminMenuSection>[];
+    for (final section in _sections) {
+      final items = section.items.where((item) {
+        if (user == null) return item.route == AppRoutes.adminDashboard;
+        if (user.isAdmin) return true;
+        if (item.adminOnly) return false;
+        return item.permissions.any(user.permissions.contains);
+      }).toList();
+      if (items.isNotEmpty) sections.add(_AdminMenuSection(section.title, items));
+    }
+    return sections;
+  }
+
+  bool _isActive(String route) =>
+      currentRoute == route || currentRoute.startsWith('$route/');
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: width,
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(2, 0),
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          // ============================================
-          // LOGO
-          // ============================================
-          _buildLogo(context),
-
-          // Séparateur
-          _buildSeparator(context),
-
-          // ============================================
-          // MENU DE NAVIGATION
-          // ============================================
-          Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              itemCount: _menuItems.length,
-              itemBuilder: (context, index) {
-                final item = _menuItems[index];
-                return _buildMenuItem(context, item);
-              },
+    var searchQuery = '';
+    return StatefulBuilder(
+      builder: (context, setLocalState) {
+        final sections = _visibleSections(context)
+            .map(
+              (section) => _AdminMenuSection(
+                section.title,
+                section.items
+                    .where(
+                      (item) => item.label
+                          .toLowerCase()
+                          .contains(searchQuery.trim().toLowerCase()),
+                    )
+                    .toList(),
+              ),
+            )
+            .where((section) => section.items.isNotEmpty)
+            .toList();
+        final itemCount = sections.fold<int>(
+          0,
+          (total, section) => total + section.items.length,
+        );
+        final theme = Theme.of(context);
+        return Container(
+          width: compact ? 76 : width,
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surface,
+            border: Border(
+              right: BorderSide(color: theme.colorScheme.outlineVariant),
             ),
           ),
-
-          // Séparateur
-          _buildSeparator(context),
-
-          // ============================================
-          // DÉCONNEXION
-          // ============================================
-          _buildLogoutButton(context),
-        ],
-      ),
-    );
-  }
-
-  // ============================================
-  // WIDGETS INTERNES
-  // ============================================
-
-  /// Construit le logo ShopPro.
-  Widget _buildLogo(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
-      child: Row(
-        children: [
-          // Icône logo
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: AppColors.adminAccent,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(
-              Icons.shopping_bag_outlined,
-              color: Theme.of(context).colorScheme.onPrimary,
-              size: 22,
-            ),
-          ),
-          const SizedBox(width: 12),
-          // Texte logo
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Column(
             children: [
-              Text(
-                'ShopPro',
-                style: TextStyle(
-                  fontFamily: 'Poppins',
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: Theme.of(context).colorScheme.onSurface,
+              _buildBrand(context),
+              if (!compact) ...[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                  child: TextField(
+                    onChanged: (value) =>
+                        setLocalState(() => searchQuery = value),
+                    textInputAction: TextInputAction.search,
+                    decoration: InputDecoration(
+                      hintText: 'Rechercher un espace',
+                      prefixIcon: const Icon(Icons.search_rounded, size: 19),
+                      suffixText: searchQuery.isEmpty ? null : '$itemCount',
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                  ),
                 ),
+              ],
+              Divider(height: 1, color: theme.colorScheme.outlineVariant),
+              Expanded(
+                child: sections.isEmpty
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(20),
+                          child: Text(
+                            'Aucun résultat',
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      )
+                    : ListView(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: compact ? 10 : 14,
+                          vertical: 16,
+                        ),
+                        children: [
+                          for (final section in sections) ...[
+                            if (!compact)
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(10, 12, 8, 8),
+                                child: Text(
+                                  section.title,
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 0.9,
+                                  ),
+                                ),
+                              ),
+                            for (final item in section.items)
+                              _buildItem(context, item),
+                          ],
+                        ],
+                      ),
               ),
-              Text(
-                'Administration',
-                style: TextStyle(
-                  fontFamily: 'Poppins',
-                  fontSize: 11,
-                  fontWeight: FontWeight.w400,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
+              Divider(height: 1, color: theme.colorScheme.outlineVariant),
+              _buildAccountFooter(context),
             ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
-  /// Construit un séparateur.
-  Widget _buildSeparator(BuildContext context) {
-    return Container(
-      height: 1,
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      color: Theme.of(context).colorScheme.outlineVariant,
-    );
-  }
-
-  /// Construit un élément du menu.
-  Widget _buildMenuItem(BuildContext context, AdminMenuItem item) {
-    final isActive = currentRoute == item.route;
-
+  Widget _buildBrand(BuildContext context) {
+    final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+      padding: EdgeInsets.fromLTRB(compact ? 12 : 20, 22, compact ? 12 : 20, 20),
+      child: compact
+          ? Tooltip(
+              message: 'LogeFacile — Administration',
+              child: _brandMark(context),
+            )
+          : Row(
+              children: [
+                _brandMark(context),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'LogeFacile',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.3,
+                        ),
+                      ),
+                      Text(
+                        'Administration',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+    );
+  }
+
+  Widget _brandMark(BuildContext context) => Container(
+        width: 42,
+        height: 42,
+        decoration: BoxDecoration(
+          color: AppColors.accent,
+          borderRadius: BorderRadius.circular(13),
+        ),
+        child: const Icon(
+          Icons.apartment_rounded,
+          color: AppColors.black,
+          size: 23,
+        ),
+      );
+
+  Widget _buildItem(BuildContext context, AdminMenuItem item) {
+    final theme = Theme.of(context);
+    final active = _isActive(item.route);
+    final foreground = active
+        ? theme.colorScheme.onSurface
+        : theme.colorScheme.onSurfaceVariant;
+    final tile = AnimatedContainer(
+      duration: const Duration(milliseconds: 160),
+      curve: Curves.easeOut,
+      margin: const EdgeInsets.only(bottom: 4),
+      decoration: BoxDecoration(
+        color: active ? AppColors.accentSoft : Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+        border: active
+            ? Border.all(color: AppColors.accent.withValues(alpha: 0.35))
+            : null,
+      ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: () => onNavigate?.call(item.route),
-          borderRadius: BorderRadius.circular(8),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-            decoration: BoxDecoration(
-              color: isActive ? Theme.of(context).colorScheme.primaryContainer : Colors.transparent,
-              borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(12),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? 12 : 13,
+              vertical: 12,
             ),
             child: Row(
+              mainAxisAlignment:
+                  compact ? MainAxisAlignment.center : MainAxisAlignment.start,
               children: [
-                // Icône
                 Icon(
                   item.icon,
-                  size: 20,
-                  color: isActive
-                      ? AppColors.primaryDark
-                      : Theme.of(context).colorScheme.onSurfaceVariant,
+                  size: 21,
+                  color: active ? AppColors.black : foreground,
                 ),
-                const SizedBox(width: 12),
-                // Label
-                Text(
-                  item.label,
-                  style: TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 14,
-                    fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
-                    color: isActive ? Theme.of(context).colorScheme.onPrimaryContainer : Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                // Indicateur actif
-                if (isActive)
-                  Container(
-                    width: 3,
-                    height: 20,
-                    margin: const EdgeInsets.only(left: 8),
-                    decoration: BoxDecoration(
-                      color: AppColors.adminAccent,
-                      borderRadius: BorderRadius.circular(2),
+                if (!compact) ...[
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      item.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: foreground,
+                        fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                      ),
                     ),
                   ),
+                  if (active)
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: const BoxDecoration(
+                        color: AppColors.black,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                ],
               ],
             ),
           ),
         ),
       ),
+    );
+    return compact ? Tooltip(message: item.label, child: tile) : tile;
+  }
+
+  Widget _buildAccountFooter(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: EdgeInsets.all(compact ? 10 : 16),
+      child: compact
+          ? Tooltip(
+              message: 'Déconnexion',
+              child: IconButton(
+                onPressed: onLogout,
+                tooltip: 'Déconnexion',
+                icon: const Icon(Icons.logout_rounded),
+                color: AppColors.danger,
+              ),
+            )
+          : Row(
+              children: [
+                CircleAvatar(
+                  radius: 18,
+                  backgroundColor: AppColors.accentSoft,
+                  foregroundImage: adminAvatar == null || adminAvatar!.isEmpty
+                      ? null
+                      : NetworkImage(adminAvatar!),
+                  child: Text(
+                    _initials(adminName),
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: AppColors.black,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        adminName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      if (adminEmail.isNotEmpty)
+                        Text(
+                          adminEmail,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  onPressed: onLogout,
+                  tooltip: 'Déconnexion',
+                  icon: const Icon(Icons.logout_rounded),
+                  color: AppColors.danger,
+                ),
+              ],
+            ),
     );
   }
 
-  /// Construit le bouton de déconnexion.
-  Widget _buildLogoutButton(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onLogout,
-          borderRadius: BorderRadius.circular(8),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-            decoration: BoxDecoration(
-              color: const Color(0xFF2D4A6E).withOpacity(0.5),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: const Row(
-              children: [
-                Icon(
-                  Icons.logout,
-                  size: 20,
-                  color: Color(0xFFF87171),
-                ),
-                SizedBox(width: 12),
-                Text(
-                  'Déconnexion',
-                  style: TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: Color(0xFFF87171),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
+  String _initials(String value) {
+    final parts = value.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
+    if (parts.isEmpty) return 'LF';
+    return parts.take(2).map((p) => p[0].toUpperCase()).join();
   }
+}
+
+class _AdminMenuSection {
+  const _AdminMenuSection(this.title, this.items);
+  final String title;
+  final List<AdminMenuItem> items;
 }

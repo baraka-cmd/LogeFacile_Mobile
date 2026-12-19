@@ -208,6 +208,7 @@ class _AdminAuditScreenState extends State<AdminAuditScreen> {
           const SizedBox(height: 9),
           if (_section == 'logs')
             DropdownButtonFormField<String?>(
+              isExpanded: true,
               initialValue: _module,
               decoration: _dropdownDecoration('Module'),
               items: const [
@@ -224,6 +225,7 @@ class _AdminAuditScreenState extends State<AdminAuditScreen> {
             )
           else
             DropdownButtonFormField<String?>(
+              isExpanded: true,
               initialValue: _severity,
               decoration: _dropdownDecoration('Niveau de gravité'),
               items: const [

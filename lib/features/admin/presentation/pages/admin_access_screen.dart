@@ -952,7 +952,7 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
   String _groupLabel(String group) {
     switch (group) {
       case 'sellers':
-        return 'Vendeurs et boutiques';
+        return 'Propriétaires et annonces';
       case 'kyc':
         return 'Conformité KYC';
       case 'users':
