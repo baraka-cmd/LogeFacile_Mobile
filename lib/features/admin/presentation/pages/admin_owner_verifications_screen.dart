@@ -1,10 +1,8 @@
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:open_filex/open_filex.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
+import 'package:pdfrx/pdfrx.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
@@ -282,21 +280,15 @@ class AdminOwnerVerificationDetailScreen extends StatefulWidget {
   State<AdminOwnerVerificationDetailScreen> createState() => _AdminOwnerVerificationDetailScreenState();
 }
 
-class _AdminOwnerVerificationDetailScreenState extends State<AdminOwnerVerificationDetailScreen> with WidgetsBindingObserver {
+class _AdminOwnerVerificationDetailScreenState extends State<AdminOwnerVerificationDetailScreen> {
   final _api = OwnerVerificationApi();
   Map<String, dynamic>? _data;
   List<Map<String, dynamic>> _events = [];
   String? _error;
   bool _loading = true;
   bool _busy = false;
-  File? _temporaryPdf;
-
   @override
-  void initState() { super.initState(); WidgetsBinding.instance.addObserver(this); _load(); }
-  @override
-  void dispose() { WidgetsBinding.instance.removeObserver(this); _removePdf(); super.dispose(); }
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) { if (state == AppLifecycleState.resumed) _removePdf(); }
+  void initState() { super.initState(); _load(); }
 
   Future<void> _load() async {
     setState(() { _loading = true; _error = null; });
@@ -638,7 +630,13 @@ class _AdminOwnerVerificationDetailScreenState extends State<AdminOwnerVerificat
       final bytes = await _api.getDocumentBytes(widget.caseId, (doc['id'] as num).toInt());
       if (!mounted) return;
       if (doc['mime_type'] == 'application/pdf') {
-        await _openPdf(bytes, (doc['id'] as num).toInt());
+        await Navigator.of(context).push<void>(MaterialPageRoute(
+          builder: (_) => _OwnerVerificationPdfViewer(
+            bytes: bytes,
+            documentId: (doc['id'] as num).toInt(),
+            title: doc['original_filename']?.toString() ?? 'Justificatif',
+          ),
+        ));
       } else {
         await showDialog<void>(context: context, builder: (context) => Dialog.fullscreen(child: Scaffold(
           appBar: AppBar(title: Text(doc['original_filename']?.toString() ?? 'Justificatif')),
@@ -648,24 +646,30 @@ class _AdminOwnerVerificationDetailScreenState extends State<AdminOwnerVerificat
     } catch (error) { if (mounted) _toast(error.toString()); }
   }
 
-  Future<void> _openPdf(Uint8List bytes, int id) async {
-    final directory = await getTemporaryDirectory();
-    final file = File(directory.path + Platform.pathSeparator + 'owner-verification-' + id.toString() + '.pdf');
-    await file.writeAsBytes(bytes, flush: true);
-    _temporaryPdf = file;
-    final result = await OpenFilex.open(file.path, type: 'application/pdf');
-    if (result.type != ResultType.done && mounted) { _toast('Aucun lecteur PDF compatible n’est disponible.'); await _removePdf(); }
-  }
-
-  Future<void> _removePdf() async {
-    final file = _temporaryPdf;
-    _temporaryPdf = null;
-    if (file != null && await file.exists()) {
-      try { await file.delete(); } on FileSystemException { /* répertoire temporaire privé */ }
-    }
-  }
-
   void _toast(String message) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+}
+
+class _OwnerVerificationPdfViewer extends StatelessWidget {
+  const _OwnerVerificationPdfViewer({
+    required this.bytes,
+    required this.documentId,
+    required this.title,
+  });
+
+  final Uint8List bytes;
+  final int documentId;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: PdfViewer.data(
+        bytes,
+        sourceName: 'owner-verification-document-$documentId',
+      ),
+    );
+  }
 }
 
 class _Message extends StatelessWidget {
