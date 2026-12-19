@@ -194,6 +194,8 @@ abstract class AdminSettingRepository {
     String key,
     String value, {
     DateTime? effectiveAt,
+    String? reason,
+    DateTime? expectedUpdatedAt,
   });
 
   /// Met à jour plusieurs paramètres en même temps.
