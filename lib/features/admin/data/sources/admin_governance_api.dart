@@ -164,6 +164,29 @@ class AdminGovernanceApi {
   Future<List<Map<String, dynamic>>> getFaqs() async =>
       _listData(await _request('GET', '/admin/faqs', query: {'per_page': '100'}));
 
+  Future<Map<String, dynamic>> getFaqsPage({
+    int page = 1,
+    int perPage = 100,
+  }) async {
+    final root = _envelope(
+      await _request(
+        'GET',
+        '/admin/faqs',
+        query: {'page': '$page', 'per_page': '$perPage'},
+      ),
+    );
+    final data = root['data'];
+    if (data is! Map) {
+      throw const FormatException('Métadonnées de pagination FAQ invalides.');
+    }
+    return {
+      'items': _list(data['data']),
+      'current_page': (data['current_page'] as num?)?.toInt() ?? page,
+      'last_page': (data['last_page'] as num?)?.toInt() ?? page,
+      'total': (data['total'] as num?)?.toInt() ?? 0,
+    };
+  }
+
   Future<List<Map<String, dynamic>>> getFaqCategories() async =>
       _listData(await _request('GET', '/admin/faq-categories'));
 
