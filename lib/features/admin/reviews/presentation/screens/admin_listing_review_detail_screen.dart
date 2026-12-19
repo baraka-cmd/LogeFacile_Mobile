@@ -208,6 +208,17 @@ class _AdminListingReviewDetailScreenState extends State<AdminListingReviewDetai
       Text('Créée le ' + _date(response.createdAt)),
       if (response.updatedAt != null && response.updatedAt != response.createdAt)
         Text('Modifiée le ' + _date(response.updatedAt)),
+      if (response.revisions.isNotEmpty)
+        ExpansionTile(
+          tilePadding: EdgeInsets.zero,
+          title: Text('Versions précédentes (${response.revisions.length})'),
+          children: response.revisions.map((revision) => ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(revision.ownerName ?? 'Propriétaire'),
+            subtitle: Text(revision.content),
+            trailing: Text(_date(revision.createdAt), style: Theme.of(context).textTheme.labelSmall),
+          )).toList(),
+        ),
     ],
   ]);
 
