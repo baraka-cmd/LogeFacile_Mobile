@@ -12,6 +12,7 @@ class AdminListingReviewProvider extends ChangeNotifier {
   List<AdminListingReviewHistoryModel> history = [];
   AdminListingReviewModel? selectedReview;
   Map<String, dynamic> statistics = {};
+  Map<String, dynamic> reportStatistics = {};
   bool loading = false;
   bool actionLoading = false;
   String? error;
@@ -76,6 +77,8 @@ class AdminListingReviewProvider extends ChangeNotifier {
       final data = response['data'] is List ? response['data'] as List : const [];
       reports = data.whereType<Map>().map((item) =>
         AdminListingReviewReportModel.fromJson(Map<String, dynamic>.from(item))).toList();
+      reportStatistics = response['statistics'] is Map
+          ? Map<String, dynamic>.from(response['statistics'] as Map) : {};
       final pagination = response['pagination'] is Map
           ? Map<String, dynamic>.from(response['pagination'] as Map) : {};
       reportPage = _int(pagination['current_page'], targetPage);
