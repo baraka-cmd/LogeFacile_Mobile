@@ -416,7 +416,12 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
     String label;
     IconData icon;
 
-    if (user.isBanned) {
+    if (user.isDeleted) {
+      bgColor = AppColors.surfaceAlt;
+      textColor = AppColors.textTertiary;
+      label = 'Supprimé';
+      icon = Icons.delete_outline;
+    } else if (user.isBanned) {
       bgColor = AppColors.errorLight;
       textColor = AppColors.errorDark;
       label = 'Banni';
