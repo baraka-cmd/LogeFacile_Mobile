@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -15,6 +16,7 @@ class AdminRealEstateReportApi {
     String? to,
     String? timezone,
     String? groupBy,
+    Map<String, String> filters = const {},
   }) async {
     const supported = {'overview', 'users', 'listings', 'visits', 'reviews', 'support'};
     if (!supported.contains(report)) {
@@ -27,6 +29,7 @@ class AdminRealEstateReportApi {
       if (to != null) 'to': to,
       if (timezone != null && timezone.isNotEmpty) 'timezone': timezone,
       if (groupBy != null) 'group_by': groupBy,
+      ...filters,
     };
     final uri = Uri.parse('${ApiConstants.baseUrl}/admin/reports/$report')
         .replace(queryParameters: query);
