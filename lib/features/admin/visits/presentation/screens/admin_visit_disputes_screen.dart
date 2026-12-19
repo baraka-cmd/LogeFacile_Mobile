@@ -230,7 +230,7 @@ class _AdminVisitDisputesScreenState extends State<AdminVisitDisputesScreen> {
       firstDate: DateTime(2020),
       lastDate: DateTime(today.year + 5),
     );
-    if (picked == null) return;
+    if (!mounted || picked == null) return;
 
     setState(() {
       if (from) {
