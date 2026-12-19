@@ -98,7 +98,7 @@ class AdminListingReviewReportModel {
     required this.id, required this.reason, required this.status,
     this.details, this.adminNote, this.reviewId, this.reviewRating,
     this.reviewExcerpt, this.reviewStatus, this.listingTitle, this.neighborhood,
-    this.tenantName, this.reporterName, this.createdAt,
+    this.tenantName, this.ownerName, this.reporterName, this.createdAt,
   });
   final int id;
   final String reason;
@@ -112,6 +112,7 @@ class AdminListingReviewReportModel {
   final String? listingTitle;
   final String? neighborhood;
   final String? tenantName;
+  final String? ownerName;
   final String? reporterName;
   final DateTime? createdAt;
 
@@ -127,7 +128,8 @@ class AdminListingReviewReportModel {
       reviewExcerpt: review['content_excerpt']?.toString() ?? review['content']?.toString(),
       reviewStatus: review['publication_status']?.toString(),
       listingTitle: listing['title']?.toString(), neighborhood: listing['neighborhood']?.toString(),
-      tenantName: review['tenant_name']?.toString(), reporterName: reporter['name']?.toString(),
+      tenantName: review['tenant_name']?.toString(), ownerName: review['owner_name']?.toString(),
+      reporterName: reporter['name']?.toString(),
       createdAt: DateTime.tryParse(json['created_at']?.toString() ?? ''),
     );
   }
