@@ -709,7 +709,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                 runSpacing: 7,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  _buildRoleBadge(user.roles),
+                  _buildRoleBadge(user),
                   _buildStatusBadge(user),
                   if (user.profileType == 'owner')
                     _buildUserMetricBadge(
@@ -864,42 +864,29 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
   // BADGES
   // ============================================
 
-  Widget _buildRoleBadge(List<AdminUserRole> roles) {
-    String label = 'Client';
-    Color color = AppColors.successDark;
-    Color bgColor = AppColors.successLight;
+  Widget _buildRoleBadge(AdminUser user) {
+    String label = 'Compte';
+    Color color = AppColors.textSecondary;
+    Color bgColor = AppColors.surfaceAlt;
 
-    if (roles.isNotEmpty) {
-      final orderedRoles = [
-        AdminUserRole.admin,
-        AdminUserRole.adminStaff,
-        AdminUserRole.owner,
-        AdminUserRole.tenant,
-        AdminUserRole.seller,
-        AdminUserRole.deliveryDriver,
-        AdminUserRole.client,
-      ];
-      final role = orderedRoles.firstWhere(
-        roles.contains,
-        orElse: () => roles.first,
-      );
-      label = roles.map((item) => item.displayName).join(' · ');
-      if (role == AdminUserRole.admin || role == AdminUserRole.adminStaff) {
-        color = const Color(0xFF6B21A8);
-        bgColor = const Color(0xFFF3E8FF);
-      } else if (role == AdminUserRole.owner) {
-        color = AppColors.warningDark;
-        bgColor = AppColors.warningLight;
-      } else if (role == AdminUserRole.tenant) {
-        color = AppColors.successDark;
-        bgColor = AppColors.successLight;
-      } else if (role == AdminUserRole.seller) {
-        color = AppColors.warningDark;
-        bgColor = AppColors.warningLight;
-      } else if (role == AdminUserRole.deliveryDriver) {
-        color = AppColors.infoDark;
-        bgColor = AppColors.infoLight;
-      }
+    if (user.isAdmin || user.isAdminStaff) {
+      label = user.isAdmin ? 'Administrateur' : 'Personnel administratif';
+      color = const Color(0xFF6B21A8);
+      bgColor = const Color(0xFFF3E8FF);
+    } else if (user.profileType == 'owner') {
+      label = 'Propriétaire';
+      color = AppColors.warningDark;
+      bgColor = AppColors.warningLight;
+    } else if (user.profileType == 'tenant') {
+      label = 'Locataire';
+      color = AppColors.successDark;
+      bgColor = AppColors.successLight;
+    } else if (user.roles.contains(AdminUserRole.deliveryDriver)) {
+      label = 'Livreur legacy';
+      color = AppColors.infoDark;
+      bgColor = AppColors.infoLight;
+    } else if (user.roles.isNotEmpty) {
+      label = user.roles.map((item) => item.displayName).join(' · ');
     }
 
     return Container(
