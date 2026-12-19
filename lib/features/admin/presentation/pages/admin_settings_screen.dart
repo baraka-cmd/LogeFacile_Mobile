@@ -271,7 +271,11 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                   return ListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(
-                      '${entry['old_value'] ?? '—'} → ${entry['new_value'] ?? '—'}',
+                      entry['change_type'] == 'activation'
+                          ? ((entry['new_value']?.toString() == 'true')
+                              ? 'Paramètre activé'
+                              : 'Paramètre désactivé')
+                          : '${entry['old_value'] ?? '—'} → ${entry['new_value'] ?? '—'}',
                     ),
                     subtitle: Text(
                       [
