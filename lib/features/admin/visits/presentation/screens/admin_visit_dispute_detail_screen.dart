@@ -393,6 +393,7 @@ class _AdminVisitDisputeDetailScreenState extends State<AdminVisitDisputeDetailS
               const SizedBox(height: 12),
               TextField(
                 controller: reasonController,
+                onChanged: (_) => setState(() {}),
                 minLines: 3,
                 maxLines: 5,
                 maxLength: 2000,
