@@ -95,7 +95,6 @@ class _AdminProductsScreenState extends State<AdminProductsScreen> {
       onNotificationsTap: () {
         Navigator.of(context).pushNamed(AppRoutes.adminNotifications);
       },
-      onLogout: () {},
       floatingActionButton: FloatingActionButton(
         onPressed: () => _navigateToCreate(),
         tooltip: 'Ajouter un produit',
