@@ -14,8 +14,10 @@
 enum AdminUserRole {
   admin('admin', 'Administrateur'),
   adminStaff('admin_staff', 'Personnel admin'),
-  seller('seller', 'Vendeur'),
-  client('client', 'Client'),
+  owner('owner', 'Propriétaire'),
+  tenant('tenant', 'Locataire'),
+  seller('seller', 'Vendeur legacy'),
+  client('client', 'Client legacy'),
   deliveryDriver('delivery_driver', 'Livreur');
 
   final String code;
@@ -45,7 +47,8 @@ enum AdminUserStatus {
   active('active', 'Actif'),
   inactive('inactive', 'Inactif'),
   banned('banned', 'Banni'),
-  suspended('suspended', 'Suspendu');
+  suspended('suspended', 'Suspendu'),
+  deleted('deleted', 'Supprimé');
 
   final String code;
   final String displayName;
@@ -134,6 +137,21 @@ class AdminUser {
   /// Permissions de l'utilisateur
   final List<String> permissions;
 
+  /// Profil métier principal (owner ou tenant).
+  final String? profileType;
+
+  /// Statistiques métier renvoyées par l'API.
+  final Map<String, dynamic> activity;
+  final int listingsCount;
+  final int listingFavoritesCount;
+  final int listingReviewsCount;
+  final int visitsRequestedCount;
+  final int visitsReceivedCount;
+  final int supportTicketsCount;
+
+  /// État d'envoi du lien sécurisé de définition du mot de passe.
+  final String? credentialSetup;
+
   // ============================================
   // STATUT
   // ============================================
@@ -147,21 +165,15 @@ class AdminUser {
   /// Email vérifié ?
   final bool isVerified;
 
+  final DateTime? suspendedAt;
+  final DateTime? suspensionEndsAt;
+  final String? suspensionReason;
+  final DateTime? bannedAt;
+  final String? banReason;
+
   // ============================================
   // STATISTIQUES D'ACTIVITÉ
   // ============================================
-
-  /// Nombre total de commandes
-  final int totalOrders;
-
-  /// Montant total dépensé
-  final double totalSpent;
-
-  /// Nombre de favoris
-  final int favoritesCount;
-
-  /// Nombre d'avis postés
-  final int reviewsCount;
 
   /// Date de dernière connexion
   final DateTime? lastLoginAt;
@@ -206,13 +218,23 @@ class AdminUser {
     this.currency = 'FCFA',
     this.roles = const [AdminUserRole.client],
     this.permissions = const [],
+    this.profileType,
+    this.activity = const {},
+    this.listingsCount = 0,
+    this.listingFavoritesCount = 0,
+    this.listingReviewsCount = 0,
+    this.visitsRequestedCount = 0,
+    this.visitsReceivedCount = 0,
+    this.supportTicketsCount = 0,
+    this.credentialSetup,
     this.status = AdminUserStatus.active,
     this.isActive = true,
     this.isVerified = false,
-    this.totalOrders = 0,
-    this.totalSpent = 0,
-    this.favoritesCount = 0,
-    this.reviewsCount = 0,
+    this.suspendedAt,
+    this.suspensionEndsAt,
+    this.suspensionReason,
+    this.bannedAt,
+    this.banReason,
     this.lastLoginAt,
     this.lastActivityAt,
     this.newsletterSubscribed = true,
@@ -248,10 +270,12 @@ class AdminUser {
   bool get isAdminStaff => roles.contains(AdminUserRole.adminStaff);
 
   /// Vrai si l'utilisateur est vendeur
+  bool get isOwner => profileType == 'owner' || roles.contains(AdminUserRole.owner) || roles.contains(AdminUserRole.seller);
+  bool get isTenant => profileType == 'tenant' || roles.contains(AdminUserRole.tenant) || roles.contains(AdminUserRole.client);
   bool get isSeller => roles.contains(AdminUserRole.seller);
 
-  /// Vrai si l'utilisateur est client
-  bool get isClient => roles.contains(AdminUserRole.client);
+  /// Vrai si l'utilisateur est client (compatibilité legacy)
+  bool get isClient => isTenant;
 
   /// Nombre de rôles
   int get rolesCount => roles.length;
@@ -259,25 +283,15 @@ class AdminUser {
   /// Nombre de permissions
   int get permissionsCount => permissions.length;
 
-  /// Vrai si l'utilisateur a des commandes
-  bool get hasOrders => totalOrders > 0;
-
-  /// Vrai si l'utilisateur a dépensé de l'argent
-  bool get hasSpent => totalSpent > 0;
-
   /// Vrai si le compte est banni
   bool get isBanned => status == AdminUserStatus.banned;
+  bool get isDeleted => status == AdminUserStatus.deleted;
 
   /// Vrai si le compte est suspendu
   bool get isSuspended => status == AdminUserStatus.suspended;
 
   /// Vrai si le compte est inactif
   bool get isInactive => status == AdminUserStatus.inactive;
-
-  /// Formatage du total dépensé en FCFA
-  String get totalSpentFormatted {
-    return _formatCurrency(totalSpent);
-  }
 
   /// Formatage de la date de création
   String get createdAtFormatted {
@@ -286,13 +300,13 @@ class AdminUser {
 
   /// Formatage de la date de dernière connexion
   String get lastLoginFormatted {
-    if (lastLoginAt == null) return 'Jamais';
+    if (lastLoginAt == null) return 'Non disponible';
     return _formatDate(lastLoginAt!);
   }
 
   /// Formatage de la date de dernière activité
   String get lastActivityFormatted {
-    if (lastActivityAt == null) return 'Jamais';
+    if (lastActivityAt == null) return 'Non disponible';
     return _formatDate(lastActivityAt!);
   }
 
@@ -303,34 +317,9 @@ class AdminUser {
     return difference.inDays <= 7;
   }
 
-  /// Vrai si l'utilisateur n'a jamais commandé
-  bool get isNewUser => totalOrders == 0;
-
-  /// Vrai si l'utilisateur est un client fidèle (plus de 5 commandes)
-  bool get isLoyalCustomer => totalOrders >= 5;
-
-  /// Vrai si l'utilisateur est un gros dépensier (plus de 500 000 FCFA)
-  bool get isHighSpender => totalSpent >= 500000;
-
   // ============================================
   // HELPERS PRIVÉS
   // ============================================
-
-  /// Formate un montant en FCFA avec séparateurs de milliers
-  String _formatCurrency(double amount) {
-    final buffer = StringBuffer();
-    final amountStr = amount.round().toString();
-
-    for (int i = 0; i < amountStr.length; i++) {
-      buffer.write(amountStr[i]);
-      final remaining = amountStr.length - i - 1;
-      if (remaining > 0 && remaining % 3 == 0) {
-        buffer.write(' ');
-      }
-    }
-
-    return '$buffer FCFA';
-  }
 
   /// Formate une date en format lisible
   String _formatDate(DateTime? date) {
@@ -378,13 +367,23 @@ class AdminUser {
       'currency': currency,
       'roles': roles.map((r) => r.code).toList(),
       'permissions': permissions,
+      'profile_type': profileType,
+      'activity': activity,
+      'listings_count': listingsCount,
+      'listing_favorites_count': listingFavoritesCount,
+      'listing_reviews_count': listingReviewsCount,
+      'visits_requested_count': visitsRequestedCount,
+      'visits_received_count': visitsReceivedCount,
+      'support_tickets_count': supportTicketsCount,
+      'credential_setup': credentialSetup,
+      'suspended_at': suspendedAt?.toIso8601String(),
+      'suspension_ends_at': suspensionEndsAt?.toIso8601String(),
+      'suspension_reason': suspensionReason,
+      'banned_at': bannedAt?.toIso8601String(),
+      'ban_reason': banReason,
       'status': status.code,
       'is_active': isActive,
       'is_verified': isVerified,
-      'total_orders': totalOrders,
-      'total_spent': totalSpent,
-      'favorites_count': favoritesCount,
-      'reviews_count': reviewsCount,
       'last_login_at': lastLoginAt?.toIso8601String(),
       'last_activity_at': lastActivityAt?.toIso8601String(),
       'newsletter_subscribed': newsletterSubscribed,
@@ -421,23 +420,37 @@ class AdminUser {
       address: json['address'] as String?,
       language: json['language'] as String? ?? 'fr',
       currency: json['currency'] as String? ?? 'FCFA',
-      roles:
-          (json['roles'] as List?)
-              ?.map((r) => AdminUserRole.fromCode(r as String?))
-              .toList() ??
-          const [AdminUserRole.client],
+      roles: _parseRoles(json['roles']),
       permissions:
           (json['permissions'] as List?)?.map((p) => p as String).toList() ??
           const [],
+      profileType: json['profile_type'] as String?,
+      activity: json['activity'] is Map
+          ? Map<String, dynamic>.from(json['activity'] as Map)
+          : const {},
+      listingsCount: (json['listings_count'] as num?)?.toInt() ?? 0,
+      listingFavoritesCount: (json['listing_favorites_count'] as num?)?.toInt() ?? 0,
+      listingReviewsCount: (json['listing_reviews_count'] as num?)?.toInt() ?? 0,
+      visitsRequestedCount: (json['visits_requested_count'] as num?)?.toInt() ?? 0,
+      visitsReceivedCount: (json['visits_received_count'] as num?)?.toInt() ?? 0,
+      supportTicketsCount: (json['support_tickets_count'] as num?)?.toInt() ?? 0,
+      credentialSetup: json['credential_setup'] as String?,
+      suspendedAt: json['suspended_at'] != null
+          ? DateTime.tryParse(json['suspended_at'] as String)
+          : null,
+      suspensionEndsAt: json['suspension_ends_at'] != null
+          ? DateTime.tryParse(json['suspension_ends_at'] as String)
+          : null,
+      suspensionReason: json['suspension_reason'] as String?,
+      bannedAt: json['banned_at'] != null
+          ? DateTime.tryParse(json['banned_at'] as String)
+          : null,
+      banReason: json['ban_reason'] as String?,
       status: AdminUserStatus.fromCode(
         (json['account_status'] ?? json['status']) as String?,
       ),
       isActive: json['is_active'] as bool? ?? true,
       isVerified: json['is_verified'] as bool? ?? false,
-      totalOrders: (json['total_orders'] as num?)?.toInt() ?? 0,
-      totalSpent: (json['total_spent'] as num?)?.toDouble() ?? 0,
-      favoritesCount: (json['favorites_count'] as num?)?.toInt() ?? 0,
-      reviewsCount: (json['reviews_count'] as num?)?.toInt() ?? 0,
       lastLoginAt: json['last_login_at'] != null
           ? DateTime.tryParse(json['last_login_at'] as String)
           : null,
@@ -448,6 +461,16 @@ class AdminUser {
       smsNotifications: json['sms_notifications'] as bool? ?? true,
       pushNotifications: json['push_notifications'] as bool? ?? true,
     );
+  }
+
+  static List<AdminUserRole> _parseRoles(dynamic value) {
+    if (value is! List) return const [];
+    return value.map((item) {
+      if (item is Map) {
+        return AdminUserRole.fromCode(item['name'] as String? ?? item['code'] as String?);
+      }
+      return AdminUserRole.fromCode(item as String?);
+    }).toList();
   }
 
   // ============================================
@@ -475,13 +498,23 @@ class AdminUser {
     String? currency,
     List<AdminUserRole>? roles,
     List<String>? permissions,
+    String? profileType,
+    Map<String, dynamic>? activity,
+    int? listingsCount,
+    int? listingFavoritesCount,
+    int? listingReviewsCount,
+    int? visitsRequestedCount,
+    int? visitsReceivedCount,
+    int? supportTicketsCount,
+    String? credentialSetup,
+    DateTime? suspendedAt,
+    DateTime? suspensionEndsAt,
+    String? suspensionReason,
+    DateTime? bannedAt,
+    String? banReason,
     AdminUserStatus? status,
     bool? isActive,
     bool? isVerified,
-    int? totalOrders,
-    double? totalSpent,
-    int? favoritesCount,
-    int? reviewsCount,
     DateTime? lastLoginAt,
     DateTime? lastActivityAt,
     bool? newsletterSubscribed,
@@ -508,13 +541,23 @@ class AdminUser {
       currency: currency ?? this.currency,
       roles: roles ?? this.roles,
       permissions: permissions ?? this.permissions,
+      profileType: profileType ?? this.profileType,
+      activity: activity ?? this.activity,
+      listingsCount: listingsCount ?? this.listingsCount,
+      listingFavoritesCount: listingFavoritesCount ?? this.listingFavoritesCount,
+      listingReviewsCount: listingReviewsCount ?? this.listingReviewsCount,
+      visitsRequestedCount: visitsRequestedCount ?? this.visitsRequestedCount,
+      visitsReceivedCount: visitsReceivedCount ?? this.visitsReceivedCount,
+      supportTicketsCount: supportTicketsCount ?? this.supportTicketsCount,
+      credentialSetup: credentialSetup ?? this.credentialSetup,
+      suspendedAt: suspendedAt ?? this.suspendedAt,
+      suspensionEndsAt: suspensionEndsAt ?? this.suspensionEndsAt,
+      suspensionReason: suspensionReason ?? this.suspensionReason,
+      bannedAt: bannedAt ?? this.bannedAt,
+      banReason: banReason ?? this.banReason,
       status: status ?? this.status,
       isActive: isActive ?? this.isActive,
       isVerified: isVerified ?? this.isVerified,
-      totalOrders: totalOrders ?? this.totalOrders,
-      totalSpent: totalSpent ?? this.totalSpent,
-      favoritesCount: favoritesCount ?? this.favoritesCount,
-      reviewsCount: reviewsCount ?? this.reviewsCount,
       lastLoginAt: lastLoginAt ?? this.lastLoginAt,
       lastActivityAt: lastActivityAt ?? this.lastActivityAt,
       newsletterSubscribed: newsletterSubscribed ?? this.newsletterSubscribed,
@@ -544,6 +587,26 @@ class AdminUser {
   String toString() {
     return 'AdminUser(id: $id, name: $fullName, email: $email, '
         'roles: $rolesCount, status: ${status.displayName}, '
-        'orders: $totalOrders, spent: $totalSpentFormatted)';
+        'profileType: $profileType, status: ${status.displayName})';
   }
+}
+
+
+/// Résultat paginé de la liste administrative.
+class AdminUserPage {
+  final List<AdminUser> users;
+  final int total;
+  final int currentPage;
+  final int perPage;
+  final int lastPage;
+  final bool hasMore;
+
+  const AdminUserPage({
+    required this.users,
+    required this.total,
+    required this.currentPage,
+    required this.perPage,
+    required this.lastPage,
+    required this.hasMore,
+  });
 }

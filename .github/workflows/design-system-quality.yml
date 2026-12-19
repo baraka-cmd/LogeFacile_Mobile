@@ -2,9 +2,9 @@ name: LogeFacile design system quality
 
 on:
   pull_request:
-    branches: [logefacile-phase-1]
+    branches: [main, logefacile-phase-1]
   push:
-    branches: [feature/logefacile-four-color-design-system]
+    branches: [main, feature/logefacile-four-color-design-system]
 
 permissions:
   contents: read

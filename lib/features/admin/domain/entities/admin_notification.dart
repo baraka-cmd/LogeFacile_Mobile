@@ -22,6 +22,10 @@ enum AdminNotificationType {
   orderCancelled('order_cancelled', 'Commande annulée'),
   orderReturned('order_returned', 'Commande retournée'),
   refundRequest('refund_request', 'Demande de remboursement'),
+  visit('visit', 'Visite'),
+  listing('listing', 'Annonce'),
+  reviewReport('review_report', 'Avis signalé'),
+  support('support', 'Support'),
   system('system', 'Système'),
   security('security', 'Sécurité'),
   error('error', 'Erreur');
@@ -213,6 +217,14 @@ class AdminNotification {
         return '📦';
       case AdminNotificationType.refundRequest:
         return '💸';
+      case AdminNotificationType.visit:
+        return '📅';
+      case AdminNotificationType.listing:
+        return '🏠';
+      case AdminNotificationType.reviewReport:
+        return '⭐';
+      case AdminNotificationType.support:
+        return '🛟';
       case AdminNotificationType.system:
         return '⚙️';
       case AdminNotificationType.security:
@@ -259,6 +271,14 @@ class AdminNotification {
         return '#F39C12'; // Orange
       case AdminNotificationType.refundRequest:
         return '#E67E22'; // Orange foncé
+      case AdminNotificationType.visit:
+        return '#3498DB';
+      case AdminNotificationType.listing:
+        return '#27AE60';
+      case AdminNotificationType.reviewReport:
+        return '#F39C12';
+      case AdminNotificationType.support:
+        return '#9B59B6';
       case AdminNotificationType.system:
         return '#7F8C8D'; // Gris
       case AdminNotificationType.security:

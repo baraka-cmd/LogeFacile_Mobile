@@ -1,0 +1,57 @@
+name: LogeFacile Phase 16 — Admin UI quality
+
+on:
+  pull_request:
+    paths:
+      - "lib/features/admin/presentation/**"
+      - "test/features/admin/presentation/**"
+      - ".github/workflows/admin-ui-phase16-quality.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  admin-ui:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze Phase 16 files
+        run: >
+          flutter analyze --no-fatal-infos
+          lib/features/admin/presentation/widgets/admin_scaffold.dart
+          lib/features/admin/presentation/widgets/admin_app_bar.dart
+          lib/features/admin/presentation/widgets/admin_sidebar.dart
+          lib/features/admin/presentation/widgets/admin_drawer.dart
+          lib/features/admin/presentation/widgets/admin_bottom_nav_bar.dart
+          lib/features/admin/presentation/widgets/admin_header.dart
+          lib/features/admin/presentation/widgets/admin_stat_card.dart
+          lib/features/admin/presentation/widgets/admin_data_table.dart
+          lib/features/admin/presentation/widgets/admin_filter_bar.dart
+          lib/features/admin/presentation/widgets/admin_pagination.dart
+          lib/features/admin/presentation/widgets/admin_loading_state.dart
+          lib/features/admin/presentation/widgets/admin_search_bar.dart
+          lib/features/admin/presentation/pages/admin_listing_detail_screen.dart
+          lib/features/admin/presentation/pages/admin_audit_screen.dart
+          lib/features/admin/presentation/pages/admin_real_estate_reports_screen.dart
+          lib/features/admin/presentation/pages/logefacile_admin_dashboard_screen.dart
+          test/features/admin/presentation/widgets/admin_navigation_test.dart
+          test/features/admin/presentation/pages/admin_audit_screen_test.dart
+          test/features/admin/presentation/pages/admin_real_estate_reports_screen_test.dart
+          test/features/admin/presentation/pages/logefacile_admin_dashboard_screen_test.dart
+
+      - name: Test responsive administration navigation
+        run: flutter test test/features/admin/presentation/widgets/admin_navigation_test.dart
+
+      - name: Run complete Flutter regression suite
+        run: flutter test

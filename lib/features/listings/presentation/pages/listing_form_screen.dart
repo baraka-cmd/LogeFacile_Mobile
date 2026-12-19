@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -5,6 +7,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../legal/data/repositories/app_about_repository_impl.dart';
+import '../../../legal/domain/entities/app_about.dart';
 import '../../domain/entities/listing.dart';
 import '../providers/listing_provider.dart';
 import '../state/listing_form_state.dart';
@@ -45,20 +49,38 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
   bool _publishing = false;
   double _uploadProgress = 0;
   String? _photoError;
+  AppRealEstateConfig _realEstateConfig = const AppRealEstateConfig();
 
   static const _steps = [
     'Informations générales',
     'Localisation',
     'Caractéristiques',
     'Loyer et conditions',
-    'Photo principale',
+    'Galerie photos',
     'Aperçu et publication',
+  ];
+  static const _stepLabels = [
+    'Infos',
+    'Lieu',
+    'Pièces',
+    'Loyer',
+    'Photos',
+    'Aperçu',
+  ];
+  static const _stepIcons = [
+    Icons.edit_note_outlined,
+    Icons.location_on_outlined,
+    Icons.bedroom_parent_outlined,
+    Icons.payments_outlined,
+    Icons.photo_library_outlined,
+    Icons.fact_check_outlined,
   ];
 
   @override
   void initState() {
     super.initState();
     _savedListing = widget.listing;
+    _loadPlatformConfiguration();
     if (widget.listing != null) {
       _fillForm(widget.listing!);
       _loadingListing = true;
@@ -68,6 +90,30 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
 
   void _fillForm(Listing listing) {
     _formState.fillFromListing(listing);
+  }
+
+  Future<void> _loadPlatformConfiguration() async {
+    try {
+      final about = await AppAboutRepositoryImpl().getAbout();
+      if (!mounted) return;
+      setState(() => _realEstateConfig = about.realEstate);
+      _applyPlatformConfiguration();
+    } catch (_) {
+      // Le backend reste l'autorité et appliquera toujours ses propres règles.
+    }
+  }
+
+  void _applyPlatformConfiguration() {
+    _formState.applyConfiguration(
+      maxListingImages: _realEstateConfig.maxListingImages,
+      maxImageSizeKb: _realEstateConfig.maxImageSizeKb,
+      minimumTitleLength: _realEstateConfig.minimumTitleLength,
+      minimumDescriptionLength: _realEstateConfig.minimumDescriptionLength,
+      requirePhotoForPublication: _realEstateConfig.requirePhotoForPublication,
+      allowedCurrencies: _realEstateConfig.allowedCurrencies,
+      defaultCurrency: _realEstateConfig.defaultCurrency,
+      preserveCurrentCurrency: _savedListing != null,
+    );
   }
 
   Future<void> _loadListing() async {
@@ -80,6 +126,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
       if (listing != null) {
         _savedListing = listing;
         _fillForm(listing);
+        _applyPlatformConfiguration();
       }
     });
   }
@@ -128,21 +175,34 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
   }
 
   Future<void> _pickGalleryPhotos() async {
-    final photo = await _picker.pickImage(
-      source: ImageSource.gallery,
+    final remaining =
+        _formState.maxPhotos - _existingPhotos.length - _newPhotos.length;
+    if (remaining <= 0) {
+      _showPhotoLimitMessage();
+      return;
+    }
+
+    final photos = await _picker.pickMultiImage(
       imageQuality: 82,
       maxWidth: 1600,
     );
-    if (!mounted || photo == null) return;
+    if (!mounted || photos.isEmpty) return;
+    var omittedCount = 0;
     setState(() {
-      _newPhotos
-        ..clear()
-        ..add(File(photo.path));
+      omittedCount = _formState.addPhotos(
+        photos.map((photo) => File(photo.path)),
+      );
       _photoError = null;
     });
+    if (omittedCount > 0) _showPhotoLimitMessage();
   }
 
   Future<void> _takePhoto() async {
+    if (_existingPhotos.length + _newPhotos.length >=
+        _formState.maxPhotos) {
+      _showPhotoLimitMessage();
+      return;
+    }
     final photo = await _picker.pickImage(
       source: ImageSource.camera,
       imageQuality: 82,
@@ -150,11 +210,15 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
     );
     if (!mounted || photo == null) return;
     setState(() {
-      _newPhotos
-        ..clear()
-        ..add(File(photo.path));
+      _formState.addPhotos([File(photo.path)]);
       _photoError = null;
     });
+  }
+
+  void _showPhotoLimitMessage() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Vous pouvez ajouter jusqu’à ${_formState.maxPhotos} photos.')),
+    );
   }
 
   Future<void> _uploadSelectedPhotos() async {
@@ -167,6 +231,16 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
     });
     final files = List<File>.of(_newPhotos);
     for (var index = 0; index < files.length; index++) {
+      final sizeBytes = await files[index].length();
+      final maxBytes = _formState.maxImageSizeKb * 1024;
+      if (sizeBytes > maxBytes) {
+        if (!mounted) return;
+        setState(() {
+          _photoError = 'Chaque photo doit faire au maximum ${_formState.maxImageSizeKb} Ko.';
+          _uploadingPhotos = false;
+        });
+        return;
+      }
       final uploaded = await context.read<ListingProvider>().uploadPhoto(
         listing.id,
         files[index],
@@ -223,7 +297,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
     await _uploadSelectedPhotos();
     if (!mounted || _photoError != null) return;
     final current = _savedListing;
-    if (current == null || current.galleryUrls.isEmpty) {
+    if (current == null || (_formState.requirePhotoForPublication && current.galleryUrls.isEmpty)) {
       setState(() {
         _step = 4;
         _photoError = 'Ajoutez une photo principale avant la publication.';
@@ -279,7 +353,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
   }
 
   bool _validateAllFields() {
-    final titleValid = _title.text.trim().length >= 5;
+    final titleValid = _title.text.trim().length >= _formState.minimumTitleLength;
     final propertyTypeValid = _propertyType != null;
     final neighborhoodValid = _neighborhood.text.trim().length >= 2;
     final rent = double.tryParse(_rent.text.trim().replaceAll(',', '.'));
@@ -291,13 +365,13 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
         rent > 0 &&
         bedrooms != null &&
         bedrooms >= 0 &&
-        _description.text.trim().length >= 10;
+        _description.text.trim().length >= _formState.minimumDescriptionLength;
   }
 
   int _firstInvalidStep() {
-    if (_title.text.trim().length < 5 ||
+    if (_title.text.trim().length < _formState.minimumTitleLength ||
         _propertyType == null ||
-        _description.text.trim().length < 10) {
+        _description.text.trim().length < _formState.minimumDescriptionLength) {
       return 0;
     }
     if (_neighborhood.text.trim().length < 2) return 1;
@@ -429,12 +503,33 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                                 _stepDescription,
                                 style: Theme.of(context).textTheme.bodyMedium
                                     ?.copyWith(
-                                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.onSurfaceVariant,
                                       height: 1.5,
                                     ),
                               ),
                               const SizedBox(height: 22),
-                              _buildStepContent(provider),
+                              AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 280),
+                                switchInCurve: Curves.easeOutCubic,
+                                switchOutCurve: Curves.easeInCubic,
+                                transitionBuilder: (child, animation) =>
+                                    FadeTransition(
+                                      opacity: animation,
+                                      child: SlideTransition(
+                                        position: Tween<Offset>(
+                                          begin: const Offset(.035, 0),
+                                          end: Offset.zero,
+                                        ).animate(animation),
+                                        child: child,
+                                      ),
+                                    ),
+                                child: KeyedSubtree(
+                                  key: ValueKey(_step),
+                                  child: _buildStepContent(provider),
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -473,17 +568,23 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
     1 => 'Où se trouve-t-il ?',
     2 => 'Décrivez ses caractéristiques',
     3 => 'Fixez le loyer et les conditions',
-    4 => 'Ajoutez la photo principale',
+    4 => 'Ajoutez les photos du logement',
     _ => 'Vérifiez votre annonce',
   };
 
   String get _stepDescription => switch (_step) {
-    0 => 'Un titre précis, un type choisi et une description honnête aident les locataires à comprendre le logement.',
-    1 => 'Indiquez le quartier sans publier de numéro de porte ni d’adresse résidentielle privée.',
-    2 => 'Précisez le nombre de chambres. Zéro est une valeur valide pour un studio sans chambre séparée.',
-    3 => 'Saisissez le montant exact du loyer mensuel et choisissez USD ou CDF. Les conditions complémentaires seront activées lorsqu’elles seront prises en charge par le contrat métier et l’API.',
-    4 => 'Ajoutez une photo principale nette et récente. Vous pourrez la remplacer avant ou après publication.',
-    _ => 'Vérifiez l’aperçu public et corrigez chaque section avant de publier.',
+    0 =>
+      'Un titre précis, un type choisi et une description honnête aident les locataires à comprendre le logement.',
+    1 =>
+      'Indiquez le quartier sans publier de numéro de porte ni d’adresse résidentielle privée.',
+    2 =>
+      'Précisez le nombre de chambres. Zéro est une valeur valide pour un studio sans chambre séparée.',
+    3 =>
+      'Saisissez le montant exact du loyer mensuel et choisissez USD ou CDF. Les conditions complémentaires seront activées lorsqu’elles seront prises en charge par le contrat métier et l’API.',
+    4 =>
+      'Ajoutez jusqu’à 8 photos nettes et récentes. La première photo sera la couverture de votre annonce.',
+    _ =>
+      'Vérifiez l’aperçu public et corrigez chaque section avant de publier.',
   };
 
   Widget _buildStepHeader() {
@@ -508,12 +609,10 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                   color: AppColors.primarySoft,
                   borderRadius: BorderRadius.circular(11),
                 ),
-                child: Text(
-                  '${_step + 1}',
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.onPrimaryContainer,
-                    fontWeight: FontWeight.w800,
-                  ),
+                child: Icon(
+                  _stepIcons[_step],
+                  color: AppColors.accentPressed,
+                  size: 19,
                 ),
               ),
               const SizedBox(width: 10),
@@ -541,13 +640,18 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: LinearProgressIndicator(
-              value: (_step + 1) / _steps.length,
-              minHeight: 6,
-              backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
-              color: Theme.of(context).colorScheme.onPrimaryContainer,
+          TweenAnimationBuilder<double>(
+            tween: Tween<double>(end: (_step + 1) / _steps.length),
+            duration: const Duration(milliseconds: 350),
+            curve: Curves.easeOutCubic,
+            builder: (context, progress, _) => ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 6,
+                backgroundColor: AppColors.accentSoft,
+                color: AppColors.accent,
+              ),
             ),
           ),
           const SizedBox(height: 11),
@@ -556,17 +660,54 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
               final complete = index < _step;
               final active = index == _step;
               return Expanded(
-                child: Center(
-                  child: Container(
-                    width: active ? 10 : 7,
-                    height: active ? 10 : 7,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: active || complete
-                          ? AppColors.primary
-                          : AppColors.borderColorDark,
+                child: Column(
+                  children: [
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 220),
+                      width: 25,
+                      height: 25,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: active || complete
+                            ? AppColors.accent
+                            : AppColors.surfaceMuted,
+                        border: Border.all(
+                          color: active || complete
+                              ? AppColors.accent
+                              : AppColors.borderColorDark,
+                        ),
+                      ),
+                      child: Center(
+                        child: complete
+                            ? const Icon(
+                                Icons.check,
+                                size: 15,
+                                color: AppColors.black,
+                              )
+                            : Text(
+                                '${index + 1}',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: active
+                                      ? AppColors.black
+                                      : AppColors.textMuted,
+                                ),
+                              ),
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 4),
+                    Text(
+                      _stepLabels[index],
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 9,
+                        fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                        color: active ? AppColors.black : AppColors.textMuted,
+                      ),
+                    ),
+                  ],
                 ),
               );
             }),
@@ -592,26 +733,17 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
         'Titre de l’annonce',
         hint: 'Ex. : Maison lumineuse de 2 chambres à Himbi',
         errorText: provider.fieldErrors['title'],
-        validator: (value) => value == null || value.trim().length < 5
-            ? 'Minimum 5 caractères'
+        validator: (value) => value == null || value.trim().length < _formState.minimumTitleLength
+            ? 'Minimum ${_formState.minimumTitleLength} caractères'
             : null,
       ),
       const SizedBox(height: 14),
       DropdownButtonFormField<String>(
         initialValue: _propertyType,
-        decoration: InputDecoration(
-          labelText: 'Type de logement',
+        decoration: _formDecoration(
+          'Type de logement',
           errorText: provider.fieldErrors['property_type'],
-          filled: true,
-          fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: AppColors.borderColor),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: AppColors.borderColor),
-          ),
+          icon: Icons.home_work_outlined,
         ),
         items: Listing.propertyTypes
             .map(
@@ -632,8 +764,8 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
         hint: 'Décrivez les pièces, l’état et les atouts du logement…',
         maxLines: 6,
         errorText: provider.fieldErrors['description'],
-        validator: (value) => value == null || value.trim().length < 10
-            ? 'Minimum 10 caractères'
+        validator: (value) => value == null || value.trim().length < _formState.minimumDescriptionLength
+            ? 'Minimum ${_formState.minimumDescriptionLength} caractères'
             : null,
       ),
     ],
@@ -712,15 +844,15 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
             child: _textField(
               _rent,
               'Loyer mensuel',
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               errorText: provider.fieldErrors['monthly_rent'],
               validator: (value) {
                 final amount = double.tryParse(
                   (value ?? '').trim().replaceAll(',', '.'),
                 );
-                return amount == null || amount <= 0
-                    ? 'Loyer invalide'
-                    : null;
+                return amount == null || amount <= 0 ? 'Loyer invalide' : null;
               },
             ),
           ),
@@ -729,16 +861,17 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
             width: 112,
             child: DropdownButtonFormField<String>(
               initialValue: _currency,
-              decoration: InputDecoration(
-                labelText: 'Devise',
-                filled: true,
-                fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
-                border: const OutlineInputBorder(),
-              ),
-              items: const [
-                DropdownMenuItem(value: 'USD', child: Text('USD')),
-                DropdownMenuItem(value: 'CDF', child: Text('CDF')),
-              ],
+              decoration: _formDecoration('Devise'),
+              items: _formState.currencyOptions
+                  .map((currency) => DropdownMenuItem(
+                        value: currency,
+                        child: Text(
+                          _formState.isLegacyCurrency(currency)
+                              ? '$currency (historique)'
+                              : currency,
+                        ),
+                      ))
+                  .toList(),
               onChanged: (value) {
                 if (value != null) setState(() => _currency = value);
               },
@@ -769,9 +902,11 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
           children: [
             Expanded(
               child: OutlinedButton.icon(
-                onPressed: _pickGalleryPhotos,
+                onPressed: totalPhotos >= _formState.maxPhotos
+                    ? null
+                    : _pickGalleryPhotos,
                 icon: Icon(Icons.photo_library_outlined),
-                label: Text('Choisir une photo'),
+                label: Text('Ajouter des photos'),
               ),
             ),
             const SizedBox(width: 10),
@@ -780,7 +915,9 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
               borderRadius: BorderRadius.circular(12),
               child: IconButton(
                 tooltip: 'Prendre une photo',
-                onPressed: _takePhoto,
+                onPressed: totalPhotos >= _formState.maxPhotos
+                    ? null
+                    : _takePhoto,
                 icon: Icon(
                   Icons.camera_alt_outlined,
                   color: Theme.of(context).colorScheme.onPrimaryContainer,
@@ -812,10 +949,10 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
-                totalPhotos > 0 ? 'Photo principale prête' : 'Photo obligatoire',
+                '$totalPhotos/${_formState.maxPhotos} photos',
                 style: TextStyle(
                   color: totalPhotos > 0
-                      ? Theme.of(context).colorScheme.onPrimaryContainer
+                      ? AppColors.accentPressed
                       : Theme.of(context).colorScheme.onSurfaceVariant,
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
@@ -867,7 +1004,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                 ),
                 SizedBox(height: 5),
                 Text(
-                  'Ajoutez une photo principale nette et récente. Elle représentera le logement dans le catalogue.',
+                  'Ajoutez jusqu’à 8 photos. La première sera la couverture visible dans le catalogue.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 12,
@@ -889,7 +1026,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
           const SizedBox(height: 16),
           LinearProgressIndicator(value: _uploadProgress),
           const SizedBox(height: 6),
-          Text('Envoi de la photo… ${(_uploadProgress * 100).round()} %'),
+          Text('Envoi des photos… ${(_uploadProgress * 100).round()} %'),
         ],
       ],
     );
@@ -924,31 +1061,78 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
   Widget _buildSummary() {
     final rent = _rent.text.trim();
     final bedrooms = _bedrooms.text.trim();
-    final totalPhotos = _existingPhotos.length + _newPhotos.length;
+    final isPublished = _savedListing?.isPublished == true;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSummaryPhoto(),
+        _buildListingPreview(),
+        const SizedBox(height: 20),
+        Row(
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: AppColors.accentSoft,
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: const Icon(
+                Icons.fact_check_outlined,
+                color: AppColors.accentPressed,
+                size: 19,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Vérifiez votre annonce',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Text(
+                    'Vous pouvez modifier chaque rubrique avant de continuer.',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
         const SizedBox(height: 12),
         _summaryCard(
           title: 'Informations générales',
+          icon: Icons.home_work_outlined,
           onEdit: () => setState(() => _step = 0),
           children: [
             _summaryLine('Titre', _title.text.trim()),
             _summaryLine('Type', Listing.propertyTypeName(_propertyType)),
-            _summaryLine('Description', _description.text.trim()),
+            _summaryLine('Description', _description.text.trim(), maxLines: 3),
           ],
         ),
         const SizedBox(height: 12),
         _summaryCard(
           title: 'Localisation',
+          icon: Icons.location_on_outlined,
           onEdit: () => setState(() => _step = 1),
-          children: [_summaryLine('Quartier', _neighborhood.text.trim())],
+          children: [
+            _summaryLine(
+              'Quartier',
+              _neighborhood.text.trim(),
+              icon: Icons.place_outlined,
+            ),
+          ],
         ),
         const SizedBox(height: 12),
         _summaryCard(
           title: 'Caractéristiques',
+          icon: Icons.bedroom_parent_outlined,
           onEdit: () => setState(() => _step = 2),
           children: [
             _summaryLine(
@@ -964,34 +1148,53 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
         const SizedBox(height: 12),
         _summaryCard(
           title: 'Loyer et conditions',
+          icon: Icons.payments_outlined,
           onEdit: () => setState(() => _step = 3),
           children: [
             _summaryLine(
               'Loyer mensuel',
               rent.isEmpty ? 'À compléter' : '$rent $_currency / mois',
-            ),
-            _summaryLine('Caution et avance', 'Non renseignées dans cette version'),
-            _summaryLine('Négociabilité', 'Non renseignée dans cette version'),
-          ],
-        ),
-        const SizedBox(height: 12),
-        _summaryCard(
-          title: 'Photo principale',
-          onEdit: () => setState(() => _step = 4),
-          children: [
-            _summaryLine(
-              'Photo',
-              totalPhotos == 0 ? 'À ajouter' : 'Photo principale prête',
+              icon: Icons.account_balance_wallet_outlined,
             ),
           ],
         ),
         const SizedBox(height: 16),
-        if (widget.listing?.isPublished == true)
-          Text('Les modifications seront appliquées à l’annonce publiée.')
-        else
-          Text(
-            'Enregistrer comme brouillon ne rend pas le logement visible aux locataires.',
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: isPublished ? AppColors.surfaceMuted : AppColors.accentSoft,
+            borderRadius: BorderRadius.circular(15),
+            border: Border.all(
+              color: isPublished
+                  ? AppColors.borderColor
+                  : AppColors.accent.withValues(alpha: .25),
+            ),
           ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                isPublished
+                    ? Icons.info_outline_rounded
+                    : Icons.visibility_outlined,
+                color: AppColors.accentPressed,
+                size: 20,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  isPublished
+                      ? 'Cette annonce est déjà publiée. Vos modifications seront appliquées à sa fiche.'
+                      : 'La publication rendra cette annonce visible aux locataires. Vous pourrez aussi l’enregistrer comme brouillon.',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppColors.black,
+                    height: 1.45,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
         if (_photoError != null) ...[
           const SizedBox(height: 10),
           Text(
@@ -1003,35 +1206,393 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
     );
   }
 
-  Widget _buildSummaryPhoto() {
-    final Widget? preview = _newPhotos.isNotEmpty
-        ? Image.file(_newPhotos.first, fit: BoxFit.cover)
-        : _existingPhotos.isNotEmpty
-        ? Image.network(
-            _existingPhotos.first.url,
-            fit: BoxFit.cover,
-            errorBuilder: (_, _, _) => const _PhotoPlaceholder(),
-          )
-        : null;
-
-    return _summaryCard(
-      title: 'Aperçu de la photo principale',
-      onEdit: () => setState(() => _step = 4),
-      children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(14),
-          child: SizedBox(
-            width: double.infinity,
-            height: 180,
-            child: preview ?? const _PhotoPlaceholder(),
-          ),
+  Widget _buildListingPreview() {
+    final totalPhotos = _existingPhotos.length + _newPhotos.length;
+    final rent = _rent.text.trim();
+    final bedrooms = int.tryParse(_bedrooms.text.trim());
+    final images = <Widget>[
+      ..._existingPhotos.map(
+        (photo) => Image.network(
+          photo.url,
+          fit: BoxFit.cover,
+          errorBuilder: (_, _, _) => const _PhotoPlaceholder(),
         ),
-      ],
+      ),
+      ..._newPhotos.map((photo) => Image.file(photo, fit: BoxFit.cover)),
+    ];
+    final isPublished = _savedListing?.isPublished == true;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: AppColors.borderColor),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.black.withValues(alpha: .055),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 15, 16, 12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'APERÇU DE L’ANNONCE',
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: AppColors.textMuted,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: .9,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        'Aperçu côté locataire',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isPublished
+                        ? AppColors.surfaceMuted
+                        : AppColors.accentSoft,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        isPublished
+                            ? Icons.check_circle_outline
+                            : Icons.edit_note_rounded,
+                        size: 15,
+                        color: AppColors.accentPressed,
+                      ),
+                      const SizedBox(width: 5),
+                      Text(
+                        isPublished ? 'Publiée' : 'Brouillon',
+                        style: const TextStyle(
+                          color: AppColors.black,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(17),
+              child: SizedBox(
+                width: double.infinity,
+                height: 205,
+                child: images.isEmpty
+                    ? const _PhotoPlaceholder()
+                    : Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          images.first,
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  Colors.black.withValues(alpha: .28),
+                                  Colors.transparent,
+                                  Colors.transparent,
+                                  Colors.black.withValues(alpha: .5),
+                                ],
+                                stops: const [0, .22, .58, 1],
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            left: 12,
+                            top: 12,
+                            child: _previewBadge(
+                              icon: Icons.star_rounded,
+                              label: 'Photo de couverture',
+                              background: Colors.white.withValues(alpha: .94),
+                            ),
+                          ),
+                          Positioned(
+                            right: 12,
+                            top: 12,
+                            child: _previewBadge(
+                              icon: Icons.photo_library_outlined,
+                              label:
+                                  '$totalPhotos photo${totalPhotos == 1 ? '' : 's'}',
+                              background: Colors.black.withValues(alpha: .55),
+                              foreground: Colors.white,
+                            ),
+                          ),
+                          Positioned(
+                            left: 14,
+                            right: 14,
+                            bottom: 13,
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.location_on,
+                                  color: Colors.white,
+                                  size: 17,
+                                ),
+                                const SizedBox(width: 4),
+                                Expanded(
+                                  child: Text(
+                                    _neighborhood.text.trim().isEmpty
+                                        ? 'Quartier à préciser'
+                                        : _neighborhood.text.trim(),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                      shadows: [
+                                        Shadow(
+                                          color: Colors.black54,
+                                          blurRadius: 8,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+              ),
+            ),
+          ),
+          if (images.length > 1) ...[
+            const SizedBox(height: 9),
+            SizedBox(
+              height: 54,
+              child: ListView.separated(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                scrollDirection: Axis.horizontal,
+                itemCount: images.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 7),
+                itemBuilder: (context, index) => ClipRRect(
+                  borderRadius: BorderRadius.circular(9),
+                  child: SizedBox(
+                    width: 58,
+                    height: 54,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        images[index],
+                        if (index == 0)
+                          Align(
+                            alignment: Alignment.bottomCenter,
+                            child: ColoredBox(
+                              color: AppColors.accent.withValues(alpha: .94),
+                              child: const SizedBox(
+                                width: double.infinity,
+                                child: Text(
+                                  'Couverture',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: AppColors.black,
+                                    fontSize: 8,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+          Padding(
+            padding: const EdgeInsets.fromLTRB(17, 15, 17, 17),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  Listing.propertyTypeName(_propertyType).toUpperCase(),
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: AppColors.textMuted,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: .8,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  _title.text.trim().isEmpty
+                      ? 'Titre de votre annonce'
+                      : _title.text.trim(),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    color: AppColors.black,
+                    fontWeight: FontWeight.w700,
+                    height: 1.2,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        rent.isEmpty ? 'Loyer à définir' : '$rent $_currency',
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          color: AppColors.black,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      '/ mois',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _previewFeature(
+                      Icons.bedroom_parent_outlined,
+                      bedrooms == null
+                          ? 'Chambres à préciser'
+                          : bedrooms == 0
+                          ? 'Studio'
+                          : '$bedrooms chambre${bedrooms == 1 ? '' : 's'}',
+                    ),
+                    _previewFeature(
+                      Icons.home_work_outlined,
+                      Listing.propertyTypeName(_propertyType),
+                    ),
+                  ],
+                ),
+                if (_description.text.trim().isNotEmpty) ...[
+                  const SizedBox(height: 13),
+                  Text(
+                    _description.text.trim(),
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: AppColors.textSecondary,
+                      height: 1.45,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 15),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () => setState(() => _step = 4),
+                    icon: const Icon(Icons.photo_library_outlined, size: 18),
+                    label: const Text('Modifier les photos'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.black,
+                      side: const BorderSide(color: AppColors.borderColor),
+                      padding: const EdgeInsets.symmetric(vertical: 11),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _previewBadge({
+    required IconData icon,
+    required String label,
+    required Color background,
+    Color foreground = AppColors.black,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: foreground),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: TextStyle(
+              color: foreground,
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _previewFeature(IconData icon, String label) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceMuted,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: AppColors.accentPressed),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: const TextStyle(
+              color: AppColors.black,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
   Widget _summaryCard({
     required String title,
+    required IconData icon,
     required VoidCallback onEdit,
     required List<Widget> children,
   }) {
@@ -1050,6 +1611,16 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
           children: [
             Row(
               children: [
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: AppColors.accentSoft,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(icon, size: 17, color: AppColors.accentPressed),
+                ),
+                const SizedBox(width: 9),
                 Expanded(
                   child: Text(
                     title,
@@ -1058,7 +1629,15 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                     ),
                   ),
                 ),
-                TextButton(onPressed: onEdit, child: Text('Modifier')),
+                TextButton.icon(
+                  onPressed: onEdit,
+                  icon: const Icon(Icons.edit_outlined, size: 15),
+                  label: const Text('Modifier'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.accentPressed,
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ),
               ],
             ),
             ...children,
@@ -1068,21 +1647,40 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
     );
   }
 
-  Widget _summaryLine(String label, String value) => Padding(
+  Widget _summaryLine(
+    String label,
+    String value, {
+    IconData? icon,
+    int? maxLines,
+  }) => Padding(
     padding: const EdgeInsets.only(top: 7),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(
-          width: 112,
+        if (icon != null) ...[
+          Icon(icon, size: 17, color: AppColors.accentPressed),
+          const SizedBox(width: 7),
+        ] else
+          SizedBox(
+            width: 112,
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        Expanded(
           child: Text(
-            label,
+            value.isEmpty ? 'À compléter' : value,
+            maxLines: maxLines,
+            overflow: maxLines == null ? null : TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              color: AppColors.black,
+              height: 1.4,
             ),
           ),
         ),
-        Expanded(child: Text(value.isEmpty ? 'À compléter' : value)),
       ],
     ),
   );
@@ -1094,7 +1692,11 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
         padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
-          border: Border(top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
+          border: Border(
+            top: BorderSide(
+              color: Theme.of(context).colorScheme.outlineVariant,
+            ),
+          ),
           borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
           boxShadow: [
             BoxShadow(
@@ -1110,10 +1712,18 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                   Expanded(
                     child: OutlinedButton(
                       onPressed: busy ? null : _saveDraft,
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.black,
+                        side: const BorderSide(color: AppColors.borderColor),
+                        padding: const EdgeInsets.symmetric(vertical: 13),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(13),
+                        ),
+                      ),
                       child: Text(
                         _savedListing?.isPublished == true
                             ? 'Enregistrer les modifications'
-                            : 'Enregistrer brouillon',
+                            : 'Enregistrer le brouillon',
                       ),
                     ),
                   ),
@@ -1123,13 +1733,34 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                       onPressed: busy || _savedListing?.isPublished == true
                           ? null
                           : _publish,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.accent,
+                        foregroundColor: AppColors.black,
+                        padding: const EdgeInsets.symmetric(vertical: 13),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(13),
+                        ),
+                      ),
                       child: _publishing
                           ? const SizedBox(
                               height: 18,
                               width: 18,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : Text('Publier'),
+                          : const Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.rocket_launch_outlined, size: 17),
+                                SizedBox(width: 6),
+                                Flexible(
+                                  child: Text(
+                                    'Publier l’annonce',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ),
                     ),
                   ),
                 ],
@@ -1178,29 +1809,52 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
       keyboardType: keyboardType,
       maxLines: maxLines,
       validator: validator,
-      decoration: InputDecoration(
-        labelText: label,
-        hintText: hint,
+      decoration: _formDecoration(
+        label,
+        hint: hint,
         errorText: errorText,
-        filled: true,
-        fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
-        contentPadding: const EdgeInsets.fromLTRB(14, 17, 14, 17),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.borderColor),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.borderColor),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: Theme.of(context).colorScheme.onPrimaryContainer, width: 1.4),
-        ),
+        icon: _fieldIcon(label),
         alignLabelWithHint: maxLines > 1,
       ),
     );
   }
+
+  InputDecoration _formDecoration(
+    String label, {
+    String? hint,
+    String? errorText,
+    IconData? icon,
+    bool alignLabelWithHint = false,
+  }) {
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: AppColors.borderColor),
+    );
+    return InputDecoration(
+      labelText: label,
+      hintText: hint,
+      errorText: errorText,
+      filled: true,
+      fillColor: Theme.of(context).colorScheme.surfaceContainerLow,
+      prefixIcon: icon == null ? null : Icon(icon, color: AppColors.textMuted),
+      contentPadding: const EdgeInsets.fromLTRB(14, 17, 14, 17),
+      border: border,
+      enabledBorder: border,
+      focusedBorder: border.copyWith(
+        borderSide: const BorderSide(color: AppColors.accent, width: 1.6),
+      ),
+      alignLabelWithHint: alignLabelWithHint,
+    );
+  }
+
+  IconData? _fieldIcon(String label) => switch (label) {
+    'Titre de l’annonce' => Icons.title,
+    'Description du logement' => Icons.notes_outlined,
+    'Quartier' => Icons.location_on_outlined,
+    'Nombre de chambres' => Icons.bedroom_parent_outlined,
+    'Loyer mensuel' => Icons.payments_outlined,
+    _ => null,
+  };
 }
 
 class _PhotoTile extends StatelessWidget {

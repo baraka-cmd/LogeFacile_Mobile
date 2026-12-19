@@ -140,10 +140,16 @@ class AdminMarketplaceApi {
   Future<Map<String, dynamic>> getStaffRole() async =>
       _mapData((await _dio.get('/admin/access/staff-role')).data);
 
-  Future<void> updateStaffPermissions(List<String> permissionNames) async {
+  Future<void> updateStaffPermissions(
+    List<String> permissionNames, {
+    required int expectedVersion,
+  }) async {
     await _dio.put(
       '/admin/access/staff-role/permissions',
-      data: {'permission_names': permissionNames},
+      data: {
+        'permission_names': permissionNames,
+        'expected_version': expectedVersion,
+      },
     );
   }
 

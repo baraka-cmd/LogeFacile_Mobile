@@ -155,33 +155,48 @@ class _AdminLoadingStateState extends State<AdminLoadingState>
 
   /// Squelettes de cartes statistiques.
   Widget _buildCardsLoading(BuildContext context) {
-    return Row(
-      children: List.generate(
-        widget.itemCount,
-        (index) => Expanded(
-          child: Container(
-            margin: EdgeInsets.only(
-              right: index < widget.itemCount - 1 ? 16 : 0,
-            ),
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: AppColors.cardShadow,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _skeletonBox(context,width: 44, height: 44, radius: 10),
-                const SizedBox(height: 16),
-                _skeletonBox(context,width: 120, height: 20),
-                const SizedBox(height: 8),
-                _skeletonBox(context,width: 80, height: 14),
-              ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = constraints.maxWidth >= 1100
+            ? 4
+            : constraints.maxWidth >= 600
+                ? 2
+                : 1;
+        final spacing = 12.0;
+        final itemWidth = (constraints.maxWidth -
+                spacing * (columns - 1)) /
+            columns;
+        return Wrap(
+          spacing: spacing,
+          runSpacing: spacing,
+          children: List.generate(
+            widget.itemCount,
+            (index) => SizedBox(
+              width: itemWidth,
+              child: Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surface,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: Theme.of(context).colorScheme.outlineVariant,
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _skeletonBox(context, width: 44, height: 44, radius: 12),
+                    const SizedBox(height: 16),
+                    _skeletonBox(context, width: 120, height: 20),
+                    const SizedBox(height: 8),
+                    _skeletonBox(context, width: 80, height: 14),
+                  ],
+                ),
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 

@@ -134,7 +134,7 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              'Version ${document.version} • ${document.formattedPublishedAt}',
+                              'Version ${document.version} • Publié le ${document.formattedPublishedAt} • Applicable le ${document.formattedEffectiveAt}',
                               style: TextStyle(
                                 fontFamily: 'Poppins',
                                 fontSize: 11,
@@ -163,7 +163,8 @@ class _TermsConditionsScreenState extends State<TermsConditionsScreen> {
                 // CONTENU
                 // ============================================
                 LegalDocumentContent(content: document.content),
-                if (!document.isAccepted &&
+                if (document.requiresAcceptance &&
+                    !document.isAccepted &&
                     context.watch<AuthProvider>().isAuthenticated) ...[
                   const SizedBox(height: 20),
                   SizedBox(

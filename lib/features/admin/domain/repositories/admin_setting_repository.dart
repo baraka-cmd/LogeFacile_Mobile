@@ -190,10 +190,20 @@ abstract class AdminSettingRepository {
   /// - [value] : Nouvelle valeur
   ///
   /// Retourne true si la mise à jour a réussi.
+  Future<AdminSetting> uploadLogo(
+    String filePath, {
+    String? reason,
+    DateTime? expectedUpdatedAt,
+    int? expectedVersion,
+  });
+
   Future<bool> updateSettingValue(
     String key,
     String value, {
     DateTime? effectiveAt,
+    String? reason,
+    DateTime? expectedUpdatedAt,
+    int? expectedVersion,
   });
 
   /// Met à jour plusieurs paramètres en même temps.
@@ -242,13 +252,13 @@ abstract class AdminSettingRepository {
   ///
   /// Paramètres :
   /// - [key] : Clé du paramètre
-  Future<bool> activateSetting(String key);
+  Future<bool> activateSetting(String key, {required int expectedVersion, required DateTime expectedUpdatedAt, String? reason});
 
   /// Désactive un paramètre.
   ///
   /// Paramètres :
   /// - [key] : Clé du paramètre
-  Future<bool> deactivateSetting(String key);
+  Future<bool> deactivateSetting(String key, {required int expectedVersion, required DateTime expectedUpdatedAt, String? reason});
 
   // ============================================
   // VALIDATION

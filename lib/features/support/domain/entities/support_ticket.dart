@@ -1,5 +1,3 @@
-import 'package:logefacile/core/constants/app_color_values.dart';
-
 // ============================================
 // ENTITÉ SUPPORT TICKET (DOMAINE) - VERSION PREMIUM
 // ============================================
@@ -7,6 +5,8 @@ import 'package:logefacile/core/constants/app_color_values.dart';
 // Adapté à la table support_tickets existante.
 // Design ShopPro.
 // ============================================
+
+import '../../../../core/constants/app_color_values.dart';
 
 class SupportTicket {
   final int id;
@@ -72,6 +72,18 @@ class SupportTicket {
         return 'Favoris';
       case 'technical_problem':
         return 'Technique';
+      case 'order':
+        return 'Ancienne demande commerciale · commande';
+      case 'payment':
+        return 'Ancienne demande commerciale · paiement';
+      case 'delivery':
+        return 'Ancienne demande commerciale · livraison';
+      case 'product':
+        return 'Ancienne demande commerciale · produit';
+      case 'account':
+        return 'Ancienne catégorie · compte';
+      case 'technical':
+        return 'Ancienne catégorie · technique';
       case 'other':
         return 'Autre';
       default:
@@ -86,6 +98,10 @@ class SupportTicket {
         return 'Ouvert';
       case 'pending':
         return 'En attente';
+      case 'in_progress':
+        return 'En cours de traitement';
+      case 'waiting_user':
+        return 'En attente de votre réponse';
       case 'resolved':
         return 'Résolu';
       case 'closed':
@@ -121,15 +137,17 @@ class SupportTicket {
   int get statusColorHex {
     switch (status) {
       case 'open':
-        return AppColorValues.textSecondary; // Emerald
+        return AppColorValues.textSecondary;
       case 'pending':
-        return AppColorValues.accent; // Gold
+      case 'in_progress':
+      case 'waiting_user':
+        return AppColorValues.accent;
       case 'resolved':
-        return AppColorValues.textSecondary; // Bleu
+        return AppColorValues.textSecondary;
       case 'closed':
-        return AppColorValues.textMuted; // Gris
+        return AppColorValues.textMuted;
       case 'reopened':
-        return AppColorValues.textSecondary; // État métier neutre
+        return AppColorValues.textSecondary;
       default:
         return AppColorValues.textMuted;
     }
@@ -139,15 +157,15 @@ class SupportTicket {
   int get priorityColorHex {
     switch (priority) {
       case 'low':
-        return AppColorValues.textMuted; // Gris
+        return 0xFF68756F; // Gris
       case 'medium':
-        return AppColorValues.textSecondary; // Bleu
+        return AppColorValues.textSecondary;
       case 'high':
-        return AppColorValues.accent; // Gold
+        return AppColorValues.accent;
       case 'urgent':
-        return AppColorValues.danger; // Coral
+        return AppColorValues.danger;
       default:
-        return AppColorValues.textMuted;
+        return 0xFF68756F;
     }
   }
 
@@ -161,6 +179,12 @@ class SupportTicket {
   /// Le ticket est-il en attente ?
   bool get isPending => status == 'pending';
 
+  /// Le ticket est-il en cours de traitement ?
+  bool get isInProgress => status == 'in_progress';
+
+  /// Le ticket attend-il une réponse du demandeur ?
+  bool get isWaitingUser => status == 'waiting_user';
+
   /// Le ticket est-il résolu ?
   bool get isResolved => status == 'resolved';
 
@@ -172,7 +196,11 @@ class SupportTicket {
 
   /// Le ticket est-il actif ?
   bool get isActive =>
-      status == 'open' || status == 'pending' || status == 'reopened';
+      status == 'open' ||
+      status == 'pending' ||
+      status == 'in_progress' ||
+      status == 'waiting_user' ||
+      status == 'reopened';
 
   // ============================================
   // VALIDATION

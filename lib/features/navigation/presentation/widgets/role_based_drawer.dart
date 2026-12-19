@@ -443,6 +443,14 @@ class RoleBasedDrawer extends StatelessWidget {
   // Menu Vendeur
   List<Widget> _buildSellerMenu(BuildContext context) {
     return [
+      _buildSectionLabel('GESTION IMMOBILIÈRE'),
+      _buildDrawerItem(
+        context: context,
+        icon: Icons.verified_user_outlined,
+        title: 'Vérification immobilière',
+        route: AppRoutes.ownerVerification,
+        color: AppColors.primary,
+      ),
       _buildSectionLabel('MA BOUTIQUE'),
       _buildDrawerItem(
         context: context,
@@ -494,6 +502,13 @@ class RoleBasedDrawer extends StatelessWidget {
         icon: Icons.dashboard_outlined,
         title: 'Tableau de bord',
         route: AppRoutes.ownerDashboard,
+        color: AppColors.primary,
+      ),
+      _buildDrawerItem(
+        context: context,
+        icon: Icons.verified_user_outlined,
+        title: 'Vérification de mon identité',
+        route: AppRoutes.ownerVerification,
         color: AppColors.primary,
       ),
       _buildDrawerItem(

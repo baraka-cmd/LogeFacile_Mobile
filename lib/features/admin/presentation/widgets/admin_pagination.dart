@@ -74,58 +74,60 @@ class AdminPagination extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: AppColors.cardShadow,
-      ),
-      child: Row(
-        children: [
-          // ============================================
-          // INFORMATIONS
-          // ============================================
-          Expanded(
-            child: Text(
-              _buildInfoText(),
-              style: const TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: 12,
-                fontWeight: FontWeight.w400,
-                color: AppColors.textTertiary,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxWidth < 520;
+        final info = Text(
+          _buildInfoText(),
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
+        );
+        final controls = Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _buildNavButton(
+              icon: Icons.chevron_left,
+              onTap: currentPage > 1 ? () => onPageChanged(currentPage - 1) : null,
+              tooltip: 'Page précédente',
             ),
+            const SizedBox(width: 4),
+            ..._buildPageNumbers(),
+            const SizedBox(width: 4),
+            _buildNavButton(
+              icon: Icons.chevron_right,
+              onTap: currentPage < totalPages ? () => onPageChanged(currentPage + 1) : null,
+              tooltip: 'Page suivante',
+            ),
+          ],
+        );
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
           ),
-
-          // ============================================
-          // BOUTON PRÉCÉDENT
-          // ============================================
-          _buildNavButton(
-            icon: Icons.chevron_left,
-            onTap: currentPage > 1 ? () => onPageChanged(currentPage - 1) : null,
-            tooltip: 'Page précédente',
-          ),
-
-          const SizedBox(width: 4),
-
-          // ============================================
-          // NUMÉROS DE PAGES
-          // ============================================
-          ..._buildPageNumbers(),
-
-          const SizedBox(width: 4),
-
-          // ============================================
-          // BOUTON SUIVANT
-          // ============================================
-          _buildNavButton(
-            icon: Icons.chevron_right,
-            onTap: currentPage < totalPages ? () => onPageChanged(currentPage + 1) : null,
-            tooltip: 'Page suivante',
-          ),
-        ],
-      ),
+          child: compact
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    info,
+                    const SizedBox(height: 10),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Center(child: controls),
+                    ),
+                  ],
+                )
+              : Row(
+                  children: [
+                    Expanded(child: info),
+                    controls,
+                  ],
+                ),
+        );
+      },
     );
   }
 
@@ -160,8 +162,8 @@ class AdminPagination extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(8),
           child: Container(
-            width: 32,
-            height: 32,
+            width: 40,
+            height: 40,
             decoration: BoxDecoration(
               color: onTap != null ? AppColors.surfaceAlt : Colors.transparent,
               borderRadius: BorderRadius.circular(8),
@@ -194,8 +196,8 @@ class AdminPagination extends StatelessWidget {
         // Ellipsis
         widgets.add(
           Container(
-            width: 32,
-            height: 32,
+            width: 40,
+            height: 40,
             alignment: Alignment.center,
             child: const Text(
               '...',
@@ -227,8 +229,8 @@ class AdminPagination extends StatelessWidget {
         onTap: isCurrent ? null : () => onPageChanged(page),
         borderRadius: BorderRadius.circular(8),
         child: Container(
-          width: 32,
-          height: 32,
+          width: 40,
+          height: 40,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: isCurrent
