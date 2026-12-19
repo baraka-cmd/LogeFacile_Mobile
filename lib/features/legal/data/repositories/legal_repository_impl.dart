@@ -42,7 +42,11 @@ class LegalRepositoryImpl implements LegalRepository {
     } catch (e) {
       final cachedDocuments = await _localDataSource.getCachedDocuments();
       if (cachedDocuments.isNotEmpty) {
-        return cachedDocuments;
+        // Le cache local n'est pas encore cloisonné par compte. En mode hors ligne,
+        // ne jamais réexposer un document réservé à une autre audience.
+        return cachedDocuments
+            .where((document) => document.audience == 'all')
+            .toList(growable: false);
       }
       rethrow;
     }
@@ -55,7 +59,8 @@ class LegalRepositoryImpl implements LegalRepository {
       if (document != null) await _cacheDocument(document);
       return document;
     } catch (e) {
-      return await _localDataSource.getCachedDocumentBySlug(slug);
+      final cached = await _localDataSource.getCachedDocumentBySlug(slug);
+      return cached?.audience == 'all' ? cached : null;
     }
   }
 
@@ -64,12 +69,14 @@ class LegalRepositoryImpl implements LegalRepository {
     try {
       final document = await _legalApi.getDocumentByType(type);
       if (document != null) await _cacheDocument(document);
-      return document ?? await _localDataSource.getCachedDocumentByType(type);
+      if (document != null) return document;
+      final cached = await _localDataSource.getCachedDocumentByType(type);
+      return cached?.audience == 'all' ? cached : null;
     } catch (e) {
       final cachedDocument = await _localDataSource.getCachedDocumentByType(
         type,
       );
-      if (cachedDocument != null) return cachedDocument;
+      if (cachedDocument?.audience == 'all') return cachedDocument;
       rethrow;
     }
   }
