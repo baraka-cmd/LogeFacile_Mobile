@@ -200,6 +200,9 @@ class OwnerVerificationApi {
   Future<Map<String, dynamic>> submitOwnerCase(int caseId) async =>
       _json('POST', '/owner/verification/$caseId/submit');
 
+  Future<Map<String, dynamic>> removeOwnerDocument(int caseId, int documentId) async =>
+      _json('DELETE', '/owner/verification/$caseId/documents/$documentId');
+
   Future<Map<String, dynamic>> respondToCorrection(
     int caseId,
     int correctionId,
