@@ -263,7 +263,7 @@ class _AdminListingReviewDetailScreenState extends State<AdminListingReviewDetai
                 onPressed: provider.actionLoading ? null : () => _moderate(review, 'restore'),
                 child: const Text('Rétablir l’avis'),
               ),
-            if (review.publicationStatus == 'published' && canModerate)
+            if (review.publicationStatus == 'published' && review.openReportsCount > 0 && canModerate)
               OutlinedButton(
                 onPressed: provider.actionLoading ? null : () => _moderate(review, 'keep_published'),
                 child: const Text('Maintenir la publication'),
