@@ -711,7 +711,9 @@ class _TicketContext extends StatelessWidget {
             Text('Demandeur', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 6),
             Text(ticket.authorName),
+            Text('Identifiant : ${author['id'] ?? ticket.userId}'),
             Text('Compte : ${author['account_type'] == 'owner' ? 'Propriétaire' : author['account_type'] == 'tenant' ? 'Locataire' : 'Autre'}'),
+            Text('État du compte : ${author['account_status'] ?? (author['is_active'] == true ? 'Actif' : 'Inactif')}'),
             if ((author['email']?.toString() ?? '').isNotEmpty) Text('E-mail : ${author['email']}'),
             if ((author['phone']?.toString() ?? '').isNotEmpty) Text('Téléphone : ${author['phone']}'),
             if (ticket.visit != null) ...[
@@ -725,7 +727,9 @@ class _TicketContext extends StatelessWidget {
               const Divider(height: 22),
               Text('Annonce concernée', style: Theme.of(context).textTheme.titleMedium),
               Text(listing['title']?.toString() ?? 'Annonce'),
-              Text('${listing['neighborhood'] ?? ''} • ${listing['status'] ?? ''}'),
+              Text('Quartier : ${listing['neighborhood'] ?? '—'}'),
+              Text('Disponibilité : ${listing['status'] ?? '—'}'),
+              Text('Modération : ${listing['moderation_status'] ?? '—'}'),
               Align(
                 alignment: Alignment.centerLeft,
                 child: TextButton.icon(
