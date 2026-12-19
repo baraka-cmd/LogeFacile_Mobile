@@ -130,13 +130,35 @@ class _AdminOwnerVerificationsScreenState extends State<AdminOwnerVerificationsS
 
   Widget _statsBar() {
     const items = [('total', 'Total'), ('submitted', 'Soumis'), ('under_review', 'En examen'), ('correction_required', 'Corrections')];
+    final seconds = (_stats['average_processing_seconds'] as num?)?.toInt();
+    final average = seconds == null
+        ? '—'
+        : seconds < 3600
+            ? '${(seconds / 60).round()} min'
+            : '${(seconds / 3600).toStringAsFixed(1)} h';
+    final agents = _stats['by_agent'] is List
+        ? (_stats['by_agent'] as List).whereType<Map>().map((item) =>
+            '${item['agent_name'] ?? 'Agent'} : ${item['total'] ?? 0}').join(' · ')
+        : '';
     return Container(
       color: Colors.white,
-      padding: const EdgeInsets.symmetric(vertical: 14),
-      child: Row(children: items.map((item) => Expanded(child: Column(children: [
-        Text((_stats[item.$1] ?? '—').toString(), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.primary)),
-        Text(item.$2, style: const TextStyle(fontSize: 10, color: AppColors.textSecondary)),
-      ]))).toList()),
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+      child: Column(children: [
+        Row(children: items.map((item) => Expanded(child: Column(children: [
+          Text((_stats[item.$1] ?? '—').toString(), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.primary)),
+          Text(item.$2, style: const TextStyle(fontSize: 10, color: AppColors.textSecondary)),
+        ]))).toList()),
+        const SizedBox(height: 8),
+        Text(
+          'Temps moyen : ${average} · Non attribués : ${_stats['unassigned'] ?? 0} · Reçus (30 j) : ${_stats['submitted_last_30_days'] ?? 0}',
+          style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+          textAlign: TextAlign.center,
+        ),
+        if (agents.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          Text('Dossiers par agent : ${agents}', style: const TextStyle(fontSize: 10, color: AppColors.textSecondary), textAlign: TextAlign.center),
+        ],
+      ]),
     );
   }
 
