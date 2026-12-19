@@ -61,7 +61,7 @@ class AdminSidebar extends StatelessWidget {
                   ),
                   child: const Icon(
                     Icons.home_work_outlined,
-                    color: Colors.white,
+                    color: AppColors.black,
                     size: 22,
                   ),
                 ),
