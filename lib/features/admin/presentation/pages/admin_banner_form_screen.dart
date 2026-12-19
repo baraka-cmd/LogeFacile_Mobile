@@ -83,6 +83,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
   String _selectedAudience = 'all';
   String _selectedTargetType = 'none';
   String _selectedTargetKey = 'listings';
+  bool _legacyValuesDetected = false;
   DateTime? _startDate;
   DateTime? _endDate;
 
@@ -133,9 +134,27 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
         _descriptionController.text = banner.description ?? '';
         _altTextController.text = banner.altText ?? '';
         _externalUrlController.text = banner.externalUrl ?? '';
-        _selectedPosition = banner.position;
-        _selectedAudience = banner.audience;
-        _selectedTargetType = banner.targetType;
+        const supportedPositions = {'home_top', 'home_middle', 'home_bottom'};
+        const supportedAudiences = {'all', 'tenant', 'owner'};
+        const supportedTargets = {'none', 'internal_route', 'external_url'};
+        final mappedAudience = switch (banner.audience) {
+          'client' => 'tenant',
+          'seller' => 'owner',
+          _ => banner.audience,
+        };
+        _legacyValuesDetected =
+            !supportedPositions.contains(banner.position) ||
+            !supportedAudiences.contains(mappedAudience) ||
+            !supportedTargets.contains(banner.targetType);
+        _selectedPosition = supportedPositions.contains(banner.position)
+            ? banner.position
+            : 'home_top';
+        _selectedAudience = supportedAudiences.contains(mappedAudience)
+            ? mappedAudience
+            : 'all';
+        _selectedTargetType = supportedTargets.contains(banner.targetType)
+            ? banner.targetType
+            : 'none';
         _selectedTargetKey = banner.targetKey ?? 'listings';
         _isActive = banner.isActive;
         _isAnimated = banner.isAnimated;
@@ -191,6 +210,24 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (_legacyValuesDetected)
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.warningLight,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Text(
+                'Cette bannière contient des paramètres hérités. Les valeurs incompatibles ont été remplacées par des choix LogeFacile ; vérifiez l’audience, la position et la destination avant d’enregistrer.',
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 11,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ),
           // ============================================
           // SECTION : INFORMATIONS
           // ============================================
