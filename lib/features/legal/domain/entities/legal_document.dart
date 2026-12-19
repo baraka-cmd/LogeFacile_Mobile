@@ -40,6 +40,11 @@ class LegalDocument {
   static const String typePrivacyPolicy = 'privacy_policy';
   static const String typeRefundPolicy = 'refund_policy';
   static const String typeShippingPolicy = 'shipping_policy';
+  static const String typeListingRules = 'listing_rules';
+  static const String typeVisitRules = 'visit_rules';
+  static const String typeReviewRules = 'review_rules';
+  static const String typeModerationPolicy = 'moderation_policy';
+  static const String typeOwnerVerificationPolicy = 'owner_verification_policy';
   static const String typeAbout = 'about';
   static const String typeOther = 'other';
 
