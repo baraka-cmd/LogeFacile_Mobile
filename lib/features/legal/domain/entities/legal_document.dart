@@ -186,7 +186,7 @@ class LegalDocument {
       version: json['version'] as String? ?? '1.0.0',
       publishedAt: DateTime.tryParse(json['published_at'] as String? ?? ''),
       effectiveAt: DateTime.tryParse(json['effective_at'] as String? ?? ''),
-      audience: json['audience'] as String? ?? 'all',
+      audience: json['audience'] as String? ?? 'unknown',
       isActive: json['is_active'] as bool? ?? true,
       isAccepted: json['is_accepted'] as bool? ?? false,
       createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),
