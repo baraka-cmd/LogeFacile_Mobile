@@ -509,7 +509,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
 
     final metrics = <({IconData icon, String label, String value, Color color, Color bg})>[];
 
-    if (user.profileType == 'owner') {
+    if (user.isOwner) {
       metrics.addAll([
         (icon: Icons.home_work_outlined, label: 'Annonces', value: '${owner['listings_total'] ?? user.listingsCount}', color: AppColors.warningDark, bg: AppColors.warningLight),
         (icon: Icons.public_outlined, label: 'Publiées', value: '${owner['listings_published'] ?? 0}', color: AppColors.info, bg: AppColors.infoLight),
@@ -523,7 +523,8 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
         (icon: Icons.star_outline, label: 'Avis publiés', value: '${owner['reviews_published'] ?? user.listingReviewsCount}', color: AppColors.warning, bg: AppColors.warningLight),
         (icon: Icons.flag_outlined, label: 'Avis signalés', value: '${owner['reviews_reported'] ?? 0}', color: AppColors.error, bg: AppColors.errorLight),
       ]);
-    } else if (user.profileType == 'tenant') {
+    }
+    if (user.isTenant) {
       metrics.addAll([
         (icon: Icons.favorite_outline, label: 'Favoris logements', value: '${tenant['favorites_total'] ?? user.listingFavoritesCount}', color: const Color(0xFFEC4899), bg: const Color(0xFFFCE7F3)),
         (icon: Icons.event_outlined, label: 'Visites demandées', value: '${tenant['visits_requested'] ?? user.visitsRequestedCount}', color: AppColors.info, bg: AppColors.infoLight),
@@ -534,7 +535,8 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
         (icon: Icons.star_outline, label: 'Avis publiés', value: '${tenant['reviews_published'] ?? user.listingReviewsCount}', color: AppColors.warning, bg: AppColors.warningLight),
         (icon: Icons.flag_outlined, label: 'Avis signalés', value: '${tenant['reviews_reported'] ?? 0}', color: AppColors.error, bg: AppColors.errorLight),
       ]);
-    } else {
+    }
+    if (!user.isOwner && !user.isTenant) {
       metrics.add(
         (icon: Icons.support_agent_outlined, label: 'Tickets support', value: '${user.activity['support_tickets_count'] ?? user.supportTicketsCount}', color: AppColors.info, bg: AppColors.infoLight),
       );
@@ -813,29 +815,23 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
         : <String, dynamic>{};
 
     final sections = <({String key, String title, IconData icon, int count})>[];
-    if (user.profileType == 'owner' || user.profileType == 'tenant') {
+    if (user.isOwner || user.isTenant) {
       sections.add((
         key: 'visits',
         title: 'Visites',
         icon: Icons.event_outlined,
-        count: ((user.profileType == 'owner'
-                    ? owner['visits_received']
-                    : tenant['visits_requested']) as num?)
-                ?.toInt() ??
-            0,
+        count: ((owner['visits_received'] as num?)?.toInt() ?? 0) +
+            ((tenant['visits_requested'] as num?)?.toInt() ?? 0),
       ));
       sections.add((
         key: 'reviews',
         title: 'Avis',
         icon: Icons.star_outline,
-        count: ((user.profileType == 'owner'
-                    ? owner['reviews_published']
-                    : tenant['reviews_published']) as num?)
-                ?.toInt() ??
-            0,
+        count: ((owner['reviews_published'] as num?)?.toInt() ?? 0) +
+            ((tenant['reviews_published'] as num?)?.toInt() ?? 0),
       ));
     }
-    if (user.profileType == 'tenant') {
+    if (user.isTenant) {
       sections.add((
         key: 'favorites',
         title: 'Logements favoris',
@@ -1594,7 +1590,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Profil actuel : ${user.profileType == 'owner' ? 'Propriétaire' : 'Locataire'}',
+                  'Profil actuel : ${user.isOwner && user.isTenant ? 'Profil mixte' : user.isOwner ? 'Propriétaire' : 'Locataire'}',
                   style: const TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 12,
