@@ -171,7 +171,6 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
       onNotificationsTap: () {
         Navigator.of(context).pushNamed(AppRoutes.adminNotifications);
       },
-      onLogout: () {},
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: _buildForm(),
