@@ -175,7 +175,7 @@ abstract class AdminUserRepository {
 
   Future<bool> suspendUser(
     int id, {
-    Duration duration = const Duration(days: 7),
+    Duration? duration = const Duration(days: 7),
     required String reason,
   });
 
