@@ -32,11 +32,13 @@ enum AuthStatus { initial, loading, authenticated, unauthenticated, error }
 // PROVIDER PRINCIPAL
 // ============================================
 
-class AuthProvider extends ChangeNotifier {
+class AuthProvider extends ChangeNotifier with WidgetsBindingObserver {
   final AuthRepository _authRepository;
 
   AuthProvider({AuthRepository? authRepository})
-    : _authRepository = authRepository ?? AuthRepositoryImpl();
+    : _authRepository = authRepository ?? AuthRepositoryImpl() {
+    WidgetsBinding.instance.addObserver(this);
+  }
 
   // ============================================
   // ÉTAT
@@ -366,6 +368,7 @@ class AuthProvider extends ChangeNotifier {
   }
 
   /// Actualise les rôles et permissions lorsque l'application revient au premier plan.
+  @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && isAuthenticated) {
       unawaited(refreshProfile());
@@ -535,4 +538,10 @@ class AuthProvider extends ChangeNotifier {
     return 'AuthProvider(status: $_status, user: ${_user?.name ?? 'null'}, '
         'role: $roleName, active: $isActiveUser)';
   }
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
 }
