@@ -15,6 +15,7 @@ class LegalDocument {
   final DateTime? publishedAt;
   final DateTime? effectiveAt;
   final String audience;
+  final bool requiresAcceptance;
   final bool isActive;
   final bool isAccepted;
   final DateTime? createdAt;
@@ -30,6 +31,7 @@ class LegalDocument {
     this.publishedAt,
     this.effectiveAt,
     this.audience = 'all',
+    this.requiresAcceptance = false,
     this.isActive = true,
     this.isAccepted = false,
     this.createdAt,
@@ -132,6 +134,7 @@ class LegalDocument {
     DateTime? publishedAt,
     DateTime? effectiveAt,
     String? audience,
+    bool? requiresAcceptance,
     bool? isActive,
     bool? isAccepted,
     DateTime? createdAt,
@@ -147,6 +150,7 @@ class LegalDocument {
       publishedAt: publishedAt ?? this.publishedAt,
       effectiveAt: effectiveAt ?? this.effectiveAt,
       audience: audience ?? this.audience,
+      requiresAcceptance: requiresAcceptance ?? this.requiresAcceptance,
       isActive: isActive ?? this.isActive,
       isAccepted: isAccepted ?? this.isAccepted,
       createdAt: createdAt ?? this.createdAt,
@@ -169,6 +173,7 @@ class LegalDocument {
       'published_at': publishedAt?.toIso8601String(),
       'effective_at': effectiveAt?.toIso8601String(),
       'audience': audience,
+      'requires_acceptance': requiresAcceptance,
       'is_active': isActive,
       'is_accepted': isAccepted,
       'created_at': createdAt?.toIso8601String(),
@@ -187,6 +192,7 @@ class LegalDocument {
       publishedAt: DateTime.tryParse(json['published_at'] as String? ?? ''),
       effectiveAt: DateTime.tryParse(json['effective_at'] as String? ?? ''),
       audience: json['audience'] as String? ?? 'unknown',
+      requiresAcceptance: json['requires_acceptance'] as bool? ?? false,
       isActive: json['is_active'] as bool? ?? true,
       isAccepted: json['is_accepted'] as bool? ?? false,
       createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),
