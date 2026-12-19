@@ -34,3 +34,11 @@ L'écran utilise le client API existant `AdminMarketplaceApi` pour lire le catal
 - `flutter analyze`, `flutter test`, compilation Android et vérification sur appareil restent en attente du résultat des workflows.
 - Les erreurs API de l'onglet historique sont isolées de la lecture des rôles et permissions.
 - La visibilité des menus Flutter reste une aide UX ; les middlewares Laravel restent l'autorité de sécurité.
+
+
+## Validation CI
+
+- Analyse ciblée des fichiers d'accès et d'authentification : réussie, sans erreur bloquante.
+- Tests ciblés navigation/admin/AuthProvider : 13 réussis.
+- Suite Flutter complète : 262 tests réussis.
+- Les permissions effectives restent recalculées par Laravel à chaque requête ; le profil Flutter est rafraîchi au retour au premier plan.
