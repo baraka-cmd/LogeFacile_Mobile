@@ -79,6 +79,9 @@ class LegalProvider extends ChangeNotifier {
 
   /// Charger tous les documents légaux
   Future<void> loadAllDocuments() async {
+    // Ne pas afficher les documents de l'ancien compte pendant un changement
+    // de session ou pendant une nouvelle résolution d'audience.
+    _documents = [];
     _setStatus(LegalStatus.loading);
     _clearError();
 
