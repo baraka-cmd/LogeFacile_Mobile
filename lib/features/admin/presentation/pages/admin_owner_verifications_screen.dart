@@ -33,6 +33,7 @@ class _AdminOwnerVerificationsScreenState extends State<AdminOwnerVerificationsS
   bool _loadingMore = false;
   int _page = 1;
   int _lastPage = 1;
+  int _loadGeneration = 0;
 
   @override
   void initState() { super.initState(); _load(); }
@@ -40,11 +41,12 @@ class _AdminOwnerVerificationsScreenState extends State<AdminOwnerVerificationsS
   void dispose() { _search.dispose(); super.dispose(); }
 
   Future<void> _load({bool loadMore = false}) async {
+    final generation = ++_loadGeneration;
     if (loadMore) {
       if (_page >= _lastPage || _loadingMore) return;
       setState(() { _page++; _loadingMore = true; });
     } else {
-      setState(() { _page = 1; _loading = true; _error = null; });
+      setState(() { _page = 1; _loading = true; _loadingMore = false; _error = null; });
     }
     try {
       final casesFuture = _api.getAdminCases(
@@ -63,7 +65,7 @@ class _AdminOwnerVerificationsScreenState extends State<AdminOwnerVerificationsS
       final casesResponse = await casesFuture;
       final statsResponse = await statsFuture;
       final agentsResponse = await agentsFuture;
-      if (!mounted) return;
+      if (!mounted || generation != _loadGeneration) return;
       final rows = casesResponse['data'];
       final pagination = casesResponse['pagination'];
       final items = rows is List ? rows.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList() : <Map<String, dynamic>>[];
@@ -76,7 +78,7 @@ class _AdminOwnerVerificationsScreenState extends State<AdminOwnerVerificationsS
         _loadingMore = false;
       });
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted || generation != _loadGeneration) return;
       setState(() {
         if (loadMore) _page = (_page - 1).clamp(1, _lastPage).toInt();
         if (!loadMore || _cases.isEmpty) _error = error.toString();
