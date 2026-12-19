@@ -78,6 +78,7 @@ jobs:
           lib/features/legal/presentation/pages/about_screen.dart
           lib/features/listings/presentation/pages/listing_form_screen.dart
           lib/features/listings/presentation/state/listing_form_state.dart
+          test/features/listings/presentation/state/listing_form_state_test.dart
           test/features/admin/data/models/admin_setting_model_test.dart
           lib/main.dart
           test/features/home/presentation/widgets/home_appbar_test.dart
