@@ -518,7 +518,7 @@ class _ListingsTabState extends State<_ListingsTab> {
           const SizedBox(height: 10),
           TextField(
             decoration: const InputDecoration(
-              labelText: 'Filtrer par propriétaire',
+              labelText: 'Propriétaire (nom, email ou identifiant)',
               prefixIcon: Icon(Icons.person_search_outlined),
               border: OutlineInputBorder(),
             ),
