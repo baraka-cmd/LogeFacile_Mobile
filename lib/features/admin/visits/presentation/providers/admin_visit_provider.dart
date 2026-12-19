@@ -126,6 +126,20 @@ class AdminVisitProvider extends ChangeNotifier {
     finally { isActionRunning = false; notifyListeners(); }
   }
 
+  Future<int> createDispute(int visitId, String category, String description,
+      {int? subjectUserId, List<int> contestedEventIds = const []}) async {
+    isActionRunning = true; errorMessage = null; notifyListeners();
+    try {
+      final response = await _api.openDispute(visitId, category, description,
+          subjectUserId: subjectUserId, contestedEventIds: contestedEventIds);
+      final id = (response['data']?['id'] as num?)?.toInt();
+      if (id == null) throw Exception('La réponse API ne contient pas la référence du dossier.');
+      await loadVisit(visitId);
+      return id;
+    } catch (error) { errorMessage = error.toString(); rethrow; }
+    finally { isActionRunning = false; notifyListeners(); }
+  }
+
   Future<void> apiAssign(int id, int? userId) async { await _api.assign(id, userId); }
   Future<void> apiRequestExplanation(int id, int recipientId, String body) async {
     await _api.requestExplanation(id, recipientId, body);

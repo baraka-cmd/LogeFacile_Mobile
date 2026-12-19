@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../auth/presentation/providers/auth_provider.dart';
+
 import '../../data/models/admin_visit_model.dart';
 import '../providers/admin_visit_provider.dart';
 import '../../../../../routes/app_routes.dart';
@@ -52,6 +54,9 @@ class _AdminVisitDetailScreenState extends State<AdminVisitDetailScreen> {
 
   Widget _content(BuildContext context, AdminVisitModel visit) {
     final listing = visit.listing ?? {};
+    final user = context.watch<AuthProvider>().user;
+    final canOpenDispute = user?.isAdmin == true ||
+        (user?.permissions.contains('admin.visit_disputes.open') ?? false);
     final verification = visit.owner?['verification'] is Map
         ? Map<String, dynamic>.from(visit.owner!['verification'] as Map)
         : null;
@@ -139,6 +144,12 @@ class _AdminVisitDetailScreenState extends State<AdminVisitDetailScreen> {
               onTap: () => Navigator.pushNamed(context, AppRoutes.adminVisitDisputeDetail,
                   arguments: {'dispute_id': (d['id'] as num).toInt()}),
             )),
+            if (visit.disputesAvailable && canOpenDispute)
+              OutlinedButton.icon(
+                onPressed: () => _openDispute(context, visit),
+                icon: const Icon(Icons.add_circle_outline),
+                label: const Text('Ouvrir un dossier de contestation'),
+              ),
             if (visit.disputesAvailable)
               OutlinedButton.icon(
                 onPressed: () => Navigator.pushNamed(context, AppRoutes.adminVisitDisputes,
@@ -150,6 +161,104 @@ class _AdminVisitDetailScreenState extends State<AdminVisitDetailScreen> {
         ],
       ),
     );
+  }
+
+  Future<void> _openDispute(BuildContext context, AdminVisitModel visit) async {
+    const categories = <String, String>{
+      'completion_contested': 'Fin de visite contestée',
+      'no_show_contested': 'Absence contestée',
+      'cancellation_contested': 'Annulation contestée',
+      'reschedule_contested': 'Changement de créneau contesté',
+      'abusive_behavior': 'Comportement abusif',
+      'other': 'Autre incident',
+    };
+    final description = TextEditingController();
+    String category = 'other';
+    int? subjectUserId;
+    final selectedEvents = <int>{};
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(builder: (context, setState) => AlertDialog(
+        title: const Text('Ouvrir une contestation'),
+        content: SizedBox(
+          width: 520,
+          child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+            DropdownButtonFormField<String>(
+              value: category,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Catégorie'),
+              items: categories.entries.map((e) => DropdownMenuItem(value: e.key, child: Text(e.value))).toList(),
+              onChanged: (value) => setState(() => category = value ?? category),
+            ),
+            const SizedBox(height: 10),
+            DropdownButtonFormField<int?>(
+              value: subjectUserId,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Participant concerné (facultatif)'),
+              items: [
+                const DropdownMenuItem<int?>(value: null, child: Text('Non précisé')),
+                if (visit.tenant?['id'] is num)
+                  DropdownMenuItem<int?>(value: (visit.tenant!['id'] as num).toInt(), child: Text('Locataire · ${visit.tenant?['name'] ?? ''}')),
+                if (visit.owner?['id'] is num)
+                  DropdownMenuItem<int?>(value: (visit.owner!['id'] as num).toInt(), child: Text('Propriétaire · ${visit.owner?['name'] ?? ''}')),
+              ],
+              onChanged: (value) => setState(() => subjectUserId = value),
+            ),
+            if (visit.historyAvailable && visit.history.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Align(alignment: Alignment.centerLeft, child: Text('Événements concernés', style: Theme.of(context).textTheme.titleSmall)),
+              ...visit.history.where((e) => e['id'] is num).map((event) {
+                final eventId = (event['id'] as num).toInt();
+                return CheckboxListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  value: selectedEvents.contains(eventId),
+                  title: Text('#$eventId · ${event['action'] ?? 'Événement'}'),
+                  onChanged: (selected) => setState(() {
+                    if (selected == true) { selectedEvents.add(eventId); } else { selectedEvents.remove(eventId); }
+                  }),
+                );
+              }),
+            ],
+            const SizedBox(height: 10),
+            TextField(
+              controller: description,
+              maxLines: 5,
+              decoration: const InputDecoration(
+                labelText: 'Motif détaillé (20 caractères minimum)',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ])),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Annuler')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Créer le dossier')),
+        ],
+      )),
+    );
+    if (result != true) { description.dispose(); return; }
+    if (description.text.trim().length < 20) {
+      description.dispose();
+      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Le motif doit contenir au moins 20 caractères.')),
+      );
+      return;
+    }
+    try {
+      final id = await context.read<AdminVisitProvider>().createDispute(
+        visit.id, category, description.text.trim(),
+        subjectUserId: subjectUserId, contestedEventIds: selectedEvents.toList(),
+      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Dossier de contestation ouvert.')));
+        Navigator.pushNamed(context, AppRoutes.adminVisitDisputeDetail, arguments: {'dispute_id': id});
+      }
+    } catch (error) {
+      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    } finally {
+      description.dispose();
+    }
   }
 
   Widget _historyTile(BuildContext context, Map<String, dynamic> event) {
