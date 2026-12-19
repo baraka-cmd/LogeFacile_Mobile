@@ -25,6 +25,7 @@ class AdminNotificationCampaignModel extends AdminNotificationCampaign {
     return AdminNotificationCampaignModel(
       id: (json['id'] as num?)?.toInt() ?? 0,
       title: json['title'] as String? ?? '',
+      name: json['name'] as String? ?? json['title'] as String? ?? '',
       body: json['body'] as String? ?? '',
       audience: json['audience'] as String? ?? 'all',
       status: json['status'] as String? ?? 'draft',
