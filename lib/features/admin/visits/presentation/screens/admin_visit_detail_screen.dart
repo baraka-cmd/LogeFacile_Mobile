@@ -105,11 +105,13 @@ class _AdminVisitDetailScreenState extends State<AdminVisitDetailScreen> {
             _line('Compte', visit.owner?['account_status']?.toString() ?? '—'),
             _line(
               'Vérification du propriétaire',
-              verification == null
-                  ? 'Statut indisponible (dépendance Phase 6 non intégrée)'
-                  : _verificationStatus(verification['status']?.toString()),
+              visit.owner?['verification_access'] != true
+                  ? 'Accès non autorisé avec vos permissions'
+                  : verification == null
+                      ? 'Données de vérification indisponibles dans cette intégration'
+                      : _verificationStatus(verification['status']?.toString()),
             ),
-            if (verification != null) ...[
+            if (verification != null && visit.owner?['verification_access'] == true) ...[
               _line('Identité', _verificationStatus(verification['identity_status']?.toString())),
               _line('Droit de publier', _verificationStatus(verification['authority_status']?.toString())),
             ],
