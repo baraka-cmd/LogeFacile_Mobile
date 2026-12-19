@@ -9,7 +9,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
-import '../../data/owner_verification_api.dart';
+import '../../../owner_verification/data/owner_verification_api.dart';
 import '../widgets/admin_scaffold.dart';
 
 class AdminOwnerVerificationsScreen extends StatefulWidget {
