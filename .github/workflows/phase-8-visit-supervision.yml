@@ -46,5 +46,5 @@ jobs:
           test/features/admin/visits/admin_visit_models_test.dart
 
       - name: Test visit supervision models
-        if: ${{ steps.install_dependencies.outcome == 'success' }}
+        if: ${{ always() && steps.install_dependencies.outcome == 'success' }}
         run: flutter test test/features/admin/visits/admin_visit_models_test.dart
