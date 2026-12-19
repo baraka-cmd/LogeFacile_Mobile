@@ -49,30 +49,31 @@ class _AdminOwnerVerificationsScreenState extends State<AdminOwnerVerificationsS
       setState(() { _page = 1; _loading = true; _error = null; });
     }
     try {
-      final values = await Future.wait([
-        _api.getAdminCases(
-          page: _page,
-          search: _search.text,
-          status: _status,
-          identityStatus: _identityStatus,
-          authorityStatus: _authorityStatus,
-          assignedTo: _assignedTo,
-          unassigned: _unassigned,
-          submittedFrom: _submittedRange?.start,
-          submittedTo: _submittedRange?.end,
-        ),
-        _api.getAdminStats(),
-        _api.getAgents(),
-      ]);
+      final casesFuture = _api.getAdminCases(
+        page: _page,
+        search: _search.text,
+        status: _status,
+        identityStatus: _identityStatus,
+        authorityStatus: _authorityStatus,
+        assignedTo: _assignedTo,
+        unassigned: _unassigned,
+        submittedFrom: _submittedRange?.start,
+        submittedTo: _submittedRange?.end,
+      );
+      final statsFuture = _api.getAdminStats();
+      final agentsFuture = _api.getAgents();
+      final casesResponse = await casesFuture;
+      final statsResponse = await statsFuture;
+      final agentsResponse = await agentsFuture;
       if (!mounted) return;
-      final rows = values[0]['data'];
-      final pagination = values[0]['pagination'];
+      final rows = casesResponse['data'];
+      final pagination = casesResponse['pagination'];
       final items = rows is List ? rows.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList() : <Map<String, dynamic>>[];
       setState(() {
         _cases = loadMore ? [..._cases, ...items] : items;
         _lastPage = pagination is Map ? (pagination['last_page'] as num?)?.toInt() ?? 1 : 1;
-        _stats = values[1]['data'] is Map ? Map<String, dynamic>.from(values[1]['data'] as Map) : {};
-        _agents = values[2];
+        _stats = statsResponse['data'] is Map ? Map<String, dynamic>.from(statsResponse['data'] as Map) : {};
+        _agents = agentsResponse;
         _loading = false;
         _loadingMore = false;
       });
