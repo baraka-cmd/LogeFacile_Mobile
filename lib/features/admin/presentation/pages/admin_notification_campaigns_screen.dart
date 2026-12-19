@@ -936,6 +936,13 @@ class _AdminNotificationCampaignsScreenState
                           label: const Text('Soumettre'),
                         ),
                       if (canApprove)
+                        TextButton.icon(
+                          onPressed: () => _rejectReview(campaign.id),
+                          style: TextButton.styleFrom(foregroundColor: AppColors.error),
+                          icon: const Icon(Icons.close, size: 17),
+                          label: const Text('Refuser'),
+                        ),
+                      if (canApprove)
                         FilledButton.tonalIcon(
                           onPressed: () => _approve(campaign.id),
                           icon: const Icon(Icons.verified_outlined, size: 17),
@@ -1331,6 +1338,50 @@ class _AdminNotificationCampaignsScreenState
       await _api.submitReview(id);
       await _load();
       _showMessage('Campagne soumise à vérification.');
+    } catch (error) {
+      _showMessage(error.toString());
+    }
+  }
+
+
+  Future<void> _rejectReview(int id) async {
+    final reasonController = TextEditingController();
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Refuser la campagne'),
+        content: TextField(
+          controller: reasonController,
+          minLines: 2,
+          maxLines: 4,
+          maxLength: 1000,
+          decoration: const InputDecoration(
+            labelText: 'Motif du refus',
+            hintText: 'Expliquez les corrections attendues.',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Retour'),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (reasonController.text.trim().length >= 5) {
+                Navigator.pop(dialogContext, reasonController.text.trim());
+              }
+            },
+            child: const Text('Confirmer le refus'),
+          ),
+        ],
+      ),
+    );
+    reasonController.dispose();
+    if (reason == null) return;
+    try {
+      await _api.rejectReview(id, reason);
+      await _load();
+      _showMessage('Campagne refusée. Le motif est conservé dans son historique.');
     } catch (error) {
       _showMessage(error.toString());
     }
