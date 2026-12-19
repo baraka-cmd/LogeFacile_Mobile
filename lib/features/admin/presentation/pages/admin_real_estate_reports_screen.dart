@@ -50,6 +50,9 @@ class _AdminRealEstateReportsScreenState extends State<AdminRealEstateReportsScr
   Object? _error;
   bool _loading = true;
   int _requestId = 0;
+  int _page = 1;
+  int _lastPage = 1;
+  int _totalRows = 0;
   late List<_ReportTab> _available;
 
   @override
@@ -82,10 +85,16 @@ class _AdminRealEstateReportsScreenState extends State<AdminRealEstateReportsScr
         timezone: 'Africa/Kinshasa',
         groupBy: _groupBy,
         filters: Map.unmodifiable(_filters),
+        page: _page,
+        perPage: 25,
       );
       if (!mounted || requestId != _requestId) return;
+      final rows = data['rows'] is Map ? Map<String, dynamic>.from(data['rows'] as Map) : <String, dynamic>{};
       setState(() {
         _data = data;
+        _page = (rows['current_page'] as num?)?.toInt() ?? _page;
+        _lastPage = (rows['last_page'] as num?)?.toInt() ?? 1;
+        _totalRows = (rows['total'] as num?)?.toInt() ?? 0;
         _loading = false;
       });
     } catch (error) {
@@ -141,6 +150,7 @@ class _AdminRealEstateReportsScreenState extends State<AdminRealEstateReportsScr
                     setState(() {
                       _selected = tab;
                       _data = null;
+                      _page = 1;
                     });
                     _load();
                   },
@@ -194,6 +204,7 @@ class _AdminRealEstateReportsScreenState extends State<AdminRealEstateReportsScr
               setState(() {
                 _period = entry.key;
                 _data = null;
+                _page = 1;
               });
               _load();
             },
@@ -279,6 +290,7 @@ class _AdminRealEstateReportsScreenState extends State<AdminRealEstateReportsScr
                 setState(() {
                   if (value.trim().isEmpty) { _filters.remove('neighborhood'); }
                   else { _filters['neighborhood'] = value.trim(); }
+                  _page = 1;
                   _data = null;
                 });
                 _load();
@@ -297,6 +309,7 @@ class _AdminRealEstateReportsScreenState extends State<AdminRealEstateReportsScr
                 setState(() {
                   if (value.trim().isEmpty) { _filters.remove('listing_id'); }
                   else { _filters['listing_id'] = value.trim(); }
+                  _page = 1;
                   _data = null;
                 });
                 _load();
@@ -330,6 +343,7 @@ class _AdminRealEstateReportsScreenState extends State<AdminRealEstateReportsScr
                 } else {
                   _filters[entry.key] = value;
                 }
+                _page = 1;
                 _data = null;
               });
               _load();
@@ -448,6 +462,7 @@ class _AdminRealEstateReportsScreenState extends State<AdminRealEstateReportsScr
               subtitle: Text(e.value.toString()),
             )).toList(),
           ),
+        _buildRows(_map(data['rows'])),
         if (definitions.isNotEmpty)
           ExpansionTile(
             tilePadding: EdgeInsets.zero,
@@ -463,6 +478,58 @@ class _AdminRealEstateReportsScreenState extends State<AdminRealEstateReportsScr
             padding: const EdgeInsets.only(top: 10),
             child: Text('Généré le ${data['generated_at']}', style: Theme.of(context).textTheme.bodySmall),
           ),
+      ],
+    );
+  }
+
+
+  Widget _buildRows(Map<String, dynamic> paginator) {
+    final raw = paginator['data'];
+    if (raw is! List || raw.isEmpty) {
+      return const _EmptyReport(message: 'Aucune ligne détaillée pour cette période.');
+    }
+    final rows = raw.whereType<Map>().map((row) => Map<String, dynamic>.from(row)).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Données détaillées ($_totalRows)', style: const TextStyle(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 8),
+        ...rows.map((row) {
+          final entries = row.entries.where((entry) => entry.value != null).toList();
+          final titleEntry = entries.isEmpty ? null : entries.first;
+          final subtitle = entries.skip(1).map((e) => '${_label(e.key)} : ${e.value}').join(' · ');
+          return Card(
+            child: ListTile(
+              dense: true,
+              title: Text(titleEntry == null ? 'Élément' : '${_label(titleEntry.key)} : ${titleEntry.value}'),
+              subtitle: subtitle.isEmpty ? null : Text(subtitle),
+            ),
+          );
+        }),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text('Page $_page / $_lastPage', style: Theme.of(context).textTheme.bodySmall),
+            Row(children: [
+              IconButton(
+                tooltip: 'Page précédente',
+                onPressed: _page > 1 ? () {
+                  setState(() { _page--; _data = null; });
+                  _load();
+                } : null,
+                icon: const Icon(Icons.chevron_left),
+              ),
+              IconButton(
+                tooltip: 'Page suivante',
+                onPressed: _page < _lastPage ? () {
+                  setState(() { _page++; _data = null; });
+                  _load();
+                } : null,
+                icon: const Icon(Icons.chevron_right),
+              ),
+            ]),
+          ],
+        ),
       ],
     );
   }
