@@ -794,7 +794,7 @@ class RouteGenerator {
         );
 
       case AppRoutes.ownerVerification:
-        return RoleRouteGuard.ownerRoute(
+        return RoleRouteGuard.ownerVerificationRoute(
           settings: settings,
           page: const OwnerVerificationScreen(),
         );
