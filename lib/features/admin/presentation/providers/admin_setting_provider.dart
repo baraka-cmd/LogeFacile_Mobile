@@ -244,6 +244,8 @@ class AdminSettingProvider extends ChangeNotifier {
     String key,
     String value, {
     DateTime? effectiveAt,
+    String? reason,
+    DateTime? expectedUpdatedAt,
   }) async {
     _hasUnsavedChanges = true;
     notifyListeners();
@@ -253,6 +255,8 @@ class AdminSettingProvider extends ChangeNotifier {
         key,
         value,
         effectiveAt: effectiveAt,
+        reason: reason,
+        expectedUpdatedAt: expectedUpdatedAt,
       );
       if (success) {
         _hasUnsavedChanges = false;
