@@ -47,7 +47,9 @@ class AdminUserRepositoryImpl implements AdminUserRepository {
     int perPage = 20,
     String? searchQuery,
     AdminUserRole? role,
+    String? profileType,
     AdminUserStatus? status,
+    bool needsAttention = false,
     String? sortBy,
     String? sortDirection,
   }) async {
@@ -57,7 +59,9 @@ class AdminUserRepositoryImpl implements AdminUserRepository {
         perPage: perPage,
         searchQuery: searchQuery,
         role: role?.code,
+        profileType: profileType,
         status: status?.code,
+        needsAttention: needsAttention,
         sortBy: sortBy,
         sortDirection: sortDirection,
       );
@@ -323,14 +327,11 @@ class AdminUserRepositoryImpl implements AdminUserRepository {
   Future<AdminUser> createUserSimple({
     required String name,
     required String email,
-    required String password,
-    required String passwordConfirmation,
     required String role,
     String? phone,
     String? country,
     String? city,
     String? address,
-    bool isActive = true,
     File? avatarFile,
   }) async {
     try {
@@ -340,10 +341,7 @@ class AdminUserRepositoryImpl implements AdminUserRepository {
       formData.fields.addAll([
         MapEntry('name', name),
         MapEntry('email', email),
-        MapEntry('password', password),
-        MapEntry('password_confirmation', passwordConfirmation),
         MapEntry('role', role),
-        MapEntry('is_active', isActive ? '1' : '0'),
       ]);
 
       if (phone != null && phone.isNotEmpty) {
@@ -371,8 +369,9 @@ class AdminUserRepositoryImpl implements AdminUserRepository {
       }
 
       final response = await _api.createUserMultipart(formData);
-      final data = response['data'];
-      return AdminUserModel.fromJson(Map<String, dynamic>.from(data as Map));
+      final data = Map<String, dynamic>.from(response['data'] as Map);
+      data['credential_setup'] = response['credential_setup'];
+      return AdminUserModel.fromJson(data);
     } catch (e) {
       debugPrint('Erreur createUserSimple: $e');
       rethrow;
