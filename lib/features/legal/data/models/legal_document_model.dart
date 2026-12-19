@@ -39,6 +39,7 @@ class LegalDocumentModel extends LegalDocument {
       audience: _parseString(json['audience'], defaultValue: 'unknown'),
       requiresAcceptance: _parseBool(json['requires_acceptance']),
       isActive: _parseBool(json['is_active'], defaultValue: true),
+      isAccepted: _parseBool(json['is_accepted']),
       createdAt: _parseDate(json['created_at']),
       updatedAt: _parseDate(json['updated_at']),
     );
