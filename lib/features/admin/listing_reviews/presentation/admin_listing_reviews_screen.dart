@@ -131,8 +131,8 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
                     value: _reported,
                     values: const {
                       '': 'Tous',
-                      'true': 'Signalés',
-                      'false': 'Non signalés',
+                      '1': 'Signalés',
+                      '0': 'Non signalés',
                     },
                     onChanged: (value) {
                       _reported = value;
