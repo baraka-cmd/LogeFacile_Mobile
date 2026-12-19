@@ -389,7 +389,7 @@ class RoleNavigationItems {
     ),
   ];
 
-  /// Ancien rôle vendeur : redirigé vers l'espace propriétaire immobilier.
+  /// Un ancien rôle vendeur seul ne donne pas accès à l'espace propriétaire.
   static List<NavigationItem> get sellerItems => guestItems;
 
   /// Navigation du propriétaire.
@@ -486,7 +486,7 @@ class RoleNavigationItems {
       selectedIcon: Icons.grid_view,
       selectedColor: AppColors.black,
       unselectedColor: AppColors.textMuted,
-      routeName: AppRoutes.categoryList,
+      routeName: AppRoutes.listingList,
     ),
     const NavigationItem(
       label: 'Connexion',
@@ -505,7 +505,7 @@ class RoleNavigationItems {
       case UserRole.adminStaff:
         return adminItems;
       case UserRole.seller:
-        return ownerItems;
+        return sellerItems;
       case UserRole.owner:
         return ownerItems;
       case UserRole.tenant:
