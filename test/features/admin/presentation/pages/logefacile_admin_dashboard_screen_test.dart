@@ -323,10 +323,18 @@ class _FakeDashboardRepository implements LogeFacileAdminRepository {
   Future<List<AdminUserSummary>> getUsers({String? search, String? status}) async => [];
 
   @override
-  Future<List<AdminListingSummary>> getListings({
+  Future<AdminListingPage> getListings({
+    Map<String, String> filters = const {},
     String? search,
     String? moderationStatus,
-  }) async => [];
+  }) async => const AdminListingPage(
+    items: [],
+    statistics: {},
+    total: 0,
+    currentPage: 1,
+    lastPage: 1,
+    hasMore: false,
+  );
 
   @override
   Future<AdminListingSummary> getListingDetail(int listingId) =>
