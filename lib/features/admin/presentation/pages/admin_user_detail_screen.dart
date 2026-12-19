@@ -826,15 +826,17 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
     final actor = context.watch<AuthProvider>().user;
     final targetIsAdministrative = user.isAdmin || user.isAdminStaff;
     final canManageTarget = actor != null && (actor.isAdmin || !targetIsAdministrative);
-    final canUpdate = canManageTarget &&
-        (actor!.isAdmin || actor.permissions.contains('admin.users.update'));
+    final canActivate = canManageTarget &&
+        (actor!.isAdmin || actor.permissions.contains('admin.users.activate'));
+    final canDeactivate = canManageTarget &&
+        (actor!.isAdmin || actor.permissions.contains('admin.users.deactivate'));
     final canSuspend = canManageTarget &&
         (actor!.isAdmin || actor.permissions.contains('admin.users.suspend'));
     final canBan = canManageTarget &&
         (actor!.isAdmin || actor.permissions.contains('admin.users.ban'));
 
     // Activer (si inactif ou suspendu)
-    if (!user.isBanned && !user.isSuspended && !user.isActive && canUpdate) {
+    if (!user.isBanned && !user.isSuspended && !user.isActive && canActivate) {
       actions.add(
         _buildActionButton(
           label: 'Activer',
@@ -848,7 +850,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
     }
 
     // Désactiver (si actif)
-    if (user.isActive && !user.isBanned && canUpdate && user.id != actor?.id) {
+    if (user.isActive && !user.isBanned && canDeactivate && user.id != actor?.id) {
       actions.add(
         _buildActionButton(
           label: 'Désactiver',
@@ -876,7 +878,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
     }
 
     // Lever la suspension
-    if (user.isSuspended && canUpdate) {
+    if (user.isSuspended && canSuspend) {
       actions.add(
         _buildActionButton(
           label: 'Lever susp.',
