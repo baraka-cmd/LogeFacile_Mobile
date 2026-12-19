@@ -93,11 +93,14 @@ jobs:
         run: >
           flutter analyze --no-fatal-infos
           lib/features/admin/data/sources/admin_marketplace_api.dart
+          lib/features/auth/presentation/providers/auth_provider.dart
           lib/features/admin/navigation/admin_navigation_config.dart
           lib/features/admin/navigation/admin_navigation_resolver.dart
           lib/features/admin/presentation/pages/admin_access_screen.dart
           test/features/admin/navigation/admin_navigation_resolver_test.dart
           test/features/admin/presentation/pages/admin_access_screen_test.dart
+          test/features/auth/presentation/providers/auth_provider_test.dart
+          test/features/auth/presentation/providers/auth_provider_test.dart
       - name: Run administrative access tests
         run: >
           flutter test
