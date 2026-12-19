@@ -199,6 +199,10 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
 
             const SizedBox(height: 16),
 
+            _buildHistorySection(user),
+
+            const SizedBox(height: 16),
+
             // 4. Actions
             _buildActionsSection(provider, user),
 
@@ -700,6 +704,83 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildHistorySection(AdminUser user) {
+    final rawHistory = user.activity['admin_history'];
+    if (rawHistory is! List || rawHistory.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final history = rawHistory
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList();
+
+    if (history.isEmpty) return const SizedBox.shrink();
+
+    return _buildAccordion(
+      title: 'Historique administratif',
+      icon: Icons.history,
+      color: AppColors.info,
+      child: Column(
+        children: history.map((entry) {
+          final successful = entry['is_successful'] == true;
+          final action = (entry['action'] ?? 'Action').toString().replaceAll('_', ' ');
+          final actor = (entry['actor_name'] ?? 'Personnel administratif').toString();
+          final date = (entry['created_at'] ?? '').toString();
+          final description = (entry['description'] ?? '').toString();
+
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  successful ? Icons.check_circle_outline : Icons.error_outline,
+                  color: successful ? AppColors.success : AppColors.error,
+                  size: 18,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        action,
+                        style: const TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      if (description.isNotEmpty)
+                        Text(
+                          description,
+                          style: const TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 10,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      Text(
+                        '$actor · $date',
+                        style: const TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 9,
+                          color: AppColors.textTertiary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        }).toList(),
       ),
     );
   }
