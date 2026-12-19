@@ -91,11 +91,15 @@ void main() {
         'response_due_at': '2026-12-22T12:00:00Z',
         'is_overdue': true,
         'assignee': {'id': 10, 'name': 'Agent'},
+        'escalated_to': 12,
+        'escalated_to_name': 'Responsable',
       });
       expect(dispute.status, 'awaiting_response');
       expect(dispute.visitId, 42);
       expect(dispute.visitReference, 'VST-42');
       expect(dispute.assigneeName, 'Agent');
+      expect(dispute.escalatedToId, 12);
+      expect(dispute.escalatedToName, 'Responsable');
       expect(dispute.responseDueAt, isNotNull);
       expect(dispute.isOverdue, isTrue);
     });
