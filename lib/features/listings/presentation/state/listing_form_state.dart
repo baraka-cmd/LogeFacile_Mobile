@@ -16,7 +16,10 @@ class ListingFormState {
   bool requirePhotoForPublication = true;
   List<String> allowedCurrencies = ['USD', 'CDF'];
 
-  List<String> get currencyOptions => List.unmodifiable(allowedCurrencies);
+  List<String> get currencyOptions => List.unmodifiable([
+    ...allowedCurrencies,
+    if (currency.isNotEmpty && !allowedCurrencies.contains(currency)) currency,
+  ]);
 
   bool isLegacyCurrency(String value) => !allowedCurrencies.contains(value);
 
@@ -38,9 +41,7 @@ class ListingFormState {
 
     final supported = allowedCurrencies.where((value) => value == 'USD' || value == 'CDF').toSet().toList();
     this.allowedCurrencies = supported.isEmpty ? ['USD', 'CDF'] : supported;
-    if (preserveCurrentCurrency && currency.isNotEmpty && !this.allowedCurrencies.contains(currency)) {
-      this.allowedCurrencies = [...this.allowedCurrencies, currency];
-    } else if (!preserveCurrentCurrency || !this.allowedCurrencies.contains(currency)) {
+    if (!preserveCurrentCurrency || currency.isEmpty) {
       currency = this.allowedCurrencies.contains(defaultCurrency)
           ? defaultCurrency
           : this.allowedCurrencies.first;
