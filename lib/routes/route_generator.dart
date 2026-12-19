@@ -155,6 +155,8 @@ import '../features/admin/presentation/pages/admin_sellers_screen.dart';
 import '../features/admin/presentation/pages/admin_kyc_screen.dart';
 import '../features/admin/presentation/pages/admin_access_screen.dart';
 import '../features/admin/presentation/pages/admin_review_detail_screen.dart';
+import '../features/admin/listing_reviews/presentation/admin_listing_reviews_screen.dart';
+import '../features/admin/listing_reviews/presentation/admin_listing_review_detail_screen.dart';
 
 import '../features/seller/presentation/pages/seller_dashboard_screen.dart';
 import '../features/seller/presentation/pages/seller_products_screen.dart';
@@ -575,6 +577,25 @@ class RouteGenerator {
         return _buildRoute(
           settings: settings,
           page: const AdminUserCreateScreen(),
+        );
+
+      case AppRoutes.adminListingReviews:
+        return RoleRouteGuard.adminRoute(
+          settings: settings,
+          page: const AdminListingReviewsScreen(),
+        );
+
+      case AppRoutes.adminListingReviewDetail:
+        final reviewId = arguments?['reviewId'] as int?;
+        if (reviewId == null || reviewId < 1) {
+          return _buildRoute(
+            settings: settings,
+            page: const Scaffold(body: Center(child: Text('Avis invalide'))),
+          );
+        }
+        return RoleRouteGuard.adminRoute(
+          settings: settings,
+          page: AdminListingReviewDetailScreen(reviewId: reviewId),
         );
 
       case AppRoutes.adminReviewDetail:
