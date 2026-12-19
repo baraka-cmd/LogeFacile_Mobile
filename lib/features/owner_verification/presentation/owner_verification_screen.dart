@@ -143,6 +143,18 @@ class _OwnerVerificationScreenState extends State<OwnerVerificationScreen> {
               leading: const Icon(Icons.description_outlined),
               title: Text(doc['document_type']?.toString() ?? 'Document'),
               subtitle: Text(_label(doc['scan_status']) + ' · ' + _label(doc['review_status'])),
+              trailing: status == 'draft'
+                  ? IconButton(
+                      tooltip: 'Retirer du brouillon',
+                      onPressed: _busy ? null : () => _run(() async {
+                        await _api.removeOwnerDocument(
+                          (data['id'] as num).toInt(),
+                          (doc['id'] as num).toInt(),
+                        );
+                      }),
+                      icon: const Icon(Icons.delete_outline),
+                    )
+                  : null,
             )).toList()),
         const SizedBox(height: 12),
         _panel('Demandes de correction', corrections.isEmpty
