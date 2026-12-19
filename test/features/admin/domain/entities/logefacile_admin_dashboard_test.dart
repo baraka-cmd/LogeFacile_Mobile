@@ -29,6 +29,7 @@ void main() {
           'logements_loues': 1,
           'annonces_retirees': 1,
           'annonces_brouillons': 1,
+          'annonces_en_attente_moderation': 2,
           'annonces_signalees': 1,
         },
         'period_statistics': {
@@ -75,6 +76,7 @@ void main() {
       expect(dashboard.totalUsers, 12);
       expect(dashboard.totalOwners, 4);
       expect(dashboard.draftListings, 1);
+      expect(dashboard.pendingModerationListings, 2);
       expect(dashboard.flaggedListings, 1);
       expect(dashboard.periodKey, '30d');
       expect(dashboard.timezone, 'Africa/Kinshasa');
