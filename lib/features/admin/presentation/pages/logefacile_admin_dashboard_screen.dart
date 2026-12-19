@@ -181,15 +181,9 @@ class _OverviewTab extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      const Expanded(
-                        child: Text(
-                          'Période d’analyse',
-                          style: TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                      ),
-                      DropdownButton<String>(
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final periodSelector = DropdownButton<String>(
                         value: provider.selectedPeriod,
                         underline: const SizedBox.shrink(),
                         items: const [
@@ -208,8 +202,30 @@ class _OverviewTab extends StatelessWidget {
                                   provider.loadDashboard(period: value);
                                 }
                               },
-                      ),
-                    ],
+                      );
+                      const periodTitle = Text(
+                        'Période d’analyse',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      );
+                      if (constraints.maxWidth < 340) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            periodTitle,
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: periodSelector,
+                            ),
+                          ],
+                        );
+                      }
+                      return Row(
+                        children: [
+                          const Expanded(child: periodTitle),
+                          periodSelector,
+                        ],
+                      );
+                    },
                   ),
                   Text(
                     'Fuseau de la plateforme : ${dashboard.timezone}',
