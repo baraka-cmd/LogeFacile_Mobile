@@ -13,7 +13,7 @@ Flutter lit ces informations dans `UserModel.fromJson` et les conserve dans l'en
 
 | Route Flutter | Permission Laravel |
 |---|---|
-| `/admin/dashboard` | `admin.reports.view` |
+| `/admin/dashboard` | `admin.dashboard.view` ou `admin.reports.view` |
 | `/admin/users` | `admin.users.view` |
 | `/admin/listings` | `admin.listings.view` |
 | `/admin/listings/detail` | `admin.listings.view` |
