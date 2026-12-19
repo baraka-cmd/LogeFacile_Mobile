@@ -84,7 +84,7 @@ class AdminListingReviewReportModel {
   const AdminListingReviewReportModel({
     required this.id, required this.reason, required this.status,
     this.details, this.adminNote, this.reviewId, this.reviewRating,
-    this.reviewExcerpt, this.listingTitle, this.neighborhood,
+    this.reviewExcerpt, this.reviewStatus, this.listingTitle, this.neighborhood,
     this.tenantName, this.reporterName, this.createdAt,
   });
   final int id;
@@ -95,6 +95,7 @@ class AdminListingReviewReportModel {
   final int? reviewId;
   final int? reviewRating;
   final String? reviewExcerpt;
+  final String? reviewStatus;
   final String? listingTitle;
   final String? neighborhood;
   final String? tenantName;
@@ -111,6 +112,7 @@ class AdminListingReviewReportModel {
       details: json['details']?.toString(), adminNote: json['admin_note']?.toString(),
       reviewId: _nullableInt(review['id']), reviewRating: _nullableInt(review['rating']),
       reviewExcerpt: review['content_excerpt']?.toString() ?? review['content']?.toString(),
+      reviewStatus: review['publication_status']?.toString(),
       listingTitle: listing['title']?.toString(), neighborhood: listing['neighborhood']?.toString(),
       tenantName: review['tenant_name']?.toString(), reporterName: reporter['name']?.toString(),
       createdAt: DateTime.tryParse(json['created_at']?.toString() ?? ''),
