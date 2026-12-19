@@ -14,6 +14,9 @@ class VisitDisputeModel {
   final DateTime? responseDueAt;
   final bool isOverdue;
   final bool evidenceAccess;
+  final String? resolutionType;
+  final String? resolutionReason;
+  final DateTime? resolvedAt;
   final List<Map<String, dynamic>> messages;
   final List<Map<String, dynamic>> evidences;
   final List<Map<String, dynamic>> events;
@@ -25,6 +28,7 @@ class VisitDisputeModel {
     this.listingTitle, this.openerName, this.assigneeName, this.tenantName,
     this.ownerName, this.createdAt,
     this.responseDueAt, this.isOverdue = false, this.evidenceAccess = true,
+    this.resolutionType, this.resolutionReason, this.resolvedAt,
     this.messages = const [], this.evidences = const [], this.events = const [],
     this.visit,
   });
@@ -57,6 +61,9 @@ class VisitDisputeModel {
       responseDueAt: date(json['response_due_at']),
       isOverdue: json['is_overdue'] == true,
       evidenceAccess: json['evidence_access'] != false,
+      resolutionType: json['resolution_type']?.toString(),
+      resolutionReason: json['resolution_reason']?.toString(),
+      resolvedAt: date(json['resolved_at']),
       messages: list(json['messages']), evidences: list(json['evidences']),
       events: list(json['events']), visit: visit,
     );
