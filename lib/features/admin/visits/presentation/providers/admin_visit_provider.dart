@@ -81,6 +81,29 @@ class AdminVisitProvider extends ChangeNotifier {
     finally { isLoading = false; notifyListeners(); }
   }
 
+  Future<void> loadMoreDisputes() async {
+    if (isLoadingMore || !hasMoreDisputes) return;
+    isLoadingMore = true;
+    disputePage += 1;
+    notifyListeners();
+    try {
+      final response = await _api.disputes({...disputeFilters, 'page': '$disputePage'});
+      final data = response['data'] is List ? response['data'] as List : const [];
+      disputes = [...disputes, ...data.whereType<Map>().map((e) =>
+          VisitDisputeModel.fromJson(Map<String, dynamic>.from(e)))];
+      final pagination = response['pagination'] is Map
+          ? Map<String, dynamic>.from(response['pagination']) : <String, dynamic>{};
+      disputePage = (pagination['current_page'] as num?)?.toInt() ?? disputePage;
+      disputeLastPage = (pagination['last_page'] as num?)?.toInt() ?? disputeLastPage;
+    } catch (error) {
+      disputePage -= 1;
+      errorMessage = error.toString();
+    } finally {
+      isLoadingMore = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> loadDispute(int id) async {
     isLoading = true; errorMessage = null; selectedDispute = null; notifyListeners();
     try {
