@@ -190,6 +190,7 @@ class PreferencesProvider extends ChangeNotifier {
       'visit_requests',
       'visit_updates',
       'platform_announcements',
+      'messages',
     };
     if (!allowedKeys.contains(eventKey)) {
       throw ArgumentError.value(
@@ -199,19 +200,22 @@ class PreferencesProvider extends ChangeNotifier {
       );
     }
     if (!_authenticated || _activeUserId == null) {
-      throw StateError('Connectez-vous pour modifier les préférences de notifications.');
+      throw StateError(
+        'Connectez-vous pour modifier les préférences de notifications.',
+      );
     }
 
     final updated = switch (eventKey) {
       'listing_updates' => _preferences.copyWith(listingUpdates: enabled),
       'favorite_availability' => _preferences.copyWith(
-          favoriteAvailability: enabled,
-        ),
+        favoriteAvailability: enabled,
+      ),
       'visit_requests' => _preferences.copyWith(visitRequests: enabled),
       'visit_updates' => _preferences.copyWith(visitUpdates: enabled),
       'platform_announcements' => _preferences.copyWith(
-          platformAnnouncements: enabled,
-        ),
+        platformAnnouncements: enabled,
+      ),
+      'messages' => _preferences.copyWith(messages: enabled),
       _ => _preferences,
     };
 

@@ -86,6 +86,7 @@ import 'features/profile/presentation/providers/profile_summary_provider.dart';
 import 'features/reviews/presentation/providers/listing_reviews_provider.dart';
 import 'features/reviews/presentation/providers/owner_reviews_provider.dart';
 import 'features/visits/presentation/providers/visit_provider.dart';
+import 'features/messaging/presentation/providers/messaging_provider.dart';
 
 // ============================================
 // POINT D'ENTRÉE
@@ -123,7 +124,7 @@ Future<void> main() async {
           update: (_, auth, preferences) {
             final provider = preferences ?? preferencesProvider;
             provider.onAuthenticationChanged(
-              authenticated: auth.isAuthenticated,
+              authenticated: auth.isAuthenticated && (auth.isTenant || auth.isClient),
               userId: auth.user?.id,
             );
             return provider;
@@ -226,6 +227,18 @@ Future<void> main() async {
             return provider;
           },
         ),
+        ChangeNotifierProxyProvider<AuthProvider, MessagingProvider>(
+          create: (_) => MessagingProvider(),
+          update: (_, auth, messaging) {
+            final provider = messaging ?? MessagingProvider();
+            provider.onAuthenticationChanged(
+              authenticated: auth.isAuthenticated,
+              userId: auth.user?.id,
+              userName: auth.user?.fullName,
+            );
+            return provider;
+          },
+        ),
         ChangeNotifierProxyProvider<AuthProvider, ProfileSummaryProvider>(
           create: (_) => ProfileSummaryProvider(),
           update: (_, auth, summary) {
@@ -304,15 +317,15 @@ class LogeFacileApp extends StatelessWidget {
           return AnnotatedRegion<SystemUiOverlayStyle>(
             value: SystemUiOverlayStyle(
               statusBarColor: Colors.transparent,
-              statusBarIconBrightness:
-                  isDark ? Brightness.light : Brightness.dark,
-              statusBarBrightness:
-                  isDark ? Brightness.dark : Brightness.light,
+              statusBarIconBrightness: isDark
+                  ? Brightness.light
+                  : Brightness.dark,
+              statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
               systemNavigationBarColor: theme.scaffoldBackgroundColor,
-              systemNavigationBarIconBrightness:
-                  isDark ? Brightness.light : Brightness.dark,
-              systemNavigationBarDividerColor:
-                  theme.colorScheme.outlineVariant,
+              systemNavigationBarIconBrightness: isDark
+                  ? Brightness.light
+                  : Brightness.dark,
+              systemNavigationBarDividerColor: theme.colorScheme.outlineVariant,
               systemNavigationBarContrastEnforced: false,
             ),
             child: child ?? const SizedBox.shrink(),

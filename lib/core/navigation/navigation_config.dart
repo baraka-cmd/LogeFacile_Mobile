@@ -48,10 +48,7 @@ class LogeFacileNavigationConfig {
   final UserRole role;
   final List<NavigationGroupConfig> groups;
 
-  const LogeFacileNavigationConfig({
-    required this.role,
-    required this.groups,
-  });
+  const LogeFacileNavigationConfig({required this.role, required this.groups});
 
   List<NavigationDestinationConfig> get bottomDestinations => [
     for (final group in groups)
@@ -93,6 +90,7 @@ class LogeFacileNavigationConfig {
             icon: Icons.home_work_outlined,
             selectedIcon: Icons.home_work,
             showInBottomBar: true,
+            activeRoutes: {AppRoutes.listingForm, AppRoutes.listingDetail},
           ),
           NavigationDestinationConfig(
             label: 'Ajouter une annonce',
@@ -110,6 +108,16 @@ class LogeFacileNavigationConfig {
         icon: Icons.people_alt_outlined,
         initiallyExpanded: false,
         destinations: [
+          NavigationDestinationConfig(
+            label: 'Messages',
+            route: AppRoutes.conversations,
+            icon: Icons.forum_outlined,
+            selectedIcon: Icons.forum,
+            activeRoutes: {
+              AppRoutes.conversationChat,
+              AppRoutes.conversationEmail,
+            },
+          ),
           NavigationDestinationConfig(
             label: 'Mes visites',
             bottomLabel: 'Visites',
@@ -138,6 +146,12 @@ class LogeFacileNavigationConfig {
             icon: Icons.person_outline,
             selectedIcon: Icons.person,
             showInBottomBar: true,
+            activeRoutes: {
+              AppRoutes.editProfile,
+              AppRoutes.changePassword,
+              AppRoutes.preferences,
+              AppRoutes.notifications,
+            },
           ),
           NavigationDestinationConfig(
             label: 'Notifications',
@@ -198,11 +212,18 @@ class LogeFacileNavigationConfig {
           NavigationDestinationConfig(
             label: 'Explorer les logements',
             bottomLabel: 'Explorer',
-            route: AppRoutes.categoryList,
+            route: AppRoutes.explore,
             icon: Icons.explore_outlined,
             selectedIcon: Icons.explore,
             showInBottomBar: true,
-            activeRoutes: {AppRoutes.listingList, AppRoutes.listingDetail},
+            activeRoutes: {
+              AppRoutes.explore,
+              AppRoutes.listingList,
+              AppRoutes.listingDetail,
+              AppRoutes.search,
+              AppRoutes.owners,
+              AppRoutes.ownerDetail,
+            },
           ),
           NavigationDestinationConfig(
             label: 'Mes favoris',
@@ -219,6 +240,16 @@ class LogeFacileNavigationConfig {
         icon: Icons.event_note_outlined,
         initiallyExpanded: false,
         destinations: [
+          NavigationDestinationConfig(
+            label: 'Messages',
+            route: AppRoutes.conversations,
+            icon: Icons.forum_outlined,
+            selectedIcon: Icons.forum,
+            activeRoutes: {
+              AppRoutes.conversationChat,
+              AppRoutes.conversationEmail,
+            },
+          ),
           NavigationDestinationConfig(
             label: 'Mes visites',
             bottomLabel: 'Visites',
@@ -241,6 +272,12 @@ class LogeFacileNavigationConfig {
             icon: Icons.person_outline,
             selectedIcon: Icons.person,
             showInBottomBar: true,
+            activeRoutes: {
+              AppRoutes.editProfile,
+              AppRoutes.changePassword,
+              AppRoutes.preferences,
+              AppRoutes.notifications,
+            },
           ),
           NavigationDestinationConfig(
             label: 'Notifications',
@@ -294,7 +331,7 @@ class LogeFacileNavigationConfig {
           NavigationDestinationConfig(
             label: 'Explorer les logements',
             bottomLabel: 'Explorer',
-            route: AppRoutes.categoryList,
+            route: AppRoutes.explore,
             icon: Icons.explore_outlined,
             selectedIcon: Icons.explore,
             showInBottomBar: true,

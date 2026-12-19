@@ -54,8 +54,10 @@ class RoleBasedDrawer extends StatelessWidget {
   // EN-TÊTE DU DRAWER
   // ============================================
   Widget _buildDrawerHeader(BuildContext context, UserRole role, dynamic user) {
-    if (role == UserRole.owner) {
-      return _buildOwnerDrawerHeader(context, user);
+    if (role == UserRole.owner ||
+        role == UserRole.tenant ||
+        role == UserRole.client) {
+      return _buildLogeFacileDrawerHeader(context, role, user);
     }
 
     return Container(
@@ -77,7 +79,10 @@ class RoleBasedDrawer extends StatelessWidget {
             height: 60,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: Theme.of(context).colorScheme.surface, width: 2),
+              border: Border.all(
+                color: Theme.of(context).colorScheme.surface,
+                width: 2,
+              ),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.15),
@@ -168,112 +173,183 @@ class RoleBasedDrawer extends StatelessWidget {
     );
   }
 
-  Widget _buildOwnerDrawerHeader(BuildContext context, dynamic user) {
+  Widget _buildLogeFacileDrawerHeader(
+    BuildContext context,
+    UserRole role,
+    dynamic user,
+  ) {
+    final name = user?.fullName ?? role.label;
+    final email = user?.email as String?;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Color(0xFF292929), Color(0xFF121212)],
+      padding: const EdgeInsets.fromLTRB(20, 20, 16, 20),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [AppColors.white, AppColors.accentSoft],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
+        border: const Border(bottom: BorderSide(color: AppColors.borderColor)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 58,
-            height: 58,
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              borderRadius: BorderRadius.circular(18),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.14),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
+          Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: AppColors.accent,
+                  borderRadius: BorderRadius.circular(14),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.accentPressed.withValues(alpha: .2),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            child: user?.avatar != null && user!.avatar!.isNotEmpty
-                ? ClipRRect(
-                    borderRadius: BorderRadius.circular(18),
-                    child: Image.network(
-                      user.avatar!,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => Icon(
-                        Icons.home_work_outlined,
-                        color: Theme.of(context).colorScheme.onPrimaryContainer,
-                        size: 30,
+                child: const Icon(
+                  Icons.home_work_rounded,
+                  color: AppColors.black,
+                  size: 23,
+                ),
+              ),
+              const SizedBox(width: 11),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'LogeFacile',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.black,
+                        letterSpacing: -.2,
                       ),
                     ),
-                  )
-                 : Icon(
-                    Icons.home_work_outlined,
-                    color: Theme.of(context).colorScheme.onPrimaryContainer,
-                    size: 30,
-                  ),
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            'LogeFacile',
-            style: TextStyle(
-              fontFamily: 'Poppins',
-              fontSize: 21,
-              fontWeight: FontWeight.w800,
-              color: Colors.white,
-              letterSpacing: 0.2,
-            ),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            user?.fullName ?? 'Propriétaire',
-            style: TextStyle(
-              fontFamily: 'Poppins',
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: Colors.white.withValues(alpha: 0.86),
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          if (user?.email != null && user.email!.isNotEmpty) ...[
-            const SizedBox(height: 2),
-            Text(
-              user.email!,
-              style: TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: 11,
-                color: Colors.white.withValues(alpha: 0.78),
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
-          const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
-            ),
-            child: const Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.home_work_outlined, size: 14, color: Colors.white),
-                SizedBox(width: 6),
-                Text(
-                  'Espace propriétaire',
-                  style: TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
+                    Text(
+                      'Votre espace immobilier',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 11,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
+              IconButton(
+                tooltip: 'Fermer le menu',
+                onPressed: () => Navigator.of(context).pop(),
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(
+                  Icons.close_rounded,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          Material(
+            color: Colors.white.withValues(alpha: .82),
+            borderRadius: BorderRadius.circular(17),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(17),
+              onTap: () {
+                Navigator.of(context).pop();
+                Navigator.of(context).pushNamed(AppRoutes.profile);
+              },
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: AppColors.accent.withValues(alpha: .7),
+                          width: 2,
+                        ),
+                      ),
+                      child: ClipOval(
+                        child: user?.avatar != null && user!.avatar!.isNotEmpty
+                            ? Image.network(
+                                user.avatar!,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, _, _) => _buildInitials(name),
+                              )
+                            : _buildInitials(name),
+                      ),
+                    ),
+                    const SizedBox(width: 11),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontFamily: 'Poppins',
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.black,
+                            ),
+                          ),
+                          if (email != null && email.isNotEmpty) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              email,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontFamily: 'Poppins',
+                                fontSize: 11,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.accentSoft,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              role == UserRole.owner
+                                  ? 'Espace propriétaire'
+                                  : role == UserRole.tenant
+                                  ? 'Espace locataire'
+                                  : 'Espace client',
+                              style: const TextStyle(
+                                fontFamily: 'Poppins',
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.accentPressed,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      color: AppColors.textMuted,
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         ],
@@ -376,6 +452,13 @@ class RoleBasedDrawer extends StatelessWidget {
       ),
 
       _buildSectionLabel('SYSTÈME'),
+      _buildDrawerItem(
+        context: context,
+        icon: Icons.forum_outlined,
+        title: 'Messages',
+        route: AppRoutes.conversations,
+        color: AppColors.primary,
+      ),
       _buildDrawerItem(
         context: context,
         icon: Icons.star_outline,
@@ -580,6 +663,13 @@ class RoleBasedDrawer extends StatelessWidget {
       ),
       _buildDrawerItem(
         context: context,
+        icon: Icons.forum_outlined,
+        title: 'Messages',
+        route: AppRoutes.conversations,
+        color: AppColors.primary,
+      ),
+      _buildDrawerItem(
+        context: context,
         icon: Icons.favorite_outline,
         title: 'Mes favoris',
         route: favoritesRoute,
@@ -716,53 +806,81 @@ class RoleBasedDrawer extends StatelessWidget {
     required Color color,
     String? badge,
   }) {
+    final role = _getCurrentRole(context.watch<AuthProvider>());
+    final isRealEstateRole =
+        role == UserRole.owner ||
+        role == UserRole.tenant ||
+        role == UserRole.client;
+    final itemColor = isRealEstateRole ? AppColors.accentPressed : color;
+    final routeName = ModalRoute.of(context)?.settings.name;
+    final selected =
+        routeName == route ||
+        (route == AppRoutes.profile &&
+            [
+              AppRoutes.preferences,
+              AppRoutes.notifications,
+            ].contains(routeName));
+
     return ListTile(
+      selected: selected,
+      selectedTileColor: AppColors.accentSoft,
+      minVerticalPadding: 8,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
       leading: Container(
-        width: 38,
-        height: 38,
+        width: 40,
+        height: 40,
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(10),
+          color: itemColor.withValues(alpha: selected ? .18 : .1),
+          borderRadius: BorderRadius.circular(12),
         ),
-        child: Icon(icon, size: 18, color: color),
+        child: Icon(icon, size: 20, color: itemColor),
       ),
       title: Text(
         title,
         style: TextStyle(
           fontFamily: 'Poppins',
-          fontSize: 13,
-          fontWeight: FontWeight.w500,
-          color: Theme.of(context).colorScheme.onSurface,
+          fontSize: 14,
+          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+          color: AppColors.black,
         ),
       ),
       trailing: badge != null
           ? Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.1),
+                color: itemColor.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
                 badge,
                 style: TextStyle(
                   fontFamily: 'Poppins',
-                  fontSize: 10,
+                  fontSize: 11,
                   fontWeight: FontWeight.bold,
-                  color: color,
+                  color: itemColor,
                 ),
               ),
             )
+          : selected
+          ? Container(
+              width: 7,
+              height: 7,
+              decoration: const BoxDecoration(
+                color: AppColors.accentPressed,
+                shape: BoxShape.circle,
+              ),
+            )
           : const Icon(
-              Icons.chevron_right,
-              size: 18,
-              color: AppColors.textLight,
+              Icons.chevron_right_rounded,
+              size: 20,
+              color: AppColors.textMuted,
             ),
       onTap: () {
         Navigator.of(context).pop();
         Navigator.of(context).pushNamed(route);
       },
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      hoverColor: color.withValues(alpha: 0.05),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+      hoverColor: itemColor.withValues(alpha: 0.05),
     );
   }
 
@@ -771,7 +889,7 @@ class RoleBasedDrawer extends StatelessWidget {
   // ============================================
   Widget _buildSectionLabel(String label) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
       child: Text(
         label,
         style: const TextStyle(
@@ -844,19 +962,14 @@ class RoleBasedDrawer extends StatelessWidget {
           ),
           content: const Text(
             'Vous devrez vous reconnecter pour accéder à votre compte.',
-            style: TextStyle(
-              fontFamily: 'Poppins',
-              fontSize: 14,
-            ),
+            style: TextStyle(fontFamily: 'Poppins', fontSize: 14),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
               child: const Text(
                 'Annuler',
-                style: TextStyle(
-                  fontFamily: 'Poppins',
-                ),
+                style: TextStyle(fontFamily: 'Poppins'),
               ),
             ),
             ElevatedButton(
@@ -902,5 +1015,4 @@ class RoleBasedDrawer extends StatelessWidget {
     }
     return UserRole.fromList(userRoles);
   }
-
 }

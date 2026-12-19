@@ -16,6 +16,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../../data/models/onboarding_model.dart';
 
 // ============================================
@@ -111,18 +112,16 @@ class OnboardingSlide extends StatelessWidget {
           400.0,
         );
 
-        return Image.asset(
+        return SvgPicture.asset(
           model.imagePath,
           width: imageSize,
           height: imageSize,
           fit: BoxFit.contain,
-          errorBuilder: (context, error, stackTrace) {
-            return Icon(
-              Icons.home_work_outlined,
-              size: 80,
-              color: model.accentColor,
-            );
-          },
+          placeholderBuilder: (context) => Icon(
+            Icons.home_work_outlined,
+            size: 80,
+            color: model.accentColor,
+          ),
         );
       },
     );

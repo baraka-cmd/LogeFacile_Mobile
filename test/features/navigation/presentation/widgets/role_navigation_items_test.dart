@@ -18,7 +18,7 @@ void main() {
       ]);
       expect(items.map((item) => item.routeName), [
         AppRoutes.home,
-        AppRoutes.categoryList,
+        AppRoutes.explore,
         AppRoutes.listingFavorites,
         AppRoutes.visits,
         AppRoutes.profile,
@@ -38,7 +38,7 @@ void main() {
     ]);
     expect(clientItems.map((item) => item.routeName), [
       AppRoutes.home,
-      AppRoutes.categoryList,
+      AppRoutes.explore,
       AppRoutes.listingFavorites,
       AppRoutes.visits,
       AppRoutes.profile,
@@ -80,7 +80,7 @@ void main() {
       ]);
       expect(guestItems.map((item) => item.routeName), [
         AppRoutes.home,
-        AppRoutes.categoryList,
+        AppRoutes.explore,
         AppRoutes.listingFavorites,
         AppRoutes.login,
       ]);

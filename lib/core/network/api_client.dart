@@ -33,10 +33,7 @@ class ApiClient {
       request.headers.addAll(headers);
       request.headers.putIfAbsent('Accept', () => 'application/json');
       if (body != null && jsonBody) {
-        request.headers.putIfAbsent(
-          'Content-Type',
-          () => 'application/json',
-        );
+        request.headers.putIfAbsent('Content-Type', () => 'application/json');
       }
       if (body != null) {
         request.body = body is String ? body : jsonEncode(body);
@@ -48,9 +45,9 @@ class ApiClient {
       }
 
       final streamed = await _httpClient.send(request);
-      return http.Response.fromStream(streamed).timeout(
-        const Duration(milliseconds: ApiConstants.receiveTimeout),
-      );
+      return http.Response.fromStream(
+        streamed,
+      ).timeout(const Duration(milliseconds: ApiConstants.receiveTimeout));
     }
 
     final response = await sendOnce();
@@ -71,9 +68,8 @@ class ApiClient {
   /// Envoie une requête multipart authentifiée avec un retry 401.
   /// Le builder est rappelé après le refresh afin de recréer le flux de fichier.
   Future<http.Response> sendAuthenticatedMultipart({
-    required Future<http.MultipartRequest> Function(
-      Map<String, String> headers,
-    ) buildRequest,
+    required Future<http.MultipartRequest> Function(Map<String, String> headers)
+    buildRequest,
   }) async {
     Future<http.Response> sendOnce() async {
       final headers = <String, String>{'Accept': 'application/json'};
@@ -85,9 +81,9 @@ class ApiClient {
       final request = await buildRequest(headers);
       request.headers.addAll(headers);
       final streamed = await _httpClient.send(request);
-      return http.Response.fromStream(streamed).timeout(
-        const Duration(milliseconds: ApiConstants.receiveTimeout),
-      );
+      return http.Response.fromStream(
+        streamed,
+      ).timeout(const Duration(milliseconds: ApiConstants.receiveTimeout));
     }
 
     final response = await sendOnce();
@@ -123,8 +119,12 @@ class ApiClient {
     dio = Dio(
       BaseOptions(
         baseUrl: ApiConstants.baseUrl,
-        connectTimeout: const Duration(milliseconds: ApiConstants.connectionTimeout),
-        receiveTimeout: const Duration(milliseconds: ApiConstants.receiveTimeout),
+        connectTimeout: const Duration(
+          milliseconds: ApiConstants.connectionTimeout,
+        ),
+        receiveTimeout: const Duration(
+          milliseconds: ApiConstants.receiveTimeout,
+        ),
         sendTimeout: const Duration(milliseconds: ApiConstants.sendTimeout),
         headers: {
           'Accept': 'application/json',
@@ -234,12 +234,21 @@ class ApiClient {
     return headers;
   }
 
-  /// Rafraîchir le token expiré
-  /// Expose le mécanisme de refresh partagé aux clients HTTP spécialisés.
-  Future<bool> refreshAuthentication() => _refreshToken();
+  /// Rafraîchir la session pour les requêtes HTTP qui ne passent pas par Dio.
+  /// Le client HTTP métier reste package:http ; ce mécanisme réutilise le
+  /// service d'authentification central existant.
+  Future<bool> refreshAuthentication() async {
+    final refreshed = await _refreshToken();
+    if (!refreshed) {
+      await _handleUnauthorized();
+    }
+    return refreshed;
+  }
 
-  /// Expose la déconnexion centralisée après un second 401.
-  Future<void> handleUnauthorizedResponse() => _handleUnauthorized();
+  /// Termine la session si une requête reste non autorisée après le refresh.
+  Future<void> handleUnauthorizedResponse() async {
+    await _handleUnauthorized();
+  }
 
   Future<bool> _refreshToken() {
     final inFlight = _refreshFuture;
@@ -275,9 +284,7 @@ class ApiClient {
             },
             body: jsonEncode({'refresh_token': refreshToken}),
           )
-          .timeout(
-            const Duration(milliseconds: ApiConstants.receiveTimeout),
-          );
+          .timeout(const Duration(milliseconds: ApiConstants.receiveTimeout));
       final decoded = jsonDecode(response.body);
 
       if (response.statusCode == 200 && decoded is Map) {

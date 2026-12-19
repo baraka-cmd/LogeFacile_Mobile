@@ -56,18 +56,20 @@ class _ContactFormState extends State<ContactForm> {
 
   Future<void> _pickAttachment() async {
     try {
-      final files = await FilePicker.pickFiles(
+      final file = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: const ['jpg', 'jpeg', 'png', 'webp'],
-        allowMultiple: false,
       );
-      if (!mounted || files.isEmpty) return;
+      if (!mounted || file == null) return;
 
-      final file = files.single;
-      if (await file.length() > 2 * 1024 * 1024 || file.path == null) {
+      final fileSize = await file.length();
+      if (!mounted) return;
+      if (fileSize > 2 * 1024 * 1024 || file.path == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('La photo doit être lisible et ne pas dépasser 2 Mo.'),
+            content: Text(
+              'La photo doit être lisible et ne pas dépasser 2 Mo.',
+            ),
           ),
         );
         return;
@@ -93,33 +95,25 @@ class _ContactFormState extends State<ContactForm> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     return Form(
       key: _formKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ============================================
-          // CATÉGORIE
-          // ============================================
-          const Text(
-            'Catégorie',
-            style: TextStyle(
-              fontFamily: 'Poppins',
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
-            ),
-          ),
+          _fieldLabel(context, Icons.category_outlined, 'Catégorie'),
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.borderColor),
+              color: colors.surface,
+              borderRadius: BorderRadius.circular(15),
+              border: Border.all(color: colors.outlineVariant),
             ),
             child: DropdownButtonFormField<String>(
               initialValue: _selectedCategory,
+              isExpanded: true,
               decoration: const InputDecoration(
                 border: InputBorder.none,
                 isDense: true,
@@ -127,59 +121,38 @@ class _ContactFormState extends State<ContactForm> {
               items: const [
                 DropdownMenuItem(
                   value: 'listing_problem',
-                  child: Text(
-                    'Problème avec une annonce',
-                    style: TextStyle(fontFamily: 'Poppins', fontSize: 13),
-                  ),
+                  child: Text('Problème avec une annonce', overflow: TextOverflow.ellipsis),
                 ),
                 DropdownMenuItem(
                   value: 'fraud_suspicion',
-                  child: Text(
-                    'Suspicion d’arnaque',
-                    style: TextStyle(fontFamily: 'Poppins', fontSize: 13),
-                  ),
+                  child: Text('Suspicion d’arnaque', overflow: TextOverflow.ellipsis),
                 ),
                 DropdownMenuItem(
                   value: 'owner_problem',
                   child: Text(
                     'Problème avec un propriétaire ou un locataire',
-                    style: TextStyle(fontFamily: 'Poppins', fontSize: 13),
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 DropdownMenuItem(
                   value: 'account_problem',
-                  child: Text(
-                    'Problème avec mon compte',
-                    style: TextStyle(fontFamily: 'Poppins', fontSize: 13),
-                  ),
+                  child: Text('Problème avec mon compte', overflow: TextOverflow.ellipsis),
                 ),
                 DropdownMenuItem(
                   value: 'visit_problem',
-                  child: Text(
-                    'Problème concernant une visite',
-                    style: TextStyle(fontFamily: 'Poppins', fontSize: 13),
-                  ),
+                  child: Text('Problème concernant une visite', overflow: TextOverflow.ellipsis),
                 ),
                 DropdownMenuItem(
                   value: 'favorite_problem',
-                  child: Text(
-                    'Problème avec les favoris',
-                    style: TextStyle(fontFamily: 'Poppins', fontSize: 13),
-                  ),
+                  child: Text('Problème avec les favoris', overflow: TextOverflow.ellipsis),
                 ),
                 DropdownMenuItem(
                   value: 'technical_problem',
-                  child: Text(
-                    'Problème technique',
-                    style: TextStyle(fontFamily: 'Poppins', fontSize: 13),
-                  ),
+                  child: Text('Problème technique', overflow: TextOverflow.ellipsis),
                 ),
                 DropdownMenuItem(
                   value: 'other',
-                  child: Text(
-                    'Autre',
-                    style: TextStyle(fontFamily: 'Poppins', fontSize: 13),
-                  ),
+                  child: Text('Autre', overflow: TextOverflow.ellipsis),
                 ),
               ],
               onChanged: (value) {
@@ -192,20 +165,9 @@ class _ContactFormState extends State<ContactForm> {
             ),
           ),
 
-          const SizedBox(height: 15),
+          const SizedBox(height: 18),
 
-          // ============================================
-          // PRIORITÉ
-          // ============================================
-          const Text(
-            'Priorité',
-            style: TextStyle(
-              fontFamily: 'Poppins',
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
-            ),
-          ),
+          _fieldLabel(context, Icons.flag_outlined, 'Priorité'),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -217,20 +179,9 @@ class _ContactFormState extends State<ContactForm> {
             ],
           ),
 
-          const SizedBox(height: 15),
+          const SizedBox(height: 18),
 
-          // ============================================
-          // SUJET
-          // ============================================
-          const Text(
-            'Sujet',
-            style: TextStyle(
-              fontFamily: 'Poppins',
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
-            ),
-          ),
+          _fieldLabel(context, Icons.short_text_rounded, 'Sujet'),
           const SizedBox(height: 8),
           TextFormField(
             controller: _subjectController,
@@ -241,53 +192,34 @@ class _ContactFormState extends State<ContactForm> {
               }
               return null;
             },
-            style: const TextStyle(
-              fontFamily: 'Poppins',
-              fontSize: 13,
-              color: AppColors.textPrimary,
-            ),
+            style: theme.textTheme.bodyMedium,
             decoration: InputDecoration(
               hintText: 'Résumé de votre problème...',
-              hintStyle: const TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: 13,
-                color: AppColors.textLight,
+              prefixIcon: const Icon(Icons.edit_note_rounded),
+              hintStyle: theme.textTheme.bodyMedium?.copyWith(
+                color: colors.onSurfaceVariant.withValues(alpha: .7),
               ),
               filled: true,
-              fillColor: Colors.white,
+              fillColor: colors.surface,
               counterText: '',
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: AppColors.borderColor),
+                borderRadius: BorderRadius.circular(15),
+                borderSide: BorderSide(color: colors.outlineVariant),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: AppColors.borderColor),
+                borderRadius: BorderRadius.circular(15),
+                borderSide: BorderSide(color: colors.outlineVariant),
               ),
               focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(
-                  color: AppColors.primary,
-                  width: 2,
-                ),
+                borderRadius: BorderRadius.circular(15),
+                borderSide: BorderSide(color: colors.primary, width: 1.5),
               ),
             ),
           ),
 
-          const SizedBox(height: 15),
+          const SizedBox(height: 18),
 
-          // ============================================
-          // MESSAGE
-          // ============================================
-          const Text(
-            'Message',
-            style: TextStyle(
-              fontFamily: 'Poppins',
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
-            ),
-          ),
+          _fieldLabel(context, Icons.chat_bubble_outline_rounded, 'Message'),
           const SizedBox(height: 8),
           TextFormField(
             controller: _messageController,
@@ -302,34 +234,26 @@ class _ContactFormState extends State<ContactForm> {
               }
               return null;
             },
-            style: const TextStyle(
-              fontFamily: 'Poppins',
-              fontSize: 13,
-              color: AppColors.textPrimary,
-            ),
+            style: theme.textTheme.bodyMedium,
             decoration: InputDecoration(
               hintText: 'Expliquez-nous votre problème...',
-              hintStyle: const TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: 13,
-                color: AppColors.textLight,
+              alignLabelWithHint: true,
+              hintStyle: theme.textTheme.bodyMedium?.copyWith(
+                color: colors.onSurfaceVariant.withValues(alpha: .7),
               ),
               filled: true,
-              fillColor: Colors.white,
+              fillColor: colors.surface,
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: AppColors.borderColor),
+                borderRadius: BorderRadius.circular(15),
+                borderSide: BorderSide(color: colors.outlineVariant),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: AppColors.borderColor),
+                borderRadius: BorderRadius.circular(15),
+                borderSide: BorderSide(color: colors.outlineVariant),
               ),
               focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(
-                  color: AppColors.primary,
-                  width: 2,
-                ),
+                borderRadius: BorderRadius.circular(15),
+                borderSide: BorderSide(color: colors.primary, width: 1.5),
               ),
             ),
           ),
@@ -338,7 +262,19 @@ class _ContactFormState extends State<ContactForm> {
           OutlinedButton.icon(
             onPressed: widget.isLoading ? null : _pickAttachment,
             icon: const Icon(Icons.attach_file),
-            label: Text(_attachmentName ?? 'Ajouter une photo (facultatif, 2 Mo max)'),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(double.infinity, 50),
+              alignment: Alignment.centerLeft,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(15),
+              ),
+            ),
+            label: Text(
+              _attachmentName ?? 'Ajouter une photo (facultatif, 2 Mo max)',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
           if (_attachmentName != null)
             Align(
@@ -347,9 +283,9 @@ class _ContactFormState extends State<ContactForm> {
                 onPressed: widget.isLoading
                     ? null
                     : () => setState(() {
-                          _attachmentPath = null;
-                          _attachmentName = null;
-                        }),
+                        _attachmentPath = null;
+                        _attachmentName = null;
+                      }),
                 icon: const Icon(Icons.close, size: 16),
                 label: const Text('Retirer la pièce jointe'),
               ),
@@ -364,7 +300,7 @@ class _ContactFormState extends State<ContactForm> {
             onPressed: widget.isLoading ? null : _handleSubmit,
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
+              foregroundColor: colors.onPrimary,
               minimumSize: const Size(double.infinity, 55),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
@@ -403,6 +339,8 @@ class _ContactFormState extends State<ContactForm> {
 
   Widget _buildPriorityChip(String value, String label) {
     final isSelected = _selectedPriority == value;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
 
     return GestureDetector(
       onTap: () {
@@ -414,23 +352,38 @@ class _ContactFormState extends State<ContactForm> {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary : Colors.white,
+          color: isSelected ? colors.primary : colors.surface,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? AppColors.primary : AppColors.borderColor,
+            color: isSelected ? colors.primary : colors.outlineVariant,
             width: 1.5,
           ),
         ),
         child: Text(
           label,
-          style: TextStyle(
-            fontFamily: 'Poppins',
-            fontSize: 12,
+          style: theme.textTheme.labelLarge?.copyWith(
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-            color: isSelected ? Colors.white : AppColors.textPrimary,
+            color: isSelected ? colors.onPrimary : colors.onSurface,
           ),
         ),
       ),
+    );
+  }
+
+  Widget _fieldLabel(BuildContext context, IconData icon, String label) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Row(
+      children: [
+        Icon(icon, size: 17, color: colors.primary),
+        const SizedBox(width: 7),
+        Text(
+          label,
+          style: theme.textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
     );
   }
 }

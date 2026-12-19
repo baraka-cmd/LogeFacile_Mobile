@@ -13,12 +13,12 @@ import '../../../products/presentation/widgets/product_gallery.dart';
 import '../../../reviews/presentation/providers/listing_reviews_provider.dart';
 import '../../../reviews/presentation/widgets/add_listing_review_sheet.dart';
 import '../../../reviews/presentation/widgets/listing_reviews_section.dart';
+import '../../../messaging/presentation/providers/messaging_provider.dart';
 import '../../../visits/domain/entities/visit.dart';
 import '../../../visits/presentation/widgets/visit_request_sheet.dart';
 import '../../core/listing_contact_service.dart';
 import '../../data/listing_api.dart';
 import '../../domain/entities/listing.dart';
-import '../providers/listing_favorite_provider.dart';
 import '../providers/public_listing_provider.dart';
 import '../widgets/listing_favorite_button.dart';
 import '../widgets/listing_card.dart';
@@ -48,15 +48,34 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
   int? _reviewUserId;
   bool? _reviewSessionAuthenticated;
 
+  Future<void> _messageOwner(Listing listing) async {
+    final provider = context.read<MessagingProvider>();
+    final conversation = await provider.startConversation(
+      listingId: listing.id,
+    );
+    if (!mounted) return;
+    if (conversation == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            provider.error ?? 'Impossible de contacter ce propriétaire.',
+          ),
+        ),
+      );
+      return;
+    }
+    Navigator.of(context).pushNamed(
+      AppRoutes.conversationChat,
+      arguments: {'conversation_uuid': conversation.uuid},
+    );
+  }
+
   @override
   void initState() {
     super.initState();
     _api = widget.api ?? ListingApi();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      if (!widget.ownerPreview) {
-        context.read<ListingFavoriteProvider>().loadFavorites();
-      }
       _load();
     });
   }
@@ -73,8 +92,8 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     if (widget.ownerPreview || _listing == null) return;
 
     final auth = context.read<AuthProvider>();
-    final canCheckEligibility = auth.isAuthenticated &&
-        (auth.isTenant || auth.isClient);
+    final canCheckEligibility =
+        auth.isAuthenticated && (auth.isTenant || auth.isClient);
     final userId = canCheckEligibility ? auth.user?.id : null;
 
     if (!force &&
@@ -259,7 +278,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: CustomScrollView(
         slivers: [
-          SliverToBoxAdapter(child: _buildTopBar(listing)),
+          SliverToBoxAdapter(child: _buildTopBar(listing, auth)),
           SliverToBoxAdapter(
             child: ProductGallery(
               imageUrls: listing.galleryUrls,
@@ -334,7 +353,9 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                                 fontSize: 10,
                                 letterSpacing: .7,
                                 fontWeight: FontWeight.w600,
-                                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
                               ),
                             ),
                             const SizedBox(height: 3),
@@ -346,7 +367,9 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                                 fontFamily: 'Poppins',
                                 fontSize: 22,
                                 fontWeight: FontWeight.w800,
-                                color: Theme.of(context).colorScheme.onPrimaryContainer,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onPrimaryContainer,
                               ),
                             ),
                             Text(
@@ -354,7 +377,9 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                               style: TextStyle(
                                 fontFamily: 'Poppins',
                                 fontSize: 12,
-                                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
                               ),
                             ),
                           ],
@@ -427,7 +452,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                       ),
                     ),
                   ),
-                if (!widget.ownerPreview) _buildSimilarListings(listing),
+                if (!widget.ownerPreview) _buildSimilarListings(listing, auth),
                 const SizedBox(height: 24),
               ]),
             ),
@@ -444,7 +469,8 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     );
   }
 
-  Widget _buildTopBar(Listing listing) {
+  Widget _buildTopBar(Listing listing, AuthProvider auth) {
+    final favoriteControl = _favoriteControl(listing, auth);
     return SafeArea(
       bottom: false,
       child: Padding(
@@ -457,33 +483,58 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
               onPressed: () => Navigator.of(context).maybePop(),
               tooltip: 'Retour',
             ),
-            widget.ownerPreview
-                ? Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      'Aperçu locataire',
-                      style: TextStyle(
-                        fontFamily: 'Poppins',
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  )
-                : _circleAction(
-                    icon: Icons.favorite_border,
-                    child: ListingFavoriteButton(listingId: listing.id),
-                    tooltip: 'Favoris',
+            if (widget.ownerPreview)
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: const Text(
+                  'Aperçu locataire',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
                   ),
+                ),
+              )
+            else if (favoriteControl == null)
+              const SizedBox(width: 42)
+            else
+              _circleAction(
+                icon: Icons.favorite_border,
+                child: favoriteControl,
+                tooltip: 'Favoris',
+              ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget? _favoriteControl(Listing listing, AuthProvider auth) {
+    if (auth.isAuthenticated && !(auth.isTenant || auth.isClient)) {
+      return null;
+    }
+    if (!auth.isAuthenticated) {
+      return IconButton(
+        tooltip: listing.isAvailable
+            ? 'Connectez-vous pour ajouter aux favoris'
+            : 'Logement indisponible',
+        onPressed: listing.isAvailable ? _openLogin : null,
+        padding: EdgeInsets.zero,
+        visualDensity: VisualDensity.compact,
+        constraints: const BoxConstraints.tightFor(width: 36, height: 36),
+        icon: const Icon(Icons.favorite_border),
+      );
+    }
+    return ListingFavoriteButton(
+      listingId: listing.id,
+      canAdd: listing.isAvailable,
     );
   }
 
@@ -748,12 +799,23 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
               ],
             ),
           ],
+          if (listing.isAvailable) ...[
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: () => _messageOwner(listing),
+                icon: const Icon(Icons.forum_outlined),
+                label: const Text('Envoyer un message'),
+              ),
+            ),
+          ],
         ],
       ),
     );
   }
 
-  Widget _buildSimilarListings(Listing listing) {
+  Widget _buildSimilarListings(Listing listing, AuthProvider auth) {
     final provider = context.watch<PublicListingProvider>();
     final similar = provider.listings
         .where(
@@ -795,7 +857,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                     child: ListingCard(
                       listing: item,
                       compact: true,
-                      trailing: ListingFavoriteButton(listingId: item.id),
+                      trailing: _favoriteControl(item, auth),
                       onTap: () => Navigator.of(context).pushReplacementNamed(
                         AppRoutes.listingDetail,
                         arguments: {'listingId': item.id},
@@ -843,8 +905,8 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                   ),
                   Text(
                     listing.monthlyRent > 0
-                                  ? '${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency}'
-                                  : 'Loyer à compléter',
+                        ? '${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency}'
+                        : 'Loyer à compléter',
                     style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 16,

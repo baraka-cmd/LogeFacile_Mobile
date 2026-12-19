@@ -10,6 +10,46 @@ import 'package:logefacile/features/visits/presentation/providers/visit_provider
 import 'package:provider/provider.dart';
 
 void main() {
+  testWidgets('tenant summary counts requests waiting for the owner', (
+    tester,
+  ) async {
+    final repository = _FakeVisitRepository();
+    final provider = VisitProvider(repository: repository);
+    final authProvider = AuthProvider(authRepository: _FakeAuthRepository());
+    await authProvider.login(email: 'tenant@example.com', password: 'password');
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<AuthProvider>.value(value: authProvider),
+          ChangeNotifierProvider<VisitProvider>.value(value: provider),
+        ],
+        child: const MaterialApp(home: VisitListScreen(ownerMode: false)),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Mes visites'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('visit-summary-value-En attente')),
+      findsOneWidget,
+    );
+    expect(
+      tester
+          .widget<Text>(
+            find.byKey(const ValueKey('visit-summary-value-En attente')),
+          )
+          .data,
+      '1',
+    );
+
+    await tester.tap(find.text('En attente').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Maison Himbi'), findsOneWidget);
+    expect(provider.pendingCount, 1);
+    expect(repository.requestedCategory, 'pending');
+  });
+
   testWidgets('owner visit list shows summary, filters, and tenant card', (
     tester,
   ) async {
@@ -85,8 +125,12 @@ class _FakeAuthRepository implements AuthRepository {
     required String email,
     required String password,
     bool rememberMe = false,
-  }) async =>
-      User(id: 2, name: 'Jean M.', email: email, roles: const ['owner']);
+  }) async => User(
+    id: 2,
+    name: email.startsWith('tenant') ? 'Aline' : 'Jean M.',
+    email: email,
+    roles: email.startsWith('tenant') ? const ['tenant'] : const ['owner'],
+  );
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -95,6 +139,7 @@ class _FakeAuthRepository implements AuthRepository {
 class _FakeVisitRepository implements VisitRepository {
   int? requestedListingId;
   bool? requestedOwnerMode;
+  String? requestedCategory;
 
   @override
   Future<VisitPage> getVisits({
@@ -107,6 +152,7 @@ class _FakeVisitRepository implements VisitRepository {
   }) async {
     requestedListingId = listingId;
     requestedOwnerMode = ownerMode;
+    requestedCategory = category;
     final items = category == 'confirmed'
         ? <Visit>[]
         : [
@@ -137,6 +183,7 @@ class _FakeVisitRepository implements VisitRepository {
       perPage: perPage,
       hasMore: false,
       summary: const {
+        'in_progress': 1,
         'pending_action': 1,
         'tenant_confirmation': 0,
         'reschedule_action': 0,
@@ -175,8 +222,11 @@ class _FakeVisitRepository implements VisitRepository {
       throw UnimplementedError();
 
   @override
-  Future<Visit> declineProposal({required int id, required bool ownerMode, String? reason}) =>
-      throw UnimplementedError();
+  Future<Visit> declineProposal({
+    required int id,
+    required bool ownerMode,
+    String? reason,
+  }) => throw UnimplementedError();
 
   @override
   Future<Visit> proposeTime({
@@ -199,6 +249,5 @@ class _FakeVisitRepository implements VisitRepository {
     required bool noShow,
     String? noShowBy,
     String? reason,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 }

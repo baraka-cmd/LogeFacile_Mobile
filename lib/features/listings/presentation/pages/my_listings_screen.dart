@@ -263,8 +263,8 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
         title: widget.availabilityStatus == 'rented'
             ? 'Logements loués'
             : widget.availabilityStatus == 'available'
-                ? 'Logements disponibles'
-                : 'Mes annonces',
+            ? 'Logements disponibles'
+            : 'Mes annonces',
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openForm(),
@@ -308,6 +308,7 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                 return RefreshIndicator(
                   onRefresh: _load,
                   child: ListView.separated(
+                    key: const ValueKey('owner-listings-list'),
                     controller: _scrollController,
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 112),
                     itemCount:
@@ -330,9 +331,8 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                                 child: Text(
                                   'Impossible de charger la suite : ${provider.error}',
                                   textAlign: TextAlign.center,
-                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: AppColors.error,
-                                  ),
+                                  style: Theme.of(context).textTheme.bodySmall
+                                      ?.copyWith(color: AppColors.error),
                                 ),
                               ),
                             TextButton(
@@ -379,9 +379,21 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
         }
 
         final metrics = [
-          ('Portefeuille', provider.summary['total'] ?? provider.total, Icons.home_work_outlined),
-          ('Disponibles', provider.summary['published_available'] ?? 0, Icons.check_circle_outline),
-          ('Brouillons', provider.summary['drafts'] ?? 0, Icons.edit_note_outlined),
+          (
+            'Portefeuille',
+            provider.summary['total'] ?? provider.total,
+            Icons.home_work_outlined,
+          ),
+          (
+            'Disponibles',
+            provider.summary['published_available'] ?? 0,
+            Icons.check_circle_outline,
+          ),
+          (
+            'Brouillons',
+            provider.summary['drafts'] ?? 0,
+            Icons.edit_note_outlined,
+          ),
           ('Loués', provider.summary['rented'] ?? 0, Icons.key_outlined),
           ('À vérifier', provider.summary['flagged'] ?? 0, Icons.flag_outlined),
         ];
@@ -397,7 +409,10 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
               final (label, value, icon) = metrics[index];
               return Container(
                 width: 132,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 9,
+                ),
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.surface,
                   borderRadius: BorderRadius.circular(15),
@@ -405,7 +420,11 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                 ),
                 child: Row(
                   children: [
-                    Icon(icon, color: Theme.of(context).colorScheme.onPrimaryContainer, size: 20),
+                    Icon(
+                      icon,
+                      color: Theme.of(context).colorScheme.onPrimaryContainer,
+                      size: 20,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Column(
@@ -414,17 +433,19 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                         children: [
                           Text(
                             '$value',
-                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w800,
-                            ),
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(fontWeight: FontWeight.w800),
                           ),
                           Text(
                             label,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: Theme.of(context).colorScheme.onSurfaceVariant,
-                            ),
+                            style: Theme.of(context).textTheme.labelSmall
+                                ?.copyWith(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurfaceVariant,
+                                ),
                           ),
                         ],
                       ),
@@ -440,106 +461,168 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
   }
 
   Widget _buildControls() {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final fieldDecoration = InputDecoration(
+      isDense: true,
+      filled: true,
+      fillColor: colors.surfaceContainerHigh,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(13),
+        borderSide: BorderSide(color: colors.outlineVariant),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(13),
+        borderSide: BorderSide(color: colors.outlineVariant),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(13),
+        borderSide: BorderSide(color: colors.primary, width: 1.4),
+      ),
+    );
+
+    Widget fieldLabel(IconData icon, String label) => Padding(
+      padding: const EdgeInsets.only(left: 2),
+      child: Row(
+        children: [
+          Icon(icon, size: 15, color: colors.onSurfaceVariant),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: colors.onSurfaceVariant,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: AppColors.borderColor.withValues(alpha: .8),
-          ),
+          color: colors.surface,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: colors.outlineVariant),
           boxShadow: [
             BoxShadow(
-              color: AppColors.primaryDark.withValues(alpha: .035),
+              color: colors.shadow.withValues(alpha: .045),
               blurRadius: 16,
               offset: const Offset(0, 5),
             ),
           ],
         ),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+          padding: const EdgeInsets.fromLTRB(16, 15, 16, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Votre parc immobilier',
-                style: TextStyle(
-                  fontFamily: 'Poppins',
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: Theme.of(context).colorScheme.onSurface,
-                ),
+              Row(
+                children: [
+                  Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: colors.primaryContainer,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      Icons.home_work_outlined,
+                      color: colors.onPrimaryContainer,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Votre parc immobilier',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Retrouvez et suivez chacune de vos annonces.',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 3),
-              Text(
-                'Retrouvez et suivez chacune de vos annonces.',
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-              ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               TextField(
                 controller: _searchController,
                 onChanged: _onSearchChanged,
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
-                  hintText: 'Titre, quartier, description ou type',
-                  prefixIcon: Icon(Icons.search_rounded),
+                  hintText: 'Rechercher une annonce…',
+                  prefixIcon: const Icon(Icons.search_rounded),
                   suffixIcon: _searchController.text.isEmpty
                       ? null
                       : IconButton(
                           tooltip: 'Effacer',
                           onPressed: () {
+                            _searchDebounce?.cancel();
                             _searchController.clear();
+                            setState(() {});
                             _load();
                           },
-                          icon: Icon(Icons.close),
+                          icon: const Icon(Icons.close),
                         ),
                   filled: true,
-                  fillColor: Theme.of(context).colorScheme.surfaceContainerHigh,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                  fillColor: colors.surfaceContainerHigh,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 15),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: AppColors.borderColor),
+                    borderRadius: BorderRadius.circular(15),
+                    borderSide: BorderSide(color: colors.outlineVariant),
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: AppColors.borderColor),
+                    borderRadius: BorderRadius.circular(15),
+                    borderSide: BorderSide(color: colors.outlineVariant),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide(
-                      color: Theme.of(context).colorScheme.onPrimaryContainer,
-                      width: 1.4,
-                    ),
+                    borderRadius: BorderRadius.circular(15),
+                    borderSide: BorderSide(color: colors.primary, width: 1.4),
                   ),
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 15),
               SizedBox(
-                height: 40,
+                height: 42,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: _filters.length,
                   separatorBuilder: (_, _) => const SizedBox(width: 8),
                   itemBuilder: (context, index) {
                     final (value, label) = _filters[index];
+                    final selected = _filter == value;
                     return ChoiceChip(
                       label: Text(label),
-                      selected: _filter == value,
+                      selected: selected,
                       showCheckmark: false,
-                      selectedColor: AppColors.primary,
-                      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
+                      selectedColor: colors.primary,
+                      backgroundColor: colors.surfaceContainerLow,
                       side: BorderSide(
-                        color: _filter == value
-                            ? AppColors.primary
-                            : Theme.of(context).colorScheme.outlineVariant,
+                        color: selected
+                            ? colors.primary
+                            : colors.outlineVariant,
                       ),
                       labelStyle: TextStyle(
-                        color: _filter == value
-                            ? Theme.of(context).colorScheme.onPrimary
-                            : Theme.of(context).colorScheme.onSurfaceVariant,
+                        color: selected
+                            ? colors.onPrimary
+                            : colors.onSurfaceVariant,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -554,182 +637,199 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
                   },
                 ),
               ),
+              const SizedBox(height: 15),
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
-                    child: DropdownButtonFormField<String?>(
-                      initialValue: _propertyType,
-                      isExpanded: true,
-                      decoration: InputDecoration(
-                        labelText: 'Type',
-                        isDense: true,
-                        filled: true,
-                        fillColor: Theme.of(context).colorScheme.surfaceContainerHigh,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 10,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        fieldLabel(
+                          Icons.apartment_outlined,
+                          'Type de logement',
                         ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(
-                            color: AppColors.borderColor,
-                          ),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(
-                            color: AppColors.borderColor,
-                          ),
-                        ),
-                      ),
-                      items: [
-                        const DropdownMenuItem<String?>(
-                          child: Text('Tous les types'),
-                        ),
-                        ...Listing.propertyTypes.map(
-                          (type) => DropdownMenuItem<String?>(
-                            value: type,
-                            child: Text(Listing.propertyTypeName(type)),
-                          ),
+                        const SizedBox(height: 7),
+                        DropdownButtonFormField<String?>(
+                          initialValue: _propertyType,
+                          isExpanded: true,
+                          decoration: fieldDecoration,
+                          items: [
+                            const DropdownMenuItem<String?>(
+                              child: Text(
+                                'Tous les types',
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            ...Listing.propertyTypes.map(
+                              (type) => DropdownMenuItem<String?>(
+                                value: type,
+                                child: Text(
+                                  Listing.propertyTypeName(type),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ),
+                          ],
+                          onChanged: (value) {
+                            setState(() => _propertyType = value);
+                            _load();
+                          },
                         ),
                       ],
-                      onChanged: (value) {
-                        setState(() => _propertyType = value);
-                        _load();
-                      },
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: DropdownButtonFormField<String>(
-                      initialValue: _sort,
-                      isExpanded: true,
-                      decoration: InputDecoration(
-                        labelText: 'Trier',
-                        isDense: true,
-                        filled: true,
-                        fillColor: Theme.of(context).colorScheme.surfaceContainerHigh,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 10,
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(
-                            color: AppColors.borderColor,
-                          ),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(
-                            color: AppColors.borderColor,
-                          ),
-                        ),
-                      ),
-                      items: [
-                        DropdownMenuItem(
-                          value: 'recent',
-                          child: Text('Récents'),
-                        ),
-                        DropdownMenuItem(
-                          value: 'oldest',
-                          child: Text('Anciens'),
-                        ),
-                        DropdownMenuItem(
-                          value: 'rent_asc',
-                          enabled: _currency != null,
-                          child: Text('Loyer croissant'),
-                        ),
-                        DropdownMenuItem(
-                          value: 'rent_desc',
-                          enabled: _currency != null,
-                          child: Text('Loyer décroissant'),
-                        ),
-                        DropdownMenuItem(
-                          value: 'favorites',
-                          child: Text('Plus de favoris'),
-                        ),
-                        DropdownMenuItem(
-                          value: 'visits',
-                          child: Text('Plus de visites'),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        fieldLabel(Icons.swap_vert_rounded, 'Trier par'),
+                        const SizedBox(height: 7),
+                        DropdownButtonFormField<String>(
+                          initialValue: _sort,
+                          isExpanded: true,
+                          decoration: fieldDecoration,
+                          items: [
+                            const DropdownMenuItem(
+                              value: 'recent',
+                              child: Text('Plus récentes'),
+                            ),
+                            const DropdownMenuItem(
+                              value: 'oldest',
+                              child: Text('Plus anciennes'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'rent_asc',
+                              enabled: _currency != null,
+                              child: const Text('Loyer croissant'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'rent_desc',
+                              enabled: _currency != null,
+                              child: const Text('Loyer décroissant'),
+                            ),
+                            const DropdownMenuItem(
+                              value: 'favorites',
+                              child: Text('Plus de favoris'),
+                            ),
+                            const DropdownMenuItem(
+                              value: 'visits',
+                              child: Text('Plus de visites'),
+                            ),
+                          ],
+                          onChanged: (value) {
+                            if (value == null) return;
+                            setState(() => _sort = value);
+                            _load();
+                          },
                         ),
                       ],
-                      onChanged: (value) {
-                        if (value == null) return;
-                        setState(() => _sort = value);
-                        _load();
-                      },
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 10),
               Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Expanded(
-                    child: DropdownButtonFormField<String?>(
-                      initialValue: _currency,
-                      isExpanded: true,
-                      decoration: InputDecoration(
-                        labelText: 'Devise',
-                        isDense: true,
-                        filled: true,
-                        fillColor: Theme.of(context).colorScheme.surfaceContainerHigh,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 10,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        fieldLabel(Icons.payments_outlined, 'Devise du loyer'),
+                        const SizedBox(height: 7),
+                        DropdownButtonFormField<String?>(
+                          initialValue: _currency,
+                          isExpanded: true,
+                          decoration: fieldDecoration,
+                          items: const [
+                            DropdownMenuItem<String?>(
+                              child: Text('Toutes les devises'),
+                            ),
+                            DropdownMenuItem<String?>(
+                              value: 'USD',
+                              child: Text('USD'),
+                            ),
+                            DropdownMenuItem<String?>(
+                              value: 'CDF',
+                              child: Text('CDF'),
+                            ),
+                          ],
+                          onChanged: (value) {
+                            setState(() {
+                              _currency = value;
+                              if (value == null &&
+                                  (_sort == 'rent_asc' ||
+                                      _sort == 'rent_desc')) {
+                                _sort = 'recent';
+                              }
+                            });
+                            _load();
+                          },
                         ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: AppColors.borderColor),
-                        ),
-                      ),
-                      items: const [
-                        DropdownMenuItem<String?>(child: Text('Toutes les devises')),
-                        DropdownMenuItem<String?>(value: 'USD', child: Text('USD')),
-                        DropdownMenuItem<String?>(value: 'CDF', child: Text('CDF')),
                       ],
-                      onChanged: (value) {
-                        setState(() {
-                          _currency = value;
-                          if (value == null && (_sort == 'rent_asc' || _sort == 'rent_desc')) {
-                            _sort = 'recent';
-                          }
-                        });
-                        _load();
-                      },
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 10),
                   IconButton.outlined(
                     tooltip: _createdRange == null
                         ? 'Filtrer par période'
                         : 'Période sélectionnée',
                     onPressed: _selectCreatedRange,
-                    icon: Icon(
-                      Icons.calendar_month_outlined,
-                      color: _createdRange == null
-                          ? Theme.of(context).colorScheme.onSurfaceVariant
-                          : Theme.of(context).colorScheme.primary,
+                    style: IconButton.styleFrom(
+                      foregroundColor: _createdRange == null
+                          ? colors.onSurfaceVariant
+                          : colors.onPrimaryContainer,
+                      backgroundColor: _createdRange == null
+                          ? colors.surfaceContainerHigh
+                          : colors.primaryContainer,
+                      side: BorderSide(
+                        color: _createdRange == null
+                            ? colors.outlineVariant
+                            : colors.primary,
+                      ),
+                      fixedSize: const Size(46, 46),
                     ),
+                    icon: const Icon(Icons.calendar_month_outlined),
                   ),
-                  IconButton(
+                  const SizedBox(width: 4),
+                  IconButton.outlined(
                     tooltip: 'Réinitialiser les filtres',
                     onPressed: _resetFilters,
-                    icon: Icon(Icons.filter_alt_off_outlined),
+                    style: IconButton.styleFrom(
+                      foregroundColor: colors.onSurfaceVariant,
+                      backgroundColor: colors.surfaceContainerHigh,
+                      side: BorderSide(color: colors.outlineVariant),
+                      fixedSize: const Size(46, 46),
+                    ),
+                    icon: const Icon(Icons.filter_alt_off_outlined),
                   ),
                 ],
               ),
+              const SizedBox(height: 11),
               Consumer<ListingProvider>(
                 builder: (context, provider, _) => Align(
                   alignment: Alignment.centerLeft,
-                  child: Text(
-                    '${provider.total} annonce${provider.total == 1 ? '' : 's'} au total · '
-                    '${provider.listings.length} affichée${provider.listings.length == 1 ? '' : 's'}'
-                    '${provider.hasMore ? ' · faites défiler pour en voir plus' : ''}',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.info_outline_rounded,
+                        size: 15,
+                        color: colors.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          '${provider.total} annonce${provider.total == 1 ? '' : 's'} au total · '
+                          '${provider.listings.length} affichée${provider.listings.length == 1 ? '' : 's'}'
+                          '${provider.hasMore ? ' · faites défiler pour en voir plus' : ''}',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -825,12 +925,16 @@ class _OwnerListingCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ),
                       Text(
-                        listing.bedrooms == null ? 'À compléter' : '${listing.bedrooms} ch.',
+                        listing.bedrooms == null
+                            ? 'À compléter'
+                            : '${listing.bedrooms} ch.',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.w600,
@@ -851,7 +955,9 @@ class _OwnerListingCard extends StatelessWidget {
                                   ? '${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency}'
                                   : 'Loyer à compléter',
                               style: theme.textTheme.titleLarge?.copyWith(
-                                color: Theme.of(context).colorScheme.onPrimaryContainer,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onPrimaryContainer,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
@@ -859,7 +965,9 @@ class _OwnerListingCard extends StatelessWidget {
                             Text(
                               'par mois',
                               style: theme.textTheme.bodySmall?.copyWith(
-                                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
                               ),
                             ),
                           ],
@@ -942,10 +1050,7 @@ class _OwnerListingCard extends StatelessWidget {
                           Expanded(
                             child: OutlinedButton.icon(
                               onPressed: onPreview,
-                              icon: Icon(
-                                Icons.visibility_outlined,
-                                size: 18,
-                              ),
+                              icon: Icon(Icons.visibility_outlined, size: 18),
                               label: Text('Aperçu'),
                             ),
                           ),
@@ -1124,7 +1229,9 @@ class _OwnerListingCard extends StatelessWidget {
               children: [
                 _coverTag(
                   Icons.bed_outlined,
-                  listing.bedrooms == null ? 'Chambres à compléter' : '${listing.bedrooms} chambre${listing.bedrooms == 1 ? '' : 's'}',
+                  listing.bedrooms == null
+                      ? 'Chambres à compléter'
+                      : '${listing.bedrooms} chambre${listing.bedrooms == 1 ? '' : 's'}',
                 ),
                 const SizedBox(width: 7),
                 _coverTag(Icons.home_work_outlined, listing.propertyTypeLabel),

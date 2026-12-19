@@ -18,12 +18,13 @@ class LogeFacileBottomNavigation extends StatelessWidget {
     final role = !(auth?.isAuthenticated ?? false)
         ? UserRole.guest
         : (auth?.user?.isOwner == true || auth?.isOwner == true)
-            ? UserRole.owner
-            : (auth?.user?.isTenant == true || auth?.isTenant == true)
-                ? UserRole.tenant
-                : UserRole.guest;
-    final destinations =
-        LogeFacileNavigationConfig.forRole(role).bottomDestinations;
+        ? UserRole.owner
+        : (auth?.user?.isTenant == true || auth?.isTenant == true)
+        ? UserRole.tenant
+        : UserRole.guest;
+    final destinations = LogeFacileNavigationConfig.forRole(
+      role,
+    ).bottomDestinations;
     final currentRoute = ModalRoute.of(context)?.settings.name;
     final selectedIndex = destinations.indexWhere(
       (destination) => destination.matches(currentRoute),
@@ -34,21 +35,25 @@ class LogeFacileBottomNavigation extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+        padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
         child: Container(
-          constraints: const BoxConstraints(minHeight: 68),
-          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 7),
+          padding: const EdgeInsets.fromLTRB(5, 8, 5, 8),
           decoration: BoxDecoration(
             color: Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(25),
             border: Border.all(
               color: Theme.of(context).colorScheme.outlineVariant,
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.07),
+                color: AppColors.black.withValues(alpha: 0.075),
                 blurRadius: 18,
                 offset: const Offset(0, 5),
+              ),
+              BoxShadow(
+                color: AppColors.accent.withValues(alpha: 0.08),
+                blurRadius: 12,
+                offset: const Offset(0, 2),
               ),
             ],
           ),
@@ -79,10 +84,7 @@ class LogeFacileBottomNavigation extends StatelessWidget {
       navigator.popUntil((current) => current.isFirst);
       return;
     }
-    navigator.pushNamedAndRemoveUntil(
-      route,
-      (current) => current.isFirst,
-    );
+    navigator.pushNamedAndRemoveUntil(route, (current) => current.isFirst);
   }
 }
 
@@ -101,29 +103,44 @@ class _BottomDestination extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     final accent = AppColors.navigationPrimary;
 
     if (destination.isPrimaryAction) {
       return Semantics(
         label: destination.label,
+        selected: selected,
         button: true,
         child: SizedBox(
           height: 48,
           child: Center(
             child: Tooltip(
               message: destination.label,
-              child: Material(
-                color: accent,
-                elevation: 2,
-                shape: const CircleBorder(),
-                child: InkWell(
-                  customBorder: const CircleBorder(),
-                  onTap: onTap,
-                  child: const SizedBox(
-                    width: 48,
-                    height: 48,
-                    child: Icon(Icons.add_rounded, color: Colors.white, size: 29),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                width: selected ? 52 : 48,
+                height: selected ? 52 : 48,
+                decoration: BoxDecoration(
+                  color: selected ? AppColors.accentPressed : accent,
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: accent.withValues(alpha: selected ? .28 : .18),
+                      blurRadius: selected ? 12 : 7,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: Material(
+                  color: Colors.transparent,
+                  shape: const CircleBorder(),
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: onTap,
+                    child: Icon(
+                      selected ? destination.selectedIcon : destination.icon,
+                      color: AppColors.black,
+                      size: 29,
+                    ),
                   ),
                 ),
               ),
@@ -139,49 +156,85 @@ class _BottomDestination extends StatelessWidget {
       button: true,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(16),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 1),
+          padding: const EdgeInsets.symmetric(vertical: 1),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                curve: Curves.easeOut,
-                width: 40,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: selected
-                      ? accent.withValues(alpha: 0.12)
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                alignment: Alignment.center,
-                child: avatar != null && avatar!.isNotEmpty
-                    ? CircleAvatar(
-                        radius: 11,
-                        backgroundColor: accent.withValues(alpha: 0.12),
-                        child: ClipOval(
-                          child: Image.network(
-                            avatar!,
-                            width: 22,
-                            height: 22,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) => Icon(
-                              selected ? Icons.person : Icons.person_outline,
-                              size: 17,
-                              color: accent,
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOut,
+                    width: selected ? 48 : 42,
+                    height: 36,
+                    padding: const EdgeInsets.all(5),
+                    decoration: BoxDecoration(
+                      color: selected
+                          ? AppColors.accentSoft
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(15),
+                      border: selected
+                          ? Border.all(
+                              color: AppColors.accent.withValues(alpha: .24),
+                            )
+                          : null,
+                    ),
+                    alignment: Alignment.center,
+                    child: avatar != null && avatar!.isNotEmpty
+                        ? Container(
+                            width: 25,
+                            height: 25,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: selected
+                                    ? AppColors.accentPressed
+                                    : Colors.transparent,
+                                width: 2,
+                              ),
+                            ),
+                            child: ClipOval(
+                              child: Image.network(
+                                avatar!,
+                                width: 22,
+                                height: 22,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, _, _) => Icon(
+                                  selected
+                                      ? Icons.person
+                                      : Icons.person_outline,
+                                  size: 20,
+                                  color: selected
+                                      ? AppColors.accentPressed
+                                      : AppColors.accentPressed.withValues(
+                                          alpha: .7,
+                                        ),
+                                ),
+                              ),
+                            ),
+                          )
+                        : AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 200),
+                            transitionBuilder: (child, animation) =>
+                                ScaleTransition(scale: animation, child: child),
+                            child: Icon(
+                              selected
+                                  ? destination.selectedIcon
+                                  : destination.icon,
+                              key: ValueKey<bool>(selected),
+                              size: selected ? 24 : 22,
+                              color: selected
+                                  ? AppColors.accentPressed
+                                  : AppColors.accentPressed.withValues(
+                                      alpha: .7,
+                                    ),
                             ),
                           ),
-                        ),
-                      )
-                    : Icon(
-                        selected
-                            ? destination.selectedIcon
-                            : destination.icon,
-                        size: 21,
-                        color: selected ? accent : colors.onSurfaceVariant,
-                      ),
+                  ),
+                ],
               ),
               const SizedBox(height: 3),
               Text(
@@ -190,10 +243,10 @@ class _BottomDestination extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontFamily: 'Poppins',
-                  fontSize: 9.5,
+                  fontSize: 11,
                   height: 1.1,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  color: selected ? accent : colors.onSurfaceVariant,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                  color: selected ? AppColors.black : AppColors.textSecondary,
                 ),
               ),
             ],

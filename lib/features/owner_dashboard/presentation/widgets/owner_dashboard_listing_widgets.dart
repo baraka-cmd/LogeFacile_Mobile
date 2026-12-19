@@ -30,53 +30,108 @@ class _ListingStatusBadge extends StatelessWidget {
 class OwnerDashboardListingTile extends StatelessWidget {
   final Listing listing;
 
-  const OwnerDashboardListingTile({required this.listing});
+  const OwnerDashboardListingTile({required this.listing, super.key});
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final photoUrl = listing.galleryUrls.isEmpty
+        ? null
+        : listing.galleryUrls.first;
     return Card(
-      color: Theme.of(context).cardTheme.color,
+      color: theme.cardTheme.color ?? colors.surface,
       margin: const EdgeInsets.only(bottom: 10),
-      child: ListTile(
-        leading: ClipRRect(
-          borderRadius: BorderRadius.circular(9),
-          child: listing.galleryUrls.isNotEmpty
-              ? Image.network(
-                  listing.galleryUrls.first,
-                  width: 54,
-                  height: 54,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const SizedBox(
-                    width: 54,
-                    height: 54,
-                    child: Icon(Icons.home_work_outlined),
-                  ),
-                )
-              : const SizedBox(
-                  width: 54,
-                  height: 54,
-                  child: Icon(Icons.home_work_outlined),
-                ),
-        ),
-        title: Text(listing.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Text(
-          '${listing.neighborhood} • ${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency}',
-        ),
-        trailing: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            _ListingStatusBadge(
-              label: _listingStatusLabel(listing),
-            ),
-            const Icon(Icons.chevron_right),
-          ],
-        ),
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: colors.outlineVariant),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute<void>(
-            builder: (_) => ListingDetailScreen(
-              listingId: listing.id,
-              ownerPreview: true,
-            ),
+            builder: (_) =>
+                ListingDetailScreen(listingId: listing.id, ownerPreview: true),
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(13),
+                child: SizedBox(
+                  width: 88,
+                  height: 88,
+                  child: photoUrl == null
+                      ? _ListingImagePlaceholder(colors: colors)
+                      : Image.network(
+                          photoUrl,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) =>
+                              _ListingImagePlaceholder(colors: colors),
+                        ),
+                ),
+              ),
+              const SizedBox(width: 13),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      listing.title.isEmpty
+                          ? 'Annonce sans titre'
+                          : listing.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.location_on_outlined,
+                          size: 15,
+                          color: colors.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: 3),
+                        Expanded(
+                          child: Text(
+                            listing.neighborhood.isEmpty
+                                ? listing.propertyTypeLabel
+                                : listing.neighborhood,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 7),
+                    Text(
+                      listing.monthlyRent > 0
+                          ? '${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency} / mois'
+                          : 'Loyer à compléter',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: colors.onPrimaryContainer,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 7),
+                    _ListingStatusBadge(label: _listingStatusLabel(listing)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 5),
+              Icon(Icons.chevron_right_rounded, color: colors.onSurfaceVariant),
+            ],
           ),
         ),
       ),
@@ -84,10 +139,26 @@ class OwnerDashboardListingTile extends StatelessWidget {
   }
 }
 
+class _ListingImagePlaceholder extends StatelessWidget {
+  const _ListingImagePlaceholder({required this.colors});
+
+  final ColorScheme colors;
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: colors.primaryContainer,
+    child: Icon(
+      Icons.home_work_outlined,
+      color: colors.onPrimaryContainer,
+      size: 30,
+    ),
+  );
+}
+
 class OwnerDashboardListingsEmpty extends StatelessWidget {
   final VoidCallback onAction;
 
-  const OwnerDashboardListingsEmpty({required this.onAction});
+  const OwnerDashboardListingsEmpty({required this.onAction, super.key});
 
   @override
   Widget build(BuildContext context) {

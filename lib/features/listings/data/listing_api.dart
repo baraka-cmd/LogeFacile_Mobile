@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:async';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
@@ -158,7 +157,7 @@ class ListingApi {
     void Function(double)? onProgress,
   }) async {
     final uri = Uri.parse(
-      '${ApiConstants.baseUrl}/owner/listings/$listingId/photo',
+      '${ApiConstants.baseUrl}/owner/listings/$listingId/photos',
     );
     final response = await _authenticatedRequest((headers) async {
       final request = http.MultipartRequest('POST', uri);

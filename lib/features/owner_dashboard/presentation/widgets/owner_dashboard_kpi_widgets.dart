@@ -5,15 +5,32 @@ class OwnerDashboardCountChip extends StatelessWidget {
   final String label;
   final int value;
 
-  const OwnerDashboardCountChip({required this.label, required this.value});
+  const OwnerDashboardCountChip({
+    required this.label,
+    required this.value,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Chip(
-      label: Text('$label · $value'),
-      visualDensity: VisualDensity.compact,
-      side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
-      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: colors.outlineVariant),
+      ),
+      child: Text(
+        '•  $label · $value',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: theme.textTheme.labelMedium?.copyWith(
+          color: colors.onSurface,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
     );
   }
 }
@@ -33,6 +50,7 @@ class OwnerDashboardStatCard extends StatelessWidget {
     this.color = AppColors.primary,
     this.suffix,
     this.emptyValueLabel,
+    super.key,
   });
 
   @override
@@ -96,7 +114,7 @@ class OwnerDashboardStatCard extends StatelessWidget {
 class OwnerDashboardKpiGrid extends StatelessWidget {
   final List<Widget> cards;
 
-  const OwnerDashboardKpiGrid({required this.cards});
+  const OwnerDashboardKpiGrid({required this.cards, super.key});
 
   @override
   Widget build(BuildContext context) {

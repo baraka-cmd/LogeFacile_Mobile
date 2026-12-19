@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/app_state_widgets.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../../shared/widgets/navigation/logefacile_drawer.dart';
@@ -65,7 +66,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
   }
 
   String? _categoryForFilter(String filter) => switch (filter) {
-    'pending' => 'action_required',
+    'pending' => widget.ownerMode ? 'action_required' : 'pending',
     'confirmed' => 'confirmed',
     'today' => 'today',
     'upcoming' => 'upcoming',
@@ -95,18 +96,20 @@ class _VisitListScreenState extends State<VisitListScreen> {
       'today' => summary['today'] ?? 0,
       'upcoming' => summary['upcoming'] ?? 0,
       'completed' => summary['completed'] ?? 0,
-      'history' => (summary['cancelled'] ?? 0) +
-          (summary['rejected'] ?? 0) +
-          (summary['expired'] ?? 0) +
-          (summary['completed'] ?? 0) +
-          (summary['no_show'] ?? 0),
+      'history' =>
+        (summary['cancelled'] ?? 0) +
+            (summary['rejected'] ?? 0) +
+            (summary['expired'] ?? 0) +
+            (summary['completed'] ?? 0) +
+            (summary['no_show'] ?? 0),
       _ => 0,
     };
   }
 
-  Widget _buildSearchField(context) {
+  Widget _buildSearchField(BuildContext context) {
+    final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 5),
       child: TextField(
         controller: _searchController,
         textInputAction: TextInputAction.search,
@@ -132,15 +135,24 @@ class _VisitListScreenState extends State<VisitListScreen> {
                   icon: const Icon(Icons.close_rounded),
                 ),
           filled: true,
-          fillColor: Colors.white,
-          contentPadding: const EdgeInsets.symmetric(vertical: 12),
+          fillColor: theme.colorScheme.surface,
+          contentPadding: const EdgeInsets.symmetric(vertical: 15),
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: BorderSide(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.7)),
+            borderRadius: BorderRadius.circular(17),
+            borderSide: BorderSide(color: theme.colorScheme.outlineVariant),
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: BorderSide(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.7)),
+            borderRadius: BorderRadius.circular(17),
+            borderSide: BorderSide(
+              color: theme.colorScheme.outlineVariant.withValues(alpha: .8),
+            ),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(17),
+            borderSide: const BorderSide(
+              color: AppColors.accentPressed,
+              width: 1.5,
+            ),
           ),
         ),
       ),
@@ -154,7 +166,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
       bottomNavigationBar: widget.listingId == null
           ? const LogeFacileBottomNavigation()
           : null,
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLowest,
       appBar: widget.listingId == null
           ? LogeFacileAppBar(
               title: widget.ownerMode ? 'Visites reçues' : 'Mes visites',
@@ -185,7 +197,9 @@ class _VisitListScreenState extends State<VisitListScreen> {
         builder: (context, provider, _) {
           if (provider.isLoading && provider.visits.isEmpty) {
             return Center(
-              child: CircularProgressIndicator(color: Theme.of(context).colorScheme.primary),
+              child: CircularProgressIndicator(
+                color: Theme.of(context).colorScheme.primary,
+              ),
             );
           }
           if (provider.errorMessage != null && provider.visits.isEmpty) {
@@ -220,12 +234,20 @@ class _VisitListScreenState extends State<VisitListScreen> {
                             key: const ValueKey('owner-visits-list'),
                             physics: const AlwaysScrollableScrollPhysics(),
                             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                            itemCount: visits.length + (provider.isLoadingMore ? 1 : 0),
+                            itemCount:
+                                visits.length +
+                                (provider.isLoadingMore ? 1 : 0),
                             itemBuilder: (context, index) {
                               if (index >= visits.length) {
                                 return Padding(
                                   padding: EdgeInsets.all(18),
-                                  child: Center(child: CircularProgressIndicator(color: Theme.of(context).colorScheme.primary)),
+                                  child: Center(
+                                    child: CircularProgressIndicator(
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.primary,
+                                    ),
+                                  ),
                                 );
                               }
                               final visit = visits[index];
@@ -256,32 +278,32 @@ class _VisitListScreenState extends State<VisitListScreen> {
   }
 
   Widget _buildSummary(BuildContext context, VisitProvider provider) {
+    final theme = Theme.of(context);
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 14, 16, 4),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 13),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.6)),
-      ),
+      margin: const EdgeInsets.fromLTRB(16, 14, 16, 2),
       child: Row(
         children: [
           _SummaryItem(
             label: widget.ownerMode ? 'À traiter' : 'En attente',
             value: provider.pendingCount,
-            color: Theme.of(context).colorScheme.primaryContainer,
+            color: AppColors.accentPressed,
+            surfaceColor: AppColors.accentSoft,
             icon: Icons.hourglass_top_rounded,
           ),
+          const SizedBox(width: 8),
           _SummaryItem(
             label: 'Confirmées',
             value: provider.confirmedCount,
-            color: Theme.of(context).colorScheme.secondary,
+            color: theme.colorScheme.secondary,
+            surfaceColor: theme.colorScheme.surface,
             icon: Icons.check_circle_outline_rounded,
           ),
+          const SizedBox(width: 8),
           _SummaryItem(
             label: 'Aujourd’hui',
             value: provider.todayCount,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
+            color: AppColors.textSecondary,
+            surfaceColor: theme.colorScheme.surface,
             icon: Icons.today_outlined,
           ),
         ],
@@ -291,7 +313,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
 
   Widget _buildFilters(BuildContext context, VisitProvider provider) {
     return SizedBox(
-      height: 54,
+      height: 58,
       child: ListView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
@@ -300,7 +322,9 @@ class _VisitListScreenState extends State<VisitListScreen> {
             Padding(
               padding: const EdgeInsets.only(right: 8),
               child: _FilterChip(
-                label: label,
+                label: filter == 'pending' && !widget.ownerMode
+                    ? 'En attente'
+                    : label,
                 count: _countFor(provider, filter),
                 selected: _selectedFilter == filter,
                 onTap: () {
@@ -366,41 +390,59 @@ class _SummaryItem extends StatelessWidget {
     required this.label,
     required this.value,
     required this.color,
+    required this.surfaceColor,
     required this.icon,
   });
 
   final String label;
   final int value;
   final Color color;
+  final Color surfaceColor;
   final IconData icon;
 
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: Column(
-        children: [
-          Icon(icon, size: 17, color: color),
-          const SizedBox(height: 4),
-          Text(
-            '$value',
-            style: TextStyle(
-              fontFamily: 'Poppins',
-              fontSize: 17,
-              fontWeight: FontWeight.w700,
-              color: color,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
+        decoration: BoxDecoration(
+          color: surfaceColor,
+          borderRadius: BorderRadius.circular(17),
+          border: Border.all(color: color.withValues(alpha: .18)),
+        ),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 15, color: color),
+                const SizedBox(width: 6),
+                Text(
+                  '$value',
+                  key: ValueKey('visit-summary-value-$label'),
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    color: color,
+                  ),
+                ),
+              ],
             ),
-          ),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontFamily: 'Poppins',
-              fontSize: 9,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            const SizedBox(height: 3),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 9,
+                fontWeight: FontWeight.w600,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -422,7 +464,9 @@ class _FilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? Theme.of(context).colorScheme.primary : Colors.white,
+      color: selected
+          ? AppColors.accent
+          : Theme.of(context).colorScheme.surface,
       borderRadius: BorderRadius.circular(22),
       child: InkWell(
         borderRadius: BorderRadius.circular(22),
@@ -433,8 +477,10 @@ class _FilterChip extends StatelessWidget {
             borderRadius: BorderRadius.circular(22),
             border: Border.all(
               color: selected
-                  ? Theme.of(context).colorScheme.primary
-                  : Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.75),
+                  ? AppColors.accentPressed
+                  : Theme.of(
+                      context,
+                    ).colorScheme.outlineVariant.withValues(alpha: 0.75),
             ),
           ),
           child: Row(
@@ -445,7 +491,9 @@ class _FilterChip extends StatelessWidget {
                   fontFamily: 'Poppins',
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  color: selected ? Colors.white : Theme.of(context).colorScheme.onSurfaceVariant,
+                  color: selected
+                      ? AppColors.black
+                      : Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
               if (count > 0) ...[
@@ -457,8 +505,8 @@ class _FilterChip extends StatelessWidget {
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
                     color: selected
-                        ? Colors.white.withValues(alpha: 0.9)
-                        : Theme.of(context).colorScheme.primary,
+                        ? AppColors.black.withValues(alpha: .75)
+                        : AppColors.accentPressed,
                   ),
                 ),
               ],

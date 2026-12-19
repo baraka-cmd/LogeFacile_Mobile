@@ -56,7 +56,7 @@ class OnboardingModel {
     // SLIDE 1 : Trouver un logement
     // ============================================
     const OnboardingModel(
-      imagePath: 'assets/images/onboarding/shopping-multiple-stores.png',
+      imagePath: 'assets/images/onboarding/find-a-home.svg',
       title: 'Trouvez votre\nlogement',
       description: 'Découvrez les logements disponibles dans votre quartier.',
       accentColor: Color(0xFF087F5B),
@@ -66,7 +66,7 @@ class OnboardingModel {
     // SLIDE 2 : Garder ses favoris
     // ============================================
     const OnboardingModel(
-      imagePath: 'assets/images/onboarding/wishlist-favorites.png',
+      imagePath: 'assets/images/onboarding/refine-search-by-location.svg',
       title: 'Affinez votre\nrecherche',
       description:
           'Filtrez selon le quartier, le loyer et le nombre de chambres.',
@@ -77,7 +77,7 @@ class OnboardingModel {
     // SLIDE 3 : Trouver le bon produit
     // ============================================
     const OnboardingModel(
-      imagePath: 'assets/images/onboarding/product-discovery.png',
+      imagePath: 'assets/images/onboarding/save-favorite-homes.svg',
       title: 'Gardez vos logements\nfavoris',
       description: 'Retrouvez facilement les annonces qui vous intéressent.',
       accentColor: Color(0xFF087F5B),
@@ -87,7 +87,7 @@ class OnboardingModel {
     // SLIDE 4 : Suivre sa livraison
     // ============================================
     const OnboardingModel(
-      imagePath: 'assets/images/onboarding/delivery-tracking.png',
+      imagePath: 'assets/images/onboarding/publish-a-home.svg',
       title: 'Publiez votre\nlogement',
       description:
           'Présentez votre logement et gérez vos annonces depuis votre espace.',

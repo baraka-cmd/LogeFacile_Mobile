@@ -15,6 +15,7 @@ void main() {
       AppRoutes.orders,
       AppRoutes.payment,
       AppRoutes.productList,
+      AppRoutes.categoryList,
       AppRoutes.stores,
       AppRoutes.adminProducts,
       AppRoutes.adminOrders,
