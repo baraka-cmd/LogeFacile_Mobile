@@ -12,7 +12,10 @@
 // ============================================
 // IMPORTS
 // ============================================
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'dart:io';
 import '../../../../routes/app_routes.dart';
 import '../../../admin/navigation/admin_navigation_resolver.dart';
@@ -30,11 +33,13 @@ enum AuthStatus { initial, loading, authenticated, unauthenticated, error }
 // PROVIDER PRINCIPAL
 // ============================================
 
-class AuthProvider extends ChangeNotifier {
+class AuthProvider extends ChangeNotifier with WidgetsBindingObserver {
   final AuthRepository _authRepository;
 
   AuthProvider({AuthRepository? authRepository})
-    : _authRepository = authRepository ?? AuthRepositoryImpl();
+    : _authRepository = authRepository ?? AuthRepositoryImpl() {
+    WidgetsBinding.instance.addObserver(this);
+  }
 
   // ============================================
   // ÉTAT
@@ -44,6 +49,7 @@ class AuthProvider extends ChangeNotifier {
   User? _user;
   String? _errorMessage;
   bool _isLoading = false;
+  bool _isRefreshingProfile = false;
 
   // ============================================
   // GETTERS DE BASE
@@ -353,8 +359,9 @@ class AuthProvider extends ChangeNotifier {
   // ============================================
 
   Future<void> refreshProfile() async {
-    if (_user == null) return;
+    if (_user == null || _isRefreshingProfile) return;
 
+    _isRefreshingProfile = true;
     try {
       final refreshedUser = await _authRepository.getProfile();
       _user = refreshedUser;
@@ -362,7 +369,24 @@ class AuthProvider extends ChangeNotifier {
     } catch (_) {
       // Keep the cached profile available when the network is temporarily down.
       debugPrint('Impossible d’actualiser le profil utilisateur.');
+    } finally {
+      _isRefreshingProfile = false;
     }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed &&
+        _status == AuthStatus.authenticated &&
+        _user != null) {
+      unawaited(refreshProfile());
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
 
   Future<bool> updateProfile(Map<String, dynamic> data) async {
