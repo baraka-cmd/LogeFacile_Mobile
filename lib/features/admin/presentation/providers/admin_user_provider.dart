@@ -495,14 +495,13 @@ class AdminUserProvider extends ChangeNotifier {
     try {
       final success = await _repository.changeUserRole(userId, newRole);
       if (success) {
-        // Recharger le détail si on est dessus
+        _userActivityPages.removeWhere((key, _) => key.startsWith('$userId:'));
+        _userActivityErrors.removeWhere((key, _) => key.startsWith('$userId:'));
+
         if (_currentUser?.id == userId) {
           await loadUserDetail(userId);
         } else {
-          final index = _users.indexWhere((u) => u.id == userId);
-          if (index != -1) {
-            _users[index] = _users[index].copyWith(roles: [newRole]);
-          }
+          await loadUsers();
         }
         _status = AdminUserStatus2.loaded;
         notifyListeners();
