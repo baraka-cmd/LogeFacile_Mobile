@@ -222,24 +222,6 @@ class AdminUserRepositoryImpl implements AdminUserRepository {
     }
   }
 
-  @override
-  Future<List<AdminUser>> getMostActiveUsers({int limit = 10}) async {
-    return getUsers(
-      sortBy: 'total_orders',
-      sortDirection: 'desc',
-      perPage: limit,
-    );
-  }
-
-  @override
-  Future<List<AdminUser>> getTopSpenders({int limit = 10}) async {
-    return getUsers(
-      sortBy: 'total_spent',
-      sortDirection: 'desc',
-      perPage: limit,
-    );
-  }
-
   // ============================================
   // DÉTAILS
   // ============================================
