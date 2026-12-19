@@ -163,6 +163,9 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
         _stat('Masqués', value('hidden_reviews')),
         _stat('Signalés', value('reported_reviews')),
         _stat('À traiter', value('open_reports')),
+        _stat('Nouveaux', value('pending_reports')),
+        _stat('En examen', value('under_review_reports')),
+        _stat('Résolus', value('resolved_reports')),
         _stat('Négatifs', value('negative_reviews')),
       ]),
     );
