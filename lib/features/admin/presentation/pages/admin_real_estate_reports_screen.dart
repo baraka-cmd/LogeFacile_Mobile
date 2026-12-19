@@ -266,7 +266,7 @@ class _AdminRealEstateReportsScreenState extends State<AdminRealEstateReportsScr
         },
       _ReportTab.reviews => <String, List<String>>{
           'rating': ['1', '2', '3', '4', '5'],
-          'status': ['published', 'hidden', 'removed'],
+          'status': ['published', 'pending', 'hidden', 'rejected', 'removed'],
         },
       _ReportTab.support => <String, List<String>>{
           'priority': ['low', 'medium', 'high', 'urgent'],
