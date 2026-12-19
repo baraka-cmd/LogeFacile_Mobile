@@ -1124,6 +1124,63 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
     );
   }
 
+  Future<bool> _confirmSensitivePermissions(Iterable<String> names) async {
+    final selectedNames = names.toSet();
+    final sensitive = _permissions.where((permission) {
+      final name = permission['name'] as String? ?? '';
+      return selectedNames.contains(name) &&
+          (permission['sensitivity'] as String? ?? 'normal') != 'normal';
+    }).toList();
+
+    if (sensitive.isEmpty) return true;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Confirmer les droits sensibles'),
+        content: SizedBox(
+          width: 420,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Les permissions suivantes donnent accès à des opérations ou données sensibles :',
+              ),
+              const SizedBox(height: 10),
+              ...sensitive.map((permission) {
+                final label = permission['display_name'] as String? ??
+                    permission['name'] as String? ??
+                    'Permission';
+                final level = permission['sensitivity'] == 'critical'
+                    ? 'Critique'
+                    : 'Sensible';
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Text('• $label — $level'),
+                );
+              }),
+              const SizedBox(height: 8),
+              const Text('Confirmez-vous explicitement cette attribution ?'),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Confirmer les droits'),
+          ),
+        ],
+      ),
+    );
+
+    return confirmed == true;
+  }
+
   Widget _permissionTag(String label, {bool isCritical = false}) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -1391,6 +1448,8 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
     descriptionController.dispose();
     slugController.dispose();
     if (payload == null) return;
+    final permissionNames = (payload['permission_names'] as List).cast<String>();
+    if (!await _confirmSensitivePermissions(permissionNames)) return;
 
     setState(() => _saving = true);
     try {
@@ -1516,6 +1575,7 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
   }
 
   Future<void> _save() async {
+    if (!await _confirmSensitivePermissions(_selected)) return;
     setState(() => _saving = true);
     try {
       await _api.updateStaffPermissions(_selected.toList()..sort());
