@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:logefacile/features/admin/visits/data/models/admin_visit_model.dart';
 import 'package:logefacile/features/admin/visits/data/models/visit_dispute_model.dart';
+import 'package:logefacile/features/visits/data/models/participant_visit_dispute_model.dart';
 
 void main() {
   group('AdminVisitModel', () {
@@ -53,6 +54,28 @@ void main() {
       expect(page.summary['pending'], 1);
       expect(page.total, 26);
       expect(page.lastPage, 2);
+    });
+  });
+
+  group('ParticipantVisitDisputeModel', () {
+    test('parses only participant-visible messages and evidence metadata', () {
+      final dispute = ParticipantVisitDisputeModel.fromJson({
+        'id': 3,
+        'visit_id': 11,
+        'category': 'completion_contested',
+        'description': 'La déclaration de fin est contestée.',
+        'status': 'awaiting_response',
+        'messages': [
+          {'id': 5, 'message_type': 'request', 'recipient_id': 21, 'body': 'Expliquez les faits.'}
+        ],
+        'evidences': [
+          {'id': 8, 'original_name': 'preuve.pdf', 'mime_type': 'application/pdf'}
+        ],
+      });
+      expect(dispute.id, 3);
+      expect(dispute.status, 'awaiting_response');
+      expect(dispute.messages.single['recipient_id'], 21);
+      expect(dispute.evidences.single['original_name'], 'preuve.pdf');
     });
   });
 
