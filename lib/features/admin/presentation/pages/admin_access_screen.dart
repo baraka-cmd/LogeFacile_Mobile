@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
@@ -114,7 +115,7 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _error = error.toString();
+        _error = _friendlyAccessError(error);
         _loading = false;
       });
     }
@@ -753,7 +754,7 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _historyError = error.toString();
+        _historyError = _friendlyAccessError(error);
         _historyLoading = false;
       });
     }
@@ -1278,6 +1279,31 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
     return values.isEmpty ? '?' : values;
   }
 
+  String _friendlyAccessError(Object error) {
+    if (error is DioException) {
+      final status = error.response?.statusCode;
+      switch (status) {
+        case 401:
+          return 'Votre session a expiré. Reconnectez-vous.';
+        case 403:
+          return 'Votre compte ne possède pas les autorisations nécessaires.';
+        case 409:
+          return 'Les accès ont changé depuis leur chargement. Rechargez la page avant de réessayer.';
+        case 422:
+          return 'Certaines permissions ne sont plus disponibles. Rechargez les données.';
+        case 500:
+          return 'Une erreur du serveur est survenue. Réessayez plus tard.';
+      }
+
+      final data = error.response?.data;
+      if (data is Map && data['message'] is String) {
+        return data['message'] as String;
+      }
+    }
+
+    return error.toString();
+  }
+
   Widget _message(String message, {String? action, VoidCallback? onPressed}) {
     return Center(
       child: Padding(
@@ -1349,7 +1375,7 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Recherche impossible : $error')),
+          SnackBar(content: Text('Recherche impossible : ${_friendlyAccessError(error)}')),
         );
       }
     } finally {
@@ -1514,7 +1540,7 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Enregistrement impossible : $error')),
+          SnackBar(content: Text('Enregistrement impossible : ${_friendlyAccessError(error)}')),
         );
       }
     } finally {
@@ -1550,7 +1576,7 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Suppression impossible : $error')),
+          SnackBar(content: Text('Suppression impossible : ${_friendlyAccessError(error)}')),
         );
       }
     }
@@ -1620,7 +1646,7 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Affectation impossible : $error')),
+          SnackBar(content: Text('Affectation impossible : ${_friendlyAccessError(error)}')),
         );
       }
     }
