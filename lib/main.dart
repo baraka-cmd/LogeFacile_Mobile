@@ -230,8 +230,16 @@ Future<void> main() async {
         ChangeNotifierProvider<LogeFacileAdminProvider>(
           create: (_) => LogeFacileAdminProvider(),
         ),
-        ChangeNotifierProvider<AdminSupportProvider>(
+        ChangeNotifierProxyProvider<AuthProvider, AdminSupportProvider>(
           create: (_) => AdminSupportProvider(),
+          update: (_, auth, provider) {
+            final supportProvider = provider ?? AdminSupportProvider();
+            supportProvider.onAuthenticationChanged(
+              authenticated: auth.isAuthenticated,
+              userId: auth.user?.id,
+            );
+            return supportProvider;
+          },
         ),
         ChangeNotifierProvider<AdminVisitProvider>(
           create: (_) => AdminVisitProvider(),
