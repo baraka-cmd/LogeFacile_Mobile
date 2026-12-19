@@ -30,7 +30,7 @@ La navigation latérale et inférieure filtre les destinations à partir des per
 - `AdminScaffold` : shell responsive partagé.
 - `AdminAppBar`, `AdminSidebar`, `AdminDrawer`, `AdminBottomNavBar` : navigation et identité LogeFacile.
 - `AdminHeader` : composant historique aligné sur le thème et adaptable aux petits écrans.
-- `AdminStatCard`, `AdminDataTable`, `AdminFilterBar`, `AdminPagination` : composants de données réutilisables.
+- `AdminStatCard`, `AdminDataTable`, `AdminFilterBar`, `AdminPagination` : composants de données réutilisables. Sur téléphone, les lignes du tableau deviennent des cartes verticales et les filtres se répartissent sur plusieurs lignes ; sur tablette et ordinateur, les tableaux conservent leur présentation en colonnes.
 - `AdminLoadingState` : squelettes statistiques adaptés à la largeur disponible.
 - `LogeFacileAdminDashboardScreen` : intégration au shell partagé sans modifier son chargement, ses permissions, ses onglets ou ses données.
 
@@ -38,7 +38,7 @@ La navigation latérale et inférieure filtre les destinations à partir des per
 
 Le workflow `admin-ui-phase16-quality` analyse les composants touchés, exécute les tests de navigation responsive et lance la suite Flutter complète.
 
-Les tests responsive couvrent les largeurs mobile, tablette et desktop, la présence des navigations attendues, l'ouverture du Drawer et l'absence de branding SHOPPRO dans le parcours administratif couvert.
+Les tests responsive couvrent les largeurs mobile, tablette et desktop, la présence des navigations attendues, l'ouverture du Drawer, l'absence de branding SHOPPRO dans le parcours administratif couvert, ainsi que le rendu des tableaux et filtres sur un viewport mobile de 320 dp.
 
 ## Hors périmètre
 
