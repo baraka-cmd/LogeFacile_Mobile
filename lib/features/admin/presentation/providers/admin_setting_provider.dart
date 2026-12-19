@@ -150,6 +150,8 @@ class AdminSettingProvider extends ChangeNotifier {
       _groupedSettings = grouped;
       _status = AdminSettingStatus.loaded;
     } catch (e) {
+      _groupedSettings = {};
+      _status = AdminSettingStatus.error;
       _errorMessage = e.toString();
       debugPrint('Erreur refreshSettings: $e');
     }
