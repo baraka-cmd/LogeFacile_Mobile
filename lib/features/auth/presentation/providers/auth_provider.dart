@@ -15,6 +15,7 @@
 import 'package:flutter/foundation.dart';
 import 'dart:io';
 import '../../../../routes/app_routes.dart';
+import '../../../admin/navigation/admin_navigation_resolver.dart';
 import '../../domain/entities/user.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../data/repositories/auth_repository_impl.dart';
@@ -133,16 +134,8 @@ class AuthProvider extends ChangeNotifier {
 
     // 3. Redirection selon le rôle
     if (_user?.isAdminStaff == true) {
-      if (_user!.permissions.contains('admin.users.view') ||
-          _user!.permissions.contains('admin.sellers.view') ||
-          _user!.permissions.contains('admin.kyc.view')) {
-        return AppRoutes.adminUsers;
-      }
-      if (_user!.permissions.contains('admin.reports.view') ||
-          _user!.permissions.contains('admin.reports.financial')) {
-        return AppRoutes.adminDashboard;
-      }
-      return AppRoutes.home;
+      return AdminNavigationResolver.firstAvailableRoute(_user!) ??
+          AppRoutes.home;
     }
 
     if (isAdmin) {
