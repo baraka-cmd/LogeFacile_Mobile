@@ -146,6 +146,9 @@ class OwnerVerificationApi {
   Future<Map<String, dynamic>> reject(int id, String reason) async =>
       _json('POST', '/admin/owner-verifications/cases/$id/reject', body: {'reason': reason});
 
+  Future<Map<String, dynamic>> requestReverification(int id, String reason) async =>
+      _json('POST', '/admin/owner-verifications/cases/$id/request-reverification', body: {'reason': reason});
+
   Future<Uint8List> getDocumentBytes(int caseId, int documentId) async {
     final response = await _client.sendAuthenticatedHttp(
       method: 'GET',
