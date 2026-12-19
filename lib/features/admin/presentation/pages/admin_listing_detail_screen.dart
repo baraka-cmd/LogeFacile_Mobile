@@ -167,6 +167,7 @@ class _AdminListingDetailScreenState extends State<AdminListingDetailScreen> {
           _statusChip('Publication', _publicationLabel(listing.status)),
           _statusChip('Disponibilité', _availabilityLabel(listing.availabilityStatus)),
           _statusChip('Modération', _moderationLabel(listing.moderationStatus)),
+          _statusChip('Cycle de vie', _lifecycleLabel(listing.lifecycleStatus)),
         ],
       ),
     );
@@ -186,6 +187,7 @@ class _AdminListingDetailScreenState extends State<AdminListingDetailScreen> {
           _detailRow('Description', listing.description),
           _detailRow('Créée le', _date(listing.createdAt)),
           _detailRow('Publiée le', _date(listing.publishedAt)),
+          _detailRow('Archivée le', _date(listing.archivedAt)),
         ],
       ),
     );
@@ -512,6 +514,12 @@ class _AdminListingDetailScreenState extends State<AdminListingDetailScreen> {
   String _availabilityLabel(String value) => switch (value) {
         'available' => 'Disponible',
         'rented' => 'Loué',
+        _ => value,
+      };
+
+  String _lifecycleLabel(String value) => switch (value) {
+        'active' => 'Active',
+        'archived' => 'Archivée',
         _ => value,
       };
 
