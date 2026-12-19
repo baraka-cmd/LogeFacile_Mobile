@@ -183,12 +183,6 @@ class CategoryGrid extends StatelessWidget {
     if (name.contains('maison') || name.contains('house')) {
       return Icons.home_outlined;
     }
-    if (name.contains('tech') || name.contains('electron')) {
-      return Icons.devices_outlined;
-    }
-    if (name.contains('mode') || name.contains('vet')) {
-      return Icons.checkroom_outlined;
-    }
     if (name.contains('maison') || name.contains('home')) {
       return Icons.home_outlined;
     }
