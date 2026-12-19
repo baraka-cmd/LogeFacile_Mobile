@@ -76,7 +76,7 @@ class _AdminNotificationCampaignsScreenState
       onNotificationsTap: () {
         Navigator.of(context).pushNamed(AppRoutes.adminNotifications);
       },
-      onLogout: () {},
+      onLogout: null,
       child: _buildBody(),
     );
   }
