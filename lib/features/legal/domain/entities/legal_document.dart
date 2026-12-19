@@ -13,6 +13,8 @@ class LegalDocument {
   final String content;
   final String version;
   final DateTime? publishedAt;
+  final DateTime? effectiveAt;
+  final String audience;
   final bool isActive;
   final bool isAccepted;
   final DateTime? createdAt;
@@ -26,6 +28,8 @@ class LegalDocument {
     required this.content,
     this.version = '1.0.0',
     this.publishedAt,
+    this.effectiveAt,
+    this.audience = 'all',
     this.isActive = true,
     this.isAccepted = false,
     this.createdAt,
@@ -62,6 +66,16 @@ class LegalDocument {
         return 'Politique de remboursement';
       case typeShippingPolicy:
         return 'Politique de livraison';
+      case typeListingRules:
+        return 'Règles de publication des annonces';
+      case typeVisitRules:
+        return 'Règles relatives aux visites';
+      case typeReviewRules:
+        return 'Règles relatives aux avis';
+      case typeModerationPolicy:
+        return 'Politique de modération';
+      case typeOwnerVerificationPolicy:
+        return 'Vérification des propriétaires';
       case typeAbout:
         return 'À propos';
       case typeOther:
@@ -108,6 +122,8 @@ class LegalDocument {
     String? content,
     String? version,
     DateTime? publishedAt,
+    DateTime? effectiveAt,
+    String? audience,
     bool? isActive,
     bool? isAccepted,
     DateTime? createdAt,
@@ -121,6 +137,8 @@ class LegalDocument {
       content: content ?? this.content,
       version: version ?? this.version,
       publishedAt: publishedAt ?? this.publishedAt,
+      effectiveAt: effectiveAt ?? this.effectiveAt,
+      audience: audience ?? this.audience,
       isActive: isActive ?? this.isActive,
       isAccepted: isAccepted ?? this.isAccepted,
       createdAt: createdAt ?? this.createdAt,
@@ -141,6 +159,8 @@ class LegalDocument {
       'content': content,
       'version': version,
       'published_at': publishedAt?.toIso8601String(),
+      'effective_at': effectiveAt?.toIso8601String(),
+      'audience': audience,
       'is_active': isActive,
       'is_accepted': isAccepted,
       'created_at': createdAt?.toIso8601String(),
