@@ -63,10 +63,6 @@ abstract class AdminUserRepository {
 
   Future<List<AdminUser>> getRecentUsers({int limit = 10});
 
-  Future<List<AdminUser>> getMostActiveUsers({int limit = 10});
-
-  Future<List<AdminUser>> getTopSpenders({int limit = 10});
-
   // ============================================
   // DÉTAILS
   // ============================================
