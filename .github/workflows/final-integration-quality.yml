@@ -41,5 +41,5 @@ jobs:
         run: flutter analyze --no-fatal-warnings --no-fatal-infos
 
       - name: Run complete regression suite
-        if: ${{ steps.install_dependencies.outcome == 'success' }}
+        if: ${{ always() && steps.install_dependencies.outcome == 'success' }}
         run: flutter test --reporter expanded
