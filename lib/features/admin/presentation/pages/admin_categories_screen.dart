@@ -60,7 +60,6 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
       onNotificationsTap: () {
         Navigator.of(context).pushNamed(AppRoutes.adminNotifications);
       },
-      onLogout: () {},
       floatingActionButton: FloatingActionButton(
         onPressed: _navigateToCreate,
         backgroundColor: Theme.of(context).colorScheme.primary,
