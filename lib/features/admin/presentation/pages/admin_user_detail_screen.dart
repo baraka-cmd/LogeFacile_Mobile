@@ -530,8 +530,9 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
         (icon: Icons.hourglass_empty, label: 'Visites en attente', value: '${tenant['visits_pending'] ?? 0}', color: AppColors.warning, bg: AppColors.warningLight),
         (icon: Icons.event_available_outlined, label: 'Visites confirmées', value: '${tenant['visits_confirmed'] ?? 0}', color: AppColors.success, bg: AppColors.successLight),
         (icon: Icons.event_available, label: 'Visites terminées', value: '${tenant['visits_completed'] ?? 0}', color: AppColors.success, bg: AppColors.successLight),
-        (icon: Icons.event_busy_outlined, label: 'Visites annulées / autres', value: '${tenant['visits_cancelled'] ?? 0}', color: AppColors.error, bg: AppColors.errorLight),
+        (icon: Icons.event_busy, label: 'Visites annulées / autres', value: '${tenant['visits_cancelled'] ?? 0}', color: AppColors.error, bg: AppColors.errorLight),
         (icon: Icons.star_outline, label: 'Avis publiés', value: '${tenant['reviews_published'] ?? user.listingReviewsCount}', color: AppColors.warning, bg: AppColors.warningLight),
+        (icon: Icons.flag_outlined, label: 'Avis signalés', value: '${tenant['reviews_reported'] ?? 0}', color: AppColors.error, bg: AppColors.errorLight),
       ]);
     } else {
       metrics.add(
