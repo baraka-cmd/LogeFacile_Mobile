@@ -165,11 +165,17 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
                 color: AppColors.textSecondary,
               ),
             ),
-            if (document['published_at'] != null || document['effective_at'] != null)
+            if (document['published_at'] != null ||
+                document['effective_at'] != null ||
+                draft?['effective_at'] != null)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
-                  'Publication : $publicationDate · Entrée en vigueur : $effectiveDate',
+                  draftStatus == 'scheduled'
+                      ? document['published_at'] != null
+                          ? 'Version actuelle publiée le $publicationDate · Nouvelle version prévue pour le $effectiveDate'
+                          : 'Publication programmée pour le $effectiveDate'
+                      : 'Publication : $publicationDate · Entrée en vigueur : $effectiveDate',
                   style: const TextStyle(
                     fontSize: 11,
                     color: AppColors.textSecondary,
