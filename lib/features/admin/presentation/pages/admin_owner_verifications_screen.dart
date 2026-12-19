@@ -306,8 +306,7 @@ class _AdminOwnerVerificationDetailScreenState extends State<AdminOwnerVerificat
     final mine = agent['id'] == user?.id;
     return Wrap(spacing: 8, runSpacing: 8, children: [
       if (!['approved', 'rejected', 'withdrawn'].contains(status) && _can('admin.owners.verification.assign'))
-        OutlinedButton(onPressed: () => _perform(() => _api.assignToMe(widget.caseId, user!.id)),
-          child: Text(mine ? 'Attribué à moi' : 'Me l’attribuer')),
+        OutlinedButton(onPressed: _assignAgent, child: Text(mine ? 'Gérer l’affectation' : 'Attribuer / réattribuer')),
       if (['submitted', 'resubmitted'].contains(status) && _can('admin.owners.verification.review'))
         FilledButton(onPressed: () => _perform(() => _api.startReview(widget.caseId)), child: const Text('Commencer l’examen')),
       if (status == 'under_review' && _can('admin.owners.verification.correct'))
@@ -317,6 +316,42 @@ class _AdminOwnerVerificationDetailScreenState extends State<AdminOwnerVerificat
       if (status == 'under_review' && _can('admin.owners.verification.reject'))
         OutlinedButton(onPressed: _confirmReject, child: const Text('Rejeter')),
     ]);
+  }
+
+  Future<void> _assignAgent() async {
+    try {
+      final agents = await _api.getAgents();
+      if (!mounted) return;
+      final current = _map(_data?['assigned_agent']);
+      int? selected = current['id'] is num ? (current['id'] as num).toInt() : null;
+      final result = await showDialog<Map<String, dynamic>?>(
+        context: context,
+        builder: (context) => StatefulBuilder(builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Affectation du dossier'),
+          content: DropdownButtonFormField<int?>(
+            value: selected,
+            decoration: const InputDecoration(labelText: 'Agent responsable'),
+            items: [
+              const DropdownMenuItem<int?>(value: null, child: Text('Retirer l’affectation')),
+              ...agents.map((agent) => DropdownMenuItem<int?>(
+                value: (agent['id'] as num).toInt(),
+                child: Text((agent['name'] ?? agent['email'] ?? 'Agent').toString()),
+              )),
+            ],
+            onChanged: (value) => setDialogState(() => selected = value),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annuler')),
+            FilledButton(onPressed: () => Navigator.pop(context, {'id': selected}), child: const Text('Enregistrer')),
+          ],
+        )),
+      );
+      if (result == null) return;
+      final id = result['id'] as int?;
+      await _perform(() => _api.assignAgent(widget.caseId, id));
+    } catch (error) {
+      if (mounted) _toast(error.toString());
+    }
   }
 
   Future<void> _reviewDocument(Map<String, dynamic> doc, String status) async {
