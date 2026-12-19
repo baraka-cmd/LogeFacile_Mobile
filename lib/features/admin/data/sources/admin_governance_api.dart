@@ -140,6 +140,17 @@ class AdminGovernanceApi {
     await _request('POST', '/admin/legal-documents/$id/approve');
   }
 
+  Future<void> requestLegalDocumentChanges(
+    int id, {
+    required String reason,
+  }) async {
+    await _request(
+      'POST',
+      '/admin/legal-documents/$id/request-changes',
+      body: {'reason': reason},
+    );
+  }
+
   Future<void> unpublishLegalDocument(int id) async {
     await _request('POST', '/admin/legal-documents/$id/unpublish');
   }
