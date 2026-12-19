@@ -16,8 +16,8 @@ enum AdminUserRole {
   adminStaff('admin_staff', 'Personnel admin'),
   owner('owner', 'Propriétaire'),
   tenant('tenant', 'Locataire'),
-  seller('seller', 'Vendeur legacy'),
-  client('client', 'Client legacy'),
+  seller('seller', 'Propriétaire'),
+  client('client', 'Locataire'),
   deliveryDriver('delivery_driver', 'Livreur');
 
   final String code;
@@ -29,7 +29,7 @@ enum AdminUserRole {
   static AdminUserRole fromCode(String? code) {
     return AdminUserRole.values.firstWhere(
       (role) => role.code == code,
-      orElse: () => AdminUserRole.client,
+      orElse: () => AdminUserRole.tenant,
     );
   }
 
@@ -216,7 +216,7 @@ class AdminUser {
     this.address,
     this.language = 'fr',
     this.currency = 'FCFA',
-    this.roles = const [AdminUserRole.client],
+    this.roles = const [AdminUserRole.tenant],
     this.permissions = const [],
     this.profileType,
     this.activity = const {},
