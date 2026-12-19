@@ -13,6 +13,8 @@ void main() {
   Future<void> pumpAdmin(
     WidgetTester tester, {
     required Size size,
+    User? user,
+    String currentRoute = '/admin/dashboard',
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -22,12 +24,13 @@ void main() {
     });
     final authProvider = AuthProvider(
       authRepository: _AuthRepositoryFake(
-        const User(
-          id: 1,
-          name: 'Administrateur LogeFacile',
-          email: 'admin@logefacile.test',
-          roles: ['admin'],
-        ),
+        user ??
+            const User(
+              id: 1,
+              name: 'Administrateur LogeFacile',
+              email: 'admin@logefacile.test',
+              roles: ['admin'],
+            ),
       ),
     );
     await authProvider.login(email: 'admin@logefacile.test', password: 'test');
@@ -38,7 +41,7 @@ void main() {
           home: AdminScaffold(
             title: 'Tableau de bord',
             subtitle: 'Pilotage de LogeFacile',
-            currentRoute: '/admin/dashboard',
+            currentRoute: currentRoute,
             onNavigate: (_) {},
             child: const Center(child: Text('Contenu administratif')),
           ),
@@ -75,6 +78,35 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('ShopPro'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('staff navigation exposes only destinations granted by permissions', (
+    tester,
+  ) async {
+    await pumpAdmin(
+      tester,
+      size: const Size(390, 844),
+      currentRoute: AppRoutes.adminMarketplaceReports,
+      user: const User(
+        id: 2,
+        name: 'Agent des visites',
+        email: 'visits@logefacile.test',
+        roles: ['admin_staff'],
+        permissions: ['admin.visits.view'],
+      ),
+    );
+
+    expect(find.text('Analyses'), findsOneWidget);
+    expect(find.text('Comptes'), findsNothing);
+    expect(find.text('Alertes'), findsNothing);
+    expect(find.text('Plus'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Ouvrir la navigation'));
+    await tester.pumpAndSettle();
+    expect(find.text('Analyses immobilières'), findsOneWidget);
+    expect(find.text('Comptes et profils'), findsNothing);
+    expect(find.text('Droits du personnel'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
