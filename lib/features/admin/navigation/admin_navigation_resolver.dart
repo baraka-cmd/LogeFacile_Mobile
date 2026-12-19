@@ -48,12 +48,11 @@ abstract final class AdminNavigationResolver {
     }
     if (user.isAdmin) return true;
 
-    // Les routes d'action ne doivent pas hériter d'une simple permission de lecture.
-    if (routeName == AppRoutes.adminUserCreate) {
-      return user.permissions.contains('admin.users.create');
-    }
-    if (routeName == AppRoutes.adminUserDetail) {
-      return user.permissions.contains('admin.users.view');
+    // Ces écrans hérités sont explicitement désactivés dans RouteGenerator.
+    // Ils ne doivent pas être réactivés par le préfixe /admin/users.
+    if (routeName == AppRoutes.adminUserCreate ||
+        routeName == AppRoutes.adminUserDetail) {
+      return false;
     }
 
     for (final item in AdminNavigationConfig.allItems) {
