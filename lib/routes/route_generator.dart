@@ -103,6 +103,7 @@ import '../features/admin/presentation/pages/admin_notification_campaigns_screen
 import '../features/admin/presentation/pages/admin_audit_screen.dart';
 import '../features/admin/presentation/pages/admin_legal_screen.dart';
 import '../features/admin/presentation/pages/admin_faq_screen.dart';
+import '../features/admin/presentation/pages/admin_support_screens.dart';
 
 // ============================================
 // IMPORTS ADMIN - PRODUITS & CATÉGORIES & MARQUES
@@ -725,6 +726,20 @@ class RouteGenerator {
 
       case AppRoutes.adminFaq:
         return _buildRoute(settings: settings, page: const AdminFaqScreen());
+
+      case AppRoutes.adminSupportInbox:
+        return _buildRoute(
+          settings: settings,
+          page: const AdminSupportInboxScreen(),
+        );
+
+      case AppRoutes.adminSupportDetail:
+        return _buildRoute(
+          settings: settings,
+          page: AdminSupportDetailScreen(
+            ticketId: arguments?['ticket_id'] as int? ?? 0,
+          ),
+        );
 
       // ============================================
       // 👑 ROUTE ADMIN - PRODUITS

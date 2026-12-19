@@ -30,6 +30,7 @@ void main() {
       'listings',
       'notifications',
       'campaigns',
+      'support',
       'faq',
       'banners',
       'legal',
@@ -236,6 +237,33 @@ void main() {
         tenant,
         AppRoutes.adminListings,
       ),
+      isFalse,
+    );
+  });
+
+  test('support staff sees only the support centre and its ticket detail route', () {
+    const supportAgent = User(
+      id: 25,
+      name: 'Agent support',
+      email: 'support@example.test',
+      roles: ['admin_staff'],
+      permissions: ['admin.support.view'],
+    );
+
+    final items = AdminNavigationResolver.resolve(supportAgent)
+        .expand((group) => group.items)
+        .toList();
+    expect(items.map((item) => item.id).toList(), ['support']);
+    expect(
+      AdminNavigationResolver.canAccessRoute(supportAgent, AppRoutes.adminSupportInbox),
+      isTrue,
+    );
+    expect(
+      AdminNavigationResolver.canAccessRoute(supportAgent, AppRoutes.adminSupportDetail),
+      isTrue,
+    );
+    expect(
+      AdminNavigationResolver.canAccessRoute(supportAgent, AppRoutes.adminDashboard),
       isFalse,
     );
   });

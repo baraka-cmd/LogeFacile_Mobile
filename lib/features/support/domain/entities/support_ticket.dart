@@ -72,6 +72,18 @@ class SupportTicket {
         return 'Favoris';
       case 'technical_problem':
         return 'Technique';
+      case 'order':
+        return 'Ancienne demande commerciale · commande';
+      case 'payment':
+        return 'Ancienne demande commerciale · paiement';
+      case 'delivery':
+        return 'Ancienne demande commerciale · livraison';
+      case 'product':
+        return 'Ancienne demande commerciale · produit';
+      case 'account':
+        return 'Ancienne catégorie · compte';
+      case 'technical':
+        return 'Ancienne catégorie · technique';
       case 'other':
         return 'Autre';
       default:
@@ -86,6 +98,10 @@ class SupportTicket {
         return 'Ouvert';
       case 'pending':
         return 'En attente';
+      case 'in_progress':
+        return 'En cours de traitement';
+      case 'waiting_user':
+        return 'En attente de votre réponse';
       case 'resolved':
         return 'Résolu';
       case 'closed':
@@ -123,6 +139,8 @@ class SupportTicket {
       case 'open':
         return AppColorValues.textSecondary;
       case 'pending':
+      case 'in_progress':
+      case 'waiting_user':
         return AppColorValues.accent;
       case 'resolved':
         return AppColorValues.textSecondary;
@@ -161,6 +179,12 @@ class SupportTicket {
   /// Le ticket est-il en attente ?
   bool get isPending => status == 'pending';
 
+  /// Le ticket est-il en cours de traitement ?
+  bool get isInProgress => status == 'in_progress';
+
+  /// Le ticket attend-il une réponse du demandeur ?
+  bool get isWaitingUser => status == 'waiting_user';
+
   /// Le ticket est-il résolu ?
   bool get isResolved => status == 'resolved';
 
@@ -172,7 +196,11 @@ class SupportTicket {
 
   /// Le ticket est-il actif ?
   bool get isActive =>
-      status == 'open' || status == 'pending' || status == 'reopened';
+      status == 'open' ||
+      status == 'pending' ||
+      status == 'in_progress' ||
+      status == 'waiting_user' ||
+      status == 'reopened';
 
   // ============================================
   // VALIDATION
