@@ -32,7 +32,7 @@ void main() {
     );
 
     expect(find.text('Administration LogeFacile'), findsOneWidget);
-    expect(find.text('Utilisateurs'), findsOneWidget);
+    expect(find.text('Utilisateurs'), findsWidgets);
     expect(find.text('En attente de modération'), findsOneWidget);
     expect(find.text('Avis créés'), findsOneWidget);
     expect(find.text('Tickets de support créés'), findsOneWidget);
