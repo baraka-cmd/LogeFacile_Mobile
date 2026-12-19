@@ -9,8 +9,22 @@ class LogeFacileAdminRepositoryImpl implements LogeFacileAdminRepository {
     : _api = api ?? LogeFacileAdminApi();
 
   @override
-  Future<LogeFacileAdminDashboard> getDashboard() async {
-    final response = await _api.dashboard();
+  Future<LogeFacileAdminDashboard> getDashboard({
+    String period = '30d',
+    String? from,
+    String? to,
+    String? timezone,
+    int activityPage = 1,
+    int activityPerPage = 10,
+  }) async {
+    final response = await _api.dashboard(
+      period: period,
+      from: from,
+      to: to,
+      timezone: timezone,
+      activityPage: activityPage,
+      activityPerPage: activityPerPage,
+    );
     final data = Map<String, dynamic>.from(response['data'] as Map);
     return LogeFacileAdminDashboard.fromJson(data);
   }
