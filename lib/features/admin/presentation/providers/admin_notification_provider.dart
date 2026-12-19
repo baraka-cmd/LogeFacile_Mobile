@@ -116,9 +116,9 @@ class AdminNotificationProvider extends ChangeNotifier {
   bool get hasSelection => _selectedIds.isNotEmpty;
   int get selectedCount => _selectedIds.length;
   List<int> get selectedIds => List.unmodifiable(_selectedIds);
-  int get totalCount => _notifications.length;
+  int get totalCount => _totalCount;
 int get unreadCount => _notifications.where((n) => n.isRead == false && n.isArchived == false).length;
-int get readCount => _notifications.where((n) => n.isRead == true).length;
+int get readCount => _readCount;
 int get archivedCount => _notifications.where((n) => n.isArchived == true).length;
   Map<String, int> get typeCounts => Map.unmodifiable(_typeCounts);
   Map<String, int> get priorityCounts => Map.unmodifiable(_priorityCounts);
@@ -126,8 +126,6 @@ int get archivedCount => _notifications.where((n) => n.isArchived == true).lengt
 bool? get filterIsRead => _filterIsRead;
 bool? get filterIsArchived => _filterIsArchived;
   AdminNotificationType? get filterType => _filterType;
-  int get totalCount => _totalCount;
-  int get readCount => _readCount;
 
   /// Notifications non lues
   List<AdminNotification> get unreadNotifications =>
