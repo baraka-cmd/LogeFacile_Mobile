@@ -114,6 +114,7 @@ class AdminListingReviewProvider extends ChangeNotifier {
     try {
       await _api.moderate(reviewId, action: action, reasonCode: reasonCode, adminNote: adminNote);
       await loadDetail(reviewId);
+      await Future.wait([loadReviews(targetPage: page), loadReports(targetPage: reportPage)]);
       return true;
     } catch (exception) {
       error = exception.toString(); return false;
@@ -128,7 +129,7 @@ class AdminListingReviewProvider extends ChangeNotifier {
     actionLoading = true; error = null; notifyListeners();
     try {
       await _api.resolveReport(reportId, decision: decision, reasonCode: reasonCode, adminNote: adminNote);
-      await loadReports(targetPage: reportPage);
+      await Future.wait([loadReports(targetPage: reportPage), loadReviews(targetPage: page)]);
       return true;
     } catch (exception) {
       error = exception.toString(); return false;
