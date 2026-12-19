@@ -347,6 +347,39 @@ class AdminListingReportSummary {
   }
 }
 
+class AdminListingReportsPage {
+  final List<AdminListingReportSummary> items;
+  final int total;
+  final int currentPage;
+  final int lastPage;
+  final bool hasMore;
+
+  const AdminListingReportsPage({
+    required this.items,
+    required this.total,
+    required this.currentPage,
+    required this.lastPage,
+    required this.hasMore,
+  });
+
+  factory AdminListingReportsPage.fromJson(Map<String, dynamic> json) {
+    final rawItems = json['data'] as List? ?? const [];
+    final pagination = json['pagination'] as Map<String, dynamic>? ?? const {};
+    return AdminListingReportsPage(
+      items: rawItems
+          .whereType<Map>()
+          .map((item) => AdminListingReportSummary.fromJson(
+                Map<String, dynamic>.from(item),
+              ))
+          .toList(),
+      total: (pagination['total'] as num?)?.toInt() ?? rawItems.length,
+      currentPage: (pagination['current_page'] as num?)?.toInt() ?? 1,
+      lastPage: (pagination['last_page'] as num?)?.toInt() ?? 1,
+      hasMore: pagination['has_more'] == true,
+    );
+  }
+}
+
 class AdminListingModerationEventSummary {
   final int id;
   final String action;
