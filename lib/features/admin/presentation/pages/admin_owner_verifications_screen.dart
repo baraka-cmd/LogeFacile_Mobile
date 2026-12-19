@@ -79,7 +79,8 @@ class _AdminOwnerVerificationsScreenState extends State<AdminOwnerVerificationsS
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _error = error.toString();
+        if (loadMore) _page = (_page - 1).clamp(1, _lastPage);
+        if (!loadMore || _cases.isEmpty) _error = error.toString();
         _loading = false;
         _loadingMore = false;
       });
@@ -228,7 +229,7 @@ class _AdminOwnerVerificationsScreenState extends State<AdminOwnerVerificationsS
 
   Widget _list() {
     if (_loading) return const Center(child: CircularProgressIndicator());
-    if (_error != null) return _Message(_error!, onRetry: _load);
+    if (_error != null && _cases.isEmpty) return _Message(_error!, onRetry: _load);
     if (_cases.isEmpty) return const _Message('Aucun dossier pour ces filtres.');
     return RefreshIndicator(
       onRefresh: _load,
