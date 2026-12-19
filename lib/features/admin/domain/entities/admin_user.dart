@@ -289,11 +289,6 @@ class AdminUser {
   /// Vrai si le compte est inactif
   bool get isInactive => status == AdminUserStatus.inactive;
 
-  /// Formatage du total dépensé en FCFA
-  String get totalSpentFormatted {
-    return _formatCurrency(totalSpent);
-  }
-
   /// Formatage de la date de création
   String get createdAtFormatted {
     return _formatDate(createdAt);
