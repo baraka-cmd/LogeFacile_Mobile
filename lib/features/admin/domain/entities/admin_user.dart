@@ -650,3 +650,23 @@ class AdminUser {
         'orders: $totalOrders, spent: $totalSpentFormatted)';
   }
 }
+
+
+/// Résultat paginé de la liste administrative.
+class AdminUserPage {
+  final List<AdminUser> users;
+  final int total;
+  final int currentPage;
+  final int perPage;
+  final int lastPage;
+  final bool hasMore;
+
+  const AdminUserPage({
+    required this.users,
+    required this.total,
+    required this.currentPage,
+    required this.perPage,
+    required this.lastPage,
+    required this.hasMore,
+  });
+}
