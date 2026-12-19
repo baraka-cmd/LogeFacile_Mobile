@@ -334,6 +334,18 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  /// Réinitialise localement la session après un échec définitif
+  /// du renouvellement du token (401 après tentative de refresh).
+  void handleSessionExpired() {
+    if (_status == AuthStatus.unauthenticated && _user == null) return;
+
+    _user = null;
+    _status = AuthStatus.unauthenticated;
+    _isLoading = false;
+    _errorMessage = null;
+    notifyListeners();
+  }
+
   // ============================================
   // MISE À JOUR DU PROFIL
   // ============================================
