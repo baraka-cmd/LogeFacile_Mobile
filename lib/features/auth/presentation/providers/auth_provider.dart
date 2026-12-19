@@ -142,7 +142,13 @@ class AuthProvider extends ChangeNotifier {
           _user!.permissions.contains('admin.reports.view')) {
         return AppRoutes.adminDashboard;
       }
-      if (_user!.permissions.contains('admin.reports.financial')) {
+      if (_user!.permissions.any((permission) => [
+        'admin.users.view',
+        'admin.listings.view',
+        'admin.visits.view',
+        'admin.listing_reviews.view',
+        'admin.support.view',
+      ].contains(permission))) {
         return AppRoutes.adminMarketplaceReports;
       }
       return AppRoutes.home;
