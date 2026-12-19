@@ -30,13 +30,27 @@ class AdminNotificationCampaignApi {
     return response;
   }
 
-  Future<List<AdminNotificationCampaignModel>> getCampaigns() async {
+  Future<Map<String, dynamic>> getCampaignsPage({
+    int page = 1,
+    int perPage = 25,
+    String? status,
+    String? search,
+  }) async {
     final response = await _request(
       'GET',
       '/admin/notifications/campaigns',
-      query: const {'per_page': '50'},
+      query: {
+        'page': '$page',
+        'per_page': '$perPage',
+        if (status != null && status != 'all') 'status': status,
+        if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
+      },
     );
-    final root = _asMap(response);
+    return _asMap(response);
+  }
+
+  Future<List<AdminNotificationCampaignModel>> getCampaigns() async {
+    final root = await getCampaignsPage(perPage: 50);
     final payload = root['data'];
     final items = payload is Map ? payload['data'] : payload;
     if (items is! List) {
@@ -44,15 +58,14 @@ class AdminNotificationCampaignApi {
     }
     return items
         .whereType<Map>()
-        .map(
-          (item) => AdminNotificationCampaignModel.fromJson(
-            Map<String, dynamic>.from(item),
-          ),
-        )
+        .map((item) => AdminNotificationCampaignModel.fromJson(
+              Map<String, dynamic>.from(item),
+            ))
         .toList(growable: false);
   }
 
   Future<void> createDraft({
+    required String name,
     required String title,
     required String body,
     required String audience,
@@ -61,12 +74,67 @@ class AdminNotificationCampaignApi {
       'POST',
       '/admin/notifications/campaigns',
       body: {
+        'name': name,
         'title': title,
         'body': body,
         'audience': audience,
         'channels': const ['in_app'],
       },
     );
+  }
+
+
+  Future<Map<String, dynamic>> preview(int id) async {
+    final response = await _request('POST', '/admin/notifications/campaigns/$id/preview');
+    return _asMap(response);
+  }
+
+  Future<void> submitReview(int id) async {
+    await _request('POST', '/admin/notifications/campaigns/$id/submit-review');
+  }
+
+  Future<void> rejectReview(int id, String reason) async {
+    await _request(
+      'POST',
+      '/admin/notifications/campaigns/$id/reject-review',
+      body: {'reason': reason},
+    );
+  }
+
+  Future<void> approve(int id) async {
+    await _request('POST', '/admin/notifications/campaigns/$id/approve');
+  }
+
+  Future<Map<String, dynamic>> getCampaignDetail(int id) async {
+    final response = await _request('GET', '/admin/notifications/campaigns/$id');
+    return _asMap(response);
+  }
+
+  Future<Map<String, dynamic>> getRecipients(
+    int id, {
+    int page = 1,
+    int perPage = 25,
+    String? status,
+    String? channel,
+    String? search,
+  }) async {
+    final response = await _request(
+      'GET',
+      '/admin/notifications/campaigns/$id/recipients',
+      query: {
+        'page': '$page',
+        'per_page': '$perPage',
+        if (status != null && status != 'all') 'status': status,
+        if (channel != null && channel != 'all') 'channel': channel,
+        if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
+      },
+    );
+    return _asMap(response);
+  }
+
+  Future<Map<String, dynamic>> getStatistics(int id) async {
+    final response = await _request('GET', '/admin/notifications/campaigns/$id/statistics');
+    return _asMap(response);
   }
 
   Future<void> send(int id) async {
@@ -79,6 +147,10 @@ class AdminNotificationCampaignApi {
       '/admin/notifications/campaigns/$id/schedule',
       body: {'scheduled_at': dateTime.toIso8601String()},
     );
+  }
+
+  Future<void> retry(int id) async {
+    await _request('POST', '/admin/notifications/campaigns/$id/retry');
   }
 
   Future<void> cancel(int id) async {
