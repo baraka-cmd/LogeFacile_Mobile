@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../routes/app_routes.dart';
 import '../../domain/entities/logefacile_admin.dart';
 import '../providers/logefacile_admin_provider.dart';
+import '../widgets/admin_scaffold.dart';
 
 class AdminListingDetailScreen extends StatefulWidget {
   final int listingId;
@@ -43,9 +45,21 @@ class _AdminListingDetailScreenState extends State<AdminListingDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Détail de l’annonce')),
-      body: _loading
+    return AdminScaffold(
+      title: 'Détail de l’annonce',
+      subtitle: _listing?.title,
+      currentRoute: AppRoutes.adminListingDetail,
+      leading: IconButton(
+        onPressed: () => Navigator.of(context).maybePop(),
+        tooltip: 'Retour',
+        icon: const Icon(Icons.arrow_back_rounded),
+      ),
+      onNavigate: (route) {
+        if (route.isNotEmpty) Navigator.of(context).pushNamed(route);
+      },
+      onNotificationsTap: () =>
+          Navigator.of(context).pushNamed(AppRoutes.adminNotifications),
+      child: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
           ? Center(
