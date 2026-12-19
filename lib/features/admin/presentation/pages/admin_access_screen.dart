@@ -1244,8 +1244,28 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
 
   String _groupLabel(String group) {
     switch (group) {
+      case 'dashboard':
+        return 'Tableau de bord';
+      case 'listings':
+        return 'Annonces immobilières';
+      case 'listing_reviews':
+        return 'Avis et signalements';
+      case 'notifications':
+        return 'Notifications';
+      case 'content':
+        return 'Contenu de la plateforme';
+      case 'reports':
+        return 'Rapports';
+      case 'settings':
+        return 'Paramètres';
+      case 'banners':
+        return 'Bannières';
+      case 'legal':
+        return 'Documents légaux';
+      case 'faq':
+        return 'Questions fréquentes';
       case 'sellers':
-        return 'Vendeurs et boutiques';
+        return 'Propriétaires et profils';
       case 'kyc':
         return 'Conformité KYC';
       case 'users':
@@ -1260,6 +1280,26 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
 
   IconData _groupIcon(String group) {
     switch (group) {
+      case 'dashboard':
+        return Icons.dashboard_outlined;
+      case 'listings':
+        return Icons.home_work_outlined;
+      case 'listing_reviews':
+        return Icons.rate_review_outlined;
+      case 'notifications':
+        return Icons.notifications_outlined;
+      case 'content':
+        return Icons.article_outlined;
+      case 'reports':
+        return Icons.analytics_outlined;
+      case 'settings':
+        return Icons.settings_outlined;
+      case 'banners':
+        return Icons.image_outlined;
+      case 'legal':
+        return Icons.gavel_outlined;
+      case 'faq':
+        return Icons.help_outline_rounded;
       case 'sellers':
         return Icons.storefront_outlined;
       case 'kyc':
