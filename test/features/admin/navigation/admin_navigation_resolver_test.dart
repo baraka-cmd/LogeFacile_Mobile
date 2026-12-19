@@ -1,0 +1,98 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:logefacile/features/admin/navigation/admin_navigation_config.dart';
+import 'package:logefacile/features/admin/navigation/admin_navigation_resolver.dart';
+import 'package:logefacile/features/auth/domain/entities/user.dart';
+import 'package:logefacile/routes/app_routes.dart';
+
+void main() {
+  const administrator = User(
+    id: 1,
+    name: 'Admin',
+    email: 'admin@example.test',
+    roles: ['admin'],
+  );
+
+  test('unknown session fails closed', () {
+    expect(AdminNavigationResolver.resolve(null), isEmpty);
+    expect(
+      AdminNavigationResolver.canAccessRoute(null, AppRoutes.adminDashboard),
+      isFalse,
+    );
+  });
+
+  test('administrator receives the available LogeFacile destinations', () {
+    final groups = AdminNavigationResolver.resolve(administrator);
+    final ids = groups.expand((group) => group.items).map((item) => item.id);
+
+    expect(ids, containsAll([
+      'dashboard',
+      'users',
+      'listings',
+      'notifications',
+      'campaigns',
+      'faq',
+      'banners',
+      'legal',
+      'staff_access',
+      'audit',
+      'settings',
+    ]));
+    expect(ids, isNot(contains('products')));
+    expect(ids, isNot(contains('orders')));
+  });
+
+  test('staff sees only destinations covered by API permissions', () {
+    const staff = User(
+      id: 2,
+      name: 'Agent annonces',
+      email: 'agent@example.test',
+      roles: ['admin_staff'],
+      permissions: ['admin.listings.view'],
+    );
+
+    final items = AdminNavigationResolver.resolve(staff)
+        .expand((group) => group.items)
+        .toList();
+
+    expect(items.map((item) => item.id), ['listings']);
+    expect(
+      AdminNavigationResolver.canAccessRoute(staff, AppRoutes.adminListings),
+      isTrue,
+    );
+    expect(
+      AdminNavigationResolver.canAccessRoute(
+        staff,
+        AppRoutes.adminListingDetail,
+      ),
+      isTrue,
+    );
+    expect(
+      AdminNavigationResolver.canAccessRoute(staff, AppRoutes.adminDashboard),
+      isFalse,
+    );
+    expect(
+      AdminNavigationResolver.canAccessRoute(staff, AppRoutes.adminAccess),
+      isFalse,
+    );
+  });
+
+  test('bottom navigation is limited to authorized primary destinations', () {
+    const staff = User(
+      id: 3,
+      name: 'Agent contenu',
+      email: 'content@example.test',
+      roles: ['admin_staff'],
+      permissions: ['admin.faq.manage', 'admin.banners.view'],
+    );
+
+    expect(
+      AdminNavigationResolver.bottomItems(staff),
+      isEmpty,
+    );
+    expect(AdminNavigationResolver.hasMoreItems(staff), isTrue);
+    expect(
+      AdminNavigationConfig.allItems.any((item) => item.id == 'visits'),
+      isFalse,
+    );
+  });
+}
