@@ -5,12 +5,10 @@ import 'admin_navigation_config.dart';
 /// Filtre les destinations à partir des capacités reçues de Laravel.
 /// Ce résolveur améliore l'interface ; Laravel reste l'autorité d'autorisation.
 abstract final class AdminNavigationResolver {
-  /// Laravel autorise un compte dès qu'un rôle actif lui attribue une permission.
-  /// Cela couvre aussi les rôles administratifs personnalisés.
-  static bool isAdministrative(User user) =>
-      user.isAdmin ||
-      user.isAdminStaff ||
-      user.permissions.any((permission) => permission.startsWith('admin.'));
+  /// Les rôles personnalisés ne sont valides que pour un membre du personnel.
+  /// Une permission isolée ne transforme jamais un compte locataire/propriétaire
+  /// en compte administratif.
+  static bool isAdministrative(User user) => user.isAdmin || user.isAdminStaff;
 
   static List<AdminNavigationGroup> resolve(User? user) {
     if (user == null || !user.canAccess || !isAdministrative(user)) {
