@@ -162,7 +162,6 @@ Widget build(BuildContext context) {
         Navigator.of(context).pushNamed(route);
       }
     },
-    onLogout: () {},
     child: SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: _buildForm(),  // ✅ _buildForm() PAS _buildContent()
