@@ -229,7 +229,10 @@ class _AdminListingReviewDetailScreenState extends State<AdminListingReviewDetai
   ]);
 
   Widget _history(List<AdminListingReviewHistoryModel> events) => _section('Historique de modération', [
-    if (events.isEmpty) const Text('Aucun événement de modération enregistré.'),
+    if (context.read<AdminListingReviewProvider>().historyError != null)
+      const Text('L’accès à l’historique nécessite une permission administrative distincte.'),
+    if (events.isEmpty && context.read<AdminListingReviewProvider>().historyError == null)
+      const Text('Aucun événement de modération enregistré.'),
     ...events.map((event) => ListTile(
       contentPadding: EdgeInsets.zero,
       leading: const Icon(Icons.history),
@@ -243,9 +246,9 @@ class _AdminListingReviewDetailScreenState extends State<AdminListingReviewDetai
   ]);
 
   Widget _moderationActions(AdminListingReviewModel review, AdminListingReviewProvider provider) {
-    final canHide = _can('admin.listing_reviews.hide') || _can('moderate-review');
-    final canRestore = _can('admin.listing_reviews.restore') || _can('moderate-review');
     final canModerate = _can('admin.listing_reviews.moderate') || _can('moderate-review');
+    final canHide = canModerate && (_can('admin.listing_reviews.hide') || _can('moderate-review'));
+    final canRestore = canModerate && (_can('admin.listing_reviews.restore') || _can('moderate-review'));
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),
