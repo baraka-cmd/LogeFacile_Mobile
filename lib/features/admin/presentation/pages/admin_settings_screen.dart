@@ -68,6 +68,16 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
           final canViewHistory = isAdmin ||
               permissions.contains('admin.settings.history.view') ||
               permissions.contains('admin.settings.view');
+          final visibleGroups = <AdminSettingGroup>[
+            if (isAdmin || permissions.contains('admin.settings.view') || permissions.contains('admin.settings.general.view'))
+              AdminSettingGroup.general,
+            if (isAdmin || permissions.contains('admin.settings.view') || permissions.contains('admin.settings.real_estate.view'))
+              AdminSettingGroup.realEstate,
+            if (isAdmin || permissions.contains('admin.settings.view') || permissions.contains('admin.settings.communication.view'))
+              AdminSettingGroup.communication,
+            if (isAdmin || permissions.contains('admin.settings.security.view'))
+              AdminSettingGroup.security,
+          ];
 
           return RefreshIndicator(
             onRefresh: provider.loadSettings,
@@ -82,12 +92,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                for (final group in [
-                  AdminSettingGroup.general,
-                  AdminSettingGroup.realEstate,
-                  AdminSettingGroup.communication,
-                  AdminSettingGroup.security,
-                ]) ...[
+                for (final group in visibleGroups) ...[
                   Padding(
                     padding: const EdgeInsets.only(top: 18, bottom: 8),
                     child: Text(
