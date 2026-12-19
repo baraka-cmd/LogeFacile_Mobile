@@ -35,6 +35,18 @@ abstract class AdminUserRepository {
     String? sortDirection,
   });
 
+  Future<AdminUserPage> getUsersPage({
+    int page = 1,
+    int perPage = 20,
+    String? searchQuery,
+    AdminUserRole? role,
+    String? profileType,
+    AdminUserStatus? status,
+    bool needsAttention = false,
+    String? sortBy,
+    String? sortDirection,
+  });
+
   Future<List<AdminUser>> searchUsers(String query, {int limit = 20});
 
   Future<List<AdminUser>> getUsersByRole(
