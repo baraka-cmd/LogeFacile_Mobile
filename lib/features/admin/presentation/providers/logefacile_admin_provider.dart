@@ -218,7 +218,7 @@ class LogeFacileAdminProvider extends ChangeNotifier {
         reportId,
         resolution: resolution,
       );
-      await loadListingReportInbox();
+      await loadListingReportInbox(filters: _listingReportFilters);
       return true;
     } catch (error) {
       _error = error.toString();
