@@ -4,7 +4,8 @@ class AdminListingReviewModel {
     required this.content, required this.publicationStatus,
     required this.reportsCount, required this.openReportsCount,
     this.title, this.tenantId, this.tenantName, this.ownerId, this.ownerName,
-    this.listingTitle, this.neighborhood, this.createdAt,
+    this.listingTitle, this.neighborhood, this.propertyType, this.monthlyRent,
+    this.currency, this.bedrooms, this.listingStatus, this.availabilityStatus, this.createdAt,
     this.images = const [], this.ownerResponse, this.reports = const [],
   });
 
@@ -22,6 +23,12 @@ class AdminListingReviewModel {
   final String? ownerName;
   final String? listingTitle;
   final String? neighborhood;
+  final String? propertyType;
+  final double? monthlyRent;
+  final String? currency;
+  final int? bedrooms;
+  final String? listingStatus;
+  final String? availabilityStatus;
   final DateTime? createdAt;
   final List<AdminReviewImage> images;
   final AdminOwnerReply? ownerResponse;
@@ -43,6 +50,12 @@ class AdminListingReviewModel {
       tenantName: tenant['name']?.toString(), ownerId: _nullableInt(owner['id']),
       ownerName: owner['name']?.toString(), listingTitle: listing['title']?.toString(),
       neighborhood: listing['neighborhood']?.toString(),
+      propertyType: listing['property_type']?.toString(),
+      monthlyRent: (listing['monthly_rent'] as num?)?.toDouble(),
+      currency: listing['currency']?.toString(),
+      bedrooms: _nullableInt(listing['bedrooms']),
+      listingStatus: listing['status']?.toString(),
+      availabilityStatus: listing['availability_status']?.toString(),
       createdAt: DateTime.tryParse(json['created_at']?.toString() ?? ''),
       images: images.whereType<Map>().map((item) =>
         AdminReviewImage.fromJson(Map<String, dynamic>.from(item))).toList(),
