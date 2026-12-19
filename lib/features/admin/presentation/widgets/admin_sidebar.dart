@@ -68,6 +68,37 @@ class AdminSidebar extends StatelessWidget {
   bool _isActive(String route) =>
       currentRoute == route || currentRoute.startsWith('$route/');
 
+  void _showMoreModules(BuildContext context, List<AdminMenuItem> items) {
+    if (items.isEmpty) return;
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(20, 18, 20, 8),
+              child: Text(
+                'Autres modules administratifs',
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+              ),
+            ),
+            for (final item in items)
+              ListTile(
+                leading: Icon(item.icon),
+                title: Text(item.label),
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  onNavigate?.call(item.route);
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     var searchQuery = '';
@@ -110,6 +141,9 @@ class AdminSidebar extends StatelessWidget {
                 if (item.route == route) item,
           ];
           if (railItems.isEmpty) return const SizedBox.shrink();
+          final additionalItems = allRailItems
+              .where((item) => !priorityRoutes.contains(item.route))
+              .toList(growable: false);
           final activeIndex = railItems.indexWhere(
             (item) => _isActive(item.route),
           );
@@ -129,11 +163,22 @@ class AdminSidebar extends StatelessWidget {
                 child: _brandMark(context),
               ),
             ),
-            trailing: IconButton(
-              onPressed: onLogout,
-              tooltip: 'Déconnexion',
-              icon: const Icon(Icons.logout_rounded),
-              color: AppColors.danger,
+            trailing: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (additionalItems.isNotEmpty)
+                  IconButton(
+                    onPressed: () => _showMoreModules(context, additionalItems),
+                    tooltip: 'Plus de modules',
+                    icon: const Icon(Icons.more_horiz),
+                  ),
+                IconButton(
+                  onPressed: onLogout,
+                  tooltip: 'Déconnexion',
+                  icon: const Icon(Icons.logout_rounded),
+                  color: AppColors.danger,
+                ),
+              ],
             ),
             destinations: [
               for (final item in railItems)
