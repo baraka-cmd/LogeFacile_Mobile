@@ -292,9 +292,7 @@ class AdminUserProvider extends ChangeNotifier {
         avatarFile: avatarFile,
       );
 
-      _users.insert(0, _normalizeUser(created));
-      _status = AdminUserStatus2.loaded;
-      notifyListeners();
+      await loadUsers();
       return created;
     } catch (e) {
       _errorMessage = e.toString().replaceFirst('Exception: ', '');
@@ -663,7 +661,7 @@ class AdminUserProvider extends ChangeNotifier {
     if (_currentUser?.id == id) {
       await loadUserDetail(id);
     } else {
-      _updateUserStatus(id, status);
+      await loadUsers();
     }
   }
 
