@@ -74,6 +74,7 @@ jobs:
           lib/features/admin/data/sources/admin_setting_api.dart
           lib/features/admin/presentation/providers/admin_setting_provider.dart
           lib/features/admin/presentation/pages/admin_settings_screen.dart
+          test/features/admin/data/models/admin_setting_model_test.dart
           lib/main.dart
           test/features/home/presentation/widgets/home_appbar_test.dart
           test/features/listings/data/listing_api_favorites_test.dart
