@@ -33,11 +33,22 @@ void main() {
 
     expect(find.text('Administration LogeFacile'), findsOneWidget);
     expect(find.text('Utilisateurs'), findsWidgets);
-    expect(find.text('En attente de modération'), findsOneWidget);
-    expect(find.text('Avis créés'), findsOneWidget);
-    expect(find.text('Tickets de support créés'), findsOneWidget);
-    expect(find.text('Répartition des visites par statut'), findsOneWidget);
-    expect(find.text('Indicateurs non disponibles'), findsOneWidget);
+
+    final scrollable = find.byType(Scrollable).last;
+    for (final label in [
+      'En attente de modération',
+      'Avis créés',
+      'Tickets de support créés',
+      'Répartition des visites par statut',
+      'Indicateurs non disponibles',
+    ]) {
+      await tester.scrollUntilVisible(
+        find.text(label),
+        240,
+        scrollable: scrollable,
+      );
+      expect(find.text(label), findsOneWidget);
+    }
     expect(tester.takeException(), isNull);
   });
 
