@@ -394,7 +394,7 @@ class _OverviewTab extends StatelessWidget {
     final today = _platformToday(provider.dashboard?.periodTo);
     final range = await showDateRangePicker(
       context: context,
-      firstDate: DateTime(2020),
+      firstDate: today.subtract(const Duration(days: 365)),
       lastDate: today,
       initialDateRange: DateTimeRange(
         start: today.subtract(const Duration(days: 29)),
