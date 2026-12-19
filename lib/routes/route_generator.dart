@@ -97,7 +97,7 @@ import '../features/admin/presentation/pages/logefacile_admin_dashboard_screen.d
 import '../features/admin/presentation/pages/admin_listing_detail_screen.dart';
 import '../features/admin/presentation/pages/admin_stats_screen.dart';
 import '../features/admin/presentation/pages/admin_sales_report_screen.dart';
-import '../features/admin/presentation/pages/admin_marketplace_reports_screen.dart';
+import '../features/admin/presentation/pages/admin_real_estate_reports_screen.dart';
 import '../features/admin/presentation/pages/admin_notifications_screen.dart';
 import '../features/admin/presentation/pages/admin_notification_campaigns_screen.dart';
 import '../features/admin/presentation/pages/admin_audit_screen.dart';
@@ -644,7 +644,7 @@ class RouteGenerator {
       case AppRoutes.adminMarketplaceReports:
         return _buildRoute(
           settings: settings,
-          page: const AdminMarketplaceReportsScreen(),
+          page: const AdminRealEstateReportsScreen(),
         );
 
       // ============================================
