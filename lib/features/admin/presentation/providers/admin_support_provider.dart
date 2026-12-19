@@ -236,6 +236,7 @@ class AdminSupportProvider extends ChangeNotifier {
   Future<String> downloadAttachment(String url) => _api.downloadAttachment(url);
 
   Future<bool> _runAction(Future<void> Function(int generation) action) async {
+    if (_actionLoading) return false;
     final generation = _sessionGeneration;
     _actionLoading = true;
     _error = null;
