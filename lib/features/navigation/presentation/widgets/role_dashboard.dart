@@ -13,6 +13,7 @@ import '../../../auth/domain/entities/user_role.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../driver/presentation/pages/driver_dashboard_screen.dart';
 import '../../../admin/presentation/pages/admin_kyc_screen.dart';
+import '../../../admin/presentation/pages/admin_owner_verifications_screen.dart';
 import '../../../admin/presentation/pages/admin_sellers_screen.dart';
 import '../../../admin/presentation/pages/admin_users_screen.dart';
 import '../../../owner_dashboard/presentation/pages/owner_dashboard_screen.dart';
@@ -43,6 +44,9 @@ class RoleDashboard extends StatelessWidget {
         final permissions = authProvider.user?.permissions ?? const [];
         if (permissions.contains('admin.sellers.view')) {
           return const AdminSellersScreen();
+        }
+        if (permissions.contains('admin.owners.verification.view')) {
+          return const AdminOwnerVerificationsScreen();
         }
         if (permissions.contains('admin.kyc.view')) {
           return const AdminKycScreen();
