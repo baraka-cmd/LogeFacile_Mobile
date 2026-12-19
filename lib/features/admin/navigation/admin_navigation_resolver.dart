@@ -36,7 +36,7 @@ abstract final class AdminNavigationResolver {
     if (item.requiresAdministrator) return false;
 
     final permissions = user.permissions.toSet();
-    if (item.permission != null && permissions.contains(item.permission)) {
+    if (item.permission != null && permissions.contains(item.permission!)) {
       return true;
     }
     return item.anyPermissions.any(permissions.contains);
