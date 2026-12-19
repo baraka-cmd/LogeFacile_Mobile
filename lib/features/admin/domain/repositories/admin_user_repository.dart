@@ -28,7 +28,9 @@ abstract class AdminUserRepository {
     int perPage = 20,
     String? searchQuery,
     AdminUserRole? role,
+    String? profileType,
     AdminUserStatus? status,
+    bool needsAttention = false,
     String? sortBy,
     String? sortDirection,
   });
@@ -93,26 +95,21 @@ abstract class AdminUserRepository {
   ///
   /// [name] : Nom complet (obligatoire)
   /// [email] : Email unique (obligatoire)
-  /// [password] : Mot de passe (min 6 caractères)
-  /// [passwordConfirmation] : Confirmation du mot de passe
-  /// [role] : 'admin' | 'seller' | 'client'
+  /// Le compte reçoit un lien sécurisé pour définir son mot de passe.
+  /// [role] : 'owner' | 'tenant'
   /// [phone] : Téléphone (optionnel)
   /// [country] : Pays (optionnel)
   /// [city] : Ville (optionnel)
   /// [address] : Adresse (optionnel)
-  /// [isActive] : Compte actif (défaut true)
   /// [avatarFile] : Fichier image (optionnel)
   Future<AdminUser> createUserSimple({
     required String name,
     required String email,
-    required String password,
-    required String passwordConfirmation,
     required String role,
     String? phone,
     String? country,
     String? city,
     String? address,
-    bool isActive = true,
     File? avatarFile,
   });
 
