@@ -46,12 +46,16 @@ class AdminSettingApi {
     String key,
     String value, {
     DateTime? effectiveAt,
+    String? reason,
+    DateTime? expectedUpdatedAt,
   }) {
     return _request(
       'PUT',
       '/admin/settings/${Uri.encodeComponent(key)}',
       body: {
         'value': value,
+        if (reason != null && reason.trim().isNotEmpty) 'reason': reason.trim(),
+        if (expectedUpdatedAt != null) 'expected_updated_at': expectedUpdatedAt.toIso8601String(),
         if (effectiveAt != null)
           'effective_at': effectiveAt.toIso8601String(),
       },
@@ -154,6 +158,9 @@ class AdminSettingApi {
       }
       if (response.statusCode == 403) throw Exception('Accès refusé.');
       if (response.statusCode == 404) throw Exception('Paramètre introuvable.');
+      if (response.statusCode == 409) {
+        throw Exception(message ?? 'Ce paramètre a été modifié. Rechargez les données.');
+      }
       if (response.statusCode == 422) {
         throw Exception(
           message ?? 'Erreur de validation: ${errors ?? 'données invalides'}.',
