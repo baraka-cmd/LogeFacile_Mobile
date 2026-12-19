@@ -153,6 +153,18 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
       color: AppColors.surface,
       margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(
+        leading: setting.key == 'site_logo' && setting.publicUrl != null
+            ? ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.network(
+                  setting.publicUrl!,
+                  width: 48,
+                  height: 48,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => const Icon(Icons.broken_image_outlined),
+                ),
+              )
+            : null,
         title: Text(
           setting.displayKey,
           style: const TextStyle(fontWeight: FontWeight.w600),
@@ -309,6 +321,19 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
     final controller = TextEditingController(text: setting.value);
     final formKey = GlobalKey<FormState>();
     final reasonController = TextEditingController();
+    final isCurrencyList = setting.key == 'real_estate.allowed_currencies';
+    final currencyOptions = setting.validation['options'] is List
+        ? (setting.validation['options'] as List).whereType<String>().toList()
+        : const <String>['USD', 'CDF'];
+    final selectedCurrencies = <String>{};
+    if (isCurrencyList) {
+      try {
+        final decoded = jsonDecode(setting.value);
+        if (decoded is List) selectedCurrencies.addAll(decoded.whereType<String>());
+      } on FormatException {
+        selectedCurrencies.clear();
+      }
+    }
 
     final save = await showDialog<bool>(
       context: context,
@@ -320,7 +345,51 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                TextFormField(
+                if (isCurrencyList)
+                  FormField<List<String>>(
+                    initialValue: selectedCurrencies.toList(),
+                    validator: (value) => value == null || value.isEmpty
+                        ? 'Choisissez au moins une devise.'
+                        : null,
+                    builder: (field) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('Devises autorisées'),
+                        const SizedBox(height: 8),
+                        for (final currency in currencyOptions)
+                          CheckboxListTile(
+                            dense: true,
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(currency),
+                            value: field.value?.contains(currency) ?? false,
+                            onChanged: (checked) {
+                              final next = <String>{...(field.value ?? const <String>[])};
+                              if (checked == true) {
+                                next.add(currency);
+                              } else {
+                                next.remove(currency);
+                              }
+                              final values = next.toList()..sort();
+                              selectedCurrencies
+                                ..clear()
+                                ..addAll(values);
+                              field.didChange(values);
+                              setDialogState(() {});
+                            },
+                          ),
+                        if (field.hasError)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Text(
+                              field.errorText!,
+                              style: TextStyle(color: Theme.of(context).colorScheme.error),
+                            ),
+                          ),
+                      ],
+                    ),
+                  )
+                else
+                  TextFormField(
                   controller: controller,
                   keyboardType: setting.isNumber
                       ? const TextInputType.numberWithOptions(decimal: true)
@@ -434,9 +503,12 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
     );
 
     if (save == true) {
+      final updatedValue = isCurrencyList
+          ? jsonEncode(selectedCurrencies.toList()..sort())
+          : controller.text.trim();
       await _updateSetting(
         setting,
-        controller.text.trim(),
+        updatedValue,
         provider,
         reason: reasonController.text.trim().isEmpty ? null : reasonController.text.trim(),
       );
