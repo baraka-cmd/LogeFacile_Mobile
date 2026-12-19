@@ -558,6 +558,7 @@ class _TicketActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final currentAgentId = (ticket.assignedAgent?['id'] as num?)?.toInt();
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -579,10 +580,10 @@ class _TicketActions extends StatelessWidget {
                       decoration: const InputDecoration(labelText: 'Agent responsable', border: OutlineInputBorder()),
                       items: [
                         const DropdownMenuItem<int?>(value: null, child: Text('Non affecté')),
-                        if (ticket.assignedAgent != null &&
-                            !agents.any((agent) => agent.id == (ticket.assignedAgent?['id'] as num?)?.toInt()))
+                        if (currentAgentId != null &&
+                            !agents.any((agent) => agent.id == currentAgentId))
                           DropdownMenuItem<int?>(
-                            value: (ticket.assignedAgent?['id'] as num?)?.toInt(),
+                            value: currentAgentId,
                             child: Text('${ticket.assignedAgentName} (à vérifier)', overflow: TextOverflow.ellipsis),
                           ),
                         for (final agent in agents)
