@@ -80,17 +80,52 @@ class AdminReviewImage {
 }
 
 class AdminOwnerReply {
-  const AdminOwnerReply({required this.content, this.ownerName, this.createdAt, this.updatedAt});
+  const AdminOwnerReply({
+    required this.content,
+    this.ownerName,
+    this.createdAt,
+    this.updatedAt,
+    this.revisions = const [],
+  });
   final String content;
   final String? ownerName;
   final DateTime? createdAt;
   final DateTime? updatedAt;
+  final List<AdminOwnerReplyRevision> revisions;
 
-  factory AdminOwnerReply.fromJson(Map<String, dynamic> json) => AdminOwnerReply(
-    content: json['content']?.toString() ?? '', ownerName: json['owner_name']?.toString(),
-    createdAt: DateTime.tryParse(json['created_at']?.toString() ?? ''),
-    updatedAt: DateTime.tryParse(json['updated_at']?.toString() ?? ''),
-  );
+  factory AdminOwnerReply.fromJson(Map<String, dynamic> json) {
+    final revisions = json['revisions'] is List ? json['revisions'] as List : const [];
+    return AdminOwnerReply(
+      content: json['content']?.toString() ?? '',
+      ownerName: json['owner_name']?.toString(),
+      createdAt: DateTime.tryParse(json['created_at']?.toString() ?? ''),
+      updatedAt: DateTime.tryParse(json['updated_at']?.toString() ?? ''),
+      revisions: revisions.whereType<Map>().map((item) =>
+        AdminOwnerReplyRevision.fromJson(Map<String, dynamic>.from(item))).toList(),
+    );
+  }
+}
+
+class AdminOwnerReplyRevision {
+  const AdminOwnerReplyRevision({
+    required this.content,
+    this.ownerId,
+    this.ownerName,
+    this.createdAt,
+  });
+
+  final String content;
+  final int? ownerId;
+  final String? ownerName;
+  final DateTime? createdAt;
+
+  factory AdminOwnerReplyRevision.fromJson(Map<String, dynamic> json) =>
+      AdminOwnerReplyRevision(
+        content: json['content']?.toString() ?? '',
+        ownerId: _nullableInt(json['owner_id']),
+        ownerName: json['owner_name']?.toString(),
+        createdAt: DateTime.tryParse(json['created_at']?.toString() ?? ''),
+      );
 }
 
 class AdminListingReviewReportModel {
