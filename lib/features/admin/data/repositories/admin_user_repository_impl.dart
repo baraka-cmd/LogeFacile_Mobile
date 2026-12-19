@@ -227,6 +227,26 @@ class AdminUserRepositoryImpl implements AdminUserRepository {
   // ============================================
 
   @override
+  Future<Map<String, dynamic>> getUserActivity(
+    int id, {
+    required String section,
+    int page = 1,
+    int perPage = 20,
+  }) async {
+    try {
+      return await _api.getUserActivity(
+        id,
+        section: section,
+        page: page,
+        perPage: perPage,
+      );
+    } catch (e) {
+      debugPrint('Erreur getUserActivity: $e');
+      rethrow;
+    }
+  }
+
+  @override
   Future<AdminUser?> getUserById(int id) async {
     try {
       final response = await _api.getUserById(id);
