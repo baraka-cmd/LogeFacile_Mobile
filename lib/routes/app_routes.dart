@@ -124,6 +124,8 @@ class AppRoutes {
   // ============================================
   static const String adminDashboard = '/admin/dashboard';
   static const String adminListingDetail = '/admin/listings/detail';
+  static const String adminListings = '/admin/listings';
+  static const String adminListingReports = '/admin/listing-reports';
   static const String adminStats = '/admin/stats';
   static const String adminSalesReport = '/admin/stats/sales-report';
   static const String adminMarketplaceReports = '/admin/reports/marketplace';
