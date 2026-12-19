@@ -105,11 +105,17 @@ class _AdminVisitDetailScreenState extends State<AdminVisitDetailScreen> {
           if ((visit.message ?? '').isNotEmpty)
             _section(context, 'Message initial', [Text(visit.message!)]),
           _section(context, 'Chronologie métier', [
-            if (visit.history.isEmpty) const Text('Aucun événement historique enregistré.')
+            if (!visit.historyAvailable)
+              const Text('Votre rôle ne dispose pas de la permission de consulter l’historique.')
+            else if (visit.history.isEmpty)
+              const Text('Aucun événement historique enregistré.')
             else ...visit.history.map((event) => _historyTile(context, event)),
           ]),
           _section(context, 'Contestations associées', [
-            if (visit.disputes.isEmpty) const Text('Aucune contestation enregistrée.')
+            if (!visit.disputesAvailable)
+              const Text('Votre rôle ne dispose pas de la permission de consulter les contestations.')
+            else if (visit.disputes.isEmpty)
+              const Text('Aucune contestation enregistrée.')
             else ...visit.disputes.map((d) => ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.report_problem_outlined),
@@ -119,12 +125,13 @@ class _AdminVisitDetailScreenState extends State<AdminVisitDetailScreen> {
               onTap: () => Navigator.pushNamed(context, AppRoutes.adminVisitDisputeDetail,
                   arguments: {'dispute_id': (d['id'] as num).toInt()}),
             )),
-            OutlinedButton.icon(
-              onPressed: () => Navigator.pushNamed(context, AppRoutes.adminVisitDisputes,
-                  arguments: {'visit_id': visit.id}),
-              icon: const Icon(Icons.folder_open),
-              label: const Text('Ouvrir le centre des contestations'),
-            ),
+            if (visit.disputesAvailable)
+              OutlinedButton.icon(
+                onPressed: () => Navigator.pushNamed(context, AppRoutes.adminVisitDisputes,
+                    arguments: {'visit_id': visit.id}),
+                icon: const Icon(Icons.folder_open),
+                label: const Text('Ouvrir le centre des contestations'),
+              ),
           ]),
         ],
       ),
