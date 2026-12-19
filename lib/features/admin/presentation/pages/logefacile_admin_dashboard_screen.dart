@@ -1,3 +1,4 @@
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -38,7 +39,9 @@ class _LogeFacileAdminDashboardScreenState
     final isAdministrator = user?.isAdmin == true;
 
     _canViewDashboard =
-        isAdministrator || permissions.contains('admin.reports.view');
+        isAdministrator ||
+        permissions.contains('admin.dashboard.view') ||
+        permissions.contains('admin.reports.view');
     _canViewUsers =
         isAdministrator || permissions.contains('admin.users.view');
     _canViewListings =
@@ -184,33 +187,571 @@ class _OverviewTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dashboard = provider.dashboard;
-    if (dashboard == null) return const SizedBox.shrink();
+    if (dashboard == null) {
+      return const Center(child: Text('Aucune donnée de supervision disponible.'));
+    }
+
+    final colorScheme = Theme.of(context).colorScheme;
+    final registrationRows = dashboard.charts['inscriptions'] ?? const [];
+    final publicationRows = dashboard.charts['publications_annonces'] ?? const [];
+    final visitRows = dashboard.charts['visites_creees'] ?? const [];
+
     return RefreshIndicator(
-      onRefresh: () => provider.loadAvailable(
-        canViewDashboard: true,
-        canViewUsers: false,
-        canViewListings: false,
-      ),
+      onRefresh: () => provider.loadDashboard(),
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: [
-              _StatCard('Utilisateurs', dashboard.totalUsers),
-              _StatCard('Propriétaires', dashboard.totalOwners),
-              _StatCard('Locataires', dashboard.totalTenants),
-              _StatCard('Annonces', dashboard.totalListings),
-              _StatCard('Publiées', dashboard.publishedListings),
-              _StatCard('Disponibles', dashboard.availableListings),
-              _StatCard('Loués', dashboard.rentedListings),
-              _StatCard('Retirées', dashboard.removedListings),
-            ],
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Période d’analyse',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                  DropdownButton<String>(
+                    value: provider.selectedPeriod,
+                    underline: const SizedBox.shrink(),
+                    items: const [
+                      DropdownMenuItem(value: '7d', child: Text('7 jours')),
+                      DropdownMenuItem(value: '30d', child: Text('30 jours')),
+                      DropdownMenuItem(value: '90d', child: Text('90 jours')),
+                      DropdownMenuItem(value: '12m', child: Text('12 mois')),
+                      DropdownMenuItem(value: 'custom', child: Text('Personnalisée')),
+                    ],
+                    onChanged: provider.loading
+                        ? null
+                        : (value) {
+                            if (value == 'custom') {
+                              _chooseCustomPeriod(context);
+                            } else if (value != null) {
+                              provider.loadDashboard(period: value);
+                            }
+                          },
+                  ),
+                ],
+              ),
+            ),
           ),
+          if (provider.error != null) ...[
+            const SizedBox(height: 8),
+            Material(
+              color: colorScheme.errorContainer,
+              borderRadius: BorderRadius.circular(12),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Text(
+                  provider.error!,
+                  style: TextStyle(color: colorScheme.onErrorContainer),
+                ),
+              ),
+            ),
+          ],
+          if (dashboard.canView('users')) ...[
+            const _DashboardSectionTitle(title: 'Comptes et communauté'),
+            Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                _StatCard('Utilisateurs', dashboard.totalUsers),
+                _StatCard('Propriétaires', dashboard.totalOwners),
+                _StatCard('Locataires', dashboard.totalTenants),
+              ],
+            ),
+          ],
+          if (dashboard.canView('listings')) ...[
+            const _DashboardSectionTitle(title: 'Parc immobilier'),
+            Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                _StatCard('Annonces', dashboard.totalListings),
+                _StatCard('Publiées', dashboard.publishedListings),
+                _StatCard('Disponibles', dashboard.availableListings),
+                _StatCard('Loués', dashboard.rentedListings),
+                _StatCard('Retirées', dashboard.removedListings),
+                _StatCard('Brouillons', dashboard.draftListings),
+                _StatCard('Signalées', dashboard.flaggedListings),
+              ],
+            ),
+          ],
+          if (dashboard.canView('users') && registrationRows.isNotEmpty) ...[
+            const _DashboardSectionTitle(title: 'Évolution des inscriptions'),
+            _DashboardChartCard(
+              title: 'Nouveaux comptes',
+              rows: registrationRows,
+              series: [
+                _DashboardChartSeries(
+                  key: 'total',
+                  label: 'Total',
+                  color: colorScheme.primary,
+                ),
+                _DashboardChartSeries(
+                  key: 'proprietaires',
+                  label: 'Propriétaires',
+                  color: colorScheme.tertiary,
+                ),
+                _DashboardChartSeries(
+                  key: 'locataires',
+                  label: 'Locataires',
+                  color: colorScheme.secondary,
+                ),
+              ],
+            ),
+          ],
+          if (dashboard.canView('listings') && publicationRows.isNotEmpty) ...[
+            const _DashboardSectionTitle(title: 'Publications immobilières'),
+            _DashboardChartCard(
+              title: 'Annonces publiées',
+              rows: publicationRows,
+              series: [
+                _DashboardChartSeries(
+                  key: 'count',
+                  label: 'Publications',
+                  color: colorScheme.primary,
+                ),
+              ],
+            ),
+          ],
+          if (dashboard.canView('visits')) ...[
+            const _DashboardSectionTitle(title: 'Activité des visites'),
+            _DashboardMetricCard(
+              title: 'Demandes créées pendant la période',
+              value: _mapInt(dashboard.visits['created']),
+            ),
+            if (visitRows.isNotEmpty)
+              _DashboardChartCard(
+                title: 'Demandes de visite',
+                rows: visitRows,
+                series: [
+                  _DashboardChartSeries(
+                    key: 'count',
+                    label: 'Visites créées',
+                    color: colorScheme.secondary,
+                  ),
+                ],
+              ),
+            _VisitStatusSummary(visits: dashboard.visits),
+          ],
+          if (dashboard.canView('reviews') || dashboard.canView('support')) ...[
+            const _DashboardSectionTitle(title: 'Qualité et assistance'),
+            Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                if (dashboard.canView('reviews')) ...[
+                  _StatCard('Avis publiés', _mapInt(dashboard.reviews['publies'])),
+                  _StatCard(
+                    'Signalements ouverts',
+                    _mapInt(dashboard.reviews['signalements_ouverts']),
+                  ),
+                ],
+                if (dashboard.canView('support')) ...[
+                  _StatCard('Tickets ouverts', _mapInt(dashboard.support['ouverts'])),
+                  _StatCard('Tickets urgents', _mapInt(dashboard.support['urgents'])),
+                ],
+              ],
+            ),
+          ],
+          if (dashboard.canView('listings')) ...[
+            const _DashboardSectionTitle(title: 'Répartition du parc immobilier'),
+            _DashboardDistributionCard(
+              title: 'Annonces par quartier',
+              rows: dashboard.distributions['quartiers'] ?? const [],
+            ),
+            _DashboardDistributionCard(
+              title: 'Annonces par type de logement',
+              rows: dashboard.distributions['types_logements'] ?? const [],
+            ),
+          ],
+          const _DashboardSectionTitle(title: 'Activité récente'),
+          _RecentActivityList(
+            items: dashboard.recentActivity,
+            hasMore: dashboard.hasMoreActivity,
+            loading: provider.loading,
+            onLoadMore: provider.loadMoreActivity,
+          ),
+          const SizedBox(height: 24),
         ],
       ),
     );
+  }
+
+  Future<void> _chooseCustomPeriod(BuildContext context) async {
+    final today = DateTime.now();
+    final range = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2020),
+      lastDate: today,
+      initialDateRange: DateTimeRange(
+        start: today.subtract(const Duration(days: 29)),
+        end: today,
+      ),
+    );
+    if (range == null) return;
+    await provider.loadDashboard(
+      period: 'custom',
+      from: _dateKey(range.start),
+      to: _dateKey(range.end),
+    );
+  }
+
+  String _dateKey(DateTime value) {
+    final year = value.year.toString().padLeft(4, '0');
+    final month = value.month.toString().padLeft(2, '0');
+    final day = value.day.toString().padLeft(2, '0');
+    return year + '-' + month + '-' + day;
+  }
+
+  static int _mapInt(dynamic value) {
+    if (value is num) return value.toInt();
+    return int.tryParse(value?.toString() ?? '') ?? 0;
+  }
+}
+
+class _DashboardSectionTitle extends StatelessWidget {
+  final String title;
+
+  const _DashboardSectionTitle({required this.title});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(2, 22, 2, 10),
+      child: Text(
+        title,
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+      ),
+    );
+  }
+}
+
+class _DashboardMetricCard extends StatelessWidget {
+  final String title;
+  final int value;
+
+  const _DashboardMetricCard({required this.title, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: ListTile(
+        title: Text(title),
+        trailing: Text(
+          value.toString(),
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+      ),
+    );
+  }
+}
+
+class _DashboardChartSeries {
+  final String key;
+  final String label;
+  final Color color;
+
+  const _DashboardChartSeries({
+    required this.key,
+    required this.label,
+    required this.color,
+  });
+}
+
+class _DashboardChartCard extends StatelessWidget {
+  final String title;
+  final List<Map<String, dynamic>> rows;
+  final List<_DashboardChartSeries> series;
+
+  const _DashboardChartCard({
+    required this.title,
+    required this.rows,
+    required this.series,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (rows.isEmpty || series.isEmpty) {
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Text(title + ' : aucune donnée pour cette période.'),
+        ),
+      );
+    }
+
+    var maxValue = 0.0;
+    for (final row in rows) {
+      for (final item in series) {
+        final raw = row[item.key];
+        final value = raw is num
+            ? raw.toDouble()
+            : double.tryParse(raw?.toString() ?? '') ?? 0;
+        if (value > maxValue) maxValue = value;
+      }
+    }
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 190,
+              child: LineChart(
+                LineChartData(
+                  minY: 0,
+                  maxY: maxValue == 0 ? 1 : maxValue * 1.2,
+                  gridData: const FlGridData(show: true),
+                  borderData: FlBorderData(show: false),
+                  titlesData: const FlTitlesData(show: false),
+                  lineTouchData: const LineTouchData(enabled: true),
+                  lineBarsData: [
+                    for (final item in series)
+                      LineChartBarData(
+                        spots: [
+                          for (var index = 0; index < rows.length; index++)
+                            FlSpot(
+                              index.toDouble(),
+                              _number(rows[index][item.key]),
+                            ),
+                        ],
+                        isCurved: true,
+                        color: item.color,
+                        barWidth: 2.5,
+                        dotData: const FlDotData(show: false),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 14,
+              runSpacing: 8,
+              children: [
+                for (final item in series)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 9,
+                        height: 9,
+                        decoration: BoxDecoration(
+                          color: item.color,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(item.label, style: Theme.of(context).textTheme.bodySmall),
+                    ],
+                  ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              (rows.first['date']?.toString() ?? '') +
+                  ' — ' +
+                  (rows.last['date']?.toString() ?? ''),
+              style: Theme.of(context).textTheme.labelSmall,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  double _number(dynamic value) {
+    if (value is num) return value.toDouble();
+    return double.tryParse(value?.toString() ?? '') ?? 0;
+  }
+}
+
+class _DashboardDistributionCard extends StatelessWidget {
+  final String title;
+  final List<Map<String, dynamic>> rows;
+
+  const _DashboardDistributionCard({
+    required this.title,
+    required this.rows,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final maximum = rows.fold<int>(
+      0,
+      (current, row) {
+        final count = (row['count'] as num? ?? 0).toInt();
+        return count > current ? count : current;
+      },
+    );
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+            const SizedBox(height: 12),
+            if (rows.isEmpty)
+              const Text('Aucune donnée disponible.')
+            else
+              for (final row in rows) ...[
+                Row(
+                  children: [
+                    Expanded(child: Text(row['label']?.toString() ?? 'Non défini')),
+                    Text((row['count'] ?? 0).toString()),
+                  ],
+                ),
+                const SizedBox(height: 5),
+                LinearProgressIndicator(
+                  value: maximum == 0
+                      ? 0
+                      : ((row['count'] as num? ?? 0).toDouble() / maximum)
+                          .clamp(0.0, 1.0).toDouble(),
+                ),
+                const SizedBox(height: 12),
+              ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _VisitStatusSummary extends StatelessWidget {
+  final Map<String, dynamic> visits;
+
+  const _VisitStatusSummary({required this.visits});
+
+  static const _labels = <String, String>{
+    'pending': 'En attente',
+    'awaiting_tenant_confirmation': 'Confirmation locataire',
+    'reschedule_pending': 'Report en attente',
+    'confirmed': 'Confirmées',
+    'rejected': 'Refusées',
+    'cancelled': 'Annulées',
+    'completed': 'Terminées',
+    'no_show': 'Absences signalées',
+    'expired': 'Expirées',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final counts = visits['by_status'] is Map
+        ? Map<String, dynamic>.from(visits['by_status'] as Map)
+        : <String, dynamic>{};
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          children: [
+            for (final entry in _labels.entries)
+              ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                title: Text(entry.value),
+                trailing: Text((counts[entry.key] ?? 0).toString()),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _RecentActivityList extends StatelessWidget {
+  final List<AdminDashboardActivity> items;
+  final bool hasMore;
+  final bool loading;
+  final Future<void> Function() onLoadMore;
+
+  const _RecentActivityList({
+    required this.items,
+    required this.hasMore,
+    required this.loading,
+    required this.onLoadMore,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Column(
+          children: [
+            if (items.isEmpty)
+              const Padding(
+                padding: EdgeInsets.all(18),
+                child: Text('Aucun événement enregistré pour cette période.'),
+              )
+            else
+              for (final item in items)
+                ListTile(
+                  leading: Icon(_iconFor(item.type)),
+                  title: Text(item.label),
+                  subtitle: Text(
+                    item.occurredAt?.toLocal().toString().substring(0, 16) ??
+                        'Date indisponible',
+                  ),
+                  trailing: _canOpen(item)
+                      ? const Icon(Icons.chevron_right_rounded)
+                      : null,
+                  onTap: _canOpen(item)
+                      ? () => _openTarget(context, item)
+                      : null,
+                ),
+            if (hasMore)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
+                child: OutlinedButton(
+                  onPressed: loading ? null : onLoadMore,
+                  child: Text(loading ? 'Chargement…' : 'Charger plus'),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  bool _canOpen(AdminDashboardActivity item) =>
+      item.targetId != null &&
+      (item.targetType == 'listing' || item.targetType == 'user');
+
+  IconData _iconFor(String type) => switch (type) {
+        'listing' => Icons.home_work_outlined,
+        'visit' => Icons.calendar_month_outlined,
+        'review_report' => Icons.rate_review_outlined,
+        'support_ticket' => Icons.support_agent_outlined,
+        _ => Icons.person_outline,
+      };
+
+  void _openTarget(BuildContext context, AdminDashboardActivity item) {
+    if (item.targetId == null) return;
+    if (item.targetType == 'listing') {
+      Navigator.pushNamed(
+        context,
+        AppRoutes.adminListingDetail,
+        arguments: {'listingId': item.targetId},
+      );
+    } else if (item.targetType == 'user') {
+      Navigator.pushNamed(
+        context,
+        AppRoutes.adminUserDetail,
+        arguments: {'user_id': item.targetId},
+      );
+    }
   }
 }
 
