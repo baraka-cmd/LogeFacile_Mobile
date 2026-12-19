@@ -299,6 +299,8 @@ class AdminListingReportSummary {
   final String? reporterName;
   final int? assignedTo;
   final String? assigneeName;
+  final String? assignedAt;
+  final String? reviewedAt;
   final String? resolutionCode;
   final String? resolution;
   final String? createdAt;
@@ -314,6 +316,8 @@ class AdminListingReportSummary {
     this.reporterName,
     this.assignedTo,
     this.assigneeName,
+    this.assignedAt,
+    this.reviewedAt,
     this.resolutionCode,
     this.resolution,
     this.createdAt,
@@ -340,6 +344,8 @@ class AdminListingReportSummary {
       reporterName: reporter['name']?.toString(),
       assignedTo: (json['assigned_to'] as num?)?.toInt(),
       assigneeName: assignee['name']?.toString(),
+      assignedAt: json['assigned_at']?.toString(),
+      reviewedAt: json['reviewed_at']?.toString(),
       resolutionCode: json['resolution_code']?.toString(),
       resolution: json['resolution']?.toString(),
       createdAt: json['created_at']?.toString(),
