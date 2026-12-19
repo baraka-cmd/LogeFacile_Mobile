@@ -341,6 +341,38 @@ class _FakeDashboardRepository implements LogeFacileAdminRepository {
       throw UnimplementedError();
 
   @override
+  Future<List<AdminListingModerationEventSummary>> getListingHistory(
+    int listingId,
+  ) => throw UnimplementedError();
+
+  @override
+  Future<List<AdminListingReportSummary>> getListingReports(
+    int listingId,
+  ) => throw UnimplementedError();
+
+  @override
+  Future<AdminListingReportsPage> getListingReportInbox({
+    Map<String, String> filters = const {},
+  }) => throw UnimplementedError();
+
+  @override
+  Future<AdminListingReportSummary> assignListingReport(int reportId) =>
+      throw UnimplementedError();
+
+  @override
+  Future<AdminListingReportSummary> resolveListingReport(
+    int reportId, {
+    required String resolutionCode,
+    required String resolution,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<AdminListingReportSummary> dismissListingReport(
+    int reportId, {
+    required String resolution,
+  }) => throw UnimplementedError();
+
+  @override
   Future<void> activateUser(int userId) async {}
 
   @override
