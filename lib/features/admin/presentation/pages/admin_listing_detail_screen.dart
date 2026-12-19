@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../routes/app_routes.dart';
 import '../../domain/entities/logefacile_admin.dart';
+import '../widgets/admin_scaffold.dart';
 import '../providers/logefacile_admin_provider.dart';
 
 class AdminListingDetailScreen extends StatefulWidget {
@@ -43,9 +45,12 @@ class _AdminListingDetailScreenState extends State<AdminListingDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Détail de l’annonce')),
-      body: _loading
+    return AdminScaffold(
+      title: 'Détail de l’annonce',
+      subtitle: 'Gestion immobilière',
+      currentRoute: AppRoutes.adminListingDetail,
+      onNavigate: (route) => Navigator.of(context).pushReplacementNamed(route),
+      child: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
           ? Center(
