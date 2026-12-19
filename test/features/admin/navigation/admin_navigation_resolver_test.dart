@@ -41,6 +41,38 @@ void main() {
     expect(ids, isNot(contains('orders')));
   });
 
+  test('dashboard accepts either backend dashboard read capability', () {
+    const dashboardStaff = User(
+      id: 20,
+      name: 'Agent tableau de bord',
+      email: 'dashboard@example.test',
+      roles: ['admin_staff'],
+      permissions: ['admin.dashboard.view'],
+    );
+    const reportStaff = User(
+      id: 21,
+      name: 'Agent rapports',
+      email: 'reports@example.test',
+      roles: ['admin_staff'],
+      permissions: ['admin.reports.view'],
+    );
+
+    expect(
+      AdminNavigationResolver.canAccessRoute(
+        dashboardStaff,
+        AppRoutes.adminDashboard,
+      ),
+      isTrue,
+    );
+    expect(
+      AdminNavigationResolver.canAccessRoute(
+        reportStaff,
+        AppRoutes.adminDashboard,
+      ),
+      isTrue,
+    );
+  });
+
   test('staff sees only destinations covered by API permissions', () {
     const staff = User(
       id: 2,
