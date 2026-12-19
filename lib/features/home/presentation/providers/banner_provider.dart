@@ -152,6 +152,7 @@ class BannerProvider extends ChangeNotifier {
 
   Future<void> loadMoreAdminBanners() async {
     if (_isLoadingMoreAdminBanners || !hasMoreAdminBanners) return;
+    final revision = _requestRevision;
     _isLoadingMoreAdminBanners = true;
     notifyListeners();
     try {
@@ -162,6 +163,7 @@ class BannerProvider extends ChangeNotifier {
         audience: _adminAudienceFilter,
         status: _adminStatusFilter,
       );
+      if (revision != _requestRevision) return;
       _adminBanners = [
         ..._adminBanners,
         ...(page['items'] as List<BannerModel>),
@@ -171,10 +173,10 @@ class BannerProvider extends ChangeNotifier {
       _adminTotal = page['total'] as int;
       _banners = _adminBanners;
     } catch (e) {
-      _setError(e.toString());
+      if (revision == _requestRevision) _setError(e.toString());
     } finally {
       _isLoadingMoreAdminBanners = false;
-      notifyListeners();
+      if (revision == _requestRevision) notifyListeners();
     }
   }
 
@@ -200,10 +202,11 @@ class BannerProvider extends ChangeNotifier {
       final created = response['data'];
       if (created is Map) {
         final banner = BannerModel.fromJson(Map<String, dynamic>.from(created));
-        _adminBanners = [banner, ..._adminBanners];
-        _banners = _adminBanners;
-        _status = BannerStatus.loaded;
-        notifyListeners();
+        await loadAdminBanners(
+          position: _adminPositionFilter,
+          audience: _adminAudienceFilter,
+          status: _adminStatusFilter,
+        );
       }
       return true;
     } catch (e) {
@@ -220,10 +223,11 @@ class BannerProvider extends ChangeNotifier {
       final updated = response['data'];
       if (updated is Map) {
         final banner = BannerModel.fromJson(Map<String, dynamic>.from(updated));
-        final index = _adminBanners.indexWhere((item) => item.id == id);
-        if (index >= 0) _adminBanners[index] = banner;
-        _banners = _adminBanners;
-        notifyListeners();
+        await loadAdminBanners(
+          position: _adminPositionFilter,
+          audience: _adminAudienceFilter,
+          status: _adminStatusFilter,
+        );
       }
       return true;
     } catch (e) {
@@ -238,7 +242,8 @@ class BannerProvider extends ChangeNotifier {
     try {
       await _bannerApi.deleteBanner(id);
       _adminBanners.removeWhere((b) => b.id == id);
-      _banners.removeWhere((b) => b.id == id);
+      _banners = _adminBanners;
+      _adminTotal = (_adminTotal - 1).clamp(0, 1 << 31);
       notifyListeners();
       return true;
     } catch (e) {
