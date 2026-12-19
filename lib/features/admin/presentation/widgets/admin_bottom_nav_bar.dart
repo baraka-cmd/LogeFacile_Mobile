@@ -53,7 +53,7 @@ class AdminBottomNavBar extends StatelessWidget {
         )
         .toList();
 
-    if (AdminNavigationResolver.hasMoreItems(user)) {
+    if (user != null && (user.isAdmin || user.isAdminStaff)) {
       items.add(
         const AdminNavItem(
           label: 'Plus',
