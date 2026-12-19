@@ -76,7 +76,8 @@ class AuthProvider extends ChangeNotifier {
   bool get isSuspended => _user?.isSuspended ?? false;
 
   /// Peut accéder aux routes admin ?
-  bool canAccessAdmin() => isAdmin || (_user?.isAdminStaff ?? false);
+  bool canAccessAdmin() =>
+      _user != null && AdminNavigationResolver.isAdministrative(_user!);
 
   /// Peut accéder aux espaces de gestion propriétaire ?
   bool canAccessOwner() => isOwner || isAdmin;
@@ -91,7 +92,9 @@ class AuthProvider extends ChangeNotifier {
   /// Nom lisible du rôle principal pour l'affichage.
   String get roleName {
     if (_user?.isAdmin ?? false) return 'Administrateur';
-    if (_user?.isAdminStaff ?? false) return 'Personnel administratif';
+    if (_user != null && AdminNavigationResolver.isAdministrative(_user!)) {
+      return 'Personnel administratif';
+    }
     if (isOwner) return 'Propriétaire';
     if (isClient) return 'Client';
     if (isTenant) return 'Locataire';
