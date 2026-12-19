@@ -12,12 +12,13 @@
 - `10-tests-and-validation.md` — tests identifiés et résultat CI.
 - `11-ci-status-review.md` — historique CI par SHA.
 - `11-phase-0-acceptance-report.md` — verdict et conditions de levée.
-- `12-admin-access-phase-3-review.md` — revue de la branche de refonte des permissions.
+- `12-admin-access-phase-3-review.md` — revue de la branche de gestion des accès Phase 3.
+- `13-admin-navigation-phase-2-review.md` — revue de la branche de navigation Phase 2.
 
-## État de validation
-La CI Flutter sur la branche d'audit a échoué à `flutter analyze` à cause de deux warnings d'imports inutilisés dans `home_appbar.dart`. `flutter test` a été ignoré. La Phase 0 est donc bloquée.
+## Validation
+- Main + audit documentaire : Flutter analyze échoue sur deux imports inutilisés ; tests ignorés.
+- Phase 2 Mobile : plusieurs workflows échouent ; 224 tests passent et 2 échouent (navigation et overflow).
+- Phase 3 Mobile : Flutter analyze échoue sur les mêmes warnings ; tests ignorés.
 
-## Limites
-Aucun parcours sur émulateur/appareil et aucune validation locale n'ont été réalisés pendant cet audit distant.
-
-**Règle Git :** aucun merge dans `main` pendant la Phase 0.
+## Limites et décision
+La baseline n'est pas consolidée et les tests Mobile sont rouges. Aucune fusion dans `main` pendant la Phase 0.
