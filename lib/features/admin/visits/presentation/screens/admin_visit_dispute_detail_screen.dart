@@ -240,6 +240,7 @@ class _AdminVisitDisputeDetailScreenState extends State<AdminVisitDisputeDetailS
       'responsibility_undetermined': 'Responsabilité non déterminée',
     };
     String resolution = 'insufficient_evidence';
+    bool notifyParticipants = true;
     final reason = TextEditingController();
     final ok = await showDialog<bool>(context: context, builder: (dialogContext) =>
       StatefulBuilder(builder: (context, setState) => AlertDialog(
@@ -252,6 +253,13 @@ class _AdminVisitDisputeDetailScreenState extends State<AdminVisitDisputeDetailS
           ),
           const SizedBox(height: 12),
           TextField(controller: reason, maxLines: 4, decoration: const InputDecoration(labelText: 'Motif détaillé (obligatoire)', border: OutlineInputBorder())),
+          const SizedBox(height: 8),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Notifier les participants'),
+            value: notifyParticipants,
+            onChanged: (value) => setState(() => notifyParticipants = value),
+          ),
         ]),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Annuler')),
@@ -261,7 +269,7 @@ class _AdminVisitDisputeDetailScreenState extends State<AdminVisitDisputeDetailS
     if (ok != true || reason.text.trim().length < 20) return;
     try {
       await provider.runAction(() async =>
-          provider.apiResolve(dispute.id, resolution, reason.text.trim()), disputeId: dispute.id);
+          provider.apiResolve(dispute.id, resolution, reason.text.trim(), notifyParticipants: notifyParticipants), disputeId: dispute.id);
       if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Décision enregistrée par le serveur.')));
     } catch (error) {
       if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
