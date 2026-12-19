@@ -267,15 +267,23 @@ class _AdminVisitDetailScreenState extends State<AdminVisitDetailScreen> {
       leading: const Icon(Icons.history),
       title: Text(event['action']?.toString() ?? 'Événement'),
       subtitle: Text([
-        'Acteur : ${event['actor_name'] ?? event['source'] ?? 'Système'}',
+        'Acteur : ${event['actor_name'] ?? 'Inconnu'}',
+        'Origine : ${_sourceLabel(event['source']?.toString())}',
         if (event['old_status'] != null || event['new_status'] != null)
           '${event['old_status'] ?? '—'} → ${event['new_status'] ?? '—'}',
         if (event['reason'] != null) event['reason'].toString(),
+        if (event['correlation_id'] != null) 'Corrélation : ${event['correlation_id']}',
         _date(DateTime.tryParse(event['created_at']?.toString() ?? '')),
       ].join('\n')),
       isThreeLine: true,
     );
   }
+
+  String _sourceLabel(String? source) => const {
+    'participant': 'Participant',
+    'system': 'Système',
+    'administration': 'Administration',
+  }[source] ?? 'Non précisée';
 
   Widget _section(BuildContext context, String title, List<Widget> children) =>
       Card(
