@@ -461,6 +461,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
       ),
       bottomNavigationBar:
           !widget.ownerPreview &&
+              listing.isAvailable &&
               auth.user?.isOwner != true &&
               (!auth.isAuthenticated || auth.isTenant || auth.isClient)
           ? _buildContactBar(listing)
@@ -482,29 +483,22 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
               onPressed: () => Navigator.of(context).maybePop(),
               tooltip: 'Retour',
             ),
-            widget.ownerPreview
-                ? Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      'Aperçu locataire',
-                      style: TextStyle(
-                        fontFamily: 'Poppins',
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  )
-                : _circleAction(
-                    icon: Icons.favorite_border,
-                    child: ListingFavoriteButton(listingId: listing.id),
-                    tooltip: 'Favoris',
+            if (widget.ownerPreview)
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: const Text(
+                  'Aperçu locataire',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               )

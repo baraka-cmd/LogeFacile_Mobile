@@ -977,41 +977,6 @@ class _NextActionHint extends StatelessWidget {
   }
 }
 
-class _NextActionHint extends StatelessWidget {
-  const _NextActionHint({required this.visit, required this.ownerMode});
-
-  final Visit visit;
-  final bool ownerMode;
-
-  @override
-  Widget build(BuildContext context) {
-    final waitingForMe = visit.nextActionBy == (ownerMode ? 'owner' : 'tenant');
-    final message = visit.nextActionBy == 'none'
-        ? 'Aucune action en attente.'
-        : waitingForMe
-            ? 'Une action est attendue de votre part.'
-            : 'En attente de la réponse de l’autre participant.';
-    final detail = visit.status == 'reschedule_pending' && visit.proposedByName != null
-        ? 'Créneau proposé par ${visit.proposedByName}.'
-        : null;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(13),
-      decoration: BoxDecoration(
-        color: waitingForMe ? AppColors.warning.withValues(alpha: 0.10) : AppColors.primary.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(13),
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(message, style: const TextStyle(fontFamily: 'Poppins', fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-        if (detail != null) ...[
-          const SizedBox(height: 3),
-          Text(detail, style: const TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppColors.textSecondary)),
-        ],
-      ]),
-    );
-  }
-}
-
 class _VisitTimeline extends StatelessWidget {
   const _VisitTimeline({required this.visit});
 
