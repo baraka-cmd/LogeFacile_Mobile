@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../navigation/admin_navigation_config.dart';
 import '../../navigation/admin_navigation_resolver.dart';
 
 /// Navigation latérale du backoffice.
@@ -165,7 +166,7 @@ class AdminSidebar extends StatelessWidget {
     );
   }
 
-  Widget _buildItem(BuildContext context, dynamic item) {
+  Widget _buildItem(BuildContext context, AdminNavigationItem item) {
     final isActive = item.matchesRoute(currentRoute);
     final colorScheme = Theme.of(context).colorScheme;
     final tile = InkWell(
