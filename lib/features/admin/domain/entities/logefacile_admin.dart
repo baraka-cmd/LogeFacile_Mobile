@@ -216,6 +216,49 @@ class AdminListingSummary {
   }
 }
 
+class AdminListingPage {
+  final List<AdminListingSummary> items;
+  final Map<String, int> statistics;
+  final int total;
+  final int currentPage;
+  final int lastPage;
+  final bool hasMore;
+
+  const AdminListingPage({
+    required this.items,
+    required this.statistics,
+    required this.total,
+    required this.currentPage,
+    required this.lastPage,
+    required this.hasMore,
+  });
+
+  factory AdminListingPage.fromJson(Map<String, dynamic> json) {
+    final data = (json['data'] as List<dynamic>? ?? const [])
+        .whereType<Map>()
+        .map((item) => AdminListingSummary.fromJson(
+              Map<String, dynamic>.from(item),
+            ))
+        .toList();
+    final rawStats = json['statistics'] is Map
+        ? Map<String, dynamic>.from(json['statistics'] as Map)
+        : <String, dynamic>{};
+    final rawPagination = json['pagination'] is Map
+        ? Map<String, dynamic>.from(json['pagination'] as Map)
+        : <String, dynamic>{};
+    return AdminListingPage(
+      items: data,
+      statistics: rawStats.map(
+        (key, value) => MapEntry(key, (value as num? ?? 0).toInt()),
+      ),
+      total: (rawPagination['total'] as num? ?? data.length).toInt(),
+      currentPage: (rawPagination['current_page'] as num? ?? 1).toInt(),
+      lastPage: (rawPagination['last_page'] as num? ?? 1).toInt(),
+      hasMore: rawPagination['has_more'] as bool? ?? false,
+    );
+  }
+}
+
 class AdminListingPhoto {
   final int id;
   final String url;
