@@ -203,6 +203,10 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
 
             const SizedBox(height: 16),
 
+            _buildActivityLists(provider, user),
+
+            const SizedBox(height: 16),
+
             // 4. Actions
             _buildActionsSection(provider, user),
 
@@ -252,17 +256,19 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
           ),
           const SizedBox(height: 4),
 
-          // Email
-          Text(
-            user.email,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontFamily: 'Poppins',
-              fontSize: 13,
-              color: AppColors.textTertiary,
+          // Email : affichée uniquement si l'API autorise l'accès aux coordonnées.
+          if (user.email.isNotEmpty) ...[
+            Text(
+              user.email,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 13,
+                color: AppColors.textTertiary,
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
+            const SizedBox(height: 12),
+          ],
 
           // Badges (rôle + statut)
           Wrap(
@@ -781,6 +787,283 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
             ),
           );
         }).toList(),
+      ),
+    );
+  }
+
+  Widget _buildActivityLists(AdminUserProvider provider, AdminUser user) {
+    final actor = context.watch<AuthProvider>().user;
+    final canViewActivity = actor != null &&
+        (actor.isAdmin || actor.permissions.contains('admin.users.view_activity'));
+    if (!canViewActivity) return const SizedBox.shrink();
+
+    final owner = user.activity['owner'] is Map
+        ? Map<String, dynamic>.from(user.activity['owner'] as Map)
+        : <String, dynamic>{};
+    final tenant = user.activity['tenant'] is Map
+        ? Map<String, dynamic>.from(user.activity['tenant'] as Map)
+        : <String, dynamic>{};
+
+    final sections = <({String key, String title, IconData icon, int count})>[];
+    if (user.profileType == 'owner' || user.profileType == 'tenant') {
+      sections.add((
+        key: 'visits',
+        title: 'Visites',
+        icon: Icons.event_outlined,
+        count: ((user.profileType == 'owner'
+                    ? owner['visits_received']
+                    : tenant['visits_requested']) as num?)
+                ?.toInt() ??
+            0,
+      ));
+      sections.add((
+        key: 'reviews',
+        title: 'Avis',
+        icon: Icons.star_outline,
+        count: ((user.profileType == 'owner'
+                    ? owner['reviews_published']
+                    : tenant['reviews_published']) as num?)
+                ?.toInt() ??
+            0,
+      ));
+    }
+    if (user.profileType == 'tenant') {
+      sections.add((
+        key: 'favorites',
+        title: 'Logements favoris',
+        icon: Icons.favorite_outline,
+        count: (tenant['favorites_total'] as num?)?.toInt() ?? user.listingFavoritesCount,
+      ));
+    }
+    sections.add((
+      key: 'support',
+      title: 'Tickets de support',
+      icon: Icons.support_agent_outlined,
+      count: (user.activity['support_tickets_count'] as num?)?.toInt() ??
+          user.supportTicketsCount,
+    ));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Padding(
+          padding: EdgeInsets.only(left: 4, bottom: 10),
+          child: Text(
+            'Données métier détaillées',
+            style: TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
+            ),
+          ),
+        ),
+        ...sections.map((section) => _buildActivitySection(
+              provider,
+              user,
+              section.key,
+              section.title,
+              section.icon,
+              section.count,
+            )),
+      ],
+    );
+  }
+
+  Widget _buildActivitySection(
+    AdminUserProvider provider,
+    AdminUser user,
+    String section,
+    String title,
+    IconData icon,
+    int count,
+  ) {
+    final key = '${user.id}:$section';
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      elevation: 0,
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: AppColors.borderColor),
+      ),
+      child: ExpansionTile(
+        leading: Icon(icon, color: AppColors.primary),
+        title: Text(
+          title,
+          style: const TextStyle(
+            fontFamily: 'Poppins',
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        subtitle: Text(
+          '$count élément${count > 1 ? 's' : ''}',
+          style: const TextStyle(
+            fontFamily: 'Poppins',
+            fontSize: 10,
+            color: AppColors.textTertiary,
+          ),
+        ),
+        onExpansionChanged: (expanded) {
+          if (expanded) provider.loadUserActivity(user.id, section);
+        },
+        children: [
+          Consumer<AdminUserProvider>(
+            builder: (context, state, _) {
+              final page = state.userActivityPages[key];
+              final items = page?['data'] is List
+                  ? (page!['data'] as List)
+                      .map((item) => Map<String, dynamic>.from(item as Map))
+                      .toList()
+                  : <Map<String, dynamic>>[];
+              final pagination = page?['pagination'] is Map
+                  ? Map<String, dynamic>.from(page!['pagination'] as Map)
+                  : <String, dynamic>{};
+              final isLoading = state.isLoadingUserActivity(user.id, section);
+              final error = state.userActivityError(user.id, section);
+
+              if (isLoading && items.isEmpty) {
+                return const Padding(
+                  padding: EdgeInsets.all(18),
+                  child: Center(
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                );
+              }
+              if (error != null && items.isEmpty) {
+                return Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    children: [
+                      Text(
+                        error,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 10,
+                          color: AppColors.error,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => state.loadUserActivity(user.id, section),
+                        child: const Text('Réessayer'),
+                      ),
+                    ],
+                  ),
+                );
+              }
+              if (items.isEmpty) {
+                return const Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Text(
+                    'Aucun élément à afficher.',
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 10,
+                      color: AppColors.textTertiary,
+                    ),
+                  ),
+                );
+              }
+
+              return Column(
+                children: [
+                  ...items.map((item) => _buildActivityItem(section, item)),
+                  if (pagination['has_more'] == true)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: TextButton.icon(
+                        onPressed: isLoading
+                            ? null
+                            : () => state.loadUserActivity(
+                                  user.id,
+                                  section,
+                                  loadMore: true,
+                                ),
+                        icon: isLoading
+                            ? const SizedBox(
+                                width: 14,
+                                height: 14,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : const Icon(Icons.expand_more, size: 18),
+                        label: const Text('Charger plus'),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActivityItem(String section, Map<String, dynamic> item) {
+    final listing = item['listing'] is Map
+        ? Map<String, dynamic>.from(item['listing'] as Map)
+        : <String, dynamic>{};
+    final listingTitle = (listing['title'] ?? 'Logement').toString();
+    final status = (item['status'] ?? '').toString();
+    final createdAt = (item['created_at'] ?? '').toString();
+
+    String subtitle;
+    IconData leading;
+    switch (section) {
+      case 'visits':
+        leading = Icons.event_available_outlined;
+        final date = (item['scheduled_at'] ?? item['requested_for'] ?? createdAt).toString();
+        subtitle = '${status.replaceAll('_', ' ')} · ${date.isNotEmpty ? date.substring(0, date.length > 10 ? 10 : date.length) : 'Date indisponible'}';
+        break;
+      case 'reviews':
+        leading = Icons.star_outline;
+        subtitle = '${item['rating'] ?? 0}/5 · ${status.isEmpty ? 'Statut inconnu' : status} · ${item['reports_count'] ?? 0} signalement(s)';
+        break;
+      case 'favorites':
+        leading = Icons.favorite_outline;
+        subtitle = [
+          listing['neighborhood'],
+          listing['monthly_rent'] != null
+              ? '${listing['monthly_rent']} ${listing['currency'] ?? ''}'
+              : null,
+          listing['availability_status'],
+        ].where((value) => value != null && value.toString().isNotEmpty).join(' · ');
+        break;
+      default:
+        leading = Icons.support_agent_outlined;
+        subtitle = '${item['ticket_number'] ?? ''} · ${status.replaceAll('_', ' ')} · ${item['priority'] ?? ''}';
+    }
+
+    final title = section == 'support'
+        ? (item['subject'] ?? 'Ticket de support').toString()
+        : listingTitle;
+
+    return ListTile(
+      dense: true,
+      leading: Icon(leading, size: 18, color: AppColors.textSecondary),
+      title: Text(
+        title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(
+          fontFamily: 'Poppins',
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: AppColors.textPrimary,
+        ),
+      ),
+      subtitle: Text(
+        subtitle,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(
+          fontFamily: 'Poppins',
+          fontSize: 9,
+          color: AppColors.textTertiary,
+        ),
       ),
     );
   }
