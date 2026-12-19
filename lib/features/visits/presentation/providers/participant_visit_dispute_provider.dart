@@ -1,4 +1,4 @@
-import 'package:file_picker/file_picker.dart';
+import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 
 import '../../data/models/participant_visit_dispute_model.dart';
@@ -56,10 +56,10 @@ class ParticipantVisitDisputeProvider extends ChangeNotifier {
     finally { isSaving = false; notifyListeners(); }
   }
 
-  Future<void> uploadEvidence(int disputeId, PlatformFile file) async {
+  Future<void> uploadEvidence(int disputeId, Uint8List bytes, String fileName) async {
     isSaving = true; errorMessage = null; notifyListeners();
     try {
-      await _api.uploadEvidence(disputeId, file);
+      await _api.uploadEvidence(disputeId, bytes, fileName);
       await loadDetail(disputeId);
     } catch (error) { errorMessage = error.toString(); rethrow; }
     finally { isSaving = false; notifyListeners(); }
