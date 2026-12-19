@@ -54,6 +54,7 @@ class AdminSettingModel extends AdminSetting {
     super.isActive,
     required super.createdAt,
     required super.updatedAt,
+    super.version,
   });
 
   // ============================================
@@ -78,6 +79,7 @@ class AdminSettingModel extends AdminSetting {
       isActive: entity.isActive,
       createdAt: entity.createdAt,
       updatedAt: entity.updatedAt,
+      version: entity.version,
     );
   }
 
@@ -110,6 +112,7 @@ class AdminSettingModel extends AdminSetting {
       isActive: json['is_active'] as bool? ?? true,
       createdAt: DateTime.tryParse(json['created_at'] as String? ?? '') ?? DateTime.now(),
       updatedAt: DateTime.tryParse(json['updated_at'] as String? ?? '') ?? DateTime.now(),
+      version: (json['version'] as num?)?.toInt() ?? 1,
     );
   }
 
@@ -136,6 +139,7 @@ class AdminSettingModel extends AdminSetting {
       'is_active': isActive,
       'created_at': createdAt.toIso8601String(),
       'updated_at': updatedAt.toIso8601String(),
+      'version': version,
     };
   }
 
@@ -161,6 +165,7 @@ class AdminSettingModel extends AdminSetting {
       isActive: isActive,
       createdAt: createdAt,
       updatedAt: updatedAt,
+      version: version,
     );
   }
 
