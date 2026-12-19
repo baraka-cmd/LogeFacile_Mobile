@@ -946,8 +946,7 @@ class _OwnerListingCard extends StatelessWidget {
                               label: Text('Aperçu'),
                             ),
                           ),
-                        if (listing.isPublished &&
-                            listing.moderationStatus == 'normal')
+                        if (listing.isPublished)
                           const SizedBox(width: 10),
                         Expanded(
                           child: FilledButton.icon(
