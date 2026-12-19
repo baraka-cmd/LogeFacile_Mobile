@@ -58,7 +58,6 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
     onNotificationsTap: () {
       Navigator.of(context).pushNamed(AppRoutes.adminNotifications);
     },
-    onLogout: () {},
     child: _body(),
   );
 
