@@ -14,6 +14,7 @@ class AdminListingReportsScreen extends StatefulWidget {
 
 class _AdminListingReportsScreenState extends State<AdminListingReportsScreen> {
   String _status = 'open';
+  String _reasonCode = '';
 
   @override
   void initState() {
@@ -23,7 +24,10 @@ class _AdminListingReportsScreenState extends State<AdminListingReportsScreen> {
 
   Future<void> _load() {
     return context.read<LogeFacileAdminProvider>().loadListingReportInbox(
-      filters: _status.isEmpty ? const {} : {'status': _status},
+      filters: {
+        if (_status.isNotEmpty) 'status': _status,
+        if (_reasonCode.isNotEmpty) 'reason_code': _reasonCode,
+      },
     );
   }
 
@@ -68,6 +72,32 @@ class _AdminListingReportsScreenState extends State<AdminListingReportsScreen> {
                   ],
                   onChanged: (value) {
                     setState(() => _status = value ?? '');
+                    _load();
+                  },
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: DropdownButtonFormField<String>(
+                  initialValue: _reasonCode,
+                  decoration: const InputDecoration(
+                    labelText: 'Motif du signalement',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: const [
+                    DropdownMenuItem(value: '', child: Text('Tous les motifs')),
+                    DropdownMenuItem(value: 'misleading_information', child: Text('Informations trompeuses')),
+                    DropdownMenuItem(value: 'photos_mismatch', child: Text('Photos non conformes')),
+                    DropdownMenuItem(value: 'already_rented', child: Text('Logement déjà loué')),
+                    DropdownMenuItem(value: 'misleading_price', child: Text('Prix trompeur')),
+                    DropdownMenuItem(value: 'incorrect_location', child: Text('Localisation incorrecte')),
+                    DropdownMenuItem(value: 'duplicate_listing', child: Text('Annonce dupliquée')),
+                    DropdownMenuItem(value: 'suspected_fraud', child: Text('Suspicion de fraude')),
+                    DropdownMenuItem(value: 'inappropriate_content', child: Text('Contenu inapproprié')),
+                    DropdownMenuItem(value: 'other', child: Text('Autre')),
+                  ],
+                  onChanged: (value) {
+                    setState(() => _reasonCode = value ?? '');
                     _load();
                   },
                 ),
