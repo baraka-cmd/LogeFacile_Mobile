@@ -16,6 +16,7 @@ class AdminListingReportsScreen extends StatefulWidget {
 class _AdminListingReportsScreenState extends State<AdminListingReportsScreen> {
   String _status = 'open';
   String _reasonCode = '';
+  String _search = '';
 
   @override
   void initState() {
@@ -34,6 +35,7 @@ class _AdminListingReportsScreenState extends State<AdminListingReportsScreen> {
     if (!_can('admin.listings.reports.view')) return Future.value();
     return context.read<LogeFacileAdminProvider>().loadListingReportInbox(
       filters: {
+        if (_search.isNotEmpty) 'search': _search,
         if (_status.isNotEmpty) 'status': _status,
         if (_reasonCode.isNotEmpty) 'reason_code': _reasonCode,
       },
@@ -88,6 +90,20 @@ class _AdminListingReportsScreenState extends State<AdminListingReportsScreen> {
                   ],
                   onChanged: (value) {
                     setState(() => _status = value ?? '');
+                    _load();
+                  },
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: TextField(
+                  decoration: const InputDecoration(
+                    labelText: 'Rechercher une annonce ou un déclarant',
+                    prefixIcon: Icon(Icons.search),
+                    border: OutlineInputBorder(),
+                  ),
+                  onSubmitted: (value) {
+                    setState(() => _search = value.trim());
                     _load();
                   },
                 ),
