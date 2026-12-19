@@ -7,7 +7,7 @@
 
 L'API d'authentification utilise `App\\Http\\Resources\\Api\\Auth\\UserResource`. Lorsque les rôles sont chargés, cette ressource retourne les rôles actifs et l'union des permissions actives.
 
-Flutter lit ces informations dans `UserModel.fromJson` et les conserve dans l'entité `User`. Le client ne fabrique pas de permission.
+Flutter lit ces informations dans `UserModel.fromJson` et les conserve dans l'entité `User`. Le client ne fabrique pas de permission. Le résolveur reconnaît aussi les rôles administratifs personnalisés dès qu'ils reçoivent une permission `admin.*`, conformément au contrôle serveur qui autorise chaque requête à partir des permissions actives.
 
 ## 2. Correspondance des destinations
 
@@ -68,4 +68,4 @@ Les routes API administratives restent protégées par :
 
 `CheckAdminPanelAccess` réévalue les permissions sur chaque requête et journalise les refus. Les routes de documents KYC sensibles et de gouvernance du personnel ne sont pas rendues accessibles par une simple permission de consultation générale.
 
-Le catalogue Flutter est un filtre d'interface, jamais une frontière de sécurité.
+Le catalogue Flutter est un filtre d'interface, jamais une frontière de sécurité. Un membre du personnel sans permission de destination n'obtient aucun lien ; un rôle personnalisé avec une permission correspondante peut voir la destination, mais reste soumis au middleware Laravel.
