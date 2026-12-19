@@ -117,6 +117,15 @@ abstract final class AdminNavigationConfig {
           },
           order: 11,
         ),
+        AdminNavigationItem(
+          id: 'support',
+          label: 'Centre de support',
+          routeName: AppRoutes.adminSupportInbox,
+          icon: Icons.support_agent_outlined,
+          group: 'Assistance et communication',
+          permission: 'admin.support.view',
+          order: 12,
+        ),
       ],
     ),
     AdminNavigationGroup(
