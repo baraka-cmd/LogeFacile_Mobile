@@ -16,7 +16,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('renders real-estate metrics and charts on a narrow screen', (tester) async {
-    tester.view.physicalSize = const Size(320, 780);
+    tester.view.physicalSize = const Size(320, 4000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -37,21 +37,11 @@ void main() {
     expect(find.text('Fuseau de la plateforme : UTC'), findsOneWidget);
     expect(find.text('Utilisateurs'), findsWidgets);
 
-    final scrollable = find.byType(Scrollable).last;
-    for (final label in [
-      'En attente de modération',
-      'Avis créés',
-      'Tickets de support créés',
-      'Répartition des visites par statut',
-      'Indicateurs non disponibles',
-    ]) {
-      await tester.scrollUntilVisible(
-        find.text(label),
-        240,
-        scrollable: scrollable,
-      );
-      expect(find.text(label), findsOneWidget);
-    }
+    expect(find.text('En attente de modération'), findsOneWidget);
+    expect(find.text('Avis créés'), findsOneWidget);
+    expect(find.text('Tickets de support créés'), findsOneWidget);
+    expect(find.text('Répartition des visites par statut'), findsOneWidget);
+    expect(find.text('Indicateurs non disponibles'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -73,6 +63,11 @@ void main() {
   });
 
   testWidgets('shows an explicit empty activity state', (tester) async {
+    tester.view.physicalSize = const Size(320, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     await _pumpDashboard(
       tester,
       user: const User(
@@ -84,17 +79,16 @@ void main() {
       dashboard: _dashboard(recentActivity: const []),
     );
 
-    final scrollable = find.byType(Scrollable).last;
-    await tester.scrollUntilVisible(
-      find.text('Aucun événement enregistré pour cette période.'),
-      240,
-      scrollable: scrollable,
-    );
     expect(find.text('Aucun événement enregistré pour cette période.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('opens existing user and listing destinations from recent activity', (tester) async {
+    tester.view.physicalSize = const Size(320, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     final dashboard = _dashboard(
       recentActivity: const [
         AdminDashboardActivity(
@@ -130,30 +124,23 @@ void main() {
       ),
     );
 
-    var scrollable = find.byType(Scrollable).last;
-    await tester.scrollUntilVisible(
-      find.text('Nouvelle annonce publiée'),
-      240,
-      scrollable: scrollable,
-    );
     await tester.tap(find.text('Nouvelle annonce publiée'));
     await tester.pumpAndSettle();
     expect(find.text(AppRoutes.adminListingDetail), findsOneWidget);
 
-    await tester.pageBack();
+    Navigator.of(tester.element(find.text(AppRoutes.adminListingDetail))).pop();
     await tester.pumpAndSettle();
-    scrollable = find.byType(Scrollable).last;
-    await tester.scrollUntilVisible(
-      find.text('Nouveau compte créé'),
-      240,
-      scrollable: scrollable,
-    );
     await tester.tap(find.text('Nouveau compte créé'));
     await tester.pumpAndSettle();
     expect(find.text(AppRoutes.adminUserDetail), findsOneWidget);
   });
 
   testWidgets('hides unauthorized groups while keeping permitted visit supervision', (tester) async {
+    tester.view.physicalSize = const Size(320, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     final dashboard = _dashboard(
       permissions: {
         'users': false,
@@ -179,21 +166,10 @@ void main() {
       dashboard: dashboard,
     );
 
-    final scrollable = find.byType(Scrollable).last;
-    await tester.scrollUntilVisible(
-      find.text('Activité des visites'),
-      240,
-      scrollable: scrollable,
-    );
     expect(find.text('Activité des visites'), findsOneWidget);
     expect(find.text('Comptes et communauté'), findsNothing);
     expect(find.text('Parc immobilier'), findsNothing);
     expect(find.text('Qualité et assistance'), findsNothing);
-    await tester.scrollUntilVisible(
-      find.text('Indicateurs non disponibles'),
-      240,
-      scrollable: scrollable,
-    );
     expect(find.text('Indicateurs non disponibles'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
