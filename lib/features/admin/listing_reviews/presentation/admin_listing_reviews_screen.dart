@@ -233,7 +233,7 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
                 ],
               ),
               const SizedBox(height: 12),
-
+              if (provider.loading)
                 const LinearProgressIndicator()
               else if (provider.error != null)
                 _error(provider.error!, () => _loadReviews(provider, page: 1))
