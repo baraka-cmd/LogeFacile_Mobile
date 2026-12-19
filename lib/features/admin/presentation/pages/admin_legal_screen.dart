@@ -113,6 +113,7 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
         : null;
     final draftStatus = draft?['status'] as String?;
     final status = draftStatus ?? document['status'] as String? ?? 'draft';
+    final audienceLabel = _audienceLabel('${document['audience'] ?? 'all'}');
     final user = context.watch<AuthProvider>().user;
     final canManage =
         user?.isAdmin == true ||
@@ -152,7 +153,7 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
             ),
             const SizedBox(height: 4),
             Text(
-              '${document['type'] ?? ''} · ${_audienceLabel('${document['audience'] ?? 'all')}'} · version ${document['version'] ?? ''}'
+              '${document['type'] ?? ''} · $audienceLabel · version ${document['version'] ?? ''}'
               '${draft == null ? '' : ' · version de travail ${draft['version']} (${_statusLabel(draftStatus ?? 'draft')})'}',
               style: const TextStyle(
                 fontSize: 12,
@@ -329,9 +330,11 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
                         DropdownMenuItem(value: 'tenant', child: Text('Locataires')),
                         DropdownMenuItem(value: 'owner', child: Text('Propriétaires')),
                       ],
-                      onChanged: (value) {
-                        if (value != null) setDialogState(() => audience = value);
-                      },
+                      onChanged: document?['is_active'] == true
+                          ? null
+                          : (value) {
+                              if (value != null) setDialogState(() => audience = value);
+                            },
                     ),
                     TextFormField(
                       controller: version,
