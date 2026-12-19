@@ -157,7 +157,16 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
               child: TextField(
                 controller: _searchController,
                 textInputAction: TextInputAction.search,
-                onSubmitted: provider.search,
+                onChanged: (value) {
+                  _searchDebounce?.cancel();
+                  _searchDebounce = Timer(const Duration(milliseconds: 350), () {
+                    if (mounted) provider.search(value);
+                  });
+                },
+                onSubmitted: (value) {
+                  _searchDebounce?.cancel();
+                  provider.search(value);
+                },
                 style: const TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 13,
@@ -176,7 +185,10 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                     color: AppColors.primary,
                   ),
                   suffixIcon: IconButton(
-                    onPressed: () => provider.search(_searchController.text),
+                    onPressed: () {
+                      _searchDebounce?.cancel();
+                      provider.search(_searchController.text);
+                    },
                     tooltip: 'Rechercher',
                     icon: const Icon(
                       Icons.arrow_forward_rounded,
