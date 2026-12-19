@@ -315,12 +315,16 @@ class AdminSettingRepositoryImpl implements AdminSettingRepository {
     String key,
     String value, {
     DateTime? effectiveAt,
+    String? reason,
+    DateTime? expectedUpdatedAt,
   }) async {
     try {
       final response = await _api.updateSetting(
         key,
         value,
         effectiveAt: effectiveAt,
+        reason: reason,
+        expectedUpdatedAt: expectedUpdatedAt,
       );
       return response['success'] as bool? ?? true;
     } catch (e) {
