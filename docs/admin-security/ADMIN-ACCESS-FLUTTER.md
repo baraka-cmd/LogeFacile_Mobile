@@ -24,6 +24,7 @@ L'écran utilise le client API existant `AdminMarketplaceApi` pour lire le catal
 
 ## Limites de validation
 
-- `flutter analyze`, `flutter test`, compilation Android et vérification sur appareil n'ont pas encore été exécutés sur cette branche.
+- Le workflow GitHub `.github/workflows/flutter-quality.yml` analyse explicitement `admin_access_screen.dart`, `admin_marketplace_api.dart` et `admin_governance_api.dart` avant la suite Flutter.
+- `flutter analyze`, `flutter test`, compilation Android et vérification sur appareil restent en attente du résultat des workflows.
 - Les erreurs API de l'onglet historique sont isolées de la lecture des rôles et permissions.
 - La visibilité des menus Flutter reste une aide UX ; les middlewares Laravel restent l'autorité de sécurité.
