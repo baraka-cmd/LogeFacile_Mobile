@@ -20,6 +20,7 @@ class AdminVisitProvider extends ChangeNotifier {
   AdminVisitModel? selectedVisit;
   List<VisitDisputeModel> disputes = [];
   VisitDisputeModel? selectedDispute;
+  List<Map<String, dynamic>> escalationRecipients = [];
   int disputePage = 1;
   int disputeLastPage = 1;
   final Map<String, String> visitFilters = {'per_page': '25'};
@@ -151,6 +152,21 @@ class AdminVisitProvider extends ChangeNotifier {
     await _api.resolve(id, resolution, reason, notifyParticipants: notifyParticipants);
   }
   Future<void> apiDismiss(int id, String reason) async { await _api.dismiss(id, reason); }
+  Future<void> loadEscalationRecipients() async {
+    try {
+      final response = await _api.escalationRecipients();
+      final data = response['data'] is List ? response['data'] as List : const [];
+      escalationRecipients = data.whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item)).toList();
+      errorMessage = null;
+      notifyListeners();
+    } catch (error) {
+      errorMessage = error.toString();
+      notifyListeners();
+      rethrow;
+    }
+  }
+
   Future<void> apiEscalate(int id, String reason, int recipientId) async { await _api.escalate(id, reason, recipientId); }
 
   Future<void> openEvidence(int disputeId, int evidenceId, String name) =>
