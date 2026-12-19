@@ -25,7 +25,7 @@ Le modèle Dart représente le profil métier, les compteurs immobiliers, le sta
 
 La fiche présente :
 - identité et informations autorisées ;
-- statistiques du propriétaire ou du locataire ;
+- statistiques du propriétaire (annonces publiées/disponibles/louées/retirées, visites et avis signalés) ou du locataire (favoris, visites et avis publiés/signalés) ;
 - dernière connexion si connue, sinon « Non disponible » ;
 - historique administratif uniquement si le backend le renvoie ;
 - listes paginées dépliables : visites, avis, favoris (locataire) et support.
