@@ -76,12 +76,11 @@ class AdminBottomNavBar extends StatelessWidget {
     if (user == null) return [_items.first, _items.last];
     if (user.isAdmin) return _items;
     final visible = _items.where((item) {
-      if (item.route.isEmpty) return true;
+      if (item.route.isEmpty) return false;
       final permission = item.permission;
       return permission != null && user.permissions.contains(permission);
-    }).toList();
-    return visible.take(4).toList()
-      ..add(_items.last);
+    }).take(4).toList();
+    return [...visible, _items.last];
   }
 
   bool _isActive(String route) =>
