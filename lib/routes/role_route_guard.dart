@@ -402,6 +402,16 @@ class RoleRouteGuard {
     if (permissions.contains('admin.listings.view')) {
       return AppRoutes.adminListings;
     }
+    if (permissions.contains('admin.visit_disputes.view')) {
+      return AppRoutes.adminVisitDisputes;
+    }
+    if (permissions.contains('admin.owners.verification.view')) {
+      return AppRoutes.adminOwnerVerifications;
+    }
+    if (permissions.contains('admin.listings.reports.view') ||
+        permissions.contains('admin.listings.manage')) {
+      return AppRoutes.adminListingReports;
+    }
     if (permissions.contains('admin.visits.view')) {
       return AppRoutes.adminVisits;
     }
@@ -595,15 +605,16 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
       return permissions.contains('admin.listings.view');
     }
     if (route == AppRoutes.adminListingReports) {
-      return permissions.contains('admin.listings.reports.view');
+      return permissions.contains('admin.listings.reports.view') ||
+          permissions.contains('admin.listings.manage');
     }
     if (route == AppRoutes.adminVisitDisputes ||
         route == AppRoutes.adminVisitDisputeDetail) {
-      return permissions.contains('admin.visits.disputes.view');
+      return permissions.contains('admin.visit_disputes.view');
     }
     if (route == AppRoutes.adminOwnerVerifications ||
         route == AppRoutes.adminOwnerVerificationDetail) {
-      return permissions.contains('admin.owner_verifications.view');
+      return permissions.contains('admin.owners.verification.view');
     }
     if (route == AppRoutes.adminSettings) {
       return permissions.contains('admin.settings.view');
@@ -632,6 +643,16 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
     }
     if (permissions.contains('admin.listings.view')) {
       return AppRoutes.adminListings;
+    }
+    if (permissions.contains('admin.visit_disputes.view')) {
+      return AppRoutes.adminVisitDisputes;
+    }
+    if (permissions.contains('admin.owners.verification.view')) {
+      return AppRoutes.adminOwnerVerifications;
+    }
+    if (permissions.contains('admin.listings.reports.view') ||
+        permissions.contains('admin.listings.manage')) {
+      return AppRoutes.adminListingReports;
     }
     if (permissions.contains('admin.visits.view')) {
       return AppRoutes.adminVisits;
