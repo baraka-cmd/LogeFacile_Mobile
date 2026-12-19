@@ -114,6 +114,8 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
     final draftStatus = draft?['status'] as String?;
     final status = draftStatus ?? document['status'] as String? ?? 'draft';
     final audienceLabel = _audienceLabel('${document['audience'] ?? 'all'}');
+    final publicationDate = _dateLabel(document['published_at']);
+    final effectiveDate = _dateLabel(document['effective_at']);
     final user = context.watch<AuthProvider>().user;
     final canManage =
         user?.isAdmin == true ||
@@ -160,6 +162,17 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
                 color: AppColors.textSecondary,
               ),
             ),
+            if (document['published_at'] != null || document['effective_at'] != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  'Publication : $publicationDate · Entrée en vigueur : $effectiveDate',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
             Wrap(
               children: [
                 TextButton.icon(
@@ -576,6 +589,13 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
     final parts = '$current'.split('.');
     final major = int.tryParse(parts.first) ?? 1;
     return '$major.${(int.tryParse(parts.length > 1 ? parts[1] : '') ?? 0) + 1}';
+  }
+
+  String _dateLabel(dynamic value) {
+    final date = DateTime.tryParse(value?.toString() ?? '');
+    if (date == null) return '—';
+    final local = date.toLocal();
+    return '${local.day.toString().padLeft(2, '0')}/${local.month.toString().padLeft(2, '0')}/${local.year}';
   }
 
   String _audienceLabel(String audience) => switch (audience) {
