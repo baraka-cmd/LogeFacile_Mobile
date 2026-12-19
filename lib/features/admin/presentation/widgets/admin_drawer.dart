@@ -395,7 +395,6 @@ class _AdminDrawerState extends State<AdminDrawer> {
             }
             if (item.route == AppRoutes.adminListingReviewReports) {
               return user.permissions.contains('admin.listing_reviews.view_reports') ||
-                  user.permissions.contains('admin.listing_reviews.view') ||
                   user.permissions.contains('moderate-review');
             }
             if (item.route == AppRoutes.adminListingReviews) {
