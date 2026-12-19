@@ -58,7 +58,7 @@ class AdminSidebar extends StatelessWidget {
         label: 'Comptes et profils',
         icon: Icons.people_alt_outlined,
         route: AppRoutes.adminUsers,
-        permissions: {'admin.users.view'},
+        permissions: {'admin.users.view', 'admin.sellers.view', 'admin.kyc.view'},
       ),
     ]),
     _AdminMenuSection('COMMUNICATION', [
@@ -66,19 +66,19 @@ class AdminSidebar extends StatelessWidget {
         label: 'Notifications',
         icon: Icons.notifications_none_rounded,
         route: AppRoutes.adminNotifications,
-        permissions: {'admin.notifications.view'},
+        permissions: {'admin.notifications.manage'},
       ),
       AdminMenuItem(
         label: 'Campagnes',
         icon: Icons.campaign_outlined,
         route: AppRoutes.adminNotificationCampaigns,
-        permissions: {'admin.notifications.campaigns.view'},
+        permissions: {'admin.notifications.manage', 'admin.notifications.broadcast'},
       ),
       AdminMenuItem(
         label: 'FAQ et assistance',
         icon: Icons.support_agent_outlined,
         route: AppRoutes.adminFaq,
-        permissions: {'admin.content.faq.view'},
+        permissions: {'admin.faq.manage'},
       ),
     ]),
     _AdminMenuSection('CONTENUS', [
@@ -86,13 +86,13 @@ class AdminSidebar extends StatelessWidget {
         label: 'Bannières',
         icon: Icons.image_outlined,
         route: AppRoutes.adminBanners,
-        permissions: {'admin.content.banners.view'},
+        permissions: {'admin.banners.view', 'admin.banners.manage'},
       ),
       AdminMenuItem(
         label: 'Documents légaux',
         icon: Icons.policy_outlined,
         route: AppRoutes.adminLegal,
-        permissions: {'admin.content.legal.view'},
+        permissions: {'admin.legal.manage', 'admin.legal.approve', 'admin.legal.publish'},
       ),
     ]),
     _AdminMenuSection('GOUVERNANCE', [
