@@ -42,8 +42,13 @@ jobs:
           lib/features/admin/presentation/widgets/admin_loading_state.dart
           lib/features/admin/presentation/widgets/admin_search_bar.dart
           lib/features/admin/presentation/pages/admin_listing_detail_screen.dart
+          lib/features/admin/presentation/pages/admin_audit_screen.dart
+          lib/features/admin/presentation/pages/admin_real_estate_reports_screen.dart
           lib/features/admin/presentation/pages/logefacile_admin_dashboard_screen.dart
           test/features/admin/presentation/widgets/admin_navigation_test.dart
+          test/features/admin/presentation/pages/admin_audit_screen_test.dart
+          test/features/admin/presentation/pages/admin_real_estate_reports_screen_test.dart
+          test/features/admin/presentation/pages/logefacile_admin_dashboard_screen_test.dart
 
       - name: Test responsive administration navigation
         run: flutter test test/features/admin/presentation/widgets/admin_navigation_test.dart
