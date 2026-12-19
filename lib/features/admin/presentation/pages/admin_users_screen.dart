@@ -9,6 +9,7 @@
 // - Pull-to-refresh
 // ============================================
 
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -39,9 +40,11 @@ class AdminUsersScreen extends StatefulWidget {
 
 class _AdminUsersScreenState extends State<AdminUsersScreen> {
   final _searchController = TextEditingController();
+  Timer? _searchDebounce;
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     _searchController.dispose();
     super.dispose();
   }
@@ -162,7 +165,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                 ),
                 cursorColor: AppColors.primary,
                 decoration: InputDecoration(
-                  hintText: 'Rechercher nom, email ou téléphone',
+                  hintText: 'Nom, email, téléphone ou identifiant',
                   hintStyle: const TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 12,
@@ -213,7 +216,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                   const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 20),
                     child: Text(
-                      'Rôle',
+                      'Type de profil',
                       style: TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 11,
@@ -239,6 +242,8 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                   ),
                   const SizedBox(height: 6),
                   _buildStatusFilters(provider),
+                  const SizedBox(height: 8),
+                  _buildAttentionFilter(provider),
                 ],
               ),
             ),
@@ -284,24 +289,22 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
     final metrics = <({String label, int value, Color color})>[
       (
         label: 'Admins',
-        value:
-            (provider.roleCounts['admin'] ?? 0) +
-            (provider.roleCounts['admin_staff'] ?? 0),
+        value: provider.roleCounts['admin'] ?? 0,
         color: const Color(0xFF8B5CF6),
       ),
       (
-        label: 'Vendeurs',
-        value: provider.roleCounts['seller'] ?? 0,
-        color: AppColors.warning,
-      ),
-      (
-        label: 'Livreurs',
-        value: provider.roleCounts['delivery_driver'] ?? 0,
+        label: 'Personnel',
+        value: provider.roleCounts['admin_staff'] ?? 0,
         color: AppColors.info,
       ),
       (
-        label: 'Clients',
-        value: provider.roleCounts['client'] ?? 0,
+        label: 'Propriétaires',
+        value: provider.roleCounts['owner'] ?? 0,
+        color: AppColors.warning,
+      ),
+      (
+        label: 'Locataires',
+        value: provider.roleCounts['tenant'] ?? 0,
         color: AppColors.success,
       ),
     ];
@@ -447,13 +450,10 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
   // ============================================
 
   Widget _buildRoleFilters(AdminUserProvider provider) {
-    final roles = [
-      {'label': 'Tous', 'role': null},
-      {'label': 'Admins', 'role': AdminUserRole.admin},
-      {'label': 'Personnel', 'role': AdminUserRole.adminStaff},
-      {'label': 'Vendeurs', 'role': AdminUserRole.seller},
-      {'label': 'Livreurs', 'role': AdminUserRole.deliveryDriver},
-      {'label': 'Clients', 'role': AdminUserRole.client},
+    const profiles = [
+      ('Tous les profils', null),
+      ('Locataires', 'tenant'),
+      ('Propriétaires', 'owner'),
     ];
 
     return SizedBox(
@@ -461,22 +461,20 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 20),
-        itemCount: roles.length,
+        itemCount: profiles.length,
         separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
-          final role = roles[index];
-          final roleValue = role['role'] as AdminUserRole?;
-          final isSelected = provider.filterRole == roleValue;
-
+          final profileType = profiles[index].$2;
+          final selected = provider.filterProfileType == profileType;
           return ChoiceChip(
-            label: Text(role['label'] as String),
-            selected: isSelected,
+            label: Text(profiles[index].$1),
+            selected: selected,
             showCheckmark: false,
-            onSelected: (_) => provider.filterByRole(roleValue),
+            onSelected: (_) => provider.filterByProfileType(profileType),
             selectedColor: AppColors.primary.withValues(alpha: 0.1),
             backgroundColor: AppColors.background,
             side: BorderSide(
-              color: isSelected
+              color: selected
                   ? AppColors.primary.withValues(alpha: 0.3)
                   : AppColors.borderColor,
             ),
@@ -487,7 +485,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
               fontFamily: 'Poppins',
               fontSize: 11,
               fontWeight: FontWeight.w600,
-              color: isSelected ? AppColors.primary : AppColors.textSecondary,
+              color: selected ? AppColors.primary : AppColors.textSecondary,
             ),
             visualDensity: VisualDensity.compact,
             materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -540,6 +538,36 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
             materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
           );
         },
+      ),
+    );
+  }
+
+  Widget _buildAttentionFilter(AdminUserProvider provider) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: FilterChip(
+          label: const Text('Nécessite une intervention'),
+          selected: provider.needsAttentionOnly,
+          onSelected: provider.filterNeedsAttention,
+          showCheckmark: true,
+          selectedColor: AppColors.warningLight,
+          backgroundColor: AppColors.background,
+          side: BorderSide(
+            color: provider.needsAttentionOnly
+                ? AppColors.warning
+                : AppColors.borderColor,
+          ),
+          labelStyle: TextStyle(
+            fontFamily: 'Poppins',
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: provider.needsAttentionOnly
+                ? AppColors.warningDark
+                : AppColors.textSecondary,
+          ),
+        ),
       ),
     );
   }
@@ -670,16 +698,17 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                 children: [
                   _buildRoleBadge(user.roles),
                   _buildStatusBadge(user),
-                  _buildUserMetricBadge(
-                    icon: Icons.shopping_bag_outlined,
-                    label: '${user.totalOrders} commandes',
-                    color: AppColors.info,
-                    backgroundColor: AppColors.infoLight,
-                  ),
-                  if (user.totalSpent > 0)
+                  if (user.profileType == 'owner')
                     _buildUserMetricBadge(
-                      icon: Icons.payments_outlined,
-                      label: user.totalSpentFormatted,
+                      icon: Icons.home_work_outlined,
+                      label: '${user.activity['owner']?['listings_total'] ?? user.toJson()['listings_count'] ?? 0} annonces',
+                      color: AppColors.warningDark,
+                      backgroundColor: AppColors.warningLight,
+                    ),
+                  if (user.profileType == 'tenant')
+                    _buildUserMetricBadge(
+                      icon: Icons.favorite_outline,
+                      label: '${user.toJson()['listing_favorites_count'] ?? user.favoritesCount} favoris',
                       color: AppColors.successDark,
                       backgroundColor: AppColors.successLight,
                     ),
@@ -831,6 +860,8 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       final orderedRoles = [
         AdminUserRole.admin,
         AdminUserRole.adminStaff,
+        AdminUserRole.owner,
+        AdminUserRole.tenant,
         AdminUserRole.seller,
         AdminUserRole.deliveryDriver,
         AdminUserRole.client,
@@ -843,6 +874,12 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       if (role == AdminUserRole.admin || role == AdminUserRole.adminStaff) {
         color = const Color(0xFF6B21A8);
         bgColor = const Color(0xFFF3E8FF);
+      } else if (role == AdminUserRole.owner) {
+        color = AppColors.warningDark;
+        bgColor = AppColors.warningLight;
+      } else if (role == AdminUserRole.tenant) {
+        color = AppColors.successDark;
+        bgColor = AppColors.successLight;
       } else if (role == AdminUserRole.seller) {
         color = AppColors.warningDark;
         bgColor = AppColors.warningLight;
