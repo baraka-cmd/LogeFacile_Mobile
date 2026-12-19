@@ -87,7 +87,7 @@ class _AdminVisitDetailScreenState extends State<AdminVisitDetailScreen> {
             if (listing['id'] != null)
               OutlinedButton.icon(
                 onPressed: () => Navigator.pushNamed(context, AppRoutes.adminListingDetail,
-                    arguments: {'listingId': (listing['id'] as num).toInt()}),
+                    arguments: {'listing_id': (listing['id'] as num).toInt()}),
                 icon: const Icon(Icons.open_in_new),
                 label: const Text('Consulter la fiche administrative du logement'),
               ),
