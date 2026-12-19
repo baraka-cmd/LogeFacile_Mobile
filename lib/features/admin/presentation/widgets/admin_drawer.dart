@@ -179,6 +179,21 @@ class AdminDrawer extends StatefulWidget {
       ],
     },
     {
+      'title': 'Gestion immobilière',
+      'items': [
+        AdminDrawerItem(
+          label: 'Visites',
+          icon: Icons.event_note_outlined,
+          route: AppRoutes.adminVisits,
+        ),
+        AdminDrawerItem(
+          label: 'Contestations de visites',
+          icon: Icons.report_problem_outlined,
+          route: AppRoutes.adminVisitDisputes,
+        ),
+      ],
+    },
+    {
       'title': 'Contenu',
       'items': [
         AdminDrawerItem(
@@ -348,6 +363,8 @@ class _AdminDrawerState extends State<AdminDrawer> {
 
     final routePermissions = {
       AppRoutes.adminSellers: 'admin.sellers.view',
+      AppRoutes.adminVisits: 'admin.visits.view',
+      AppRoutes.adminVisitDisputes: 'admin.visit_disputes.view',
       AppRoutes.adminKyc: 'admin.kyc.view',
       AppRoutes.adminUsers: 'admin.users.view',
       AppRoutes.adminStats: 'admin.reports.view',
