@@ -2,9 +2,9 @@ name: LogeFacile mobile regression tests
 
 on:
   push:
-    branches: [logefacile-phase-1]
+    branches: [main, logefacile-phase-1]
   pull_request:
-    branches: [logefacile-phase-1]
+    branches: [main, logefacile-phase-1]
 
 permissions:
   contents: read
@@ -33,6 +33,13 @@ jobs:
           if [ "$analyzer_status" -gt 3 ]; then
             exit "$analyzer_status"
           fi
+      - name: Analyze administrative navigation
+        run: dart analyze lib/features/admin/navigation lib/features/admin/presentation/widgets/admin_app_bar.dart lib/features/admin/presentation/widgets/admin_bottom_nav_bar.dart lib/features/admin/presentation/widgets/admin_drawer.dart lib/features/admin/presentation/widgets/admin_scaffold.dart lib/features/admin/presentation/widgets/admin_sidebar.dart lib/features/admin/presentation/pages/logefacile_admin_dashboard_screen.dart lib/routes/role_route_guard.dart lib/routes/route_generator.dart
+      - name: Test administrative navigation and permissions
+        run: |
+          flutter test test/features/admin/navigation/admin_navigation_resolver_test.dart
+          flutter test test/features/admin/presentation/widgets/admin_navigation_test.dart
+          flutter test test/routes/role_route_guard_test.dart
       - name: Test support FAQ state handling
         run: flutter test test/features/support/presentation/providers/support_provider_test.dart
       - name: Test role-aware preferences and rollback

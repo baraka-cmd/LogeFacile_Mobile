@@ -23,8 +23,8 @@ void main() {
           updatedAt: DateTime(2026, 1, 10),
           roles: const [AdminUserRole.client],
           isVerified: true,
-          totalOrders: 3,
-          totalSpent: 25000,
+          listingsCount: 3,
+          visitsRequestedCount: 2,
         ),
       ]),
     );
@@ -66,7 +66,9 @@ class _AdminUserRepositoryFake implements AdminUserRepository {
     int perPage = 20,
     String? searchQuery,
     AdminUserRole? role,
+    String? profileType,
     AdminUserStatus? status,
+    bool needsAttention = false,
     String? sortBy,
     String? sortDirection,
   }) async => users;

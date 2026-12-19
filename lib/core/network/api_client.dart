@@ -1,5 +1,8 @@
-// Client HTTP (Dio) avec gestion complète des tokens
-// Ajoute automatiquement le token, gère les erreurs 401 et le refresh token
+// Client réseau LogeFacile.
+// Les requêtes actives utilisent package:http avec refresh token partagé.
+// Le transport Dio ci-dessous reste uniquement pour les modules SHOPPRO bloqués.
+
+import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:http/http.dart' as http;
@@ -22,11 +25,22 @@ class ApiClient {
     required String method,
     required Uri uri,
     Map<String, String> headers = const {},
+    Object? body,
+    bool jsonBody = true,
   }) async {
     Future<http.Response> sendOnce() async {
       final request = http.Request(method, uri);
       request.headers.addAll(headers);
       request.headers.putIfAbsent('Accept', () => 'application/json');
+      if (body != null && jsonBody) {
+        request.headers.putIfAbsent(
+          'Content-Type',
+          () => 'application/json',
+        );
+      }
+      if (body != null) {
+        request.body = body is String ? body : jsonEncode(body);
+      }
 
       final authorization = await _tokenService.getAuthorizationHeader();
       if (authorization != null) {
@@ -34,7 +48,46 @@ class ApiClient {
       }
 
       final streamed = await _httpClient.send(request);
-      return http.Response.fromStream(streamed);
+      return http.Response.fromStream(streamed).timeout(
+        const Duration(milliseconds: ApiConstants.receiveTimeout),
+      );
+    }
+
+    final response = await sendOnce();
+    if (response.statusCode != 401) return response;
+
+    if (!await _refreshToken()) {
+      await _handleUnauthorized();
+      return response;
+    }
+
+    final retriedResponse = await sendOnce();
+    if (retriedResponse.statusCode == 401) {
+      await _handleUnauthorized();
+    }
+    return retriedResponse;
+  }
+
+  /// Envoie une requête multipart authentifiée avec un retry 401.
+  /// Le builder est rappelé après le refresh afin de recréer le flux de fichier.
+  Future<http.Response> sendAuthenticatedMultipart({
+    required Future<http.MultipartRequest> Function(
+      Map<String, String> headers,
+    ) buildRequest,
+  }) async {
+    Future<http.Response> sendOnce() async {
+      final headers = <String, String>{'Accept': 'application/json'};
+      final authorization = await _tokenService.getAuthorizationHeader();
+      if (authorization != null) {
+        headers['Authorization'] = authorization;
+      }
+
+      final request = await buildRequest(headers);
+      request.headers.addAll(headers);
+      final streamed = await _httpClient.send(request);
+      return http.Response.fromStream(streamed).timeout(
+        const Duration(milliseconds: ApiConstants.receiveTimeout),
+      );
     }
 
     final response = await sendOnce();
@@ -56,7 +109,8 @@ class ApiClient {
   VoidCallback? onUnauthorized;
   Future<bool>? _refreshFuture;
 
-  /// Initialiser le client HTTP
+  /// Initialiser le transport Dio historique des modules SHOPPRO désactivés.
+  /// Ne pas appeler depuis le démarrage normal de LogeFacile.
   void init() {
     final apiUri = Uri.tryParse(ApiConstants.baseUrl);
     if (apiUri == null || !apiUri.hasAuthority) {
@@ -69,9 +123,9 @@ class ApiClient {
     dio = Dio(
       BaseOptions(
         baseUrl: ApiConstants.baseUrl,
-        connectTimeout: const Duration(seconds: ApiConstants.connectionTimeout),
-        receiveTimeout: const Duration(seconds: ApiConstants.receiveTimeout),
-        sendTimeout: const Duration(seconds: ApiConstants.sendTimeout),
+        connectTimeout: const Duration(milliseconds: ApiConstants.connectionTimeout),
+        receiveTimeout: const Duration(milliseconds: ApiConstants.receiveTimeout),
+        sendTimeout: const Duration(milliseconds: ApiConstants.sendTimeout),
         headers: {
           'Accept': 'application/json',
           'Content-Type': 'application/json',
@@ -181,6 +235,12 @@ class ApiClient {
   }
 
   /// Rafraîchir le token expiré
+  /// Expose le mécanisme de refresh partagé aux clients HTTP spécialisés.
+  Future<bool> refreshAuthentication() => _refreshToken();
+
+  /// Expose la déconnexion centralisée après un second 401.
+  Future<void> handleUnauthorizedResponse() => _handleUnauthorized();
+
   Future<bool> _refreshToken() {
     final inFlight = _refreshFuture;
     if (inFlight != null) {
@@ -204,32 +264,28 @@ class ApiClient {
         return false;
       }
 
-      // Use a separate client so a rejected refresh token cannot recurse.
-      final refreshDio = Dio(
-        BaseOptions(
-          baseUrl: ApiConstants.baseUrl,
-          connectTimeout: const Duration(
-            seconds: ApiConstants.connectionTimeout,
-          ),
-          receiveTimeout: const Duration(seconds: ApiConstants.receiveTimeout),
-          sendTimeout: const Duration(seconds: ApiConstants.sendTimeout),
-          headers: const {
-            'Accept': 'application/json',
-            'Content-Type': 'application/json',
-          },
-        ),
-      );
-      final response = await refreshDio.post(
-        ApiConstants.refreshToken,
-        data: {'refresh_token': refreshToken},
-      );
+      // Le refresh utilise également package:http afin que le transport
+      // LogeFacile reste homogène et ne puisse pas boucler sur un intercepteur.
+      final response = await _httpClient
+          .post(
+            Uri.parse('${ApiConstants.baseUrl}${ApiConstants.refreshToken}'),
+            headers: const {
+              'Accept': 'application/json',
+              'Content-Type': 'application/json',
+            },
+            body: jsonEncode({'refresh_token': refreshToken}),
+          )
+          .timeout(
+            const Duration(milliseconds: ApiConstants.receiveTimeout),
+          );
+      final decoded = jsonDecode(response.body);
 
-      if (response.statusCode == 200 && response.data is Map) {
-        final data = response.data['data'];
+      if (response.statusCode == 200 && decoded is Map) {
+        final data = decoded['data'];
         if (data is! Map) {
           return false;
         }
-        final newToken = data['token'];
+        final newToken = data['token'] ?? data['access_token'];
 
         if (newToken is String && newToken.isNotEmpty) {
           await _tokenService.saveAccessToken(newToken);

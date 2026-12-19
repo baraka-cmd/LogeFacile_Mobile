@@ -3,8 +3,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
-import '../core/constants/app_colors.dart';
 import '../features/auth/domain/entities/user_role.dart';
 import '../features/auth/presentation/providers/auth_provider.dart';
 import 'app_routes.dart';
@@ -113,8 +111,9 @@ class RoleRouteGuard {
     // Les rôles owner et seller ont le même niveau hiérarchique, mais
     // leurs espaces métier ne sont pas interchangeables.
     if (requiredRole == UserRole.owner) return user?.isOwner == true;
-    if (requiredRole == UserRole.seller) {
-      return user?.isSeller == true && user?.isOwner != true;
+    if (requiredRole == UserRole.seller) return false;
+    if (requiredRole == UserRole.client || requiredRole == UserRole.tenant) {
+      return user?.isTenant == true || user?.isClient == true;
     }
 
     if (user?.isAdminStaff == true) {
@@ -279,7 +278,7 @@ class RoleRouteGuard {
         );
         break;
       case UserRole.seller:
-        Navigator.of(context).pushReplacementNamed(AppRoutes.sellerDashboard);
+        Navigator.of(context).pushReplacementNamed(AppRoutes.home);
         break;
       case UserRole.owner:
         Navigator.of(context).pushReplacementNamed(AppRoutes.ownerDashboard);
@@ -288,7 +287,7 @@ class RoleRouteGuard {
         Navigator.of(context).pushReplacementNamed(AppRoutes.home);
         break;
       case UserRole.deliveryDriver:
-        Navigator.of(context).pushReplacementNamed(AppRoutes.driverDashboard);
+        Navigator.of(context).pushReplacementNamed(AppRoutes.home);
         break;
       case UserRole.client:
         Navigator.of(context).pushReplacementNamed(AppRoutes.home);
@@ -321,7 +320,7 @@ class RoleRouteGuard {
         );
         break;
       case UserRole.seller:
-        Navigator.of(context).pushReplacementNamed(AppRoutes.sellerDashboard);
+        Navigator.of(context).pushReplacementNamed(AppRoutes.home);
         break;
       case UserRole.owner:
         Navigator.of(context).pushReplacementNamed(AppRoutes.ownerDashboard);
@@ -330,7 +329,7 @@ class RoleRouteGuard {
         Navigator.of(context).pushReplacementNamed(AppRoutes.home);
         break;
       case UserRole.deliveryDriver:
-        Navigator.of(context).pushReplacementNamed(AppRoutes.driverDashboard);
+        Navigator.of(context).pushReplacementNamed(AppRoutes.home);
         break;
       default:
         Navigator.of(context).pushReplacementNamed(AppRoutes.home);
@@ -349,6 +348,12 @@ class RoleRouteGuard {
     }
 
     final userRoles = authProvider.user?.roles ?? [];
+    if (userRoles.contains('owner')) {
+      return UserRole.owner;
+    }
+    if (userRoles.contains('tenant') || userRoles.contains('client')) {
+      return UserRole.tenant;
+    }
     return UserRole.fromList(userRoles);
   }
 
@@ -366,7 +371,7 @@ class RoleRouteGuard {
   /// Vérifier si l'utilisateur est vendeur
   static bool isSeller(BuildContext context) {
     final role = getCurrentRole(context);
-    return role == UserRole.seller || role == UserRole.admin;
+    return role == UserRole.seller;
   }
 
   /// Vérifier si l'utilisateur est client
@@ -374,13 +379,54 @@ class RoleRouteGuard {
     final role = getCurrentRole(context);
     return role == UserRole.client ||
         role == UserRole.tenant ||
-        role == UserRole.seller ||
         role == UserRole.admin;
   }
 
+  static bool _hasRealEstateReportPermission(List<String> permissions) =>
+      permissions.contains('admin.reports.view');
+
   static String _adminStaffLandingRoute(List<String> permissions) {
-    if (permissions.contains('admin.notifications.manage')) {
+    if (permissions.contains('admin.notifications.view') ||
+        permissions.contains('admin.notifications.manage')) {
       return AppRoutes.adminNotifications;
+    }
+    if (permissions.contains('admin.dashboard.view') ||
+        permissions.contains('admin.reports.view')) {
+      return AppRoutes.adminDashboard;
+    }
+    if (permissions.contains('admin.users.view')) {
+      return AppRoutes.adminUsers;
+    }
+    if (permissions.contains('admin.listings.view')) {
+      return AppRoutes.adminListings;
+    }
+    if (permissions.contains('admin.visit_disputes.view')) {
+      return AppRoutes.adminVisitDisputes;
+    }
+    if (permissions.contains('admin.owners.verification.view')) {
+      return AppRoutes.adminOwnerVerifications;
+    }
+    if (permissions.contains('admin.listings.reports.view') ||
+        permissions.contains('admin.listings.manage')) {
+      return AppRoutes.adminListingReports;
+    }
+    if (permissions.contains('admin.visits.view')) {
+      return AppRoutes.adminVisits;
+    }
+    if (permissions.contains('admin.listing_reviews.view')) {
+      return AppRoutes.adminListingReviews;
+    }
+    if (permissions.contains('admin.support.view')) {
+      return AppRoutes.adminSupportInbox;
+    }
+    if (permissions.contains('admin.notifications.campaigns.view') ||
+        permissions.contains('admin.notifications.campaigns.manage') ||
+        permissions.contains('admin.notifications.manage')) {
+      return AppRoutes.adminNotificationCampaigns;
+    }
+    if (permissions.contains('admin.banners.view') ||
+        permissions.contains('admin.banners.manage')) {
+      return AppRoutes.adminBanners;
     }
     if (permissions.contains('admin.settings.view')) {
       return AppRoutes.adminSettings;
@@ -390,30 +436,16 @@ class RoleRouteGuard {
     }
     if (permissions.contains('admin.legal.manage') ||
         permissions.contains('admin.legal.approve') ||
-        permissions.contains('admin.legal.publish')) {
+        permissions.contains('admin.legal.publish') ||
+        permissions.contains('admin.content.view')) {
       return AppRoutes.adminLegal;
     }
-    if (permissions.contains('admin.faq.manage')) {
+    if (permissions.contains('admin.faq.manage') ||
+        permissions.contains('admin.content.view')) {
       return AppRoutes.adminFaq;
-    }
-    if (permissions.contains('admin.reports.financial')) {
-      return AppRoutes.adminSalesReport;
-    }
-    if (permissions.contains('admin.reports.view')) {
-      return AppRoutes.adminStats;
-    }
-    if (permissions.contains('admin.sellers.view')) {
-      return AppRoutes.adminSellers;
-    }
-    if (permissions.contains('admin.kyc.view')) {
-      return AppRoutes.adminKyc;
-    }
-    if (permissions.contains('admin.users.view')) {
-      return AppRoutes.adminUsers;
     }
     return AppRoutes.home;
   }
-
   /// Afficher un message d'accès refusé
   static void showAccessDenied(BuildContext context) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -422,7 +454,7 @@ class RoleRouteGuard {
           'Accès refusé. Vous n\'avez pas les droits nécessaires.',
           style: TextStyle(fontFamily: 'Poppins', fontSize: 13),
         ),
-        backgroundColor: AppColors.danger,
+        backgroundColor: Colors.red,
         behavior: SnackBarBehavior.floating,
         margin: EdgeInsets.all(20),
         duration: Duration(seconds: 3),
@@ -495,7 +527,8 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
     final user = auth.user;
     if (auth.isAuthenticated && user != null && user.canAccess) {
       if (user.isAdmin ||
-          _hasRoutePermission(user.permissions, widget.routeName)) {
+          (user.isAdminStaff &&
+              _hasRoutePermission(user.permissions, widget.routeName))) {
         return widget.child;
       }
     }
@@ -504,9 +537,11 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
       _redirectScheduled = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        final nextRoute = auth.isAuthenticated && user != null
-            ? _adminStaffLandingRoute(user.permissions)
-            : AppRoutes.login;
+        final nextRoute = !auth.isAuthenticated || user == null
+            ? AppRoutes.login
+            : user.isAdminStaff && user.canAccess
+                ? _adminStaffLandingRoute(user.permissions)
+                : AppRoutes.home;
         Navigator.of(context).pushReplacementNamed(nextRoute);
       });
     }
@@ -514,39 +549,127 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
     return const Scaffold(body: Center(child: CircularProgressIndicator()));
   }
 
+  bool _hasRealEstateReportPermission(List<String> permissions) =>
+      permissions.contains('admin.reports.view');
+
   bool _hasRoutePermission(List<String> permissions, String route) {
-    if (route == AppRoutes.adminMarketplaceReports) {
-      return permissions.contains('admin.reports.financial') ||
+    bool any(Set<String> required) => required.any(permissions.contains);
+
+    if (route == AppRoutes.adminDashboard) {
+      return permissions.contains('admin.dashboard.view') ||
           permissions.contains('admin.reports.view');
     }
-    if (route == AppRoutes.adminLegal) {
-      return permissions.contains('admin.legal.manage') ||
-          permissions.contains('admin.legal.approve') ||
-          permissions.contains('admin.legal.publish');
+    if (route == AppRoutes.adminUsers || route == AppRoutes.adminUserDetail) {
+      return permissions.contains('admin.users.view');
     }
-
-    final permission = switch (route) {
-      AppRoutes.adminNotificationCampaigns => 'admin.notifications.manage',
-      AppRoutes.adminNotifications => 'admin.notifications.manage',
-      AppRoutes.adminSettings => 'admin.settings.view',
-      AppRoutes.adminAudit => 'admin.audit.view',
-      AppRoutes.adminLegal => 'admin.legal.manage',
-      AppRoutes.adminFaq => 'admin.faq.manage',
-      AppRoutes.adminStats => 'admin.reports.view',
-      AppRoutes.adminSalesReport => 'admin.reports.financial',
-      AppRoutes.adminSellers ||
-      AppRoutes.adminSellerDetail => 'admin.sellers.view',
-      AppRoutes.adminKyc || AppRoutes.adminKycDetail => 'admin.kyc.view',
-      AppRoutes.adminUsers || AppRoutes.adminUserDetail => 'admin.users.view',
-      AppRoutes.adminUserCreate => 'admin.users.create',
-      _ => null,
-    };
-    return permission != null && permissions.contains(permission);
+    if (route == AppRoutes.adminMarketplaceReports) {
+      return permissions.contains('admin.reports.view');
+    }
+    if (route == AppRoutes.adminLegal) {
+      return any({
+        'admin.content.view',
+        'admin.legal.manage',
+        'admin.legal.approve',
+        'admin.legal.publish',
+      });
+    }
+    if (route == AppRoutes.adminFaq) {
+      return any({'admin.content.view', 'admin.faq.manage'});
+    }
+    if (route == AppRoutes.adminBanners) {
+      return any({'admin.content.view', 'admin.banners.view', 'admin.banners.manage'});
+    }
+    if (route == AppRoutes.adminNotifications) {
+      return any({'admin.notifications.view', 'admin.notifications.manage'});
+    }
+    if (route == AppRoutes.adminNotificationCampaigns) {
+      return any({
+        'admin.notifications.campaigns.view',
+        'admin.notifications.campaigns.manage',
+        'admin.notifications.manage',
+      });
+    }
+    if (route == AppRoutes.adminSupportInbox ||
+        route == AppRoutes.adminSupportDetail) {
+      return permissions.contains('admin.support.view');
+    }
+    if (route == AppRoutes.adminVisits || route == AppRoutes.adminVisitDetail) {
+      return permissions.contains('admin.visits.view');
+    }
+    if (route == AppRoutes.adminListingReviews ||
+        route == AppRoutes.adminListingReviewReports ||
+        route == AppRoutes.adminListingReviewDetail) {
+      return permissions.contains('admin.listing_reviews.view');
+    }
+    if (route == AppRoutes.adminListings || route == AppRoutes.adminListingDetail) {
+      return permissions.contains('admin.listings.view');
+    }
+    if (route == AppRoutes.adminListingReports) {
+      return permissions.contains('admin.listings.reports.view') ||
+          permissions.contains('admin.listings.manage');
+    }
+    if (route == AppRoutes.adminVisitDisputes ||
+        route == AppRoutes.adminVisitDisputeDetail) {
+      return permissions.contains('admin.visit_disputes.view');
+    }
+    if (route == AppRoutes.adminOwnerVerifications ||
+        route == AppRoutes.adminOwnerVerificationDetail) {
+      return permissions.contains('admin.owners.verification.view');
+    }
+    if (route == AppRoutes.adminSettings) {
+      return permissions.contains('admin.settings.view');
+    }
+    if (route == AppRoutes.adminAudit) {
+      return permissions.contains('admin.audit.view');
+    }
+    if (route == AppRoutes.adminUserCreate) {
+      return permissions.contains('admin.users.create');
+    }
+    return false;
   }
-
   String _adminStaffLandingRoute(List<String> permissions) {
-    if (permissions.contains('admin.notifications.manage')) {
+    if (permissions.contains('admin.notifications.view') ||
+        permissions.contains('admin.notifications.manage')) {
       return AppRoutes.adminNotifications;
+    }
+    if (permissions.contains('admin.reports.view')) {
+      return AppRoutes.adminMarketplaceReports;
+    }
+    if (permissions.contains('admin.dashboard.view')) {
+      return AppRoutes.adminDashboard;
+    }
+    if (permissions.contains('admin.users.view')) {
+      return AppRoutes.adminUsers;
+    }
+    if (permissions.contains('admin.listings.view')) {
+      return AppRoutes.adminListings;
+    }
+    if (permissions.contains('admin.visit_disputes.view')) {
+      return AppRoutes.adminVisitDisputes;
+    }
+    if (permissions.contains('admin.owners.verification.view')) {
+      return AppRoutes.adminOwnerVerifications;
+    }
+    if (permissions.contains('admin.listings.reports.view') ||
+        permissions.contains('admin.listings.manage')) {
+      return AppRoutes.adminListingReports;
+    }
+    if (permissions.contains('admin.visits.view')) {
+      return AppRoutes.adminVisits;
+    }
+    if (permissions.contains('admin.listing_reviews.view')) {
+      return AppRoutes.adminListingReviews;
+    }
+    if (permissions.contains('admin.support.view')) {
+      return AppRoutes.adminSupportInbox;
+    }
+    if (permissions.contains('admin.notifications.campaigns.view') ||
+        permissions.contains('admin.notifications.campaigns.manage')) {
+      return AppRoutes.adminNotificationCampaigns;
+    }
+    if (permissions.contains('admin.banners.view') ||
+        permissions.contains('admin.banners.manage')) {
+      return AppRoutes.adminBanners;
     }
     if (permissions.contains('admin.settings.view')) {
       return AppRoutes.adminSettings;
@@ -556,27 +679,19 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
     }
     if (permissions.contains('admin.legal.manage') ||
         permissions.contains('admin.legal.approve') ||
-        permissions.contains('admin.legal.publish')) {
+        permissions.contains('admin.legal.publish') ||
+        permissions.contains('admin.content.view')) {
       return AppRoutes.adminLegal;
     }
-    if (permissions.contains('admin.faq.manage')) {
+    if (permissions.contains('admin.faq.manage') ||
+        permissions.contains('admin.content.view')) {
       return AppRoutes.adminFaq;
-    }
-    if (permissions.contains('admin.reports.financial')) {
-      return AppRoutes.adminSalesReport;
-    }
-    if (permissions.contains('admin.reports.view')) {
-      return AppRoutes.adminStats;
-    }
-    if (permissions.contains('admin.sellers.view')) {
-      return AppRoutes.adminSellers;
-    }
-    if (permissions.contains('admin.kyc.view')) {
-      return AppRoutes.adminKyc;
-    }
-    if (permissions.contains('admin.users.view')) {
-      return AppRoutes.adminUsers;
     }
     return AppRoutes.home;
   }
+
+  /// Internal private messaging is intentionally disabled in LogeFacile.
+  /// Owners and tenants use the contact actions exposed on each listing.
+  static bool canAccessMessaging(BuildContext context) => false;
+
 }

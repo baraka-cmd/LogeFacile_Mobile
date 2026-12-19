@@ -23,8 +23,9 @@ class BannerApi {
   Future<bool>? _refreshFuture;
 
   Future<List<BannerModel>> getBanners({String? position, String audience = 'all'}) async {
+    // L'audience est déterminée par Laravel à partir du jeton authentifié.
+    // Le client ne transmet jamais un rôle/audience pour obtenir un contenu privé.
     final query = <String, String>{
-      'audience': audience,
       if (position != null) 'position': position,
     };
     final uri = Uri.parse(
@@ -48,18 +49,45 @@ class BannerApi {
   }
 
   Future<List<BannerModel>> getAdminBanners() async {
+    final page = await getAdminBannersPage();
+    return page['items'] as List<BannerModel>;
+  }
+
+  Future<Map<String, dynamic>> getAdminBannersPage({
+    int page = 1,
+    int perPage = 15,
+    String? position,
+    String? audience,
+    String? status,
+  }) async {
+    final query = <String, String>{
+      'page': '$page',
+      'per_page': '$perPage',
+      if (position != null) 'position': position,
+      if (audience != null) 'audience': audience,
+      if (status != null) 'status': status,
+    };
     final response = await _authenticatedRequest(
       (headers) => _client.get(
-        Uri.parse('${ApiConstants.baseUrl}/admin/banners'),
+        Uri.parse('${ApiConstants.baseUrl}/admin/banners')
+            .replace(queryParameters: query),
         headers: headers,
       ),
     );
     final decoded = _decode(response);
     final data = decoded['data'] as List<dynamic>? ?? [];
-    return data
-        .whereType<Map>()
-        .map((json) => BannerModel.fromJson(Map<String, dynamic>.from(json)))
-        .toList();
+    final pagination = decoded['pagination'] is Map
+        ? Map<String, dynamic>.from(decoded['pagination'] as Map)
+        : <String, dynamic>{};
+    return {
+      'items': data
+          .whereType<Map>()
+          .map((json) => BannerModel.fromJson(Map<String, dynamic>.from(json)))
+          .toList(),
+      'current_page': (pagination['current_page'] as num?)?.toInt() ?? page,
+      'last_page': (pagination['last_page'] as num?)?.toInt() ?? page,
+      'total': (pagination['total'] as num?)?.toInt() ?? data.length,
+    };
   }
 
   Future<BannerModel?> getBannerById(int id) async {

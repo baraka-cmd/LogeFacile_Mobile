@@ -5,7 +5,6 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 
 import '../../../core/constants/api_constants.dart';
-import '../../../core/network/api_client.dart';
 import '../../../core/services/api_media_url_resolver.dart';
 import '../../../core/services/token_service.dart';
 import '../domain/entities/listing.dart';
@@ -14,16 +13,28 @@ typedef ListingAuthenticatedHttpRequest = Future<http.Response> Function(
   String method,
   Uri uri,
 );
+typedef ListingAuthorizationHeaderProvider = Future<String?> Function();
 
 class ListingApi {
-  ListingApi({ListingAuthenticatedHttpRequest? authenticatedHttpRequest})
-      : _authenticatedHttpRequest = authenticatedHttpRequest;
+  ListingApi({
+    http.Client? client,
+    ListingAuthenticatedHttpRequest? authenticatedHttpRequest,
+    ListingAuthorizationHeaderProvider? authorizationHeaderProvider,
+  }) : _client = client ?? http.Client(),
+       _authenticatedHttpRequest = authenticatedHttpRequest,
+       _authorizationHeaderProvider = authorizationHeaderProvider;
 
+  final http.Client _client;
   final TokenService _tokens = TokenService();
   final ListingAuthenticatedHttpRequest? _authenticatedHttpRequest;
+  final ListingAuthorizationHeaderProvider? _authorizationHeaderProvider;
+
+  void close() => _client.close();
 
   Future<Map<String, String>> _headers({bool json = true}) async {
-    final authorization = await _tokens.getAuthorizationHeader();
+    final authorization = _authorizationHeaderProvider != null
+        ? await _authorizationHeaderProvider!()
+        : await _tokens.getAuthorizationHeader();
     final headers = <String, String>{'Accept': 'application/json'};
     if (json) headers['Content-Type'] = 'application/json';
     if (authorization != null) headers['Authorization'] = authorization;
@@ -59,12 +70,12 @@ class ListingApi {
     final uri = Uri.parse(
       '${ApiConstants.baseUrl}/owner/listings',
     ).replace(queryParameters: query);
-    final response = await http.get(uri, headers: await _headers());
+    final response = await _client.get(uri, headers: await _headers());
     return _decodeResponse(response);
   }
 
   Future<Listing> create(Map<String, dynamic> payload) async {
-    final response = await http.post(
+    final response = await _client.post(
       Uri.parse('${ApiConstants.baseUrl}/owner/listings'),
       headers: await _headers(),
       body: jsonEncode(payload),
@@ -74,7 +85,7 @@ class ListingApi {
   }
 
   Future<Listing> update(int id, Map<String, dynamic> payload) async {
-    final response = await http.put(
+    final response = await _client.put(
       Uri.parse('${ApiConstants.baseUrl}/owner/listings/$id'),
       headers: await _headers(),
       body: jsonEncode(payload),
@@ -84,7 +95,7 @@ class ListingApi {
   }
 
   Future<void> delete(int id) async {
-    final response = await http.delete(
+    final response = await _client.delete(
       Uri.parse('${ApiConstants.baseUrl}/owner/listings/$id'),
       headers: await _headers(),
     );
@@ -92,7 +103,7 @@ class ListingApi {
   }
 
   Future<Listing> restore(int id) async {
-    final response = await http.post(
+    final response = await _client.post(
       Uri.parse('${ApiConstants.baseUrl}/owner/listings/$id/restore'),
       headers: await _headers(),
     );
@@ -101,7 +112,7 @@ class ListingApi {
   }
 
   Future<Listing> publish(int id) async {
-    final response = await http.post(
+    final response = await _client.post(
       Uri.parse('${ApiConstants.baseUrl}/owner/listings/$id/publish'),
       headers: await _headers(),
     );
@@ -110,7 +121,7 @@ class ListingApi {
   }
 
   Future<Listing> unpublish(int id) async {
-    final response = await http.post(
+    final response = await _client.post(
       Uri.parse('${ApiConstants.baseUrl}/owner/listings/$id/unpublish'),
       headers: await _headers(),
     );
@@ -122,7 +133,7 @@ class ListingApi {
     int listingId,
     String availabilityStatus,
   ) async {
-    final response = await http.patch(
+    final response = await _client.patch(
       Uri.parse(
         '${ApiConstants.baseUrl}/owner/listings/$listingId/availability',
       ),
@@ -161,7 +172,7 @@ class ListingApi {
       ),
     );
 
-    final streamed = await request.send();
+    final streamed = await _client.send(request);
     final response = await http.Response.fromStream(streamed);
     final decoded = _decodeResponse(response);
     onProgress?.call(1);
@@ -169,7 +180,7 @@ class ListingApi {
   }
 
   Future<Listing> getById(int id) async {
-    final response = await http.get(
+    final response = await _client.get(
       Uri.parse('${ApiConstants.baseUrl}/owner/listings/$id'),
       headers: await _headers(),
     );
@@ -178,7 +189,7 @@ class ListingApi {
   }
 
   Future<void> deletePhoto(int listingId) async {
-    final response = await http.delete(
+    final response = await _client.delete(
       Uri.parse('${ApiConstants.baseUrl}/owner/listings/$listingId/photo'),
       headers: await _headers(),
     );
@@ -186,7 +197,7 @@ class ListingApi {
   }
 
   Future<Listing> deleteListingPhoto(int listingId, int photoId) async {
-    final response = await http.delete(
+    final response = await _client.delete(
       Uri.parse(
         '${ApiConstants.baseUrl}/owner/listings/$listingId/photos/$photoId',
       ),
@@ -197,7 +208,7 @@ class ListingApi {
   }
 
   Future<Listing> reorderPhotos(int listingId, List<int> photoIds) async {
-    final response = await http.put(
+    final response = await _client.put(
       Uri.parse(
         '${ApiConstants.baseUrl}/owner/listings/$listingId/photos/order',
       ),
@@ -233,8 +244,8 @@ class ListingApi {
       if (query?.trim().isNotEmpty == true) 'q': query!.trim(),
       if (neighborhood?.trim().isNotEmpty == true) 'quartier': neighborhood!.trim(),
       if (province?.trim().isNotEmpty == true) 'province': province!.trim(),
-      if (city?.trim().isNotEmpty == true) 'city': city!.trim(),
-      if (territory?.trim().isNotEmpty == true) 'territory': territory!.trim(),
+      if (city?.trim().isNotEmpty == true) 'ville': city!.trim(),
+      if (territory?.trim().isNotEmpty == true) 'territoire': territory!.trim(),
       if (commune?.trim().isNotEmpty == true) 'commune': commune!.trim(),
       if (minRent != null) 'loyer_min': minRent.toString(),
       if (maxRent != null) 'loyer_max': maxRent.toString(),
@@ -248,12 +259,12 @@ class ListingApi {
     final uri = Uri.parse(
       '${ApiConstants.baseUrl}/annonces',
     ).replace(queryParameters: queryParameters);
-    final response = await http.get(uri, headers: await _headers());
+    final response = await _client.get(uri, headers: await _headers());
     return _decodeResponse(response);
   }
 
   Future<List<Map<String, dynamic>>> publicCategories() async {
-    final response = await http
+    final response = await _client
         .get(
           Uri.parse('${ApiConstants.baseUrl}/annonces/categories'),
           headers: await _headers(),
@@ -282,7 +293,7 @@ class ListingApi {
     }
     final uri = Uri.parse('${ApiConstants.baseUrl}/annonces/suggestions')
         .replace(queryParameters: normalized.isEmpty ? null : {'q': normalized});
-    final response = await http.get(uri, headers: await _headers());
+    final response = await _client.get(uri, headers: await _headers());
     final decoded = _decodeResponse(response);
     final data = decoded['data'];
     if (data is! Map) throw const FormatException('Suggestions invalides.');
@@ -290,7 +301,7 @@ class ListingApi {
   }
 
   Future<Listing> publicGetById(int id) async {
-    final response = await http.get(
+    final response = await _client.get(
       Uri.parse('${ApiConstants.baseUrl}/annonces/$id'),
       headers: await _headers(),
     );
@@ -321,10 +332,14 @@ class ListingApi {
     final uri = Uri.parse('${ApiConstants.baseUrl}$path');
     final response = _authenticatedHttpRequest != null
         ? await _authenticatedHttpRequest(method, uri)
-        : await ApiClient().sendAuthenticatedHttp(
-            method: method,
-            uri: uri,
-          );
+        : switch (method.toUpperCase()) {
+            'GET' => await _client.get(uri, headers: await _headers()),
+            'POST' => await _client.post(uri, headers: await _headers()),
+            'PUT' => await _client.put(uri, headers: await _headers()),
+            'PATCH' => await _client.patch(uri, headers: await _headers()),
+            'DELETE' => await _client.delete(uri, headers: await _headers()),
+            _ => throw ArgumentError.value(method, 'method', 'HTTP method not supported'),
+          };
     return _decodeResponse(response);
   }
 

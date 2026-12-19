@@ -117,67 +117,93 @@ class AdminFilterBar extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         boxShadow: AppColors.cardShadow,
       ),
-      child: Row(
-        children: [
-          // ============================================
-          // ICÔNE FILTRE
-          // ============================================
-          Icon(
-            Icons.filter_list,
-            size: 18,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-
-          const SizedBox(width: 10),
-
-          // ============================================
-          // FILTRES
-          // ============================================
-          Expanded(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: filters.asMap().entries.map((entry) {
-                  final index = entry.key;
-                  final filter = entry.value;
-                  return Padding(
-                    padding: EdgeInsets.only(
-                      right: index < filters.length - 1 ? 8 : 0,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final compact = constraints.maxWidth < 600;
+          final filterWidgets = filters.asMap().entries.map((entry) {
+            return _buildFilterItem(context, entry.value);
+          }).toList();
+          final clearButton = hasActiveFilters && onClearAll != null
+              ? TextButton.icon(
+                  onPressed: onClearAll,
+                  icon: const Icon(Icons.close, size: 14, color: AppColors.error),
+                  label: const Text(
+                    'Effacer',
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.error,
                     ),
-                    child: _buildFilterItem(context, filter),
-                  );
-                }).toList(),
-              ),
-            ),
-          ),
+                  ),
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  ),
+                )
+              : const SizedBox.shrink();
 
-          // ============================================
-          // BOUTON EFFACER (si filtres actifs)
-          // ============================================
-          if (hasActiveFilters && onClearAll != null) ...[
-            const SizedBox(width: 8),
-            TextButton.icon(
-              onPressed: onClearAll,
-              icon: const Icon(
-                Icons.close,
-                size: 14,
-                color: AppColors.error,
+          if (compact) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      Icons.filter_list,
+                      size: 18,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Filtres',
+                      style: Theme.of(context).textTheme.labelLarge,
+                    ),
+                    const Spacer(),
+                    if (hasActiveFilters && onClearAll != null) clearButton,
+                  ],
+                ),
+                if (filterWidgets.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: filterWidgets,
+                  ),
+                ],
+              ],
+            );
+          }
+
+          return Row(
+            children: [
+              Icon(
+                Icons.filter_list,
+                size: 18,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
-              label: const Text(
-                'Effacer',
-                style: TextStyle(
-                  fontFamily: 'Poppins',
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.error,
+              const SizedBox(width: 10),
+              Expanded(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: filters.asMap().entries.map((entry) {
+                      return Padding(
+                        padding: EdgeInsets.only(
+                          right: entry.key < filters.length - 1 ? 8 : 0,
+                        ),
+                        child: _buildFilterItem(context, entry.value),
+                      );
+                    }).toList(),
+                  ),
                 ),
               ),
-              style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              ),
-            ),
-          ],
-        ],
+              if (hasActiveFilters && onClearAll != null) ...[
+                const SizedBox(width: 8),
+                clearButton,
+              ],
+            ],
+          );
+        },
       ),
     );
   }

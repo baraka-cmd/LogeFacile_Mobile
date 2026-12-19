@@ -1,21 +1,28 @@
-name: LogeFacile complete integration quality
+name: LogeFacile Mobile complete integration
 
 on:
   push:
     branches:
-      - integration/logefacile-mobile-final-2026-12-17
+      - main
+      - integration/logefacile-mobile-release-2026-12-17
+      - integration/logefacile-admin-complete-mobile-2026-12-19
   pull_request:
     branches:
       - main
       - logefacile-phase-1
+      - release/logefacile-mobile-complete-2026-12-18
 
 permissions:
   contents: read
 
+concurrency:
+  group: mobile-integration-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   flutter-quality:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -27,21 +34,12 @@ jobs:
           cache: true
 
       - name: Install dependencies
+        id: install_dependencies
         run: flutter pub get
 
-      - name: Analyze the complete Flutter application
-        run: |
-          set +e
-          flutter analyze > "$RUNNER_TEMP/flutter-analyze.log" 2>&1
-          analyzer_status=$?
-          set -e
-          cat "$RUNNER_TEMP/flutter-analyze.log"
-          if grep -Eq ' error - ' "$RUNNER_TEMP/flutter-analyze.log"; then
-            exit 1
-          fi
-          if [ "$analyzer_status" -gt 3 ]; then
-            exit "$analyzer_status"
-          fi
+      - name: Analyze complete application
+        run: flutter analyze --no-fatal-warnings --no-fatal-infos
 
-      - name: Run complete Flutter regression suite
+      - name: Run complete regression suite
+        if: ${{ always() && steps.install_dependencies.outcome == 'success' }}
         run: flutter test --reporter expanded

@@ -178,12 +178,20 @@ class _BannerCarouselState extends State<BannerCarousel> {
               // IMAGE
               // ============================================
               if (banner.imageUrl != null && banner.imageUrl!.isNotEmpty)
-                CachedNetworkImage(
-                  imageUrl: banner.imageUrl!,
-                  fit: BoxFit.cover,
-                  placeholder: (context, url) => _buildPlaceholder(banner),
-                  errorWidget: (context, url, error) =>
-                      _buildPlaceholder(banner),
+                Semantics(
+                  image: true,
+                  label: (banner.altText?.trim().isNotEmpty ?? false)
+                      ? banner.altText
+                      : banner.title,
+                  child: ExcludeSemantics(
+                    child: CachedNetworkImage(
+                      imageUrl: banner.imageUrl!,
+                      fit: BoxFit.cover,
+                      placeholder: (context, url) => _buildPlaceholder(banner),
+                      errorWidget: (context, url, error) =>
+                          _buildPlaceholder(banner),
+                    ),
+                  ),
                 )
               else
                 _buildPlaceholder(banner),

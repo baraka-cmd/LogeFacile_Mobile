@@ -12,7 +12,10 @@
 // ============================================
 // IMPORTS
 // ============================================
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'dart:io';
 import '../../../../routes/app_routes.dart';
 import '../../domain/entities/user.dart';
@@ -29,11 +32,13 @@ enum AuthStatus { initial, loading, authenticated, unauthenticated, error }
 // PROVIDER PRINCIPAL
 // ============================================
 
-class AuthProvider extends ChangeNotifier {
+class AuthProvider extends ChangeNotifier with WidgetsBindingObserver {
   final AuthRepository _authRepository;
 
   AuthProvider({AuthRepository? authRepository})
-    : _authRepository = authRepository ?? AuthRepositoryImpl();
+    : _authRepository = authRepository ?? AuthRepositoryImpl() {
+    WidgetsBinding.instance.addObserver(this);
+  }
 
   // ============================================
   // ÉTAT
@@ -57,7 +62,7 @@ class AuthProvider extends ChangeNotifier {
   bool get isSeller => _user?.isSeller ?? false;
   bool get isClient => _user?.isClient ?? false;
   bool get isOwner => _user?.isOwner ?? false;
-  bool get isTenant => _user?.isTenant ?? false;
+  bool get isTenant => (_user?.isTenant ?? false) || (_user?.isClient ?? false);
   bool get isRealEstateTenant => _user?.isRealEstateTenant ?? false;
   bool get isDeliveryDriver => _user?.isDeliveryDriver ?? false;
 
@@ -92,9 +97,8 @@ class AuthProvider extends ChangeNotifier {
     if (_user?.isAdmin ?? false) return 'Administrateur';
     if (_user?.isAdminStaff ?? false) return 'Personnel administratif';
     if (isOwner) return 'Propriétaire';
-    if (isClient) return 'Client';
-    if (isTenant) return 'Locataire';
-    if (isSeller) return 'Vendeur';
+    if (isTenant || isClient) return 'Locataire';
+    if (isSeller) return 'Ancien rôle non pris en charge';
     if (isDeliveryDriver) return 'Livreur';
     return 'Invité';
   }
@@ -133,14 +137,62 @@ class AuthProvider extends ChangeNotifier {
 
     // 3. Redirection selon le rôle
     if (_user?.isAdminStaff == true) {
-      if (_user!.permissions.contains('admin.sellers.view')) {
-        return AppRoutes.adminSellers;
+      final permissions = _user!.permissions;
+      if (permissions.contains('admin.notifications.view') ||
+          permissions.contains('admin.notifications.manage')) {
+        return AppRoutes.adminNotifications;
       }
-      if (_user!.permissions.contains('admin.kyc.view')) {
-        return AppRoutes.adminKyc;
+      if (permissions.contains('admin.notifications.campaigns.view') ||
+          permissions.contains('admin.notifications.campaigns.manage')) {
+        return AppRoutes.adminNotificationCampaigns;
       }
-      if (_user!.permissions.contains('admin.users.view')) {
+      if (permissions.contains('admin.dashboard.view') ||
+          permissions.contains('admin.reports.view')) {
+        return AppRoutes.adminDashboard;
+      }
+      if (permissions.contains('admin.users.view')) {
         return AppRoutes.adminUsers;
+      }
+      if (permissions.contains('admin.listings.view')) {
+        return AppRoutes.adminListings;
+      }
+      if (permissions.contains('admin.owners.verification.view')) {
+        return AppRoutes.adminOwnerVerifications;
+      }
+      if (permissions.contains('admin.listings.reports.view') ||
+          permissions.contains('admin.listings.manage')) {
+        return AppRoutes.adminListingReports;
+      }
+      if (permissions.contains('admin.visit_disputes.view')) {
+        return AppRoutes.adminVisitDisputes;
+      }
+      if (permissions.contains('admin.visits.view')) {
+        return AppRoutes.adminVisits;
+      }
+      if (permissions.contains('admin.listing_reviews.view')) {
+        return AppRoutes.adminListingReviews;
+      }
+      if (permissions.contains('admin.support.view')) {
+        return AppRoutes.adminSupportInbox;
+      }
+      if (permissions.contains('admin.banners.view') ||
+          permissions.contains('admin.banners.manage')) {
+        return AppRoutes.adminBanners;
+      }
+      if (permissions.contains('admin.content.view') ||
+          permissions.contains('admin.faq.manage')) {
+        return AppRoutes.adminFaq;
+      }
+      if (permissions.contains('admin.legal.manage') ||
+          permissions.contains('admin.legal.approve') ||
+          permissions.contains('admin.legal.publish')) {
+        return AppRoutes.adminLegal;
+      }
+      if (permissions.contains('admin.settings.view')) {
+        return AppRoutes.adminSettings;
+      }
+      if (permissions.contains('admin.audit.view')) {
+        return AppRoutes.adminAudit;
       }
       return AppRoutes.home;
     }
@@ -155,9 +207,9 @@ class AuthProvider extends ChangeNotifier {
       return AppRoutes.ownerDashboard;
     }
 
-    if (isDeliveryDriver) {
-      debugPrint('🚚 AuthProvider: Livreur → /driver/dashboard');
-      return AppRoutes.driverDashboard;
+    if (isSeller || isDeliveryDriver) {
+      debugPrint('🔒 AuthProvider: rôle commercial hérité → accueil de migration');
+      return AppRoutes.home;
     }
 
     if (isTenant) {
@@ -355,6 +407,32 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  /// Actualise les rôles et permissions lorsque l'application revient au premier plan.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && isAuthenticated) {
+      unawaited(refreshProfile());
+    }
+  }
+
+  /// Invalide immédiatement la session locale après un refus de jeton.
+  void handleSessionExpired() {
+    _user = null;
+    _status = AuthStatus.unauthenticated;
+    _errorMessage = null;
+    _isLoading = false;
+    notifyListeners();
+    unawaited(_clearExpiredSession());
+  }
+
+  Future<void> _clearExpiredSession() async {
+    try {
+      await _authRepository.logout();
+    } catch (_) {
+      // L'état local reste fermé même si le serveur est indisponible.
+    }
+  }
+
   Future<bool> updateProfile(Map<String, dynamic> data) async {
     _setLoading(true);
     _clearError();
@@ -500,4 +578,10 @@ class AuthProvider extends ChangeNotifier {
     return 'AuthProvider(status: $_status, user: ${_user?.name ?? 'null'}, '
         'role: $roleName, active: $isActiveUser)';
   }
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
 }

@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -7,9 +9,9 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/app_state_widgets.dart';
 import '../../../../core/widgets/app_status_badge.dart';
 import '../../../../routes/app_routes.dart';
-import '../../../auth/domain/entities/user_role.dart';
-import '../../../navigation/presentation/widgets/role_based_drawer.dart';
-import '../../../navigation/presentation/widgets/role_based_navigation.dart';
+import '../../../../shared/widgets/navigation/logefacile_drawer.dart';
+import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
+import '../../../../shared/widgets/navigation/logefacile_app_bar.dart';
 import '../../domain/entities/listing.dart';
 import '../providers/listing_provider.dart';
 import 'listing_detail_screen.dart';
@@ -255,30 +257,14 @@ class _MyListingsScreenState extends State<MyListingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      drawer: const RoleBasedDrawer(),
-      bottomNavigationBar: RoleBasedNavigation(
-        roleItems: {UserRole.owner: RoleNavigationItems.ownerItems},
-      ),
-      appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              widget.availabilityStatus == 'rented'
-                  ? 'Logements loués'
-                  : widget.availabilityStatus == 'available'
-                  ? 'Logements disponibles'
-                  : 'Mes annonces',
-            ),
-            Text(
-              'Gérez vos logements en toute simplicité',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                fontSize: 11,
-              ),
-            ),
-          ],
-        ),
+      drawer: const LogeFacileDrawer(),
+      bottomNavigationBar: const LogeFacileBottomNavigation(),
+      appBar: LogeFacileAppBar(
+        title: widget.availabilityStatus == 'rented'
+            ? 'Logements loués'
+            : widget.availabilityStatus == 'available'
+                ? 'Logements disponibles'
+                : 'Mes annonces',
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openForm(),
@@ -792,9 +778,7 @@ class _OwnerListingCard extends StatelessWidget {
       ),
       child: InkWell(
         onTap:
-            listing.isArchived ||
-                !listing.isPublished ||
-                listing.moderationStatus != 'normal'
+            listing.isArchived || !listing.isPublished
             ? null
             : onTap,
         child: Column(
@@ -844,7 +828,7 @@ class _OwnerListingCard extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '${listing.bedrooms == null ? 'À compléter' : '${listing.bedrooms} ch.'}',
+                        listing.bedrooms == null ? 'À compléter' : '${listing.bedrooms} ch.',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.w600,
@@ -879,7 +863,7 @@ class _OwnerListingCard extends StatelessWidget {
                           ],
                         ),
                       ),
-                      if (listing.moderationStatus == 'flagged')
+                      if (['pending', 'flagged', 'under_review'].contains(listing.moderationStatus))
                         const Tooltip(
                           message: 'Cette annonce nécessite une vérification.',
                           child: Icon(
@@ -951,8 +935,7 @@ class _OwnerListingCard extends StatelessWidget {
                     const SizedBox(height: 14),
                     Row(
                       children: [
-                        if (listing.isPublished &&
-                            listing.moderationStatus == 'normal')
+                        if (listing.isPublished)
                           Expanded(
                             child: OutlinedButton.icon(
                               onPressed: onPreview,
@@ -963,8 +946,7 @@ class _OwnerListingCard extends StatelessWidget {
                               label: Text('Aperçu'),
                             ),
                           ),
-                        if (listing.isPublished &&
-                            listing.moderationStatus == 'normal')
+                        if (listing.isPublished)
                           const SizedBox(width: 10),
                         Expanded(
                           child: FilledButton.icon(
@@ -1017,9 +999,7 @@ class _OwnerListingCard extends StatelessWidget {
             title: Text('Restaurer'),
           ),
         ),
-      if (!listing.isArchived &&
-          listing.isPublished &&
-          listing.moderationStatus == 'normal')
+      if (!listing.isArchived && listing.isPublished)
         const PopupMenuItem(
           value: 'preview',
           child: ListTile(
@@ -1037,9 +1017,7 @@ class _OwnerListingCard extends StatelessWidget {
             title: Text('Modifier'),
           ),
         ),
-      if (!listing.isArchived &&
-          listing.isDraft &&
-          listing.moderationStatus == 'normal')
+      if (!listing.isArchived && listing.isDraft && listing.canPublish)
         const PopupMenuItem(
           value: 'publish',
           child: ListTile(
@@ -1048,9 +1026,7 @@ class _OwnerListingCard extends StatelessWidget {
             title: Text('Publier'),
           ),
         ),
-      if (!listing.isArchived &&
-          listing.isPublished &&
-          listing.moderationStatus == 'normal')
+      if (!listing.isArchived && listing.isPublicationPublished)
         const PopupMenuItem(
           value: 'unpublish',
           child: ListTile(
@@ -1059,7 +1035,7 @@ class _OwnerListingCard extends StatelessWidget {
             title: Text('Remettre en brouillon'),
           ),
         ),
-      if (!listing.isArchived && listing.isPublished)
+      if (!listing.isArchived && listing.isPublicationPublished)
         PopupMenuItem(
           value: 'availability',
           child: ListTile(
@@ -1138,7 +1114,7 @@ class _OwnerListingCard extends StatelessWidget {
               children: [
                 _coverTag(
                   Icons.bed_outlined,
-                  '${listing.bedrooms == null ? 'Chambres à compléter' : '${listing.bedrooms} chambre${listing.bedrooms == 1 ? '' : 's'}'}',
+                  listing.bedrooms == null ? 'Chambres à compléter' : '${listing.bedrooms} chambre${listing.bedrooms == 1 ? '' : 's'}',
                 ),
                 const SizedBox(width: 7),
                 _coverTag(Icons.home_work_outlined, listing.propertyTypeLabel),
@@ -1195,12 +1171,15 @@ class _PublicationPill extends StatelessWidget {
     final (label, color) = listing.isArchived
         ? ('Archivée', AppColors.textSecondary)
         : switch (listing.moderationStatus) {
-            'flagged' => ('À vérifier', AppColors.warningDark),
+            'pending' => ('En attente de modération', AppColors.warningDark),
+            'flagged' => ('Signalée', AppColors.warningDark),
+            'under_review' => ('En examen', AppColors.warningDark),
             'removed' => ('Retirée par modération', AppColors.error),
-            _ =>
-              listing.isPublished
-                  ? ('Publiée', AppColors.successDark)
-                  : ('Brouillon', AppColors.textSecondary),
+            _ => listing.isPublished
+                ? ('Publiée', AppColors.successDark)
+                : listing.canPublish
+                    ? ('Prête à publier', AppColors.successDark)
+                    : ('Brouillon', AppColors.textSecondary),
           };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),

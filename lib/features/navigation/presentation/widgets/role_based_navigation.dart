@@ -308,9 +308,11 @@ class _RoleBasedNavigationState extends State<RoleBasedNavigation> {
       return UserRole.guest;
     }
     final userRoles = authProvider.user?.roles ?? [];
-    if (widget.roleItems.containsKey(UserRole.owner) &&
-        userRoles.contains('owner')) {
+    if (userRoles.contains('owner')) {
       return UserRole.owner;
+    }
+    if (userRoles.contains('tenant') || userRoles.contains('client')) {
+      return UserRole.tenant;
     }
     return UserRole.fromList(userRoles);
   }
@@ -347,47 +349,10 @@ class NavigationItem {
 // ITEMS PRÉDÉFINIS POUR CHAQUE RÔLE
 // ============================================
 class RoleNavigationItems {
-  /// Items pour le client
-  static List<NavigationItem> get clientItems => [
-    const NavigationItem(
-      label: 'Accueil',
-      icon: Icons.home_outlined,
-      selectedIcon: Icons.home,
-      selectedColor: AppColors.black,
-      unselectedColor: AppColors.textMuted,
-    ),
-    const NavigationItem(
-      label: 'Explorer',
-      icon: Icons.grid_view_outlined,
-      selectedIcon: Icons.grid_view,
-      selectedColor: AppColors.black,
-      unselectedColor: AppColors.textMuted,
-    ),
-    const NavigationItem(
-      label: 'Favoris',
-      icon: Icons.favorite_outline,
-      selectedIcon: Icons.favorite,
-      selectedColor: AppColors.black,
-      unselectedColor: AppColors.textMuted,
-    ),
-    const NavigationItem(
-      label: 'Panier',
-      icon: Icons.shopping_bag_outlined,
-      selectedIcon: Icons.shopping_bag,
-      selectedColor: AppColors.black,
-      unselectedColor: AppColors.textMuted,
-    ),
-    const NavigationItem(
-      label: 'Profil',
-      icon: Icons.person_outline,
-      selectedIcon: Icons.person,
-      selectedColor: AppColors.black,
-      unselectedColor: AppColors.textMuted,
-      isProfile: true,
-    ),
-  ];
+  /// Ancien rôle client : redirigé vers la navigation locataire.
+  static List<NavigationItem> get clientItems => tenantItems;
 
-  /// Items adaptés à la recherche immobilière du locataire.
+  /// Navigation immobilière du locataire.
   static List<NavigationItem> get tenantItems => [
     const NavigationItem(
       label: 'Accueil',
@@ -403,15 +368,7 @@ class RoleNavigationItems {
       selectedIcon: Icons.search,
       selectedColor: AppColors.black,
       unselectedColor: AppColors.textMuted,
-      routeName: AppRoutes.categoryList,
-    ),
-    const NavigationItem(
-      label: 'Favoris',
-      icon: Icons.favorite_outline,
-      selectedIcon: Icons.favorite,
-      selectedColor: AppColors.black,
-      unselectedColor: AppColors.textMuted,
-      routeName: AppRoutes.listingFavorites,
+      routeName: AppRoutes.listingList,
     ),
     const NavigationItem(
       label: 'Visites',
@@ -432,47 +389,10 @@ class RoleNavigationItems {
     ),
   ];
 
-  /// Items pour le vendeur
-  static List<NavigationItem> get sellerItems => [
-    const NavigationItem(
-      label: 'Dashboard',
-      icon: Icons.dashboard_outlined,
-      selectedIcon: Icons.dashboard,
-      selectedColor: AppColors.black,
-      unselectedColor: AppColors.textMuted,
-    ),
-    const NavigationItem(
-      label: 'Produits',
-      icon: Icons.inventory_2_outlined,
-      selectedIcon: Icons.inventory_2,
-      selectedColor: AppColors.black,
-      unselectedColor: AppColors.textMuted,
-    ),
-    const NavigationItem(
-      label: 'Commandes',
-      icon: Icons.receipt_long_outlined,
-      selectedIcon: Icons.receipt_long,
-      selectedColor: AppColors.black,
-      unselectedColor: AppColors.textMuted,
-    ),
-    const NavigationItem(
-      label: 'Stats',
-      icon: Icons.bar_chart_outlined,
-      selectedIcon: Icons.bar_chart,
-      selectedColor: AppColors.black,
-      unselectedColor: AppColors.textMuted,
-    ),
-    const NavigationItem(
-      label: 'Profil',
-      icon: Icons.person_outline,
-      selectedIcon: Icons.person,
-      selectedColor: AppColors.black,
-      unselectedColor: AppColors.textMuted,
-      isProfile: true,
-    ),
-  ];
+  /// Un ancien rôle vendeur seul ne donne pas accès à l'espace propriétaire.
+  static List<NavigationItem> get sellerItems => guestItems;
 
-  /// Items dédiés à la gestion immobilière du propriétaire.
+  /// Navigation du propriétaire.
   static List<NavigationItem> get ownerItems => [
     const NavigationItem(
       label: 'Accueil',
@@ -516,46 +436,41 @@ class RoleNavigationItems {
     ),
   ];
 
-  /// Items pour l'admin
+  /// Navigation administrative LogeFacile, sans commandes ni produits.
   static List<NavigationItem> get adminItems => [
     const NavigationItem(
-      label: 'Dashboard',
+      label: 'Accueil',
       icon: Icons.dashboard_outlined,
       selectedIcon: Icons.dashboard,
-      selectedColor: AppColors.black,
-      unselectedColor: AppColors.textMuted,
+      routeName: AppRoutes.adminDashboard,
     ),
     const NavigationItem(
-      label: 'Produits',
-      icon: Icons.inventory_2_outlined,
-      selectedIcon: Icons.inventory_2,
-      selectedColor: AppColors.black,
-      unselectedColor: AppColors.textMuted,
-    ),
-    const NavigationItem(
-      label: 'Commandes',
-      icon: Icons.receipt_long_outlined,
-      selectedIcon: Icons.receipt_long,
-      selectedColor: AppColors.black,
-      unselectedColor: AppColors.textMuted,
-    ),
-    const NavigationItem(
-      label: 'Utilisateurs',
+      label: 'Comptes',
       icon: Icons.people_outline,
       selectedIcon: Icons.people,
-      selectedColor: AppColors.black,
-      unselectedColor: AppColors.textMuted,
+      routeName: AppRoutes.adminUsers,
     ),
     const NavigationItem(
-      label: 'Paramètres',
-      icon: Icons.settings_outlined,
-      selectedIcon: Icons.settings,
-      selectedColor: AppColors.black,
-      unselectedColor: AppColors.textMuted,
+      label: 'Annonces',
+      icon: Icons.home_work_outlined,
+      selectedIcon: Icons.home_work,
+      routeName: AppRoutes.adminListings,
+    ),
+    const NavigationItem(
+      label: 'Visites',
+      icon: Icons.event_note_outlined,
+      selectedIcon: Icons.event_available,
+      routeName: AppRoutes.adminVisits,
+    ),
+    const NavigationItem(
+      label: 'Analyses',
+      icon: Icons.query_stats_outlined,
+      selectedIcon: Icons.query_stats,
+      routeName: AppRoutes.adminMarketplaceReports,
     ),
   ];
 
-  /// Items pour l'invité
+  /// Navigation visiteur : découverte et connexion uniquement.
   static List<NavigationItem> get guestItems => [
     const NavigationItem(
       label: 'Accueil',
@@ -571,15 +486,7 @@ class RoleNavigationItems {
       selectedIcon: Icons.grid_view,
       selectedColor: AppColors.black,
       unselectedColor: AppColors.textMuted,
-      routeName: AppRoutes.categoryList,
-    ),
-    const NavigationItem(
-      label: 'Favoris',
-      icon: Icons.favorite_outline,
-      selectedIcon: Icons.favorite,
-      selectedColor: AppColors.black,
-      unselectedColor: AppColors.textMuted,
-      routeName: AppRoutes.listingFavorites,
+      routeName: AppRoutes.listingList,
     ),
     const NavigationItem(
       label: 'Connexion',
@@ -604,13 +511,7 @@ class RoleNavigationItems {
       case UserRole.tenant:
         return tenantItems;
       case UserRole.deliveryDriver:
-        return const [
-          NavigationItem(
-            icon: Icons.delivery_dining_outlined,
-            selectedIcon: Icons.delivery_dining,
-            label: 'Colis',
-          ),
-        ];
+        return guestItems;
       case UserRole.client:
         return tenantItems;
       case UserRole.guest:

@@ -2,9 +2,9 @@ name: LogeFacile global appearance quality
 
 on:
   pull_request:
-    branches: [feature/owner-listings-management]
+    branches: [main, feature/owner-listings-management]
   push:
-    branches: [feature/global-appearance-system]
+    branches: [main, feature/global-appearance-system]
 
 permissions:
   contents: read

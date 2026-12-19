@@ -42,12 +42,58 @@ class AdminUserRepositoryImpl implements AdminUserRepository {
   // ============================================
 
   @override
+  Future<AdminUserPage> getUsersPage({
+    int page = 1,
+    int perPage = 20,
+    String? searchQuery,
+    AdminUserRole? role,
+    String? profileType,
+    AdminUserStatus? status,
+    bool needsAttention = false,
+    String? sortBy,
+    String? sortDirection,
+  }) async {
+    final response = await _api.getUsers(
+      page: page,
+      perPage: perPage,
+      searchQuery: searchQuery,
+      role: role?.code,
+      profileType: profileType,
+      status: status?.code,
+      needsAttention: needsAttention,
+      sortBy: sortBy,
+      sortDirection: sortDirection,
+    );
+    final rawData = response['data'];
+    final users = rawData is List
+        ? rawData.map((item) => AdminUserModel.fromJson(
+            Map<String, dynamic>.from(item as Map),
+          )).toList()
+        : <AdminUserModel>[];
+    final rawPagination = response['pagination'];
+    final pagination = rawPagination is Map
+        ? Map<String, dynamic>.from(rawPagination)
+        : <String, dynamic>{};
+
+    return AdminUserPage(
+      users: users,
+      total: (pagination['total'] as num?)?.toInt() ?? users.length,
+      currentPage: (pagination['current_page'] as num?)?.toInt() ?? page,
+      perPage: (pagination['per_page'] as num?)?.toInt() ?? perPage,
+      lastPage: (pagination['last_page'] as num?)?.toInt() ?? page,
+      hasMore: pagination['has_more'] as bool? ?? false,
+    );
+  }
+
+  @override
   Future<List<AdminUser>> getUsers({
     int page = 1,
     int perPage = 20,
     String? searchQuery,
     AdminUserRole? role,
+    String? profileType,
     AdminUserStatus? status,
+    bool needsAttention = false,
     String? sortBy,
     String? sortDirection,
   }) async {
@@ -57,7 +103,9 @@ class AdminUserRepositoryImpl implements AdminUserRepository {
         perPage: perPage,
         searchQuery: searchQuery,
         role: role?.code,
+        profileType: profileType,
         status: status?.code,
+        needsAttention: needsAttention,
         sortBy: sortBy,
         sortDirection: sortDirection,
       );
@@ -174,27 +222,29 @@ class AdminUserRepositoryImpl implements AdminUserRepository {
     }
   }
 
-  @override
-  Future<List<AdminUser>> getMostActiveUsers({int limit = 10}) async {
-    return getUsers(
-      sortBy: 'total_orders',
-      sortDirection: 'desc',
-      perPage: limit,
-    );
-  }
-
-  @override
-  Future<List<AdminUser>> getTopSpenders({int limit = 10}) async {
-    return getUsers(
-      sortBy: 'total_spent',
-      sortDirection: 'desc',
-      perPage: limit,
-    );
-  }
-
   // ============================================
   // DÉTAILS
   // ============================================
+
+  @override
+  Future<Map<String, dynamic>> getUserActivity(
+    int id, {
+    required String section,
+    int page = 1,
+    int perPage = 20,
+  }) async {
+    try {
+      return await _api.getUserActivity(
+        id,
+        section: section,
+        page: page,
+        perPage: perPage,
+      );
+    } catch (e) {
+      debugPrint('Erreur getUserActivity: $e');
+      rethrow;
+    }
+  }
 
   @override
   Future<AdminUser?> getUserById(int id) async {
@@ -289,7 +339,7 @@ class AdminUserRepositoryImpl implements AdminUserRepository {
   Future<List<Map<String, dynamic>>> getNewUsersByDay({int days = 30}) async {
     try {
       final users = await getUsers(
-        perPage: 100,
+        perPage: 50,
         sortBy: 'created_at',
         sortDirection: 'desc',
       );
@@ -323,14 +373,11 @@ class AdminUserRepositoryImpl implements AdminUserRepository {
   Future<AdminUser> createUserSimple({
     required String name,
     required String email,
-    required String password,
-    required String passwordConfirmation,
     required String role,
     String? phone,
     String? country,
     String? city,
     String? address,
-    bool isActive = true,
     File? avatarFile,
   }) async {
     try {
@@ -340,10 +387,7 @@ class AdminUserRepositoryImpl implements AdminUserRepository {
       formData.fields.addAll([
         MapEntry('name', name),
         MapEntry('email', email),
-        MapEntry('password', password),
-        MapEntry('password_confirmation', passwordConfirmation),
         MapEntry('role', role),
-        MapEntry('is_active', isActive ? '1' : '0'),
       ]);
 
       if (phone != null && phone.isNotEmpty) {
@@ -371,8 +415,9 @@ class AdminUserRepositoryImpl implements AdminUserRepository {
       }
 
       final response = await _api.createUserMultipart(formData);
-      final data = response['data'];
-      return AdminUserModel.fromJson(Map<String, dynamic>.from(data as Map));
+      final data = Map<String, dynamic>.from(response['data'] as Map);
+      data['credential_setup'] = response['credential_setup'];
+      return AdminUserModel.fromJson(data);
     } catch (e) {
       debugPrint('Erreur createUserSimple: $e');
       rethrow;
@@ -388,14 +433,10 @@ class AdminUserRepositoryImpl implements AdminUserRepository {
     required int id,
     String? name,
     String? email,
-    String? password,
-    String? passwordConfirmation,
-    String? role,
     String? phone,
     String? country,
     String? city,
     String? address,
-    bool? isActive,
     File? avatarFile,
     bool removeAvatar = false,
   }) async {
@@ -407,20 +448,10 @@ class AdminUserRepositoryImpl implements AdminUserRepository {
 
       if (name != null) formData.fields.add(MapEntry('name', name));
       if (email != null) formData.fields.add(MapEntry('email', email));
-      if (password != null && password.isNotEmpty) {
-        formData.fields.add(MapEntry('password', password));
-        formData.fields.add(
-          MapEntry('password_confirmation', passwordConfirmation ?? password),
-        );
-      }
-      if (role != null) formData.fields.add(MapEntry('role', role));
       if (phone != null) formData.fields.add(MapEntry('phone', phone));
       if (country != null) formData.fields.add(MapEntry('country', country));
       if (city != null) formData.fields.add(MapEntry('city', city));
       if (address != null) formData.fields.add(MapEntry('address', address));
-      if (isActive != null) {
-        formData.fields.add(MapEntry('is_active', isActive ? '1' : '0'));
-      }
       if (removeAvatar) {
         formData.fields.add(const MapEntry('remove_avatar', '1'));
       }
@@ -596,13 +627,13 @@ class AdminUserRepositoryImpl implements AdminUserRepository {
   @override
   Future<bool> suspendUser(
     int id, {
-    Duration duration = const Duration(days: 7),
+    Duration? duration = const Duration(days: 7),
     required String reason,
   }) async {
     try {
       final response = await _api.suspendUser(
         id,
-        days: duration.inDays,
+        days: duration?.inDays,
         reason: reason,
       );
       return response['success'] as bool? ?? true;

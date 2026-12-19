@@ -1,0 +1,29 @@
+name: Phase 7 Flutter final validation
+
+on:
+  push:
+    branches:
+      - feat/phase-7-listing-moderation
+  pull_request:
+    branches:
+      - feat/phase-6-owner-verification
+
+permissions:
+  contents: read
+
+jobs:
+  analyze-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Analyze complete Flutter application
+        run: flutter analyze --no-fatal-infos
+      - name: Run complete Flutter test suite
+        run: flutter test

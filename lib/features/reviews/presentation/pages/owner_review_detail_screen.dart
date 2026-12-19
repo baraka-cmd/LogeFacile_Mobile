@@ -168,14 +168,17 @@ class _OwnerReviewDetailScreenState extends State<OwnerReviewDetailScreen> {
 
   Future<void> _report(OwnerReviewsProvider provider, ListingReviewEntry review) async {
     const reasons = <String, String>{
-      'insulting_content': 'Contenu insultant ou injurieux',
-      'personal_information': 'Informations personnelles publiées',
-      'unrelated_content': 'Contenu sans rapport avec le logement',
-      'harassment': 'Harcèlement',
-      'fraudulent_content': 'Contenu manifestement frauduleux',
+      'fake_review': 'Avis inventé ou expérience inexistante',
+      'insulting_content': 'Propos insultants ou humiliants',
+      'harassment': 'Harcèlement ou menaces',
+      'personal_information': 'Données personnelles publiées',
+      'irrelevant_content': 'Contenu sans rapport avec le logement',
+      'misleading_information': 'Informations manifestement trompeuses',
+      'spam': 'Publicité ou contenu répétitif',
+      'discriminatory_content': 'Propos discriminatoires',
       'other': 'Autre motif',
     };
-    String reason = 'unrelated_content';
+    String reason = 'other';
     final details = TextEditingController();
     final choice = await showDialog<(String, String?)>(context: context, builder: (dialogContext) => StatefulBuilder(
       builder: (context, setState) => AlertDialog(
