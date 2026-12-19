@@ -65,17 +65,6 @@ class AdminSidebar extends StatelessWidget {
         },
       ),
     ]),
-    _AdminMenuSection('AVIS ET MODÉRATION', [
-      AdminMenuItem(
-        label: 'Avis et signalements',
-        icon: Icons.rate_review_outlined,
-        route: AppRoutes.adminReviews,
-        permissions: {
-          'admin.listing_reviews.view',
-          'admin.listing_reviews.moderate',
-        },
-      ),
-    ]),
     _AdminMenuSection('UTILISATEURS', [
       AdminMenuItem(
         label: 'Comptes et profils',
