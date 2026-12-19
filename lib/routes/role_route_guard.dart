@@ -267,7 +267,9 @@ class RoleRouteGuard {
 
     final currentRole = _getCurrentRole(authProvider);
 
-    if (authProvider.user?.isAdminStaff == true) {
+    if (authProvider.user != null &&
+        AdminNavigationResolver.isAdministrative(authProvider.user!) &&
+        authProvider.user?.isAdmin != true) {
       Navigator.of(context).pushReplacementNamed(
         _adminStaffLandingRoute(authProvider),
       );
