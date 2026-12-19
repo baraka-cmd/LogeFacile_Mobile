@@ -29,6 +29,7 @@ class AdminBottomNavBar extends StatelessWidget {
     if (allItems.isEmpty) return const SizedBox.shrink();
 
     final primary = AdminNavigationResolver.bottomItems(user).take(4).toList();
+    if (primary.isEmpty) return const SizedBox.shrink();
     final primaryIds = primary.map((item) => item.id).toSet();
     final hasMore = allItems.any((item) => !primaryIds.contains(item.id));
     final destinations = <_BottomDestination>[
