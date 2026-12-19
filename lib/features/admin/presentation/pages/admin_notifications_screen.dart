@@ -97,7 +97,8 @@ class _AdminNotificationsScreenState extends State<AdminNotificationsScreen> {
     return user?.isAdmin == true ||
         user?.permissions.contains('admin.notifications.manage') == true ||
         user?.permissions.contains('admin.notifications.campaigns.view') == true ||
-        user?.permissions.contains('admin.notifications.campaigns.manage') == true;
+        user?.permissions.contains('admin.notifications.campaigns.manage') == true ||
+        user?.permissions.contains('admin.notifications.broadcast') == true;
   }
 
   Widget _buildContent() {
