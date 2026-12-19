@@ -81,6 +81,14 @@ class AdminNotificationCampaignApi {
     await _request('POST', '/admin/notifications/campaigns/$id/submit-review');
   }
 
+  Future<void> rejectReview(int id, String reason) async {
+    await _request(
+      'POST',
+      '/admin/notifications/campaigns/$id/reject-review',
+      body: {'reason': reason},
+    );
+  }
+
   Future<void> approve(int id) async {
     await _request('POST', '/admin/notifications/campaigns/$id/approve');
   }
