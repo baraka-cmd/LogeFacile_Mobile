@@ -44,20 +44,30 @@ class _AdminVisitDisputeDetailScreenState extends State<AdminVisitDisputeDetailS
             ));
           }
           if (dispute == null) return const Center(child: Text('Dossier introuvable.'));
-          return RefreshIndicator(
+          final visitData = dispute.visit ?? <String, dynamic>{};
+          final visitHistory = visitData['history'] is List
+              ? (visitData['history'] as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList()
+              : <Map<String, dynamic>>[];
+          return RefreshIndicator,
             onRefresh: () => provider.loadDispute(widget.disputeId),
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
                 _panel(context, 'Résumé', [
                   _line('Dossier', '#${dispute.id}'),
-                  _line('Statut', _statusLabel(dispute.status)),
+                  _line('Statut du dossier', _statusLabel(dispute.status)),
+                  _line('Statut de la visite', _visitStatusLabel(visitData['status']?.toString() ?? 'unknown')),
                   _line('Catégorie', _categoryLabel(dispute.category)),
                   _line('Visite', dispute.visitReference ?? '#${dispute.visitId}'),
                   _line('Logement', dispute.listingTitle ?? '—'),
                   _line('Locataire', dispute.tenantName ?? '—'),
                   _line('Propriétaire', dispute.ownerName ?? '—'),
                   _line('Agent affecté', dispute.assigneeName ?? 'Aucun'),
+                  _line('Créneau demandé', _date(DateTime.tryParse(visitData['requested_for']?.toString() ?? ''))),
+                  _line('Créneau proposé', _date(DateTime.tryParse(visitData['proposed_for']?.toString() ?? ''))),
+                  _line('Créneau confirmé', _date(DateTime.tryParse(visitData['confirmed_at']?.toString() ?? visitData['scheduled_at']?.toString() ?? ''))),
+                  if (dispute.contestedEventIds.isNotEmpty)
+                    _line('Événements contestés', dispute.contestedEventIds.join(', ')),
                   _line('Ouvert le', _date(dispute.createdAt)),
                   Text(dispute.description),
                   if (dispute.resolutionType != null) ...[
@@ -66,6 +76,29 @@ class _AdminVisitDisputeDetailScreenState extends State<AdminVisitDisputeDetailS
                     _line('Décidé le', _date(dispute.resolvedAt)),
                     Text(dispute.resolutionReason ?? ''),
                   ],
+                ]),
+                _panel(context, 'Historique métier de la visite', [
+                  if (visitData['history_available'] != true)
+                    const Text('La permission de consulter l’historique métier est nécessaire.')
+                  else if (visitHistory.isEmpty)
+                    const Text('Aucun événement métier enregistré pour cette visite.')
+                  else ...visitHistory.map((event) {
+                    final eventId = (event['id'] as num?)?.toInt();
+                    final contested = eventId != null && dispute.contestedEventIds.contains(eventId);
+                    return ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(contested ? Icons.flag_outlined : Icons.history,
+                          color: contested ? Theme.of(context).colorScheme.error : null),
+                      title: Text(
+                        '${event['action'] ?? 'Événement'}${contested ? ' · Contesté' : ''}',
+                      ),
+                      subtitle: Text(
+                        '${event['actor_name'] ?? 'Système'} · ${_date(DateTime.tryParse(event['created_at']?.toString() ?? ''))}'
+                        '${event['reason'] == null ? '' : '\n${event['reason']}'}'
+                        '${event['correlation_id'] == null ? '' : '\nRéférence : ${event['correlation_id']}'}',
+                      ),
+                    );
+                  }),
                 ]),
                 _panel(context, 'Chronologie administrative', [
                   if (dispute.events.isEmpty) const Text('Aucun événement enregistré.')
@@ -326,6 +359,18 @@ class _AdminVisitDisputeDetailScreenState extends State<AdminVisitDisputeDetailS
       Expanded(child: Text(value)),
     ]),
   );
+
+  String _visitStatusLabel(String value) => const {
+    'pending': 'En attente',
+    'awaiting_tenant_confirmation': 'Confirmation du locataire attendue',
+    'reschedule_pending': 'Changement de créneau en attente',
+    'confirmed': 'Confirmée',
+    'rejected': 'Refusée',
+    'cancelled': 'Annulée',
+    'completed': 'Terminée',
+    'no_show': 'Absence déclarée',
+    'expired': 'Expirée',
+  }[value] ?? value;
 
   String _statusLabel(String value) => const {
     'open': 'Ouverte',
