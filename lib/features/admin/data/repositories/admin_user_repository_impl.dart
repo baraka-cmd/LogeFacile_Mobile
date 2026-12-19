@@ -42,6 +42,50 @@ class AdminUserRepositoryImpl implements AdminUserRepository {
   // ============================================
 
   @override
+  Future<AdminUserPage> getUsersPage({
+    int page = 1,
+    int perPage = 20,
+    String? searchQuery,
+    AdminUserRole? role,
+    String? profileType,
+    AdminUserStatus? status,
+    bool needsAttention = false,
+    String? sortBy,
+    String? sortDirection,
+  }) async {
+    final response = await _api.getUsers(
+      page: page,
+      perPage: perPage,
+      searchQuery: searchQuery,
+      role: role?.code,
+      profileType: profileType,
+      status: status?.code,
+      needsAttention: needsAttention,
+      sortBy: sortBy,
+      sortDirection: sortDirection,
+    );
+    final rawData = response['data'];
+    final users = rawData is List
+        ? rawData.map((item) => AdminUserModel.fromJson(
+            Map<String, dynamic>.from(item as Map),
+          )).toList()
+        : <AdminUserModel>[];
+    final rawPagination = response['pagination'];
+    final pagination = rawPagination is Map
+        ? Map<String, dynamic>.from(rawPagination)
+        : <String, dynamic>{};
+
+    return AdminUserPage(
+      users: users,
+      total: (pagination['total'] as num?)?.toInt() ?? users.length,
+      currentPage: (pagination['current_page'] as num?)?.toInt() ?? page,
+      perPage: (pagination['per_page'] as num?)?.toInt() ?? perPage,
+      lastPage: (pagination['last_page'] as num?)?.toInt() ?? page,
+      hasMore: pagination['has_more'] as bool? ?? false,
+    );
+  }
+
+  @override
   Future<List<AdminUser>> getUsers({
     int page = 1,
     int perPage = 20,
