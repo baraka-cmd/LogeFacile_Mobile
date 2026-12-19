@@ -66,6 +66,7 @@ class _AdminUserRepositoryFake implements AdminUserRepository {
     int perPage = 20,
     String? searchQuery,
     AdminUserRole? role,
+    String? profileType,
     AdminUserStatus? status,
     bool needsAttention = false,
     String? sortBy,
