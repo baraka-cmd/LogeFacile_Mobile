@@ -12,6 +12,12 @@ class AdminVisitModel {
   final String? rejectionReason;
   final String? cancellationReason;
   final String? noShowReason;
+  final DateTime? confirmedAt;
+  final DateTime? completedAt;
+  final DateTime? cancelledAt;
+  final String? rejectionReason;
+  final String? cancellationReason;
+  final String? noShowReason;
   final String? message;
   final Map<String, dynamic>? listing;
   final Map<String, dynamic>? tenant;
@@ -22,6 +28,8 @@ class AdminVisitModel {
   const AdminVisitModel({
     required this.id, required this.reference, required this.status,
     this.createdAt, this.requestedFor, this.proposedFor, this.scheduledAt,
+    this.confirmedAt, this.completedAt, this.cancelledAt,
+    this.rejectionReason, this.cancellationReason, this.noShowReason,
     this.confirmedAt, this.completedAt, this.cancelledAt,
     this.rejectionReason, this.cancellationReason, this.noShowReason,
     this.message, this.listing, this.tenant, this.owner,
@@ -44,6 +52,12 @@ class AdminVisitModel {
       requestedFor: date(json['requested_for']),
       proposedFor: date(json['proposed_for']),
       scheduledAt: date(json['scheduled_at']),
+      confirmedAt: date(json['confirmed_at']),
+      completedAt: date(json['completed_at']),
+      cancelledAt: date(json['cancelled_at']),
+      rejectionReason: json['rejection_reason']?.toString(),
+      cancellationReason: json['cancellation_reason']?.toString(),
+      noShowReason: json['no_show_reason']?.toString(),
       confirmedAt: date(json['confirmed_at']),
       completedAt: date(json['completed_at']),
       cancelledAt: date(json['cancelled_at']),
