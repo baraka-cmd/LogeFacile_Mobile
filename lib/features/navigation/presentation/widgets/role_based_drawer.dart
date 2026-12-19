@@ -2,7 +2,7 @@
 // MENU LATÉRAL (DRAWER) SELON LE RÔLE
 // ============================================
 // Affiche les options adaptées au rôle de l'utilisateur.
-// Design moderne, cohérent avec la palette ShopPro.
+// Design moderne, cohérent avec l'identité LogeFacile.
 // ============================================
 
 import 'package:flutter/material.dart';
@@ -291,7 +291,7 @@ class RoleBasedDrawer extends StatelessWidget {
       case UserRole.adminStaff:
         return _buildAdminStaffMenu(context);
       case UserRole.seller:
-        return _buildSellerMenu(context);
+        return _buildOwnerMenu(context);
       case UserRole.owner:
         return _buildOwnerMenu(context);
       case UserRole.tenant:
@@ -300,16 +300,7 @@ class RoleBasedDrawer extends StatelessWidget {
           favoritesRoute: AppRoutes.listingFavorites,
         );
       case UserRole.deliveryDriver:
-        return [
-          _buildSectionLabel('LIVRAISONS'),
-          _buildDrawerItem(
-            context: context,
-            icon: Icons.delivery_dining,
-            title: 'Colis affectés',
-            route: AppRoutes.driverDashboard,
-            color: AppColors.primary,
-          ),
-        ];
+        return _buildGuestMenu(context);
       case UserRole.client:
         return _buildClientMenu(
           context,
@@ -320,357 +311,116 @@ class RoleBasedDrawer extends StatelessWidget {
     }
   }
 
-  // Menu Admin
+  // Menu administrateur LogeFacile.
   List<Widget> _buildAdminMenu(BuildContext context) {
     return [
-      _buildSectionLabel('GESTION'),
-      _buildDrawerItem(
-        context: context,
-        icon: Icons.dashboard_outlined,
-        title: 'Dashboard',
-        route: AppRoutes.adminDashboard,
-        color: Theme.of(context).colorScheme.onPrimaryContainer,
-      ),
-      _buildDrawerItem(
-        context: context,
-        icon: Icons.inventory_2_outlined,
-        title: 'Produits',
-        route: AppRoutes.adminProducts,
-        color: Theme.of(context).colorScheme.onPrimaryContainer,
-      ),
-      _buildDrawerItem(
-        context: context,
-        icon: Icons.receipt_long_outlined,
-        title: 'Commandes',
-        route: AppRoutes.adminOrders,
-        color: Theme.of(context).colorScheme.onPrimaryContainer,
-        badge: '12',
-      ),
-      _buildDrawerItem(
-        context: context,
-        icon: Icons.people_outline,
-        title: 'Utilisateurs',
-        route: AppRoutes.adminUsers,
-        color: Theme.of(context).colorScheme.onPrimaryContainer,
-      ),
-      _buildDrawerItem(
-        context: context,
-        icon: Icons.storefront_outlined,
-        title: 'Marques',
-        route: AppRoutes.adminBrands,
-        color: Theme.of(context).colorScheme.onPrimaryContainer,
-      ),
-      _buildDrawerItem(
-        context: context,
-        icon: Icons.category_outlined,
-        title: 'Catégories',
-        route: AppRoutes.adminCategories,
-        color: Theme.of(context).colorScheme.onPrimaryContainer,
-      ),
-      _buildDrawerItem(
-        context: context,
-        icon: Icons.local_offer_outlined,
-        title: 'Promotions',
-        route: AppRoutes.adminPromotions,
-        color: Theme.of(context).colorScheme.onPrimaryContainer,
-      ),
-
-      _buildSectionLabel('SYSTÈME'),
-      _buildDrawerItem(
-        context: context,
-        icon: Icons.star_outline,
-        title: 'Avis clients',
-        route: AppRoutes.adminReviews,
-        color: AppColors.warning,
-      ),
-      _buildDrawerItem(
-        context: context,
-        icon: Icons.image_outlined,
-        title: 'Bannières',
-        route: AppRoutes.adminBanners,
-        color: AppColors.info,
-      ),
-      _buildDrawerItem(
-        context: context,
-        icon: Icons.settings_outlined,
-        title: 'Paramètres',
-        route: AppRoutes.adminSettings,
-        color: Theme.of(context).colorScheme.onPrimaryContainer,
-      ),
-      if (context.watch<AuthProvider>().isDeliveryDriver)
-        _buildDrawerItem(
-          context: context,
-          icon: Icons.delivery_dining,
-          title: 'Espace livreur',
-          route: AppRoutes.driverDashboard,
-          color: AppColors.primary,
-        ),
+      _buildSectionLabel('PILOTAGE'),
+      _buildDrawerItem(context: context, icon: Icons.dashboard_outlined, title: 'Tableau de bord', route: AppRoutes.adminDashboard, color: AppColors.primary),
+      _buildDrawerItem(context: context, icon: Icons.people_outline, title: 'Comptes et profils', route: AppRoutes.adminUsers, color: AppColors.primary),
+      _buildDrawerItem(context: context, icon: Icons.home_work_outlined, title: 'Annonces', route: AppRoutes.adminListings, color: AppColors.primary),
+      _buildDrawerItem(context: context, icon: Icons.event_available_outlined, title: 'Visites', route: AppRoutes.adminVisits, color: AppColors.primary),
+      _buildDrawerItem(context: context, icon: Icons.rate_review_outlined, title: 'Avis sur les logements', route: AppRoutes.adminListingReviews, color: AppColors.warning),
+      _buildDrawerItem(context: context, icon: Icons.analytics_outlined, title: 'Analyses immobilières', route: AppRoutes.adminMarketplaceReports, color: AppColors.info),
+      _buildSectionLabel('COMMUNICATION'),
+      _buildDrawerItem(context: context, icon: Icons.notifications_outlined, title: 'Notifications', route: AppRoutes.adminNotifications, color: AppColors.info),
+      _buildDrawerItem(context: context, icon: Icons.campaign_outlined, title: 'Campagnes', route: AppRoutes.adminNotificationCampaigns, color: AppColors.info),
+      _buildDrawerItem(context: context, icon: Icons.quiz_outlined, title: 'FAQ et assistance', route: AppRoutes.adminFaq, color: AppColors.info),
+      _buildDrawerItem(context: context, icon: Icons.image_outlined, title: 'Bannières', route: AppRoutes.adminBanners, color: AppColors.info),
+      _buildDrawerItem(context: context, icon: Icons.description_outlined, title: 'Documents légaux', route: AppRoutes.adminLegal, color: AppColors.info),
+      _buildDrawerItem(context: context, icon: Icons.support_agent_outlined, title: 'Centre de support', route: AppRoutes.adminSupportInbox, color: AppColors.info),
+      _buildSectionLabel('GOUVERNANCE'),
+      _buildDrawerItem(context: context, icon: Icons.admin_panel_settings_outlined, title: 'Droits du personnel', route: AppRoutes.adminAccess, color: AppColors.primary),
+      _buildDrawerItem(context: context, icon: Icons.history_outlined, title: 'Journal d’audit', route: AppRoutes.adminAudit, color: AppColors.primary),
+      _buildDrawerItem(context: context, icon: Icons.settings_outlined, title: 'Paramètres', route: AppRoutes.adminSettings, color: AppColors.primary),
     ];
   }
 
   List<Widget> _buildAdminStaffMenu(BuildContext context) {
-    final user = context.watch<AuthProvider>().user;
-    final permissions = user?.permissions ?? const <String>[];
-    return [
-      _buildSectionLabel('GESTION AUTORISÉE'),
-      if (permissions.contains('admin.sellers.view'))
-        _buildDrawerItem(
-          context: context,
-          icon: Icons.store_mall_directory_outlined,
-          title: 'Vendeurs et boutiques',
-          route: AppRoutes.adminSellers,
-          color: AppColors.primary,
-        ),
-      if (permissions.contains('admin.kyc.view'))
-        _buildDrawerItem(
-          context: context,
-          icon: Icons.verified_user_outlined,
-          title: 'Vérifications KYC',
-          route: AppRoutes.adminKyc,
-          color: AppColors.primary,
-        ),
-      if (permissions.contains('admin.users.view'))
-        _buildDrawerItem(
-          context: context,
-          icon: Icons.people_outline,
-          title: 'Utilisateurs',
-          route: AppRoutes.adminUsers,
-          color: AppColors.primary,
-        ),
-    ];
+    final permissions = context.watch<AuthProvider>().user?.permissions ?? const <String>[];
+    final items = <Widget>[_buildSectionLabel('GESTION AUTORISÉE')];
+
+    if (permissions.contains('admin.dashboard.view')) {
+      items.add(_buildDrawerItem(context: context, icon: Icons.dashboard_outlined, title: 'Tableau de bord', route: AppRoutes.adminDashboard, color: AppColors.primary));
+    }
+    if (permissions.contains('admin.users.view')) {
+      items.add(_buildDrawerItem(context: context, icon: Icons.people_outline, title: 'Comptes et profils', route: AppRoutes.adminUsers, color: AppColors.primary));
+    }
+    if (permissions.contains('admin.listings.view')) {
+      items.add(_buildDrawerItem(context: context, icon: Icons.home_work_outlined, title: 'Annonces', route: AppRoutes.adminListings, color: AppColors.primary));
+    }
+    if (permissions.contains('admin.visits.view')) {
+      items.add(_buildDrawerItem(context: context, icon: Icons.event_available_outlined, title: 'Visites', route: AppRoutes.adminVisits, color: AppColors.primary));
+    }
+    if (permissions.contains('admin.listing_reviews.view')) {
+      items.add(_buildDrawerItem(context: context, icon: Icons.rate_review_outlined, title: 'Avis sur les logements', route: AppRoutes.adminListingReviews, color: AppColors.warning));
+    }
+    if (permissions.contains('admin.reports.view')) {
+      items.add(_buildDrawerItem(context: context, icon: Icons.analytics_outlined, title: 'Analyses immobilières', route: AppRoutes.adminMarketplaceReports, color: AppColors.info));
+    }
+    if (permissions.contains('admin.support.view')) {
+      items.add(_buildDrawerItem(context: context, icon: Icons.support_agent_outlined, title: 'Centre de support', route: AppRoutes.adminSupportInbox, color: AppColors.info));
+    }
+    if (permissions.contains('admin.notifications.view') || permissions.contains('admin.notifications.manage')) {
+      items.add(_buildDrawerItem(context: context, icon: Icons.notifications_outlined, title: 'Notifications', route: AppRoutes.adminNotifications, color: AppColors.info));
+    }
+    if (permissions.contains('admin.audit.view')) {
+      items.add(_buildDrawerItem(context: context, icon: Icons.history_outlined, title: 'Journal d’audit', route: AppRoutes.adminAudit, color: AppColors.primary));
+    }
+    if (permissions.contains('admin.settings.view')) {
+      items.add(_buildDrawerItem(context: context, icon: Icons.settings_outlined, title: 'Paramètres', route: AppRoutes.adminSettings, color: AppColors.primary));
+    }
+    return items;
   }
 
-  // Menu Vendeur
-  List<Widget> _buildSellerMenu(BuildContext context) {
-    return [
-      _buildSectionLabel('GESTION IMMOBILIÈRE'),
-      _buildDrawerItem(
-        context: context,
-        icon: Icons.verified_user_outlined,
-        title: 'Vérification immobilière',
-        route: AppRoutes.ownerVerification,
-        color: AppColors.primary,
-      ),
-      _buildSectionLabel('MA BOUTIQUE'),
-      _buildDrawerItem(
-        context: context,
-        icon: Icons.dashboard_outlined,
-        title: 'Dashboard',
-        route: AppRoutes.sellerDashboard,
-        color: AppColors.warning,
-      ),
-      _buildDrawerItem(
-        context: context,
-        icon: Icons.inventory_2_outlined,
-        title: 'Mes Produits',
-        route: AppRoutes.sellerProducts,
-        color: AppColors.warning,
-      ),
-      _buildDrawerItem(
-        context: context,
-        icon: Icons.receipt_long_outlined,
-        title: 'Commandes',
-        route: AppRoutes.sellerOrders,
-        color: AppColors.warning,
-        badge: '5',
-      ),
-      if (context.watch<AuthProvider>().isDeliveryDriver)
-        _buildDrawerItem(
-          context: context,
-          icon: Icons.delivery_dining,
-          title: 'Mes livraisons',
-          route: AppRoutes.driverDashboard,
-          color: AppColors.primary,
-        ),
-
-      _buildSectionLabel('ANALYSE'),
-      _buildDrawerItem(
-        context: context,
-        icon: Icons.bar_chart_outlined,
-        title: 'Statistiques',
-        route: AppRoutes.sellerStats,
-        color: AppColors.warning,
-      ),
-    ];
-  }
+  // Compatibilité temporaire : vendeur historique = propriétaire.
+  List<Widget> _buildSellerMenu(BuildContext context) => _buildOwnerMenu(context);
 
   List<Widget> _buildOwnerMenu(BuildContext context) {
     return [
       _buildSectionLabel('GESTION IMMOBILIÈRE'),
-      _buildDrawerItem(
-        context: context,
-        icon: Icons.dashboard_outlined,
-        title: 'Tableau de bord',
-        route: AppRoutes.ownerDashboard,
-        color: AppColors.primary,
-      ),
-      _buildDrawerItem(
-        context: context,
-        icon: Icons.verified_user_outlined,
-        title: 'Vérification de mon identité',
-        route: AppRoutes.ownerVerification,
-        color: AppColors.primary,
-      ),
-      _buildDrawerItem(
-        context: context,
-        icon: Icons.home_work_outlined,
-        title: 'Mes logements',
-        route: AppRoutes.myListings,
-        color: AppColors.primary,
-      ),
-      _buildDrawerItem(
-        context: context,
-        icon: Icons.add_home_outlined,
-        title: 'Ajouter un logement',
-        route: AppRoutes.listingForm,
-        color: AppColors.primary,
-      ),
-      _buildDrawerItem(
-        context: context,
-        icon: Icons.event_note_outlined,
-        title: 'Visites reçues',
-        route: AppRoutes.ownerVisits,
-        color: AppColors.primary,
-      ),
-      _buildDrawerItem(
-        context: context,
-        icon: Icons.star_outline,
-        title: 'Avis de mes logements',
-        route: AppRoutes.ownerReviews,
-        color: AppColors.warning,
-      ),
+      _buildDrawerItem(context: context, icon: Icons.dashboard_outlined, title: 'Tableau de bord', route: AppRoutes.ownerDashboard, color: AppColors.primary),
+      _buildDrawerItem(context: context, icon: Icons.home_work_outlined, title: 'Mes logements', route: AppRoutes.myListings, color: AppColors.primary),
+      _buildDrawerItem(context: context, icon: Icons.add_home_outlined, title: 'Ajouter un logement', route: AppRoutes.listingForm, color: AppColors.primary),
+      _buildDrawerItem(context: context, icon: Icons.event_note_outlined, title: 'Visites reçues', route: AppRoutes.ownerVisits, color: AppColors.primary),
+      _buildDrawerItem(context: context, icon: Icons.star_outline, title: 'Avis de mes logements', route: AppRoutes.ownerReviews, color: AppColors.warning),
       _buildSectionLabel('MON COMPTE'),
-      _buildDrawerItem(
-        context: context,
-        icon: Icons.person_outline,
-        title: 'Mon profil',
-        route: AppRoutes.profile,
-        color: AppColors.primary,
-      ),
-      _buildDrawerItem(
-        context: context,
-        icon: Icons.notifications_none,
-        title: 'Notifications',
-        route: AppRoutes.notifications,
-        color: AppColors.info,
-      ),
-      _buildDrawerItem(
-        context: context,
-        icon: Icons.settings_outlined,
-        title: 'Paramètres',
-        route: AppRoutes.preferences,
-        color: AppColors.textSecondary,
-      ),
+      _buildDrawerItem(context: context, icon: Icons.person_outline, title: 'Mon profil', route: AppRoutes.profile, color: AppColors.primary),
+      _buildDrawerItem(context: context, icon: Icons.notifications_none, title: 'Notifications', route: AppRoutes.notifications, color: AppColors.info),
+      _buildDrawerItem(context: context, icon: Icons.settings_outlined, title: 'Paramètres', route: AppRoutes.preferences, color: AppColors.textSecondary),
       _buildSectionLabel('ASSISTANCE'),
-      _buildDrawerItem(
-        context: context,
-        icon: Icons.help_outline,
-        title: 'Aide & support',
-        route: AppRoutes.support,
-        color: AppColors.textSecondary,
-      ),
-      _buildDrawerItem(
-        context: context,
-        icon: Icons.description_outlined,
-        title: 'Conditions d’utilisation',
-        route: AppRoutes.termsConditions,
-        color: AppColors.textSecondary,
-      ),
+      _buildDrawerItem(context: context, icon: Icons.help_outline, title: 'Aide et support', route: AppRoutes.support, color: AppColors.textSecondary),
+      _buildDrawerItem(context: context, icon: Icons.description_outlined, title: 'Conditions d’utilisation', route: AppRoutes.termsConditions, color: AppColors.textSecondary),
     ];
   }
 
-  // Menu Client
+  // Menu Locataire (ancien rôle client conservé en compatibilité).
   List<Widget> _buildClientMenu(
     BuildContext context, {
-    String favoritesRoute = AppRoutes.favorites,
+    String favoritesRoute = AppRoutes.listingFavorites,
   }) {
     return [
       _buildSectionLabel('MES ACTIVITÉS'),
-      _buildDrawerItem(
-        context: context,
-        icon: Icons.event_note_outlined,
-        title: 'Mes visites',
-        route: AppRoutes.visits,
-        color: AppColors.primary,
-      ),
-      _buildDrawerItem(
-        context: context,
-        icon: Icons.favorite_outline,
-        title: 'Mes favoris',
-        route: favoritesRoute,
-        color: AppColors.error,
-      ),
-      _buildDrawerItem(
-        context: context,
-        icon: Icons.star_outline,
-        title: 'Mes avis',
-        route: AppRoutes.home,
-        color: AppColors.warning,
-      ),
-      _buildDrawerItem(
-        context: context,
-        icon: Icons.location_on_outlined,
-        title: 'Mes adresses',
-        route: AppRoutes.addresses,
-        color: AppColors.info,
-      ),
-
-      _buildSectionLabel('PARAMÈTRES'),
-      _buildDrawerItem(
-        context: context,
-        icon: Icons.person_outline,
-        title: 'Mon profil',
-        route: AppRoutes.profile,
-        color: AppColors.primary,
-      ),
-      _buildDrawerItem(
-        context: context,
-        icon: Icons.notifications_none,
-        title: 'Notifications',
-        route: AppRoutes.notifications,
-        color: AppColors.info,
-      ),
-      _buildDrawerItem(
-        context: context,
-        icon: Icons.help_outline,
-        title: 'Aide & Support',
-        route: AppRoutes.home,
-        color: AppColors.textSecondary,
-      ),
+      _buildDrawerItem(context: context, icon: Icons.event_note_outlined, title: 'Mes visites', route: AppRoutes.visits, color: AppColors.primary),
+      _buildDrawerItem(context: context, icon: Icons.favorite_outline, title: 'Mes favoris', route: favoritesRoute, color: AppColors.error),
+      _buildDrawerItem(context: context, icon: Icons.search_outlined, title: 'Explorer les logements', route: AppRoutes.listingList, color: AppColors.primary),
+      _buildSectionLabel('MON COMPTE'),
+      _buildDrawerItem(context: context, icon: Icons.person_outline, title: 'Mon profil', route: AppRoutes.profile, color: AppColors.primary),
+      _buildDrawerItem(context: context, icon: Icons.notifications_none, title: 'Notifications', route: AppRoutes.notifications, color: AppColors.info),
+      _buildDrawerItem(context: context, icon: Icons.settings_outlined, title: 'Paramètres', route: AppRoutes.preferences, color: AppColors.textSecondary),
+      _buildSectionLabel('ASSISTANCE'),
+      _buildDrawerItem(context: context, icon: Icons.help_outline, title: 'Aide et support', route: AppRoutes.support, color: AppColors.textSecondary),
+      _buildDrawerItem(context: context, icon: Icons.description_outlined, title: 'Conditions d’utilisation', route: AppRoutes.termsConditions, color: AppColors.textSecondary),
     ];
   }
 
-  // Menu Invité
+  // Menu visiteur.
   List<Widget> _buildGuestMenu(BuildContext context) {
     return [
-      _buildDrawerItem(
-        context: context,
-        icon: Icons.login,
-        title: 'Se connecter',
-        route: AppRoutes.login,
-        color: AppColors.primary,
-      ),
-      _buildDrawerItem(
-        context: context,
-        icon: Icons.person_add_alt,
-        title: 'S\'inscrire',
-        route: AppRoutes.register,
-        color: AppColors.success,
-      ),
-      _buildDrawerItem(
-        context: context,
-        icon: Icons.home_outlined,
-        title: 'Accueil',
-        route: AppRoutes.home,
-        color: AppColors.textSecondary,
-      ),
-      _buildDrawerItem(
-        context: context,
-        icon: Icons.help_outline,
-        title: 'Aide & Support',
-        route: AppRoutes.home,
-        color: AppColors.textSecondary,
-      ),
+      _buildDrawerItem(context: context, icon: Icons.home_outlined, title: 'Accueil', route: AppRoutes.home, color: AppColors.textSecondary),
+      _buildDrawerItem(context: context, icon: Icons.search_outlined, title: 'Explorer les logements', route: AppRoutes.listingList, color: AppColors.primary),
+      _buildDrawerItem(context: context, icon: Icons.login, title: 'Se connecter', route: AppRoutes.login, color: AppColors.primary),
+      _buildDrawerItem(context: context, icon: Icons.person_add_alt, title: 'S’inscrire', route: AppRoutes.register, color: AppColors.success),
+      _buildDrawerItem(context: context, icon: Icons.help_outline, title: 'Aide et support', route: AppRoutes.support, color: AppColors.textSecondary),
     ];
   }
 
@@ -912,8 +662,11 @@ class RoleBasedDrawer extends StatelessWidget {
       return UserRole.guest;
     }
     final userRoles = authProvider.user?.roles ?? [];
-    if (userRoles.contains('owner')) {
+    if (userRoles.contains('owner') || userRoles.contains('seller')) {
       return UserRole.owner;
+    }
+    if (userRoles.contains('tenant') || userRoles.contains('client')) {
+      return UserRole.tenant;
     }
     return UserRole.fromList(userRoles);
   }
