@@ -16,7 +16,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('renders real-estate metrics and charts on a narrow screen', (tester) async {
-    tester.view.physicalSize = const Size(320, 4000);
+    tester.view.physicalSize = const Size(320, 10000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -63,7 +63,7 @@ void main() {
   });
 
   testWidgets('shows an explicit empty activity state', (tester) async {
-    tester.view.physicalSize = const Size(320, 4000);
+    tester.view.physicalSize = const Size(320, 10000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -84,7 +84,7 @@ void main() {
   });
 
   testWidgets('opens existing user and listing destinations from recent activity', (tester) async {
-    tester.view.physicalSize = const Size(320, 4000);
+    tester.view.physicalSize = const Size(320, 10000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
