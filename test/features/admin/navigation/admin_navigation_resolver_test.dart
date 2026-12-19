@@ -76,13 +76,32 @@ void main() {
     );
   });
 
-  test('custom administrative roles are recognized through granted permissions', () {
-    const customModerator = User(
+  test('a custom permission role requires admin_staff membership', () {
+    const customModeratorWithoutStaffRole = User(
       id: 4,
-      name: 'Modérateur',
+      name: 'Modérateur non membre du personnel',
       email: 'moderator@example.test',
       roles: ['property_moderator'],
       permissions: ['admin.listings.view'],
+    );
+    const customModerator = User(
+      id: 5,
+      name: 'Modérateur administratif',
+      email: 'staff-moderator@example.test',
+      roles: ['admin_staff', 'property_moderator'],
+      permissions: ['admin.listings.view'],
+    );
+
+    expect(
+      AdminNavigationResolver.isAdministrative(customModeratorWithoutStaffRole),
+      isFalse,
+    );
+    expect(
+      AdminNavigationResolver.canAccessRoute(
+        customModeratorWithoutStaffRole,
+        AppRoutes.adminListings,
+      ),
+      isFalse,
     );
 
     expect(AdminNavigationResolver.isAdministrative(customModerator), isTrue);
@@ -106,6 +125,32 @@ void main() {
         AppRoutes.adminAccess,
       ),
       isFalse,
+    );
+  });
+
+  test('dashboard supports the canonical permission and legacy fallback', () {
+    const canonical = User(
+      id: 6,
+      name: 'Agent tableau de bord',
+      email: 'dashboard@example.test',
+      roles: ['admin_staff'],
+      permissions: ['admin.dashboard.view'],
+    );
+    const legacy = User(
+      id: 7,
+      name: 'Ancien agent rapports',
+      email: 'legacy-reports@example.test',
+      roles: ['admin_staff'],
+      permissions: ['admin.reports.view'],
+    );
+
+    expect(
+      AdminNavigationResolver.canAccessRoute(canonical, AppRoutes.adminDashboard),
+      isTrue,
+    );
+    expect(
+      AdminNavigationResolver.canAccessRoute(legacy, AppRoutes.adminDashboard),
+      isTrue,
     );
   });
 
