@@ -271,6 +271,14 @@ class AdminNotification {
         return '#F39C12'; // Orange
       case AdminNotificationType.refundRequest:
         return '#E67E22'; // Orange foncé
+      case AdminNotificationType.visit:
+        return '#3498DB';
+      case AdminNotificationType.listing:
+        return '#27AE60';
+      case AdminNotificationType.reviewReport:
+        return '#F39C12';
+      case AdminNotificationType.support:
+        return '#9B59B6';
       case AdminNotificationType.system:
         return '#7F8C8D'; // Gris
       case AdminNotificationType.security:
