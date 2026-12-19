@@ -356,9 +356,12 @@ class _AdminNotificationCampaignsScreenState
   Widget _buildStatusChart() {
     const statuses = [
       'draft',
+      'review_pending',
       'scheduled',
       'processing',
+      'sending',
       'sent',
+      'partially_sent',
       'partial',
       'failed',
       'cancelled',
@@ -602,6 +605,7 @@ class _AdminNotificationCampaignsScreenState
           children: [
             _buildFilterChip('Toutes', 'all'),
             _buildFilterChip('Brouillons', 'draft'),
+            _buildFilterChip('À approuver', 'review_pending'),
             _buildFilterChip('Programmées', 'scheduled'),
             _buildFilterChip('Envoyées', 'sent'),
             _buildFilterChip('Échecs', 'failed'),
@@ -718,10 +722,14 @@ class _AdminNotificationCampaignsScreenState
         user?.isAdmin == true ||
         user?.permissions.contains('admin.notifications.broadcast') == true ||
         user?.permissions.contains('admin.notifications.campaigns.manage') == true;
-    final canSend = canBroadcast && campaign.status == 'draft';
-    final canCancel =
-        canManage &&
-        (campaign.status == 'draft' || campaign.status == 'scheduled');
+    final canSend = canBroadcast && campaign.status == 'draft' &&
+        (!campaign.requiresApproval || campaign.approvedAt != null);
+    final canSubmitReview = canManage && campaign.status == 'draft' && campaign.requiresApproval;
+    final canApprove = canBroadcast && campaign.status == 'review_pending' &&
+        campaign.createdBy != user?.id;
+    final canPreview = canManage && campaign.status == 'draft';
+    final canCancel = canBroadcast &&
+        ['draft', 'review_pending', 'scheduled'].contains(campaign.status);
     final progress = campaign.totalRecipients == 0
         ? 0.0
         : (campaign.sentCount / campaign.totalRecipients)
@@ -892,6 +900,24 @@ class _AdminNotificationCampaignsScreenState
                     spacing: 8,
                     runSpacing: 6,
                     children: [
+                      if (canPreview)
+                        OutlinedButton.icon(
+                          onPressed: () => _preview(campaign.id),
+                          icon: const Icon(Icons.visibility_outlined, size: 17),
+                          label: const Text('Prévisualiser'),
+                        ),
+                      if (canSubmitReview)
+                        FilledButton.tonalIcon(
+                          onPressed: () => _submitReview(campaign.id),
+                          icon: const Icon(Icons.fact_check_outlined, size: 17),
+                          label: const Text('Soumettre'),
+                        ),
+                      if (canApprove)
+                        FilledButton.tonalIcon(
+                          onPressed: () => _approve(campaign.id),
+                          icon: const Icon(Icons.verified_outlined, size: 17),
+                          label: const Text('Approuver'),
+                        ),
                       if (canSend)
                         FilledButton.tonalIcon(
                           onPressed: () => _send(campaign.id),
@@ -1004,9 +1030,9 @@ class _AdminNotificationCampaignsScreenState
   Color _statusColor(String status) => switch (status) {
     'sent' => AppColors.successDark,
     'failed' => AppColors.errorDark,
-    'partial' => AppColors.warningDark,
+    'partial' || 'partially_sent' => AppColors.warningDark,
     'cancelled' => AppColors.statusInactiveText,
-    'scheduled' || 'processing' => AppColors.infoDark,
+    'scheduled' || 'processing' || 'sending' || 'review_pending' => AppColors.infoDark,
     _ => AppColors.textSecondary,
   };
 
@@ -1116,6 +1142,92 @@ class _AdminNotificationCampaignsScreenState
     }
   }
 
+
+  Future<void> _preview(int id) async {
+    try {
+      final response = await _api.preview(id);
+      final data = response['data'];
+      if (!mounted || data is! Map) return;
+      final audience = data['audience_count'] ?? 0;
+      final eligible = data['eligible_count'] ?? 0;
+      final excluded = data['excluded_count'] ?? 0;
+      final breakdown = data['by_account_type'];
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Prévisualisation de l’audience'),
+          content: SizedBox(
+            width: 360,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _previewLine('Comptes correspondants', '$audience'),
+                _previewLine('Destinataires admissibles', '$eligible'),
+                _previewLine('Comptes exclus', '$excluded'),
+                if (breakdown is Map) ...[
+                  const Divider(),
+                  _previewLine('Locataires', '${breakdown['tenant'] ?? 0}'),
+                  _previewLine('Propriétaires', '${breakdown['owner'] ?? 0}'),
+                ],
+                const SizedBox(height: 8),
+                const Text(
+                  'Estimation calculée par le serveur. Les préférences et l’état des comptes seront revérifiés au moment de la distribution.',
+                  style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                ),
+                if (data['requires_approval'] == true)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 8),
+                    child: Text('Cette audience nécessite une approbation distincte.'),
+                  ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Fermer'),
+            ),
+          ],
+        ),
+      );
+    } catch (error) {
+      _showMessage(error.toString());
+    }
+  }
+
+  Widget _previewLine(String label, String value) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Row(
+      children: [
+        Expanded(child: Text(label, style: const TextStyle(fontSize: 12))),
+        Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
+      ],
+    ),
+  );
+
+  Future<void> _submitReview(int id) async {
+    if (!await _confirm('Soumettre cette campagne pour approbation ?')) return;
+    try {
+      await _api.submitReview(id);
+      await _load();
+      _showMessage('Campagne soumise à vérification.');
+    } catch (error) {
+      _showMessage(error.toString());
+    }
+  }
+
+  Future<void> _approve(int id) async {
+    if (!await _confirm('Approuver cette campagne ? Le créateur ne peut pas approuver sa propre campagne.')) return;
+    try {
+      await _api.approve(id);
+      await _load();
+      _showMessage('Campagne approuvée. Elle peut maintenant être planifiée ou envoyée.');
+    } catch (error) {
+      _showMessage(error.toString());
+    }
+  }
+
   Future<void> _send(int id) async {
     if (!await _confirm(
       'Envoyer cette campagne aux destinataires sélectionnés ?',
@@ -1210,10 +1322,11 @@ class _AdminNotificationCampaignsScreenState
   };
 
   String _statusLabel(String status) => switch (status) {
+    'review_pending' => 'À approuver',
     'scheduled' => 'Programmée',
-    'processing' => 'En cours',
+    'processing' || 'sending' => 'En cours',
     'sent' => 'Envoyée',
-    'partial' => 'Partielle',
+    'partially_sent' || 'partial' => 'Partiellement envoyée',
     'failed' => 'Échec',
     'cancelled' => 'Annulée',
     _ => 'Brouillon',
