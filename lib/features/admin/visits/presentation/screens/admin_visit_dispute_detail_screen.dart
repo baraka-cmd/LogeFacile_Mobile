@@ -152,36 +152,13 @@ class _AdminVisitDisputeDetailScreenState extends State<AdminVisitDisputeDetailS
         ];
     if (actions.isEmpty) return const SizedBox.shrink();
     return _panel(context, 'Actions administratives', [
-        Wrap(spacing: 8, runSpacing: 8, children: actions),
-          OutlinedButton.icon(
-            onPressed: provider.isActionRunning ? null : () => _request(context, provider, dispute, evidence: false),
-            icon: const Icon(Icons.question_answer_outlined), label: const Text('Demander explication'),
-          ),
-          OutlinedButton.icon(
-            onPressed: provider.isActionRunning ? null : () => _request(context, provider, dispute, evidence: true),
-            icon: const Icon(Icons.attach_file), label: const Text('Demander une preuve'),
-          ),
-          OutlinedButton.icon(
-            onPressed: provider.isActionRunning ? null : () => _assign(context, provider, dispute),
-            icon: const Icon(Icons.assignment_ind_outlined), label: const Text('Affecter'),
-          ),
-          FilledButton.icon(
-            onPressed: provider.isActionRunning ? null : () => _resolve(context, provider, dispute),
-            icon: const Icon(Icons.fact_check_outlined), label: const Text('Résoudre'),
-          ),
-          TextButton.icon(
-            onPressed: provider.isActionRunning ? null : () => _escalate(context, provider, dispute),
-            icon: const Icon(Icons.trending_up), label: const Text('Escalader'),
-          ),
-          TextButton.icon(
-            onPressed: provider.isActionRunning ? null : () => _dismiss(context, provider, dispute),
-            icon: const Icon(Icons.close), label: const Text('Clôturer sans suite'),
-          ),
-        ]),
-        if (provider.isActionRunning) const Padding(
-          padding: EdgeInsets.only(top: 12), child: LinearProgressIndicator(),
+      Wrap(spacing: 8, runSpacing: 8, children: actions),
+      if (provider.isActionRunning)
+        const Padding(
+          padding: EdgeInsets.only(top: 12),
+          child: LinearProgressIndicator(),
         ),
-      ]);
+    ]);
   }
 
   Future<void> _request(BuildContext context, AdminVisitProvider provider, dynamic dispute, {required bool evidence}) async {
