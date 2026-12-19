@@ -85,7 +85,7 @@ class SupportTicket {
       case 'open':
         return 'Ouvert';
       case 'pending':
-        return 'En attente de traitement';
+        return 'En attente';
       case 'in_progress':
         return 'En cours de traitement';
       case 'waiting_user':
