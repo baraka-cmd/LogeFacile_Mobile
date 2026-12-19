@@ -1294,6 +1294,23 @@ class _AdminNotificationCampaignsScreenState
                     })
                   else
                     const Text('Aucun destinataire enregistré.', style: TextStyle(fontSize: 12)),
+                  const Divider(),
+                  const Text('Historique administratif', style: TextStyle(fontWeight: FontWeight.w700)),
+                  if (detail['history'] is List && (detail['history'] as List).isNotEmpty)
+                    ...(detail['history'] as List).whereType<Map>().take(10).map((entry) => ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        entry['description']?.toString() ?? entry['action']?.toString() ?? 'Action',
+                        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+                      ),
+                      subtitle: Text(
+                        '${entry['actor'] ?? 'Agent'} · ${entry['created_at'] ?? ''}',
+                        style: const TextStyle(fontSize: 10),
+                      ),
+                    ))
+                  else
+                    const Text('Aucune action enregistrée.', style: TextStyle(fontSize: 12)),
                   const SizedBox(height: 6),
                   const Text(
                     'Le canal actuel est uniquement la notification intégrée. Aucune preuve de livraison push ou e-mail n’est disponible.',
