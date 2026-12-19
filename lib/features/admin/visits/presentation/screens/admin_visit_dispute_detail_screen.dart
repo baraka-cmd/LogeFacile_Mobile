@@ -51,8 +51,8 @@ class _AdminVisitDisputeDetailScreenState extends State<AdminVisitDisputeDetailS
               children: [
                 _panel(context, 'Résumé', [
                   _line('Dossier', '#${dispute.id}'),
-                  _line('Statut', dispute.status),
-                  _line('Catégorie', dispute.category),
+                  _line('Statut', _statusLabel(dispute.status)),
+                  _line('Catégorie', _categoryLabel(dispute.category)),
                   _line('Visite', dispute.visitReference ?? '#${dispute.visitId}'),
                   _line('Logement', dispute.listingTitle ?? '—'),
                   _line('Locataire', dispute.tenantName ?? '—'),
@@ -62,7 +62,7 @@ class _AdminVisitDisputeDetailScreenState extends State<AdminVisitDisputeDetailS
                   Text(dispute.description),
                   if (dispute.resolutionType != null) ...[
                     const Divider(),
-                    _line('Conclusion', dispute.resolutionType!),
+                    _line('Conclusion', _resolutionLabel(dispute.resolutionType!)),
                     _line('Décidé le', _date(dispute.resolvedAt)),
                     Text(dispute.resolutionReason ?? ''),
                   ],
@@ -72,7 +72,7 @@ class _AdminVisitDisputeDetailScreenState extends State<AdminVisitDisputeDetailS
                   else ...dispute.events.map((event) => ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.history),
-                    title: Text(event['event_type']?.toString() ?? 'Événement'),
+                    title: Text(_eventLabel(event['event_type']?.toString() ?? 'event')),
                     subtitle: Text('${event['actor_name'] ?? 'Système'} · ${_date(DateTime.tryParse(event['created_at']?.toString() ?? ''))}\n${event['reason'] ?? ''}'),
                   )),
                 ]),
@@ -81,7 +81,7 @@ class _AdminVisitDisputeDetailScreenState extends State<AdminVisitDisputeDetailS
                   else ...dispute.messages.map((message) => ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: Icon(message['message_type'] == 'response' ? Icons.reply : Icons.mark_email_unread_outlined),
-                    title: Text(message['message_type']?.toString() ?? 'Message'),
+                    title: Text(_messageTypeLabel(message['message_type']?.toString() ?? 'message')),
                     subtitle: Text('${message['body'] ?? ''}\nDestinataire : ${message['recipient_name'] ?? message['recipient_id'] ?? '—'}'),
                     isThreeLine: true,
                   )),
@@ -326,6 +326,52 @@ class _AdminVisitDisputeDetailScreenState extends State<AdminVisitDisputeDetailS
       Expanded(child: Text(value)),
     ]),
   );
+
+  String _statusLabel(String value) => const {
+    'open': 'Ouverte',
+    'under_review': 'En cours d’examen',
+    'awaiting_response': 'En attente de réponse',
+    'awaiting_evidence': 'En attente de preuve',
+    'resolved': 'Résolue',
+    'dismissed': 'Clôturée sans suite',
+    'escalated': 'Escaladée',
+  }[value] ?? value;
+
+  String _categoryLabel(String value) => const {
+    'completion_contested': 'Fin de visite contestée',
+    'no_show_contested': 'Absence contestée',
+    'cancellation_contested': 'Annulation contestée',
+    'reschedule_contested': 'Changement de créneau contesté',
+    'abusive_behavior': 'Comportement abusif',
+    'other': 'Autre incident',
+  }[value] ?? value;
+
+  String _resolutionLabel(String value) => const {
+    'substantiated': 'Contestation fondée',
+    'unsubstantiated': 'Contestation non fondée',
+    'insufficient_evidence': 'Éléments insuffisants',
+    'responsibility_undetermined': 'Responsabilité non déterminée',
+  }[value] ?? value;
+
+  String _messageTypeLabel(String value) => const {
+    'request': 'Demande d’explication',
+    'evidence_request': 'Demande de preuve',
+    'response': 'Réponse du participant',
+  }[value] ?? value;
+
+  String _eventLabel(String value) => const {
+    'opened_by_participant': 'Dossier ouvert par un participant',
+    'opened_by_administration': 'Dossier ouvert par l’administration',
+    'assigned': 'Agent affecté',
+    'explanation_requested': 'Explications demandées',
+    'evidence_requested': 'Preuve demandée',
+    'explanation_received': 'Réponse reçue',
+    'evidence_added': 'Preuve ajoutée',
+    'evidence_request_fulfilled': 'Demande de preuve satisfaite',
+    'resolved': 'Décision enregistrée',
+    'dismissed': 'Dossier clôturé sans suite',
+    'escalated': 'Dossier escaladé',
+  }[value] ?? value;
 
   String _date(DateTime? value) {
     if (value == null) return '—';
