@@ -163,7 +163,15 @@ class AdminScaffold extends StatelessWidget {
                     onNavigate: (route) => _navigate(context, route),
                     onLogout: logout,
                   ),
-                Expanded(child: child),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 1600),
+                      child: child,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
