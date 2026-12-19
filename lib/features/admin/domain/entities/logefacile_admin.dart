@@ -8,6 +8,7 @@ class LogeFacileAdminDashboard {
   final int rentedListings;
   final int removedListings;
   final int draftListings;
+  final int pendingModerationListings;
   final int flaggedListings;
   final String periodKey;
   final String timezone;
@@ -32,6 +33,7 @@ class LogeFacileAdminDashboard {
     required this.rentedListings,
     required this.removedListings,
     this.draftListings = 0,
+    this.pendingModerationListings = 0,
     this.flaggedListings = 0,
     this.periodKey = '30d',
     this.timezone = 'UTC',
@@ -68,6 +70,7 @@ class LogeFacileAdminDashboard {
       rentedListings: _intValue(statistics['logements_loues']),
       removedListings: _intValue(statistics['annonces_retirees']),
       draftListings: _intValue(statistics['annonces_brouillons']),
+      pendingModerationListings: _intValue(statistics['annonces_en_attente_moderation']),
       flaggedListings: _intValue(statistics['annonces_signalees']),
       periodKey: period['key']?.toString() ?? '30d',
       timezone: period['timezone']?.toString() ?? 'UTC',
@@ -105,6 +108,7 @@ class LogeFacileAdminDashboard {
       rentedListings: rentedListings,
       removedListings: removedListings,
       draftListings: draftListings,
+      pendingModerationListings: pendingModerationListings,
       flaggedListings: flaggedListings,
       periodKey: periodKey,
       timezone: timezone,
