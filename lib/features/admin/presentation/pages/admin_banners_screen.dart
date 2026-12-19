@@ -78,7 +78,7 @@ class _AdminBannersScreenState extends State<AdminBannersScreen> {
       onNotificationsTap: () {
         Navigator.of(context).pushNamed(AppRoutes.adminNotifications);
       },
-      onLogout: () {},
+      
       floatingActionButton: FloatingActionButton(
         onPressed: () => _navigateToCreate(),
         backgroundColor: AppColors.warning,
