@@ -194,6 +194,7 @@ abstract class AdminSettingRepository {
     String filePath, {
     String? reason,
     DateTime? expectedUpdatedAt,
+    int? expectedVersion,
   });
 
   Future<bool> updateSettingValue(
@@ -202,6 +203,7 @@ abstract class AdminSettingRepository {
     DateTime? effectiveAt,
     String? reason,
     DateTime? expectedUpdatedAt,
+    int? expectedVersion,
   });
 
   /// Met à jour plusieurs paramètres en même temps.
