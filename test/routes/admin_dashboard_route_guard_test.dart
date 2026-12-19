@@ -23,15 +23,15 @@ void main() {
     expect(find.text('home'), findsNothing);
   });
 
-  testWidgets('visits permission routes staff to real-estate analytics, not the dashboard', (tester) async {
+  testWidgets('visits permission routes staff to visit supervision, not the dashboard', (tester) async {
     final auth = await _authenticatedProvider(
       const ['admin.visits.view'],
     );
 
-    expect(auth.getRedirectRoute(), AppRoutes.adminMarketplaceReports);
+    expect(auth.getRedirectRoute(), AppRoutes.adminVisits);
 
     await _pumpGuardedRoute(tester, auth);
-    expect(find.text('reports'), findsOneWidget);
+    expect(find.text('visits'), findsOneWidget);
     expect(find.text('dashboard'), findsNothing);
   });
 
@@ -89,6 +89,10 @@ Future<void> _pumpGuardedRoute(
           AppRoutes.adminMarketplaceReports: (_) => RoleRouteGuard.adminGate(
                 routeName: AppRoutes.adminMarketplaceReports,
                 child: const Scaffold(body: Text('reports')),
+              ),
+          AppRoutes.adminVisits: (_) => RoleRouteGuard.adminGate(
+                routeName: AppRoutes.adminVisits,
+                child: const Scaffold(body: Text('visits')),
               ),
         },
       ),
