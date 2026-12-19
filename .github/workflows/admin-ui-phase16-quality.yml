@@ -52,9 +52,9 @@ jobs:
           test/features/admin/presentation/pages/logefacile_admin_dashboard_screen_test.dart
 
       - name: Test responsive administration navigation
-        if: ${{ steps.install_dependencies.outcome == 'success' }}
+        if: ${{ always() && steps.install_dependencies.outcome == 'success' }}
         run: flutter test test/features/admin/presentation/widgets/admin_navigation_test.dart
 
       - name: Run complete Flutter regression suite
-        if: ${{ steps.install_dependencies.outcome == 'success' }}
+        if: ${{ always() && steps.install_dependencies.outcome == 'success' }}
         run: flutter test
