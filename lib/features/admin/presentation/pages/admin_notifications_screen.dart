@@ -95,9 +95,7 @@ class _AdminNotificationsScreenState extends State<AdminNotificationsScreen> {
   bool get _canViewCampaigns {
     final user = context.watch<AuthProvider>().user;
     return user?.isAdmin == true ||
-        user?.permissions.contains('admin.notifications.manage') == true ||
-        user?.permissions.contains('admin.notifications.campaigns.view') == true ||
-        user?.permissions.contains('admin.notifications.campaigns.manage') == true;
+        user?.permissions.contains('admin.notifications.manage') == true;
   }
 
   Widget _buildContent() {
