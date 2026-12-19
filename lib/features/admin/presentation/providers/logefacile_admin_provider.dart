@@ -217,6 +217,34 @@ class LogeFacileAdminProvider extends ChangeNotifier {
     }
   }
 
+  Future<void> loadMoreListings({
+    Map<String, String> filters = const {},
+  }) async {
+    if (_loading || !_listingHasMore) return;
+    _loading = true;
+    _error = null;
+    notifyListeners();
+    try {
+      final page = await _repository.getListings(
+        filters: {
+          ...filters,
+          'page': (_listingCurrentPage + 1).toString(),
+        },
+      );
+      _listings = [..._listings, ...page.items];
+      _listingStatistics = page.statistics;
+      _listingTotal = page.total;
+      _listingCurrentPage = page.currentPage;
+      _listingLastPage = page.lastPage;
+      _listingHasMore = page.hasMore;
+    } catch (error) {
+      _error = error.toString();
+    } finally {
+      _loading = false;
+      notifyListeners();
+    }
+  }
+
   Future<AdminListingSummary?> getListingDetail(int listingId) async {
     _actionLoading = true;
     _error = null;
