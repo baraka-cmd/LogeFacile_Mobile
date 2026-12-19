@@ -98,13 +98,8 @@ class AdminSettingRepositoryImpl implements AdminSettingRepository {
       return [];
     } catch (e) {
       debugPrint('Erreur getSettings: $e');
-
-      // Fallback : cache
-      final cached = await getCachedSettings();
-      if (cached != null && cached.isNotEmpty) {
-        return cached;
-      }
-
+      // Ne jamais réutiliser un cache administratif après un refus d’accès
+      // ou une erreur réseau : les droits peuvent avoir changé côté serveur.
       rethrow;
     }
   }
