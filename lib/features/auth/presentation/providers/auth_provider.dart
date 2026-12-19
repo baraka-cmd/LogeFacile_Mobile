@@ -77,7 +77,9 @@ class AuthProvider extends ChangeNotifier {
 
   /// Peut accéder aux routes admin ?
   bool canAccessAdmin() =>
-      _user != null && AdminNavigationResolver.isAdministrative(_user!);
+      _user != null &&
+      _user!.canAccess &&
+      AdminNavigationResolver.isAdministrative(_user!);
 
   /// Peut accéder aux espaces de gestion propriétaire ?
   bool canAccessOwner() => isOwner || isAdmin;
