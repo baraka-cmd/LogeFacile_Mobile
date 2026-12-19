@@ -395,7 +395,8 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
               const DropdownMenuItem(value: 'start_review', child: Text('Commencer l’examen')),
               if (report.reviewStatus != 'hidden' || _can('admin.listing_reviews.restore') || _can('moderate-review'))
                 const DropdownMenuItem(value: 'keep', child: Text('Maintenir / publier ou rétablir')),
-              const DropdownMenuItem(value: 'hide', child: Text('Masquer l’avis')),
+              if (_can('admin.listing_reviews.hide') || _can('moderate-review'))
+                const DropdownMenuItem(value: 'hide', child: Text('Masquer l’avis')),
               const DropdownMenuItem(value: 'dismiss', child: Text('Rejeter le signalement')),
               const DropdownMenuItem(value: 'escalate', child: Text('Escalader')),
             ],
