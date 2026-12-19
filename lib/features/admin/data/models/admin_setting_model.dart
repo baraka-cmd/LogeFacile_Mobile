@@ -20,7 +20,6 @@
 import 'dart:convert';
 
 // Flutter
-import 'package:flutter/material.dart';
 
 // Entities (même feature admin)
 import '../../domain/entities/admin_setting.dart';
@@ -210,7 +209,6 @@ class AdminSettingModel extends AdminSetting {
       case AdminSettingType.file:
         return rawValue.toString();
       case AdminSettingType.string:
-      default:
         return rawValue.toString();
     }
   }
@@ -240,7 +238,6 @@ class AdminSettingModel extends AdminSetting {
         }
       case AdminSettingType.file:
       case AdminSettingType.string:
-      default:
         return value;
     }
   }
@@ -369,7 +366,6 @@ class AdminSettingModel extends AdminSetting {
         }
       case AdminSettingType.file:
       case AdminSettingType.string:
-      default:
         return true;
     }
   }
@@ -390,10 +386,17 @@ class AdminSettingModel extends AdminSetting {
     AdminSettingGroup? group,
     AdminSettingType? type,
     String? description,
+    String? label,
+    String? permission,
+    bool? editable,
+    bool? isSensitive,
+    String? impact,
+    Map<String, dynamic>? validation,
     bool? isPublic,
     bool? isActive,
     DateTime? createdAt,
     DateTime? updatedAt,
+    int? version,
   }) {
     return AdminSettingModel(
       id: id ?? this.id,
@@ -402,10 +405,17 @@ class AdminSettingModel extends AdminSetting {
       group: group ?? this.group,
       type: type ?? this.type,
       description: description ?? this.description,
+      label: label ?? this.label,
+      permission: permission ?? this.permission,
+      editable: editable ?? this.editable,
+      isSensitive: isSensitive ?? this.isSensitive,
+      impact: impact ?? this.impact,
+      validation: validation ?? this.validation,
       isPublic: isPublic ?? this.isPublic,
       isActive: isActive ?? this.isActive,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      version: version ?? this.version,
     );
   }
 
