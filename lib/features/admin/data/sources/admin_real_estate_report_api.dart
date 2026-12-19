@@ -1,0 +1,51 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+import '../../../../core/constants/api_constants.dart';
+import '../../../../core/services/token_service.dart';
+
+class AdminRealEstateReportApi {
+  final TokenService _tokens = TokenService();
+
+  Future<Map<String, dynamic>> getReport({
+    required String report,
+    String period = '30d',
+    String? from,
+    String? to,
+    String? timezone,
+    String? groupBy,
+  }) async {
+    const supported = {'overview', 'users', 'listings', 'visits', 'reviews', 'support'};
+    if (!supported.contains(report)) {
+      throw ArgumentError.value(report, 'report', 'Rapport immobilier non pris en charge.');
+    }
+
+    final query = <String, String>{
+      'period': period,
+      if (from != null) 'from': from,
+      if (to != null) 'to': to,
+      if (timezone != null && timezone.isNotEmpty) 'timezone': timezone,
+      if (groupBy != null) 'group_by': groupBy,
+    };
+    final uri = Uri.parse('${ApiConstants.baseUrl}/admin/reports/$report')
+        .replace(queryParameters: query);
+    final authorization = await _tokens.getAuthorizationHeader();
+    final response = await http.get(uri, headers: {
+      'Accept': 'application/json',
+      if (authorization != null) 'Authorization': authorization,
+    });
+
+    final decoded = jsonDecode(response.body);
+    if (decoded is! Map<String, dynamic>) {
+      throw const FormatException('Réponse API de rapport invalide.');
+    }
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw Exception(decoded['message']?.toString() ?? 'Impossible de charger le rapport.');
+    }
+    if (decoded['success'] != true || decoded['data'] is! Map) {
+      throw const FormatException('Le contenu du rapport est invalide.');
+    }
+    return Map<String, dynamic>.from(decoded['data'] as Map);
+  }
+}
