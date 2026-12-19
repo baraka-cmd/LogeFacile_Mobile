@@ -24,31 +24,65 @@ class _AdminOwnerVerificationsScreenState extends State<AdminOwnerVerificationsS
   List<Map<String, dynamic>> _cases = [];
   Map<String, dynamic> _stats = {};
   String? _status;
+  String? _identityStatus;
+  String? _authorityStatus;
+  int? _assignedTo;
+  bool _unassigned = false;
+  DateTimeRange? _submittedRange;
+  List<Map<String, dynamic>> _agents = [];
   String? _error;
   bool _loading = true;
+  bool _loadingMore = false;
+  int _page = 1;
+  int _lastPage = 1;
 
   @override
   void initState() { super.initState(); _load(); }
   @override
   void dispose() { _search.dispose(); super.dispose(); }
 
-  Future<void> _load() async {
-    setState(() { _loading = true; _error = null; });
+  Future<void> _load({bool loadMore = false}) async {
+    if (loadMore) {
+      if (_page >= _lastPage || _loadingMore) return;
+      setState(() { _page++; _loadingMore = true; });
+    } else {
+      setState(() { _page = 1; _loading = true; _error = null; });
+    }
     try {
       final values = await Future.wait([
-        _api.getAdminCases(search: _search.text, status: _status),
+        _api.getAdminCases(
+          page: _page,
+          search: _search.text,
+          status: _status,
+          identityStatus: _identityStatus,
+          authorityStatus: _authorityStatus,
+          assignedTo: _assignedTo,
+          unassigned: _unassigned,
+          submittedFrom: _submittedRange?.start,
+          submittedTo: _submittedRange?.end,
+        ),
         _api.getAdminStats(),
+        _api.getAgents(),
       ]);
       if (!mounted) return;
       final rows = values[0]['data'];
+      final pagination = values[0]['pagination'];
+      final items = rows is List ? rows.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList() : <Map<String, dynamic>>[];
       setState(() {
-        _cases = rows is List ? rows.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList() : [];
+        _cases = loadMore ? [..._cases, ...items] : items;
+        _lastPage = pagination is Map ? (pagination['last_page'] as num?)?.toInt() ?? 1 : 1;
         _stats = values[1]['data'] is Map ? Map<String, dynamic>.from(values[1]['data'] as Map) : {};
+        _agents = values[2];
         _loading = false;
+        _loadingMore = false;
       });
     } catch (error) {
       if (!mounted) return;
-      setState(() { _error = error.toString(); _loading = false; });
+      setState(() {
+        _error = error.toString();
+        _loading = false;
+        _loadingMore = false;
+      });
     }
   }
 
@@ -88,6 +122,7 @@ class _AdminOwnerVerificationsScreenState extends State<AdminOwnerVerificationsS
             _filter('Rejetés', 'rejected'),
           ],
         )),
+        _advancedFilters(),
         Expanded(child: _list()),
       ]),
     ),
@@ -105,6 +140,87 @@ class _AdminOwnerVerificationsScreenState extends State<AdminOwnerVerificationsS
     );
   }
 
+  Widget _advancedFilters() => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+    child: Column(children: [
+      Row(children: [
+        Expanded(child: DropdownButtonFormField<String?>(
+          value: _identityStatus,
+          isExpanded: true,
+          decoration: const InputDecoration(labelText: 'Identité', isDense: true),
+          items: const [
+            DropdownMenuItem(value: null, child: Text('Tous')),
+            DropdownMenuItem(value: 'pending', child: Text('En attente')),
+            DropdownMenuItem(value: 'verified', child: Text('Vérifiée')),
+            DropdownMenuItem(value: 'not_established', child: Text('Non établie')),
+          ],
+          onChanged: (value) { setState(() => _identityStatus = value); _load(); },
+        )),
+        const SizedBox(width: 8),
+        Expanded(child: DropdownButtonFormField<String?>(
+          value: _authorityStatus,
+          isExpanded: true,
+          decoration: const InputDecoration(labelText: 'Droit immobilier', isDense: true),
+          items: const [
+            DropdownMenuItem(value: null, child: Text('Tous')),
+            DropdownMenuItem(value: 'pending', child: Text('En attente')),
+            DropdownMenuItem(value: 'verified', child: Text('Vérifié')),
+            DropdownMenuItem(value: 'not_established', child: Text('Non établi')),
+          ],
+          onChanged: (value) { setState(() => _authorityStatus = value); _load(); },
+        )),
+      ]),
+      const SizedBox(height: 8),
+      Row(children: [
+        Expanded(child: DropdownButtonFormField<int>(
+          value: _unassigned ? -1 : _assignedTo,
+          isExpanded: true,
+          decoration: const InputDecoration(labelText: 'Agent responsable', isDense: true),
+          items: [
+            const DropdownMenuItem(value: null, child: Text('Tous les agents')),
+            const DropdownMenuItem(value: -1, child: Text('Non attribués')),
+            ..._agents.map((agent) => DropdownMenuItem(
+              value: (agent['id'] as num).toInt(),
+              child: Text((agent['name'] ?? agent['email'] ?? 'Agent').toString()),
+            )),
+          ],
+          onChanged: (value) {
+            setState(() {
+              _unassigned = value == -1;
+              _assignedTo = value == null || value == -1 ? null : value;
+            });
+            _load();
+          },
+        )),
+        const SizedBox(width: 8),
+        OutlinedButton.icon(
+          onPressed: _chooseDateRange,
+          icon: const Icon(Icons.date_range, size: 18),
+          label: Text(_submittedRange == null ? 'Période' : 'Dates choisies'),
+        ),
+        if (_submittedRange != null)
+          IconButton(
+            tooltip: 'Effacer la période',
+            onPressed: () { setState(() => _submittedRange = null); _load(); },
+            icon: const Icon(Icons.close),
+          ),
+      ]),
+    ]),
+  );
+
+  Future<void> _chooseDateRange() async {
+    final now = DateTime.now();
+    final range = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(now.year - 5),
+      lastDate: DateTime(now.year + 1),
+      initialDateRange: _submittedRange,
+    );
+    if (range == null) return;
+    setState(() => _submittedRange = range);
+    _load();
+  }
+
   Widget _filter(String label, String? value) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
     child: ChoiceChip(label: Text(label), selected: _status == value, onSelected: (_) { setState(() => _status = value); _load(); }),
@@ -118,9 +234,17 @@ class _AdminOwnerVerificationsScreenState extends State<AdminOwnerVerificationsS
       onRefresh: _load,
       child: ListView.separated(
         padding: const EdgeInsets.all(16),
-        itemCount: _cases.length,
+        itemCount: _cases.length + (_page < _lastPage ? 1 : 0),
         separatorBuilder: (_, __) => const SizedBox(height: 8),
         itemBuilder: (context, index) {
+          if (index == _cases.length) {
+            return Center(
+              child: TextButton(
+                onPressed: _loadingMore ? null : () => _load(loadMore: true),
+                child: Text(_loadingMore ? 'Chargement…' : 'Charger plus'),
+              ),
+            );
+          }
           final item = _cases[index];
           final owner = _map(item['owner']);
           final agent = _map(item['assigned_agent']);
