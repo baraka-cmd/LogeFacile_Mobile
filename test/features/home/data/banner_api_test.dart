@@ -3,9 +3,25 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:logefacile/features/home/data/models/banner_model.dart';
 import 'package:logefacile/features/home/data/sources/banner_api.dart';
 
 void main() {
+  test('banner end date remains visible for the whole calendar day', () {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final banner = BannerModel(
+      id: 1,
+      title: 'Information du jour',
+      position: 'home_top',
+      isActive: true,
+      startDate: today,
+      endDate: today,
+    );
+
+    expect(banner.isValid, isTrue);
+  });
+
   test('admin banner page sends filters and parses pagination metadata', () async {
     late http.Request request;
     final client = MockClient((incoming) async {
