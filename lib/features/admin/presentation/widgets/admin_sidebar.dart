@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../navigation/admin_navigation_resolver.dart';
 
 class AdminMenuItem {
   const AdminMenuItem({
@@ -44,113 +45,24 @@ class AdminSidebar extends StatelessWidget {
   final String adminEmail;
   final String? adminAvatar;
 
-  static const List<_AdminMenuSection> _sections = [
-    _AdminMenuSection('PILOTAGE', [
-      AdminMenuItem(
-        label: 'Tableau de bord',
-        icon: Icons.space_dashboard_outlined,
-        route: AppRoutes.adminDashboard,
-        permissions: {'admin.dashboard.view', 'admin.reports.view'},
-      ),
-      AdminMenuItem(
-        label: 'Analyses immobilières',
-        icon: Icons.query_stats_outlined,
-        route: AppRoutes.adminMarketplaceReports,
-        permissions: {
-          'admin.dashboard.view',
-          'admin.users.view',
-          'admin.listings.view',
-          'admin.visits.view',
-          'admin.listing_reviews.view',
-          'admin.support.view',
-        },
-      ),
-    ]),
-    _AdminMenuSection('UTILISATEURS', [
-      AdminMenuItem(
-        label: 'Comptes et profils',
-        icon: Icons.people_alt_outlined,
-        route: AppRoutes.adminUsers,
-        permissions: {'admin.users.view', 'admin.sellers.view', 'admin.kyc.view'},
-      ),
-    ]),
-    _AdminMenuSection('COMMUNICATION', [
-      AdminMenuItem(
-        label: 'Notifications',
-        icon: Icons.notifications_none_rounded,
-        route: AppRoutes.adminNotifications,
-        permissions: {'admin.notifications.manage'},
-      ),
-      AdminMenuItem(
-        label: 'Campagnes',
-        icon: Icons.campaign_outlined,
-        route: AppRoutes.adminNotificationCampaigns,
-        permissions: {
-          'admin.notifications.manage',
-        },
-      ),
-      AdminMenuItem(
-        label: 'FAQ et assistance',
-        icon: Icons.support_agent_outlined,
-        route: AppRoutes.adminFaq,
-        permissions: {
-          'admin.faq.manage',
-        },
-      ),
-    ]),
-    _AdminMenuSection('CONTENUS', [
-      AdminMenuItem(
-        label: 'Bannières',
-        icon: Icons.image_outlined,
-        route: AppRoutes.adminBanners,
-        adminOnly: true,
-      ),
-      AdminMenuItem(
-        label: 'Documents légaux',
-        icon: Icons.policy_outlined,
-        route: AppRoutes.adminLegal,
-        permissions: {
-          'admin.legal.manage',
-          'admin.legal.approve',
-          'admin.legal.publish',
-        },
-      ),
-    ]),
-    _AdminMenuSection('GOUVERNANCE', [
-      AdminMenuItem(
-        label: 'Droits du personnel',
-        icon: Icons.admin_panel_settings_outlined,
-        route: AppRoutes.adminAccess,
-        adminOnly: true,
-      ),
-      AdminMenuItem(
-        label: 'Journal d’audit',
-        icon: Icons.history_rounded,
-        route: AppRoutes.adminAudit,
-        permissions: {'admin.audit.view'},
-      ),
-      AdminMenuItem(
-        label: 'Paramètres',
-        icon: Icons.settings_outlined,
-        route: AppRoutes.adminSettings,
-        permissions: {'admin.settings.view'},
-      ),
-    ]),
-  ];
-
   List<_AdminMenuSection> _visibleSections(BuildContext context) {
     final user = context.watch<AuthProvider>().user;
-    final sections = <_AdminMenuSection>[];
-    for (final section in _sections) {
-      final items = section.items.where((item) {
-        if (user == null) return item.route == AppRoutes.adminDashboard;
-        if (user.isAdmin) return true;
-        if (item.adminOnly) return false;
-        return item.permissions.any(user.permissions.contains);
-      }).toList();
-      if (items.isNotEmpty) sections.add(_AdminMenuSection(section.title, items));
-    }
-    return sections;
+    return AdminNavigationResolver.resolve(user)
+        .map(
+          (group) => _AdminMenuSection(
+            group.title,
+            group.items
+                .map(
+                  (item) => AdminMenuItem(
+                    label: item.label,
+                    icon: item.icon,
+                    route: item.routeName,
+                  ),
+                )
+                .toList(growable: false),
+          ),
+        )
+        .toList(growable: false);
   }
 
   bool _isActive(String route) =>
