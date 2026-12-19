@@ -33,11 +33,13 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
   @override
   void initState() {
     super.initState();
+    final canViewReviews = _can('admin.listing_reviews.view') || _can('moderate-review');
     final canViewReports = _can('admin.listing_reviews.view_reports') || _can('moderate-review');
-    _tabs = TabController(length: canViewReports ? 2 : 1, vsync: this,
-      initialIndex: canViewReports ? widget.initialTab.clamp(0, 1) : 0);
+    final tabCount = (canViewReviews ? 1 : 0) + (canViewReports ? 1 : 0);
+    final initialIndex = widget.initialTab == 1 && canViewReports && canViewReviews ? 1 : 0;
+    _tabs = TabController(length: tabCount == 0 ? 1 : tabCount, vsync: this, initialIndex: initialIndex);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _loadReviews();
+      if (canViewReviews) _loadReviews();
       if (canViewReports) _loadReports();
     });
   }
@@ -79,7 +81,13 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
   @override
   Widget build(BuildContext context) {
     final user = context.watch<AuthProvider>().user;
+    final canViewReviews = _can('admin.listing_reviews.view') || _can('moderate-review');
     final canViewReports = _can('admin.listing_reviews.view_reports') || _can('moderate-review');
+    final tabs = <Tab>[];
+    final pages = <Widget>[];
+    if (canViewReviews) { tabs.add(const Tab(icon: Icon(Icons.star_outline), text: 'Tous les avis')); pages.add(_reviewsTab()); }
+    if (canViewReports) { tabs.add(const Tab(icon: Icon(Icons.flag_outlined), text: 'Signalements')); pages.add(_reportsTab()); }
+    if (tabs.isEmpty) { tabs.add(const Tab(text: 'Accès restreint')); pages.add(const Center(child: Text('Aucune permission de consultation des avis ou signalements.'))); }
     return AdminScaffold(
       title: 'Avis immobiliers',
       subtitle: 'Réputation des logements et modération',
@@ -91,15 +99,9 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
       child: Column(children: [
         Material(
           color: Theme.of(context).colorScheme.surface,
-          child: TabBar(controller: _tabs, tabs: [
-            const Tab(icon: Icon(Icons.star_outline), text: 'Tous les avis'),
-            if (canViewReports) const Tab(icon: Icon(Icons.flag_outlined), text: 'Signalements'),
-          ]),
+          child: TabBar(controller: _tabs, tabs: tabs),
         ),
-        Expanded(child: TabBarView(controller: _tabs, children: [
-          _reviewsTab(),
-          if (canViewReports) _reportsTab(),
-        ])),
+        Expanded(child: TabBarView(controller: _tabs, children: pages)),
       ]),
     );
   }
