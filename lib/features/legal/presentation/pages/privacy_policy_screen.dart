@@ -133,7 +133,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              'Version ${document.version} • ${document.formattedPublishedAt}',
+                              'Version ${document.version} • Publié le ${document.formattedPublishedAt} • Applicable le ${document.formattedEffectiveAt}',
                               style: TextStyle(
                                 fontFamily: 'Poppins',
                                 fontSize: 11,
