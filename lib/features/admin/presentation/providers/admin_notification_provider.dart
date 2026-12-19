@@ -123,6 +123,8 @@ int get archivedCount => _notifications.where((n) => n.isArchived == true).lengt
   Map<String, int> get typeCounts => Map.unmodifiable(_typeCounts);
   Map<String, int> get priorityCounts => Map.unmodifiable(_priorityCounts);
   
+AdminNotificationType? get filterType => _filterType;
+AdminNotificationPriority? get filterPriority => _filterPriority;
 bool? get filterIsRead => _filterIsRead;
 bool? get filterIsArchived => _filterIsArchived;
 
