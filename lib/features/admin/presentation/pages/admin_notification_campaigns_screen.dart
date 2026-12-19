@@ -1187,10 +1187,10 @@ class _AdminNotificationCampaignsScreenState
   }
 
   String _audienceLabel(String audience) => switch (audience) {
-    'client' => 'Clients',
-    'seller' => 'Vendeurs',
-    'delivery_driver' => 'Livreurs',
-    _ => 'Clients, vendeurs et livreurs',
+    'tenant' || 'client' => 'Locataires',
+    'owner' || 'seller' => 'Propriétaires',
+    'delivery_driver' => 'Ancien rôle non pris en charge',
+    _ => 'Tous les utilisateurs',
   };
 
   String _statusLabel(String status) => switch (status) {
