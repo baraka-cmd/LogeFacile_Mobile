@@ -83,7 +83,7 @@ class AuthProvider extends ChangeNotifier with WidgetsBindingObserver {
   bool canAccessAdmin() => isAdmin || (_user?.isAdminStaff ?? false);
 
   /// Peut accéder aux espaces de gestion propriétaire ?
-  bool canAccessOwner() => isOwner || isSeller || isAdmin;
+  bool canAccessOwner() => isOwner || isAdmin;
 
   /// Peut accéder aux routes client ?
   bool canAccessClient() => isAuthenticated;
@@ -96,8 +96,9 @@ class AuthProvider extends ChangeNotifier with WidgetsBindingObserver {
   String get roleName {
     if (_user?.isAdmin ?? false) return 'Administrateur';
     if (_user?.isAdminStaff ?? false) return 'Personnel administratif';
-    if (isOwner || isSeller) return 'Propriétaire';
+    if (isOwner) return 'Propriétaire';
     if (isTenant || isClient) return 'Locataire';
+    if (isSeller) return 'Ancien rôle non pris en charge';
     if (isDeliveryDriver) return 'Livreur';
     return 'Invité';
   }
