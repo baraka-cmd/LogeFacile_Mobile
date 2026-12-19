@@ -361,9 +361,11 @@ class AdminSettingProvider extends ChangeNotifier {
   }
 
   /// Active un paramètre.
-  Future<bool> activateSetting(String key) async {
+  Future<bool> activateSetting(String key, {String? reason}) async {
     try {
-      final success = await _repository.activateSetting(key);
+      final setting = await _repository.getSettingByKey(key);
+      if (setting == null) return false;
+      final success = await _repository.activateSetting(key, expectedVersion: setting.version, expectedUpdatedAt: setting.updatedAt, reason: reason ?? 'Activation depuis l’administration LogeFacile.');
       if (success) {
         await refreshSettings();
       }
@@ -376,9 +378,11 @@ class AdminSettingProvider extends ChangeNotifier {
   }
 
   /// Désactive un paramètre.
-  Future<bool> deactivateSetting(String key) async {
+  Future<bool> deactivateSetting(String key, {String? reason}) async {
     try {
-      final success = await _repository.deactivateSetting(key);
+      final setting = await _repository.getSettingByKey(key);
+      if (setting == null) return false;
+      final success = await _repository.deactivateSetting(key, expectedVersion: setting.version, expectedUpdatedAt: setting.updatedAt, reason: reason ?? 'Désactivation depuis l’administration LogeFacile.');
       if (success) {
         await refreshSettings();
       }
