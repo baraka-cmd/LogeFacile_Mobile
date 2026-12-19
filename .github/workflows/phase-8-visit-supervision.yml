@@ -20,6 +20,7 @@ jobs:
           cache: true
 
       - name: Install dependencies
+        id: install_dependencies
         run: flutter pub get
 
       - name: Analyze Phase 8 implementation
@@ -45,4 +46,5 @@ jobs:
           test/features/admin/visits/admin_visit_models_test.dart
 
       - name: Test visit supervision models
+        if: ${{ steps.install_dependencies.outcome == 'success' }}
         run: flutter test test/features/admin/visits/admin_visit_models_test.dart
