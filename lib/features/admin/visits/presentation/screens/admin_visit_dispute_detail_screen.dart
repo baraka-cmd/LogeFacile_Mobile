@@ -411,6 +411,8 @@ class _AdminVisitDisputeDetailScreenState extends State<AdminVisitDisputeDetailS
     'explanation_requested': 'Explications demandées',
     'evidence_requested': 'Preuve demandée',
     'explanation_received': 'Réponse reçue',
+    'evidence_response_received': 'Réponse à la demande de preuve reçue',
+    'pending_requests_status_updated': 'Statut d’attente actualisé',
     'evidence_added': 'Preuve ajoutée',
     'evidence_request_fulfilled': 'Demande de preuve satisfaite',
     'resolved': 'Décision enregistrée',
