@@ -1,43 +1,36 @@
-# Phase 0 — Baseline et périmètre de l'audit administratif Mobile
+# Phase 0 — Baseline et périmètre de l'audit Flutter
 
-**État :** audit en cours — baseline Git établie, audit non terminé.  
-**Règle :** aucune modification du code applicatif et aucun merge dans main pendant la Phase 0.
+**État :** audit documentaire approfondi en cours — non accepté.  
+**Règle :** aucune modification du code applicatif, aucun merge dans main pendant la Phase 0.
 
-## Dépôt et références vérifiées
+## Références vérifiées
 
 - Dépôt : https://github.com/baraka-cmd/LogeFacile_Mobile
-- Branche par défaut GitHub : `logefacile-phase-1`
-- Branche `main` observée : `022de500b2fb6e2fe4fdc033c651a4fcc8f800f7`
-- Branche par défaut observée : `47d8cf366fcc25e82b891e8393eb53afe9e42fbc`
-- Release historique : `7a503550605c055e1e153898cbc353e95eb5dc73`
-- Branche d'audit créée : `audit/admin-phase-0`, à partir de `022de500b2fb6e2fe4fdc033c651a4fcc8f800f7`.
+- Branche par défaut : `logefacile-phase-1` — `47d8cf366fcc25e82b891e8393eb53afe9e42fbc`.
+- `main` : `022de500b2fb6e2fe4fdc033c651a4fcc8f800f7`.
+- Release historique : `release/logefacile-mobile-complete-2026-12-18` — `7a503550605c055e1e153898cbc353e95eb5dc73`.
+- Branche d'audit : `audit/admin-phase-0`, créée depuis le SHA main ci-dessus.
 
-## Divergences à résoudre
+## Comparaisons Git complémentaires
 
-La comparaison de `main` avec `logefacile-phase-1` montre une divergence : la branche par défaut possède un commit propre et `main` en possède sept propres depuis leur ancêtre commun observé. Le commit de la branche par défaut est un commit de consolidation de la release mobile du 18 décembre. `main` contient des correctifs ultérieurs, notamment sur les actions de visite pour les logements loués.
+| Branche comparée à main | Avance | Retard | Diff observé / décision |
+|---|---:|---:|---|
+| `logefacile-phase-1` | 1 | 7 | Divergente ; commit de phase et 7 commits main à réconcilier |
+| `release/logefacile-mobile-complete-2026-12-18` | 324 | 636 | Très divergente ; ne pas fusionner aveuglément |
+| `integration/logefacile-mobile-release-2026-12-17` | 0 | 7 | En retard de 7 commits |
+| `integration/logefacile-mobile-final-2026-12-17` | 324 | 636 | Très divergente |
+| `feat/admin-navigation-phase-2` | 13 | 7 | Navigation admin centralisée et garde de routes ; candidat de travail, pas baseline |
+| `feature/admin-access-phase-3` | 9 | 7 | Changements navigation/admin ; candidat de travail, pas baseline |
+| `docs/admin-functional-organization-2026-12-19` | 2 | 7 | Documentation seulement ; PR #30 ouverte |
 
-La release historique `7a503550605c055e1e153898cbc353e95eb5dc73` est très divergente de `main` (324 commits en avance et 636 en retard selon la comparaison fournie). Ne pas fusionner ni choisir automatiquement cette release.
+La branche `feat/admin-navigation-phase-2` ajoute une configuration de navigation et un résolveur de permissions centralisés, et remplace le contrôle dashboard permissif par une permission précise `admin.reports.view`. Elle ajoute aussi la destination `adminListings` et les permissions de lecture bannières/annonces. Ces changements ne sont pas dans le SHA main audité ici.
 
-**Décision provisoire :** `main` est la référence d'observation de l'audit, car elle contient le commit le plus récent consulté. Le commit unique de la branche par défaut et les différences de l'historique release doivent être documentés avant toute consolidation fonctionnelle.
+## Protection Git
 
-Aucun statut CI n'est retourné pour le SHA de `main` consulté. Cela ne prouve ni succès ni échec des tests.
+Les objets branches Mobile consultés indiquent `protected:false` pour les branches visibles, y compris main. La lecture détaillée de l'endpoint de protection a retourné 403 ; les règles fines ne peuvent donc pas être inspectées. L'état local, working tree et commits non poussés ne sont pas accessibles depuis cette lecture distante.
 
-## Cartographie initiale
+## Limites de la baseline
 
-Le projet utilise notamment :
-- `lib/features/admin/data` : modèles, repositories et sources API ;
-- `lib/features/admin/domain` : entités et contrats repositories ;
-- `lib/features/admin/presentation` : écrans, providers et widgets ;
-- `lib/features/visits` : domaine visites ;
-- `lib/features/support` : assistance utilisateur ;
-- `lib/routes` : génération de routes et gardes par rôle.
+La branche main sert de référence de lecture, pas de baseline consolidée définitive. La très forte divergence de la release et les changements Phase 2/3 imposent une revue de contenu et de tests avant sélection.
 
-## Limites
-
-La lecture GitHub ne permet pas de vérifier le working tree local, les modifications non poussées, la configuration locale, l'exécution Flutter, les tests sur appareil ni le fonctionnement réel contre une API de test. Ces contrôles restent requis.
-
-## Historique de sécurité du travail
-
-- Aucun merge effectué.
-- Aucun fichier applicatif modifié.
-- Branche d'audit indépendante créée.
+Aucun merge et aucune modification Flutter applicative n'ont été effectués dans la branche d'audit.
