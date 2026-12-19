@@ -32,7 +32,7 @@ class _AdminListingReportsScreenState extends State<AdminListingReportsScreen> {
   }
 
   Future<void> _load() {
-    if (!_can('admin.listings.reports.view')) return Future.value();
+    if (!_can('admin.listings.reports.view')) return Future<void>.value();
     return context.read<LogeFacileAdminProvider>().loadListingReportInbox(
       filters: {
         if (_search.isNotEmpty) 'search': _search,
