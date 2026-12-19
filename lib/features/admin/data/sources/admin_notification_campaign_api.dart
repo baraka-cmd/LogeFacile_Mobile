@@ -115,6 +115,8 @@ class AdminNotificationCampaignApi {
     int page = 1,
     int perPage = 25,
     String? status,
+    String? channel,
+    String? search,
   }) async {
     final response = await _request(
       'GET',
@@ -122,7 +124,9 @@ class AdminNotificationCampaignApi {
       query: {
         'page': '$page',
         'per_page': '$perPage',
-        if (status != null) 'status': status,
+        if (status != null && status != 'all') 'status': status,
+        if (channel != null && channel != 'all') 'channel': channel,
+        if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
       },
     );
     return _asMap(response);
