@@ -51,7 +51,6 @@ class _AdminVisitDetailScreenState extends State<AdminVisitDetailScreen> {
   }
 
   Widget _content(BuildContext context, AdminVisitModel visit) {
-    final theme = Theme.of(context);
     final listing = visit.listing ?? {};
     return RefreshIndicator(
       onRefresh: () => context.read<AdminVisitProvider>().loadVisit(widget.visitId),
