@@ -363,7 +363,12 @@ class AdminSettingRepositoryImpl implements AdminSettingRepository {
   Future<int> bulkUpdateSettings(List<AdminSetting> settings) async {
     var count = 0;
     for (final setting in settings) {
-      if (await updateSettingValue(setting.key, setting.value)) {
+      if (await updateSettingValue(
+        setting.key,
+        setting.value,
+        expectedUpdatedAt: setting.updatedAt,
+        expectedVersion: setting.version,
+      )) {
         count++;
       }
     }
@@ -378,7 +383,12 @@ class AdminSettingRepositoryImpl implements AdminSettingRepository {
     var count = 0;
     for (final setting in settings) {
       if (setting.group == group) {
-        if (await updateSettingValue(setting.key, setting.value)) {
+        if (await updateSettingValue(
+        setting.key,
+        setting.value,
+        expectedUpdatedAt: setting.updatedAt,
+        expectedVersion: setting.version,
+      )) {
           count++;
         }
       }
