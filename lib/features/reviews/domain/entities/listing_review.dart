@@ -49,6 +49,7 @@ class ListingReviewEntry {
     this.monthlyRent,
     this.currency,
     this.bedrooms,
+    this.canReport = false,
   });
 
   final int id;
@@ -79,6 +80,7 @@ class ListingReviewEntry {
   final double? monthlyRent;
   final String? currency;
   final int? bedrooms;
+  final bool canReport;
 
   factory ListingReviewEntry.fromJson(Map<String, dynamic> json) {
     final tenant = json['tenant'] is Map
@@ -126,6 +128,7 @@ class ListingReviewEntry {
       monthlyRent: (listing?['monthly_rent'] as num?)?.toDouble(),
       currency: listing?['currency']?.toString(),
       bedrooms: (listing?['bedrooms'] as num?)?.toInt(),
+      canReport: json['can_report'] == true,
     );
   }
 }
