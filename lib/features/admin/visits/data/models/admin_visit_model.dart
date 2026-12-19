@@ -24,6 +24,8 @@ class AdminVisitModel {
   final Map<String, dynamic>? owner;
   final List<Map<String, dynamic>> history;
   final List<Map<String, dynamic>> disputes;
+  final bool historyAvailable;
+  final bool disputesAvailable;
 
   const AdminVisitModel({
     required this.id, required this.reference, required this.status,
@@ -34,6 +36,7 @@ class AdminVisitModel {
     this.rejectionReason, this.cancellationReason, this.noShowReason,
     this.message, this.listing, this.tenant, this.owner,
     this.history = const [], this.disputes = const [],
+    this.historyAvailable = true, this.disputesAvailable = true,
   });
 
   factory AdminVisitModel.fromJson(Map<String, dynamic> json) {
@@ -68,6 +71,8 @@ class AdminVisitModel {
       listing: map(json['listing']), tenant: map(json['tenant']),
       owner: map(json['owner']), history: list(json['history']),
       disputes: list(json['disputes']),
+      historyAvailable: json['history_available'] != false,
+      disputesAvailable: json['disputes_available'] != false,
     );
   }
 
