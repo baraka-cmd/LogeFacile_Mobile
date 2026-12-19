@@ -33,7 +33,7 @@ void main() {
   }
 
   tearDown(() {
-    // Le viewport est réinitialisé par le binding entre les tests.
+    TestWidgetsFlutterBinding.ensureInitialized();
   });
 
   testWidgets('mobile uses drawer and a five-destination bottom navigation', (
