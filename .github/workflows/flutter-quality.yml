@@ -74,6 +74,14 @@ jobs:
           test/features/listings/presentation/pages/listing_favorites_screen_test.dart
           test/features/listings/presentation/providers/listing_favorite_provider_test.dart
           test/features/owners/presentation/pages/owner_detail_screen_test.dart
+          lib/features/admin/domain/entities/admin_notification.dart
+          lib/features/admin/domain/entities/admin_notification_campaign.dart
+          lib/features/admin/data/models/admin_notification_campaign_model.dart
+          lib/features/admin/data/sources/admin_notification_campaign_api.dart
+          lib/features/admin/presentation/providers/admin_notification_provider.dart
+          lib/features/admin/presentation/pages/admin_notifications_screen.dart
+          lib/features/admin/presentation/pages/admin_notification_campaigns_screen.dart
+          test/features/admin/presentation/pages/admin_notification_campaigns_screen_test.dart
 
       - name: Run Flutter tests
         run: flutter test
