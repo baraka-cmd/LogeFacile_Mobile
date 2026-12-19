@@ -399,9 +399,12 @@ class RoleRouteGuard {
         permissions.contains('admin.kyc.view')) {
       return AppRoutes.adminUsers;
     }
-    if (permissions.contains('admin.reports.financial') ||
+    if (permissions.contains('admin.dashboard.view') ||
         permissions.contains('admin.reports.view')) {
       return AppRoutes.adminDashboard;
+    }
+    if (_hasRealEstateReportPermission(permissions)) {
+      return AppRoutes.adminMarketplaceReports;
     }
     return AppRoutes.home;
   }
@@ -506,6 +509,17 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
     return const Scaffold(body: Center(child: CircularProgressIndicator()));
   }
 
+  bool _hasRealEstateReportPermission(List<String> permissions) {
+    return [
+      'admin.dashboard.view',
+      'admin.users.view',
+      'admin.listings.view',
+      'admin.visits.view',
+      'admin.listing_reviews.view',
+      'admin.support.view',
+    ].any(permissions.contains);
+  }
+
   bool _hasRoutePermission(List<String> permissions, String route) {
     if (route == AppRoutes.adminDashboard) {
       return permissions.contains('admin.dashboard.view') ||
@@ -517,8 +531,7 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
           permissions.contains('admin.kyc.view');
     }
     if (route == AppRoutes.adminMarketplaceReports) {
-      return permissions.contains('admin.reports.financial') ||
-          permissions.contains('admin.reports.view');
+      return _hasRealEstateReportPermission(permissions);
     }
     if (route == AppRoutes.adminLegal) {
       return permissions.contains('admin.legal.manage') ||
