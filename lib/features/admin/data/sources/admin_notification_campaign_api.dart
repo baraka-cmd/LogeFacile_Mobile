@@ -30,13 +30,27 @@ class AdminNotificationCampaignApi {
     return response;
   }
 
-  Future<List<AdminNotificationCampaignModel>> getCampaigns() async {
+  Future<Map<String, dynamic>> getCampaignsPage({
+    int page = 1,
+    int perPage = 25,
+    String? status,
+    String? search,
+  }) async {
     final response = await _request(
       'GET',
       '/admin/notifications/campaigns',
-      query: const {'per_page': '50'},
+      query: {
+        'page': '$page',
+        'per_page': '$perPage',
+        if (status != null && status != 'all') 'status': status,
+        if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
+      },
     );
-    final root = _asMap(response);
+    return _asMap(response);
+  }
+
+  Future<List<AdminNotificationCampaignModel>> getCampaigns() async {
+    final root = await getCampaignsPage(perPage: 50);
     final payload = root['data'];
     final items = payload is Map ? payload['data'] : payload;
     if (items is! List) {
@@ -44,11 +58,9 @@ class AdminNotificationCampaignApi {
     }
     return items
         .whereType<Map>()
-        .map(
-          (item) => AdminNotificationCampaignModel.fromJson(
-            Map<String, dynamic>.from(item),
-          ),
-        )
+        .map((item) => AdminNotificationCampaignModel.fromJson(
+              Map<String, dynamic>.from(item),
+            ))
         .toList(growable: false);
   }
 
