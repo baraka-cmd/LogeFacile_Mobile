@@ -55,7 +55,6 @@ class _AdminBrandsScreenState extends State<AdminBrandsScreen> {
       onNotificationsTap: () {
         Navigator.of(context).pushNamed(AppRoutes.adminNotifications);
       },
-      onLogout: () {},
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _navigateToCreate,
         backgroundColor: AppColors.adminAccent,
