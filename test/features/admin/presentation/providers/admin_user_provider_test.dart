@@ -1,8 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:logefacile/features/admin/domain/entities/admin_user.dart';
 import 'package:logefacile/features/admin/domain/repositories/admin_user_repository.dart';
 import 'package:logefacile/features/admin/presentation/providers/admin_user_provider.dart';
 
 void main() {
+  test('maps soft-deleted accounts to the dedicated status', () {
+    expect(AdminUserStatus.fromCode('deleted'), AdminUserStatus.deleted);
+  });
+
   group('AdminUserProvider activity pagination', () {
     test('loads once, appends the next page and clears cached activity', () async {
       final repository = _ActivityRepositoryFake();
