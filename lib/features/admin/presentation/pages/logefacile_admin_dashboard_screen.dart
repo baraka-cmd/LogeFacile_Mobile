@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../routes/app_routes.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../domain/entities/logefacile_admin.dart';
 import '../providers/logefacile_admin_provider.dart';
 
@@ -221,6 +222,13 @@ class _ListingsTabState extends State<_ListingsTab> {
     'direction': _direction,
     if (_sort == 'monthly_rent') 'currency': _currency,
   };
+
+  bool _can(String permission) {
+    final auth = context.read<AuthProvider>();
+    return auth.isAdmin ||
+        auth.user?.permissions.contains(permission) == true ||
+        auth.user?.permissions.contains('admin.listings.manage') == true;
+  }
 
   Future<void> _applyFilters() => widget.provider.loadListings(filters: _filters);
 
@@ -520,17 +528,18 @@ class _ListingsTabState extends State<_ListingsTab> {
             },
           ),
           const SizedBox(height: 12),
-          Align(
-            alignment: Alignment.centerRight,
-            child: OutlinedButton.icon(
-              onPressed: () => Navigator.pushNamed(
-                context,
-                AppRoutes.adminListingReports,
+          if (_can('admin.listings.reports.view'))
+            Align(
+              alignment: Alignment.centerRight,
+              child: OutlinedButton.icon(
+                onPressed: () => Navigator.pushNamed(
+                  context,
+                  AppRoutes.adminListingReports,
+                ),
+                icon: const Icon(Icons.report_outlined),
+                label: const Text('Ouvrir les signalements'),
               ),
-              icon: const Icon(Icons.report_outlined),
-              label: const Text('Ouvrir les signalements'),
             ),
-          ),
           const SizedBox(height: 8),
           if (provider.loading && provider.listings.isEmpty)
             const Padding(
@@ -591,11 +600,21 @@ class _ListingsTabState extends State<_ListingsTab> {
                     ),
                   ),
                   isThreeLine: true,
-                  onTap: () => Navigator.pushNamed(
-                    context,
-                    AppRoutes.adminListingDetail,
-                    arguments: {'listingId': listing.id},
-                  ),
+                  onTap: () {
+                    if (!_can('admin.listings.view_details')) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Vous ne disposez pas du droit de consulter le détail des annonces.'),
+                        ),
+                      );
+                      return;
+                    }
+                    Navigator.pushNamed(
+                      context,
+                      AppRoutes.adminListingDetail,
+                      arguments: {'listingId': listing.id},
+                    );
+                  },
                   trailing: const Icon(Icons.chevron_right),
                 ),
               ),
