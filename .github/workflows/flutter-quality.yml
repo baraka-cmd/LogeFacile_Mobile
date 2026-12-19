@@ -75,5 +75,12 @@ jobs:
           test/features/listings/presentation/providers/listing_favorite_provider_test.dart
           test/features/owners/presentation/pages/owner_detail_screen_test.dart
 
+      - name: Analyze administrative access changes
+        run: >
+          flutter analyze --no-fatal-infos
+          lib/features/admin/presentation/pages/admin_access_screen.dart
+          lib/features/admin/data/sources/admin_marketplace_api.dart
+          lib/features/admin/data/sources/admin_governance_api.dart
+
       - name: Run Flutter tests
         run: flutter test
