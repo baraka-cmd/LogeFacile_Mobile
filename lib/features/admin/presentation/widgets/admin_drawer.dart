@@ -187,9 +187,14 @@ class AdminDrawer extends StatefulWidget {
           route: AppRoutes.adminFaq,
         ),
         AdminDrawerItem(
-          label: 'Avis clients',
-          icon: Icons.star_outline,
-          route: AppRoutes.adminReviews,
+          label: 'Avis des logements',
+          icon: Icons.home_work_outlined,
+          route: AppRoutes.adminListingReviews,
+        ),
+        AdminDrawerItem(
+          label: 'Signalements d’avis',
+          icon: Icons.flag_outlined,
+          route: AppRoutes.adminListingReviewReports,
         ),
         AdminDrawerItem(
           label: 'Bannières',
@@ -354,6 +359,8 @@ class _AdminDrawerState extends State<AdminDrawer> {
       AppRoutes.adminSalesReport: 'admin.reports.financial',
       AppRoutes.adminMarketplaceReports: 'admin.reports.financial',
       AppRoutes.adminFaq: 'admin.faq.manage',
+      AppRoutes.adminListingReviews: 'admin.listing_reviews.view',
+      AppRoutes.adminListingReviewReports: 'admin.listing_reviews.view_reports',
       AppRoutes.adminAudit: 'admin.audit.view',
       AppRoutes.adminLegal: 'admin.legal.manage',
       AppRoutes.adminSettings: 'admin.settings.view',

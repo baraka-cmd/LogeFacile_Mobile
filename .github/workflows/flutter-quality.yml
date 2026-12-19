@@ -80,6 +80,17 @@ jobs:
           test/features/admin/presentation/providers/logefacile_admin_provider_test.dart
           test/routes/admin_dashboard_route_guard_test.dart
           lib/main.dart
+          lib/routes/app_routes.dart
+          lib/routes/route_generator.dart
+          lib/features/admin/presentation/widgets/admin_drawer.dart
+          lib/features/admin/presentation/pages/logefacile_admin_dashboard_screen.dart
+          lib/features/admin/reviews/data/models/admin_listing_review_model.dart
+          lib/features/admin/reviews/data/sources/admin_listing_review_api.dart
+          lib/features/admin/visits/data/sources/admin_visit_api.dart
+          lib/features/admin/reviews/presentation/providers/admin_listing_review_provider.dart
+          lib/features/admin/reviews/presentation/screens/admin_listing_reviews_screen.dart
+          lib/features/admin/reviews/presentation/screens/admin_listing_review_detail_screen.dart
+          test/features/admin/reviews/data/models/admin_listing_review_model_test.dart
           test/features/home/presentation/widgets/home_appbar_test.dart
           test/features/listings/data/listing_api_favorites_test.dart
           test/features/listings/presentation/pages/listing_detail_screen_test.dart

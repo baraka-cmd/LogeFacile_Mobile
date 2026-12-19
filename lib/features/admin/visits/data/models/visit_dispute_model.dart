@@ -1,0 +1,51 @@
+class VisitDisputeModel {
+  final int id;
+  final int visitId;
+  final String category;
+  final String status;
+  final String description;
+  final String? visitReference;
+  final String? listingTitle;
+  final String? openerName;
+  final String? assigneeName;
+  final DateTime? createdAt;
+  final List<Map<String, dynamic>> messages;
+  final List<Map<String, dynamic>> evidences;
+  final List<Map<String, dynamic>> events;
+  final Map<String, dynamic>? visit;
+
+  const VisitDisputeModel({
+    required this.id, required this.visitId, required this.category,
+    required this.status, required this.description, this.visitReference,
+    this.listingTitle, this.openerName, this.assigneeName, this.createdAt,
+    this.messages = const [], this.evidences = const [], this.events = const [],
+    this.visit,
+  });
+
+  factory VisitDisputeModel.fromJson(Map<String, dynamic> json) {
+    List<Map<String, dynamic>> list(dynamic value) => value is List
+        ? value.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList()
+        : <Map<String, dynamic>>[];
+    DateTime? date(dynamic value) =>
+        value == null ? null : DateTime.tryParse(value.toString());
+    final visit = json['visit'] is Map
+        ? Map<String, dynamic>.from(json['visit']) : null;
+    final listing = visit?['listing'] is Map
+        ? Map<String, dynamic>.from(visit!['listing']) : null;
+    return VisitDisputeModel(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      visitId: (json['visit_id'] as num?)?.toInt() ??
+          (visit?['id'] as num?)?.toInt() ?? 0,
+      category: json['category']?.toString() ?? 'other',
+      status: json['status']?.toString() ?? 'open',
+      description: json['description']?.toString() ?? '',
+      visitReference: json['visit_reference']?.toString() ?? visit?['reference']?.toString(),
+      listingTitle: json['listing_title']?.toString() ?? listing?['title']?.toString(),
+      openerName: json['opener_name']?.toString(),
+      assigneeName: json['assignee_name']?.toString(),
+      createdAt: date(json['created_at']),
+      messages: list(json['messages']), evidences: list(json['evidences']),
+      events: list(json['events']), visit: visit,
+    );
+  }
+}
