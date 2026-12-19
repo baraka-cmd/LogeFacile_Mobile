@@ -72,6 +72,8 @@ class AdminSupportProvider extends ChangeNotifier {
         unassignedOnly: _filters['unassigned_only'] == '1',
         urgentOnly: _filters['urgent_only'] == '1',
         unreadOnly: _filters['unread_only'] == '1',
+        dateFrom: DateTime.tryParse(_filters['date_from'] ?? ''),
+        dateTo: DateTime.tryParse(_filters['date_to'] ?? ''),
       );
       final raw = response['data'];
       final pageTickets = raw is List
@@ -157,6 +159,17 @@ class AdminSupportProvider extends ChangeNotifier {
       _filters.remove(key);
     } else {
       _filters[key] = value;
+    }
+    loadInbox();
+  }
+
+  void setDateRange(DateTime? start, DateTime? end) {
+    if (start == null || end == null) {
+      _filters.remove('date_from');
+      _filters.remove('date_to');
+    } else {
+      _filters['date_from'] = start.toIso8601String();
+      _filters['date_to'] = end.toIso8601String();
     }
     loadInbox();
   }
