@@ -13,8 +13,8 @@ void main() {
     WidgetTester tester, {
     required Size size,
   }) async {
-    await tester.view.setPhysicalSize(size);
-    await tester.view.setDevicePixelRatio(1);
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
     addTearDown(() {
       tester.view.resetPhysicalSize();
       tester.view.resetDevicePixelRatio();
