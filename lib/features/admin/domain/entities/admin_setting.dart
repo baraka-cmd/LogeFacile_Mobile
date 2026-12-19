@@ -95,6 +95,9 @@ class AdminSetting {
   /// Effet métier de la modification.
   final String impact;
 
+  /// Contraintes de validation publiées par le registre serveur.
+  final Map<String, dynamic> validation;
+
   /// Type de la valeur
   final AdminSettingType type;
 
@@ -140,6 +143,7 @@ class AdminSetting {
     this.editable = false,
     this.isSensitive = false,
     this.impact = 'controlled',
+    this.validation = const {},
     this.isPublic = false,
     this.isActive = true,
     required this.createdAt,
@@ -342,6 +346,7 @@ class AdminSetting {
       'editable': editable,
       'is_sensitive': isSensitive,
       'impact': impact,
+      'validation': validation,
       'is_public': isPublic,
       'is_active': isActive,
       'created_at': createdAt.toIso8601String(),
@@ -364,6 +369,7 @@ class AdminSetting {
       editable: json['editable'] as bool? ?? false,
       isSensitive: json['is_sensitive'] as bool? ?? false,
       impact: json['impact'] as String? ?? 'controlled',
+      validation: json['validation'] is Map ? Map<String, dynamic>.from(json['validation'] as Map) : const {},
       isPublic: json['is_public'] as bool? ?? false,
       isActive: json['is_active'] as bool? ?? true,
       createdAt: DateTime.tryParse(json['created_at'] as String? ?? '') ?? DateTime.now(),
@@ -389,6 +395,7 @@ class AdminSetting {
     bool? editable,
     bool? isSensitive,
     String? impact,
+    Map<String, dynamic>? validation,
     bool? isPublic,
     bool? isActive,
     DateTime? createdAt,
@@ -407,6 +414,7 @@ class AdminSetting {
       editable: editable ?? this.editable,
       isSensitive: isSensitive ?? this.isSensitive,
       impact: impact ?? this.impact,
+      validation: validation ?? this.validation,
       isPublic: isPublic ?? this.isPublic,
       isActive: isActive ?? this.isActive,
       createdAt: createdAt ?? this.createdAt,
