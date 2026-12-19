@@ -41,7 +41,14 @@ class ListingFormState {
 
     final supported = allowedCurrencies
         .map((value) => value.trim().toUpperCase())
-        .where((value) => RegExp(r'^[A-Z]{3}
+        .where((value) =>
+            value.length == 3 &&
+            value.codeUnits.every((code) => code >= 65 && code <= 90))
+        .toSet()
+        .toList()
+      ..sort();
+    this.allowedCurrencies = supported.isEmpty ? ['USD', 'CDF'] : supported;
+
     if (!preserveCurrentCurrency || currency.isEmpty) {
       currency = this.allowedCurrencies.contains(defaultCurrency)
           ? defaultCurrency
