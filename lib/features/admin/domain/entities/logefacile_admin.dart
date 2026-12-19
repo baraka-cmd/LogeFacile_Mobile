@@ -365,6 +365,8 @@ class AdminListingReportsPage {
   factory AdminListingReportsPage.fromJson(Map<String, dynamic> json) {
     final rawItems = json['data'] as List? ?? const [];
     final pagination = json['pagination'] as Map<String, dynamic>? ?? const {};
+    final currentPage = (pagination['current_page'] as num?)?.toInt() ?? 1;
+    final lastPage = (pagination['last_page'] as num?)?.toInt() ?? 1;
     return AdminListingReportsPage(
       items: rawItems
           .whereType<Map>()
@@ -373,9 +375,9 @@ class AdminListingReportsPage {
               ))
           .toList(),
       total: (pagination['total'] as num?)?.toInt() ?? rawItems.length,
-      currentPage: (pagination['current_page'] as num?)?.toInt() ?? 1,
-      lastPage: (pagination['last_page'] as num?)?.toInt() ?? 1,
-      hasMore: pagination['has_more'] == true,
+      currentPage: currentPage,
+      lastPage: lastPage,
+      hasMore: pagination['has_more'] == true || currentPage < lastPage,
     );
   }
 }
