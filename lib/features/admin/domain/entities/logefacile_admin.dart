@@ -85,6 +85,8 @@ class AdminListingSummary {
   final String status;
   final String availabilityStatus;
   final String moderationStatus;
+  final String lifecycleStatus;
+  final String? archivedAt;
   final String? moderationReason;
   final String? moderatedAt;
   final int? moderatedBy;
@@ -124,6 +126,7 @@ class AdminListingSummary {
     required this.status,
     required this.availabilityStatus,
     required this.moderationStatus,
+    required this.lifecycleStatus,
     required this.photos,
     required this.visitsTotal,
     required this.visitsPending,
@@ -134,6 +137,7 @@ class AdminListingSummary {
     required this.reportsCount,
     required this.openReportsCount,
     this.moderationReason,
+    this.archivedAt,
     this.moderatedAt,
     this.moderatedBy,
     this.photoUrl,
@@ -188,6 +192,8 @@ class AdminListingSummary {
           json['status']?.toString() ?? 'draft',
       availabilityStatus: json['availability_status']?.toString() ?? 'available',
       moderationStatus: json['moderation_status']?.toString() ?? 'normal',
+      lifecycleStatus: json['lifecycle_status']?.toString() ?? 'active',
+      archivedAt: json['archived_at']?.toString(),
       moderationReason: json['moderation_reason']?.toString(),
       moderatedAt: json['moderated_at']?.toString(),
       moderatedBy: (json['moderated_by'] as num?)?.toInt(),
