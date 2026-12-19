@@ -58,6 +58,15 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
     await context.read<AdminUserProvider>().loadUsers();
   }
 
+  Future<void> _logout() async {
+    await context.read<AuthProvider>().logout();
+    if (!mounted) return;
+    Navigator.of(context).pushNamedAndRemoveUntil(
+      AppRoutes.login,
+      (route) => false,
+    );
+  }
+
   // ============================================
   // BUILD
   // ============================================
@@ -76,7 +85,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       onNotificationsTap: () {
         Navigator.of(context).pushNamed(AppRoutes.adminNotifications);
       },
-      onLogout: () {},
+      onLogout: _logout,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: _buildContent(),
