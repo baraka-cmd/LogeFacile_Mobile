@@ -652,9 +652,21 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
                               'Version ${version['version']} · ${_statusLabel('${version['status']}')}',
                             ),
                             subtitle: Text(
-                              '${version['created_at'] ?? ''}'
-                              '${version['changed_by'] == null ? '' : ' · Modifiée par ${version['changed_by']}'}'
-                              '${version['reviewed_by'] == null ? '' : ' · Validée par ${version['reviewed_by']}'}',
+                              [
+                                if (version['created_at'] != null)
+                                  'Créée le ${_dateLabel(version['created_at'])}',
+                                if (version['changed_by'] != null)
+                                  'Préparée par ${version['changed_by']}',
+                                if (version['reviewed_by'] != null)
+                                  'Révisée par ${version['reviewed_by']}'
+                                  '${version['reviewed_at'] == null ? '' : ' le ${_dateLabel(version['reviewed_at'])}'}',
+                                if (version['published_at'] != null)
+                                  'Publiée le ${_dateLabel(version['published_at'])}',
+                                if (version['effective_at'] != null)
+                                  'Applicable dès le ${_dateLabel(version['effective_at'])}',
+                                if ((version['review_note'] as String?)?.trim().isNotEmpty == true)
+                                  'Corrections : ${version['review_note']}',
+                              ].join(' · '),
                             ),
                           ),
                         )
