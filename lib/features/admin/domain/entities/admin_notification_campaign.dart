@@ -2,6 +2,7 @@ class AdminNotificationCampaign {
   const AdminNotificationCampaign({
     required this.id,
     required this.title,
+    this.name = '',
     required this.body,
     required this.audience,
     required this.status,
@@ -20,6 +21,7 @@ class AdminNotificationCampaign {
 
   final int id;
   final String title;
+  final String name;
   final String body;
   final String audience;
   final String status;
