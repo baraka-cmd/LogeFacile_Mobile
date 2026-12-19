@@ -19,6 +19,7 @@ class _AdminListingDetailScreenState extends State<AdminListingDetailScreen> {
   AdminListingSummary? _listing;
   String? _error;
   bool _loading = true;
+  final Set<int> _selectedReportIds = {};
 
   @override
   void initState() {
@@ -347,13 +348,38 @@ class _AdminListingDetailScreenState extends State<AdminListingDetailScreen> {
       child: reports.isEmpty
           ? const Text('Aucun signalement associé à cette annonce.')
           : Column(
-              children: reports.map((report) => ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(report.reasonCode),
-                subtitle: Text(
-                  '${report.status} • ${report.description ?? 'Aucune description'}',
-                ),
-              )).toList(),
+              children: reports.map((report) {
+                final canAssociate = report.status == 'open' || report.status == 'in_review';
+                return Column(
+                  children: [
+                    if (canAssociate)
+                      CheckboxListTile(
+                        contentPadding: EdgeInsets.zero,
+                        value: _selectedReportIds.contains(report.id),
+                        onChanged: (selected) => setState(() {
+                          if (selected == true) {
+                            _selectedReportIds.add(report.id);
+                          } else {
+                            _selectedReportIds.remove(report.id);
+                          }
+                        }),
+                        title: Text(report.reasonCode),
+                        subtitle: Text(
+                          '${report.status} • ${report.description ?? 'Aucune description'}',
+                        ),
+                        controlAffinity: ListTileControlAffinity.leading,
+                      )
+                    else
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(report.reasonCode),
+                        subtitle: Text(
+                          '${report.status} • ${report.description ?? 'Aucune description'}',
+                        ),
+                      ),
+                  ],
+                );
+              }).toList(),
             ),
     );
   }
@@ -461,12 +487,14 @@ class _AdminListingDetailScreenState extends State<AdminListingDetailScreen> {
       reasonCode: reasonCode,
       reason: result['reason']!,
       removalScope: requiresRemovalScope ? result['removal_scope'] : null,
+      reportIds: _selectedReportIds.toList(),
     );
     if (!mounted) return;
     if (!ok) {
       _showMessage(provider.error ?? 'La décision n’a pas été enregistrée.');
       return;
     }
+    _selectedReportIds.clear();
     _showMessage('Décision enregistrée.');
     await _load();
   }
