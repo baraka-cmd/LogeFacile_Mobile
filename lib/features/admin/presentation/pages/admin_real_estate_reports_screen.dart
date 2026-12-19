@@ -254,6 +254,7 @@ class _AdminRealEstateReportsScreenState extends State<AdminRealEstateReportsScr
     final options = switch (_selected) {
       _ReportTab.users => <String, List<String>>{
           'role': ['owner', 'tenant'],
+          'status': ['active', 'suspended', 'banned'],
         },
       _ReportTab.listings => <String, List<String>>{
           'property_type': ['apartment', 'house', 'studio', 'villa'],
