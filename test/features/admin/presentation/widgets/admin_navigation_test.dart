@@ -15,6 +15,10 @@ void main() {
   }) async {
     await tester.view.setPhysicalSize(size);
     await tester.view.setDevicePixelRatio(1);
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
     await tester.pumpWidget(
       ChangeNotifierProvider<AuthProvider>(
         create: (_) => AuthProvider(authRepository: _AuthRepositoryFake()),
@@ -31,10 +35,6 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
-
-  tearDown(() {
-    TestWidgetsFlutterBinding.ensureInitialized();
-  });
 
   testWidgets('mobile uses drawer and a five-destination bottom navigation', (
     tester,
