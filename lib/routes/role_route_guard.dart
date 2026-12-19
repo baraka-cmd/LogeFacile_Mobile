@@ -252,6 +252,35 @@ class RoleRouteGuard {
     );
   }
 
+  /// Messagerie réservée aux comptes locataires et propriétaires authentifiés.
+  static Route<dynamic> messagingRoute({
+    required RouteSettings settings,
+    required Widget page,
+  }) {
+    return PageRouteBuilder(
+      settings: settings,
+      pageBuilder: (context, animation, secondaryAnimation) {
+        final auth = context.read<AuthProvider>();
+        final canAccess =
+            auth.isAuthenticated &&
+            (auth.user?.isOwner == true || auth.user?.isTenant == true);
+
+        if (canAccess) return page;
+
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (context.mounted) {
+            Navigator.of(context).pushReplacementNamed(AppRoutes.login);
+          }
+        });
+
+        return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      },
+      transitionsBuilder: (context, animation, secondaryAnimation, child) =>
+          FadeTransition(opacity: animation, child: child),
+      transitionDuration: const Duration(milliseconds: 300),
+    );
+  }
+
   // ============================================
   // REDIRECTION SELON LE RÔLE
   // ============================================
