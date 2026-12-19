@@ -48,7 +48,7 @@ class _AdminVisitDisputeDetailScreenState extends State<AdminVisitDisputeDetailS
           final visitHistory = visitData['history'] is List
               ? (visitData['history'] as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList()
               : <Map<String, dynamic>>[];
-          return RefreshIndicator,
+          return RefreshIndicator(
             onRefresh: () => provider.loadDispute(widget.disputeId),
             child: ListView(
               padding: const EdgeInsets.all(16),
