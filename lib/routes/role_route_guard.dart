@@ -390,10 +390,8 @@ class RoleRouteGuard {
         permissions.contains('admin.notifications.manage')) {
       return AppRoutes.adminNotifications;
     }
-    if (permissions.contains('admin.reports.view')) {
-      return AppRoutes.adminMarketplaceReports;
-    }
-    if (permissions.contains('admin.dashboard.view')) {
+    if (permissions.contains('admin.dashboard.view') ||
+        permissions.contains('admin.reports.view')) {
       return AppRoutes.adminDashboard;
     }
     if (permissions.contains('admin.users.view')) {
