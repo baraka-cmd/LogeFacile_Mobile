@@ -44,6 +44,13 @@ class _LogeFacileAdminDashboardScreenState
     return Scaffold(
       appBar: AppBar(
         title: const Text('Administration LogeFacile'),
+        actions: [
+          IconButton(
+            tooltip: 'Superviser les avis des logements',
+            onPressed: () => Navigator.pushNamed(context, AppRoutes.adminListingReviews),
+            icon: const Icon(Icons.rate_review_outlined),
+          ),
+        ],
         bottom: TabBar(
           controller: _tabs,
           tabs: const [
