@@ -35,9 +35,9 @@ class AdminVisitApi {
       _request(Uri.parse('${ApiConstants.baseUrl}/admin/visit-disputes/$id/requests/evidence'),
           method: 'POST', body: {'recipient_id': recipientId, 'body': body});
 
-  Future<Map<String, dynamic>> resolve(int id, String resolution, String reason) =>
+  Future<Map<String, dynamic>> resolve(int id, String resolution, String reason, {bool notifyParticipants = true}) =>
       _request(Uri.parse('${ApiConstants.baseUrl}/admin/visit-disputes/$id/resolve'),
-          method: 'POST', body: {'resolution': resolution, 'reason': reason});
+          method: 'POST', body: {'resolution': resolution, 'reason': reason, 'notify_participants': notifyParticipants});
 
   Future<Map<String, dynamic>> dismiss(int id, String reason) =>
       _request(Uri.parse('${ApiConstants.baseUrl}/admin/visit-disputes/$id/dismiss'),
