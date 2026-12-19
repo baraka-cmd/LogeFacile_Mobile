@@ -45,7 +45,8 @@ class VisitDisputeModel {
       visitReference: json['visit_reference']?.toString() ?? visit?['reference']?.toString(),
       listingTitle: json['listing_title']?.toString() ?? listing?['title']?.toString(),
       openerName: json['opener_name']?.toString(),
-      assigneeName: json['assignee_name']?.toString(),
+      assigneeName: json['assignee_name']?.toString() ??
+          (json['assignee'] is Map ? json['assignee']['name']?.toString() : null),
       createdAt: date(json['created_at']),
       responseDueAt: date(json['response_due_at']),
       isOverdue: json['is_overdue'] == true,
