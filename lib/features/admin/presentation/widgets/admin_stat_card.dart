@@ -73,7 +73,7 @@ class AdminStatCard extends StatelessWidget {
     required this.label,
     required this.value,
     required this.icon,
-    this.iconBackgroundColor = const Color(0xFFFEF3C7),
+    this.iconBackgroundColor = AppColors.accentSoft,
     this.iconColor = AppColors.warning,
     this.variation,
     this.isPositiveVariation = true,
@@ -122,7 +122,7 @@ class AdminStatCard extends StatelessWidget {
                       width: 40,
                       height: 40,
                       decoration: BoxDecoration(
-                        color: iconBackgroundColor == const Color(0xFFFEF3C7)
+                        color: iconBackgroundColor == AppColors.accentSoft
                             ? Theme.of(context).colorScheme.primaryContainer
                             : iconBackgroundColor,
                         borderRadius: BorderRadius.circular(13),
