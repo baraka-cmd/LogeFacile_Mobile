@@ -147,13 +147,17 @@ class AdminGovernanceApi {
   }
 
   Future<List<Map<String, dynamic>>> getFaqs() async =>
-      _listData(await _request('GET', '/admin/faqs'));
+      _listData(await _request('GET', '/admin/faqs', query: {'per_page': '100'}));
 
   Future<List<Map<String, dynamic>>> getFaqCategories() async =>
       _listData(await _request('GET', '/admin/faq-categories'));
 
   Future<Map<String, dynamic>> getFaqStats() async =>
       _mapData(await _request('GET', '/admin/faqs/stats'));
+
+  Future<void> reorderFaqs(List<Map<String, dynamic>> items) async {
+    await _request('PUT', '/admin/faqs/reorder', body: {'items': items});
+  }
 
   Future<void> reorderFaqCategories(List<Map<String, dynamic>> items) async {
     await _request(
