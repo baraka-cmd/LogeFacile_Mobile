@@ -45,6 +45,7 @@ class _AdminRealEstateReportsScreenState extends State<AdminRealEstateReportsScr
   String _period = '30d';
   String _groupBy = 'day';
   DateTimeRange? _customRange;
+  final Map<String, String> _filters = {};
   Map<String, dynamic>? _data;
   Object? _error;
   bool _loading = true;
@@ -80,6 +81,7 @@ class _AdminRealEstateReportsScreenState extends State<AdminRealEstateReportsScr
         to: _period == 'custom' ? _formatDate(_customRange!.end) : null,
         timezone: 'Africa/Kinshasa',
         groupBy: _groupBy,
+        filters: Map.unmodifiable(_filters),
       );
       if (!mounted || requestId != _requestId) return;
       setState(() {
@@ -121,6 +123,8 @@ class _AdminRealEstateReportsScreenState extends State<AdminRealEstateReportsScr
         padding: const EdgeInsets.all(16),
         children: [
           _buildFilters(),
+          const SizedBox(height: 12),
+          _buildDomainFilters(),
           const SizedBox(height: 14),
           SizedBox(
             height: 44,
@@ -234,6 +238,72 @@ class _AdminRealEstateReportsScreenState extends State<AdminRealEstateReportsScr
     );
   }
 
+
+  Widget _buildDomainFilters() {
+    final options = switch (_selected) {
+      _ReportTab.users => <String, List<String>>{
+          'role': ['owner', 'tenant'],
+        },
+      _ReportTab.listings => <String, List<String>>{
+          'property_type': ['apartment', 'house', 'studio', 'villa'],
+          'availability_status': ['available', 'rented'],
+          'moderation_status': ['normal', 'pending', 'flagged', 'suspended', 'removed'],
+        },
+      _ReportTab.visits => <String, List<String>>{
+          'status': ['pending', 'awaiting_tenant_confirmation', 'reschedule_pending', 'confirmed', 'rejected', 'cancelled', 'completed', 'no_show', 'expired'],
+        },
+      _ReportTab.reviews => <String, List<String>>{
+          'rating': ['1', '2', '3', '4', '5'],
+          'status': ['published', 'hidden', 'removed'],
+        },
+      _ReportTab.support => <String, List<String>>{
+          'priority': ['low', 'medium', 'high', 'urgent'],
+          'category': ['account', 'technical', 'other', 'listing', 'visit', 'review'],
+          'status': ['open', 'pending', 'resolved', 'closed', 'reopened'],
+        },
+      _ => <String, List<String>>{},
+    };
+    if (options.isEmpty) return const SizedBox.shrink();
+    return Wrap(
+      spacing: 10,
+      runSpacing: 8,
+      children: options.entries.map((entry) {
+        final selected = _filters[entry.key] ?? '';
+        return SizedBox(
+          width: 175,
+          child: DropdownButtonFormField<String>(
+            value: selected,
+            isExpanded: true,
+            decoration: InputDecoration(
+              labelText: _label(entry.key),
+              isDense: true,
+              border: const OutlineInputBorder(),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+            ),
+            items: [
+              const DropdownMenuItem(value: '', child: Text('Tous')),
+              ...entry.value.map((value) => DropdownMenuItem(
+                value: value,
+                child: Text(_label(value), overflow: TextOverflow.ellipsis),
+              )),
+            ],
+            onChanged: (value) {
+              setState(() {
+                if (value == null || value.isEmpty) {
+                  _filters.remove(entry.key);
+                } else {
+                  _filters[entry.key] = value;
+                }
+                _data = null;
+              });
+              _load();
+            },
+          ),
+        );
+      }).toList(),
+    );
+  }
+
   Future<void> _chooseCustomPeriod() async {
     final now = DateTime.now();
     final selected = await showDateRangePicker(
@@ -263,6 +333,7 @@ class _AdminRealEstateReportsScreenState extends State<AdminRealEstateReportsScr
         timezone: 'Africa/Kinshasa',
         from: _period == 'custom' ? _formatDate(_customRange!.start) : null,
         to: _period == 'custom' ? _formatDate(_customRange!.end) : null,
+        filters: Map.unmodifiable(_filters),
       );
       final directory = await getTemporaryDirectory();
       final file = File('${directory.path}/logefacile_${_selected.endpoint}_${DateTime.now().millisecondsSinceEpoch}.$format');
