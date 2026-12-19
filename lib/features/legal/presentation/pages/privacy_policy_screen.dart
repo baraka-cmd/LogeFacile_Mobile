@@ -8,6 +8,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../providers/legal_provider.dart';
 import '../widgets/legal_document_content.dart';
 
@@ -162,7 +163,19 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                 // CONTENU
                 // ============================================
                 LegalDocumentContent(content: document.content),
-
+                if (document.requiresAcceptance &&
+                    !document.isAccepted &&
+                    context.watch<AuthProvider>().isAuthenticated) ...[
+                  const SizedBox(height: 20),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: FilledButton.icon(
+                      onPressed: provider.isLoading ? null : _acceptDocument,
+                      icon: const Icon(Icons.check_circle_outline),
+                      label: const Text('J’accepte cette version'),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 30),
               ],
             ),
@@ -170,6 +183,28 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
         },
       ),
     );
+  }
+
+  Future<void> _acceptDocument() async {
+    final provider = context.read<LegalProvider>();
+    final document = provider.privacyPolicy;
+    if (document == null) return;
+    final accepted = await provider.acceptDocument(
+      document.id,
+      context: 'privacy_policy_screen',
+    );
+    if (!mounted) return;
+    if (accepted) {
+      await provider.loadPrivacyPolicy();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Votre acceptation a été enregistrée.')),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(provider.errorMessage ?? 'Acceptation impossible.')),
+      );
+    }
   }
 
   // ============================================
