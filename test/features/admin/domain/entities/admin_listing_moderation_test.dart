@@ -51,6 +51,33 @@ void main() {
     });
   });
 
+  group('AdminListingReportsPage', () {
+    test('parses report inbox pagination', () {
+      final page = AdminListingReportsPage.fromJson({
+        'data': [
+          {
+            'id': 5,
+            'listing_id': 12,
+            'reason_code': 'photos_mismatch',
+            'status': 'open',
+            'description': 'Les photos ne correspondent pas.',
+          },
+        ],
+        'pagination': {
+          'total': 25,
+          'current_page': 1,
+          'last_page': 2,
+        },
+      });
+
+      expect(page.items, hasLength(1));
+      expect(page.total, 25);
+      expect(page.currentPage, 1);
+      expect(page.lastPage, 2);
+      expect(page.hasMore, isTrue);
+    });
+  });
+
   group('AdminListingPage', () {
     test('parses server pagination and statistics', () {
       final page = AdminListingPage.fromJson({
