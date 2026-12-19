@@ -380,6 +380,7 @@ class AdminSetting {
       createdAt: DateTime.tryParse(json['created_at'] as String? ?? '') ?? DateTime.now(),
       updatedAt: DateTime.tryParse(json['updated_at'] as String? ?? '') ?? DateTime.now(),
       version: (json['version'] as num?)?.toInt() ?? 1,
+      publicUrl: json['public_url'] as String?,
     );
   }
 
