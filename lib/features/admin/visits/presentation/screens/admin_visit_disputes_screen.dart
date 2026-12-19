@@ -17,6 +17,8 @@ class AdminVisitDisputesScreen extends StatefulWidget {
 class _AdminVisitDisputesScreenState extends State<AdminVisitDisputesScreen> {
   final _search = TextEditingController();
   final _agent = TextEditingController();
+  DateTime? _dateFrom;
+  DateTime? _dateTo;
 
   @override
   void dispose() {
@@ -113,7 +115,7 @@ class _AdminVisitDisputesScreenState extends State<AdminVisitDisputesScreen> {
             value: provider.disputeFilters['status'] ?? '',
             isExpanded: true,
             decoration: const InputDecoration(labelText: 'Statut', border: OutlineInputBorder(), contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8)),
-            items: statuses.map((s) => DropdownMenuItem(value: s, child: Text(s.isEmpty ? 'Tous les statuts' : s, overflow: TextOverflow.ellipsis))).toList(),
+            items: statuses.map((s) => DropdownMenuItem(value: s, child: Text(s.isEmpty ? 'Tous les statuts' : _statusLabel(s), overflow: TextOverflow.ellipsis))).toList(),
             onChanged: (value) => _apply(provider, 'status', value ?? ''),
           )),
           const SizedBox(width: 8),
@@ -121,7 +123,7 @@ class _AdminVisitDisputesScreenState extends State<AdminVisitDisputesScreen> {
             value: provider.disputeFilters['category'] ?? '',
             isExpanded: true,
             decoration: const InputDecoration(labelText: 'Catégorie', border: OutlineInputBorder(), contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8)),
-            items: categories.map((s) => DropdownMenuItem(value: s, child: Text(s.isEmpty ? 'Toutes' : s, overflow: TextOverflow.ellipsis))).toList(),
+            items: categories.map((s) => DropdownMenuItem(value: s, child: Text(s.isEmpty ? 'Toutes' : _categoryLabel(s), overflow: TextOverflow.ellipsis))).toList(),
             onChanged: (value) => _apply(provider, 'category', value ?? ''),
           )),
         ]),
@@ -146,9 +148,30 @@ class _AdminVisitDisputesScreenState extends State<AdminVisitDisputesScreen> {
             tooltip: 'Effacer les filtres',
             onPressed: () {
               provider.disputeFilters.removeWhere((key, value) => key != 'per_page' && key != 'visit_id');
-              _search.clear(); _agent.clear(); provider.loadDisputes();
+              _search.clear();
+              _agent.clear();
+              setState(() { _dateFrom = null; _dateTo = null; });
+              provider.loadDisputes();
             },
             icon: const Icon(Icons.filter_alt_off),
+          ),
+        ]),
+        const SizedBox(height: 8),
+        Row(children: [
+          Expanded(
+            child: OutlinedButton.icon(
+              onPressed: () => _pickDate(provider, from: true),
+              icon: const Icon(Icons.calendar_today),
+              label: Text(_dateFrom == null ? 'Date de début' : 'Depuis ${_shortDate(_dateFrom!)}'),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: OutlinedButton.icon(
+              onPressed: () => _pickDate(provider, from: false),
+              icon: const Icon(Icons.event),
+              label: Text(_dateTo == null ? 'Date de fin' : 'Jusqu’au ${_shortDate(_dateTo!)}'),
+            ),
           ),
         ]),
       ]),
@@ -176,7 +199,7 @@ class _AdminVisitDisputesScreenState extends State<AdminVisitDisputesScreen> {
         backgroundColor: dispute.isOverdue ? Theme.of(context).colorScheme.errorContainer : null,
         child: Icon(dispute.isOverdue ? Icons.priority_high : Icons.report_problem_outlined),
       ),
-      title: Text('Dossier #${dispute.id} · ${dispute.category}'),
+      title: Text('Dossier #${dispute.id} · ${_categoryLabel(dispute.category)}'),
       subtitle: Padding(
         padding: const EdgeInsets.only(top: 6),
         child: Text([
@@ -184,7 +207,8 @@ class _AdminVisitDisputesScreenState extends State<AdminVisitDisputesScreen> {
           dispute.visitReference ?? 'Visite #${dispute.visitId}',
           if (dispute.tenantName != null) 'Locataire : ${dispute.tenantName}',
           if (dispute.ownerName != null) 'Propriétaire : ${dispute.ownerName}',
-          'Statut : ${dispute.status}',
+          'Statut : ${_statusLabel(dispute.status)}',
+      if (dispute.createdAt != null) 'Créé le : ${_date(dispute.createdAt)}',
           if (dispute.assigneeName != null) 'Agent : ${dispute.assigneeName}',
           if (dispute.responseDueAt != null) 'Réponse attendue : ${_date(dispute.responseDueAt)}',
           if (dispute.isOverdue) 'Échéance dépassée',
@@ -196,6 +220,56 @@ class _AdminVisitDisputesScreenState extends State<AdminVisitDisputesScreen> {
           arguments: {'dispute_id': dispute.id}),
     ),
   );
+
+  Future<void> _pickDate(AdminVisitProvider provider, {required bool from}) async {
+    final today = DateTime.now();
+    final initial = from ? (_dateFrom ?? _dateTo ?? today) : (_dateTo ?? _dateFrom ?? today);
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(today.year + 5),
+    );
+    if (picked == null) return;
+
+    setState(() {
+      if (from) {
+        _dateFrom = picked;
+        if (_dateTo != null && _dateTo!.isBefore(picked)) _dateTo = null;
+      } else {
+        _dateTo = picked;
+        if (_dateFrom != null && picked.isBefore(_dateFrom!)) _dateFrom = null;
+      }
+    });
+    _setFilter(provider, 'date_from', _dateFrom == null ? '' : _dateKey(_dateFrom!));
+    _setFilter(provider, 'date_to', _dateTo == null ? '' : _dateKey(_dateTo!));
+    provider.loadDisputes();
+  }
+
+  String _dateKey(DateTime value) =>
+      '${value.year.toString().padLeft(4, '0')}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';
+
+  String _shortDate(DateTime value) =>
+      '${value.day.toString().padLeft(2, '0')}/${value.month.toString().padLeft(2, '0')}/${value.year}';
+
+  String _statusLabel(String value) => const {
+    'open': 'Ouverte',
+    'under_review': 'En cours d’examen',
+    'awaiting_response': 'En attente de réponse',
+    'awaiting_evidence': 'En attente de preuve',
+    'resolved': 'Résolue',
+    'dismissed': 'Clôturée sans suite',
+    'escalated': 'Escaladée',
+  }[value] ?? value;
+
+  String _categoryLabel(String value) => const {
+    'completion_contested': 'Fin de visite contestée',
+    'no_show_contested': 'Absence contestée',
+    'cancellation_contested': 'Annulation contestée',
+    'reschedule_contested': 'Changement de créneau contesté',
+    'abusive_behavior': 'Comportement abusif',
+    'other': 'Autre incident',
+  }[value] ?? value;
 
   String _date(DateTime? value) {
     if (value == null) return '—';
