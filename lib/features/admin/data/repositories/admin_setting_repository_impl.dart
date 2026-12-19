@@ -361,7 +361,7 @@ class AdminSettingRepositoryImpl implements AdminSettingRepository {
 
   @override
   Future<int> bulkUpdateSettings(List<AdminSetting> settings) async {
-    final editable = settings.where((setting) => setting.isEditable).toList();
+    final editable = settings.where((setting) => setting.editable).toList();
     if (editable.isEmpty) return 0;
 
     final response = await _api.bulkUpdateSettings(
@@ -383,7 +383,7 @@ class AdminSettingRepositoryImpl implements AdminSettingRepository {
     List<AdminSetting> settings,
   ) async {
     final editable = settings
-        .where((setting) => setting.group == group && setting.isEditable)
+        .where((setting) => setting.group == group && setting.editable)
         .toList();
     if (editable.isEmpty) return 0;
 
