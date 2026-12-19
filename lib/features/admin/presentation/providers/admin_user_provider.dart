@@ -55,6 +55,7 @@ class AdminUserProvider extends ChangeNotifier {
   bool _hasMore = true;
   int _totalUsers = 0;
   Map<String, int> _roleCounts = {};
+  int _loadGeneration = 0;
 
   // Détail
   AdminUser? _currentUser;
@@ -63,7 +64,9 @@ class AdminUserProvider extends ChangeNotifier {
   // Filtres
   String? _searchQuery;
   AdminUserRole? _filterRole;
+  String? _filterProfileType;
   AdminUserStatus? _filterStatus;
+  bool _needsAttentionOnly = false;
   String _sortBy = 'created_at';
   String _sortDirection = 'desc';
 
@@ -98,7 +101,9 @@ class AdminUserProvider extends ChangeNotifier {
 
   String? get searchQuery => _searchQuery;
   AdminUserRole? get filterRole => _filterRole;
+  String? get filterProfileType => _filterProfileType;
   AdminUserStatus? get filterStatus => _filterStatus;
+  bool get needsAttentionOnly => _needsAttentionOnly;
 
   AdminUser? get currentUser => _currentUser;
   Map<String, dynamic>? get currentUserJson => _currentUserJson;
@@ -109,6 +114,7 @@ class AdminUserProvider extends ChangeNotifier {
   // ============================================
 
   Future<void> loadUsers() async {
+    final requestId = ++_loadGeneration;
     _status = AdminUserStatus2.loading;
     _errorMessage = null;
     _currentPage = 1;
@@ -120,32 +126,40 @@ class AdminUserProvider extends ChangeNotifier {
         perPage: _perPage,
         searchQuery: _searchQuery,
         role: _filterRole,
+        profileType: _filterProfileType,
         status: _filterStatus,
+        needsAttention: _needsAttentionOnly,
         sortBy: _sortBy,
         sortDirection: _sortDirection,
       );
 
+      if (requestId != _loadGeneration) return;
       _users = users.map(_normalizeUser).toList();
+
       final stats = await Future.wait<dynamic>([
         _repository.getTotalUsersCount(),
         _repository.getUsersCountByRole(),
       ]);
+      if (requestId != _loadGeneration) return;
+
       _totalUsers = stats[0] as int;
       _roleCounts = stats[1] as Map<String, int>;
       _hasMore = users.length >= _perPage;
       _status = AdminUserStatus2.loaded;
     } catch (e) {
+      if (requestId != _loadGeneration) return;
       _errorMessage = e.toString();
       _status = AdminUserStatus2.error;
       debugPrint('Erreur loadUsers: $e');
     }
 
-    notifyListeners();
+    if (requestId == _loadGeneration) notifyListeners();
   }
 
   Future<void> loadMoreUsers() async {
     if (_status == AdminUserStatus2.loadingMore || !_hasMore) return;
 
+    final requestId = _loadGeneration;
     _status = AdminUserStatus2.loadingMore;
     notifyListeners();
 
@@ -156,11 +170,14 @@ class AdminUserProvider extends ChangeNotifier {
         perPage: _perPage,
         searchQuery: _searchQuery,
         role: _filterRole,
+        profileType: _filterProfileType,
         status: _filterStatus,
+        needsAttention: _needsAttentionOnly,
         sortBy: _sortBy,
         sortDirection: _sortDirection,
       );
 
+      if (requestId != _loadGeneration) return;
       if (users.isEmpty) {
         _hasMore = false;
       } else {
@@ -171,36 +188,42 @@ class AdminUserProvider extends ChangeNotifier {
 
       _status = AdminUserStatus2.loaded;
     } catch (e) {
+      if (requestId != _loadGeneration) return;
       _errorMessage = e.toString();
       _status = AdminUserStatus2.error;
       debugPrint('Erreur loadMoreUsers: $e');
     }
 
-    notifyListeners();
+    if (requestId == _loadGeneration) notifyListeners();
   }
 
   Future<void> refreshUsers() async {
+    final requestId = ++_loadGeneration;
     try {
       final users = await _repository.getUsers(
         page: 1,
         perPage: _perPage,
         searchQuery: _searchQuery,
         role: _filterRole,
+        profileType: _filterProfileType,
         status: _filterStatus,
+        needsAttention: _needsAttentionOnly,
         sortBy: _sortBy,
         sortDirection: _sortDirection,
       );
 
+      if (requestId != _loadGeneration) return;
       _users = users.map(_normalizeUser).toList();
       _currentPage = 1;
       _hasMore = users.length >= _perPage;
       _status = AdminUserStatus2.loaded;
     } catch (e) {
+      if (requestId != _loadGeneration) return;
       _errorMessage = e.toString();
       debugPrint('Erreur refreshUsers: $e');
     }
 
-    notifyListeners();
+    if (requestId == _loadGeneration) notifyListeners();
   }
 
   // ============================================
@@ -256,14 +279,11 @@ class AdminUserProvider extends ChangeNotifier {
   Future<AdminUser?> createUserSimple({
     required String name,
     required String email,
-    required String password,
-    required String passwordConfirmation,
     required String role,
     String? phone,
     String? country,
     String? city,
     String? address,
-    bool isActive = true,
     File? avatarFile,
   }) async {
     _status = AdminUserStatus2.creating;
@@ -274,14 +294,11 @@ class AdminUserProvider extends ChangeNotifier {
       final created = await _repository.createUserSimple(
         name: name,
         email: email,
-        password: password,
-        passwordConfirmation: passwordConfirmation,
         role: role,
         phone: phone,
         country: country,
         city: city,
         address: address,
-        isActive: isActive,
         avatarFile: avatarFile,
       );
 
@@ -312,6 +329,17 @@ class AdminUserProvider extends ChangeNotifier {
     await loadUsers();
   }
 
+  Future<void> filterByProfileType(String? profileType) async {
+    _filterProfileType = profileType;
+    _filterRole = null;
+    await loadUsers();
+  }
+
+  Future<void> filterNeedsAttention(bool enabled) async {
+    _needsAttentionOnly = enabled;
+    await loadUsers();
+  }
+
   Future<void> filterByStatus(AdminUserStatus? status) async {
     _filterStatus = status;
     await loadUsers();
@@ -326,7 +354,9 @@ class AdminUserProvider extends ChangeNotifier {
   Future<void> clearFilters() async {
     _searchQuery = null;
     _filterRole = null;
+    _filterProfileType = null;
     _filterStatus = null;
+    _needsAttentionOnly = false;
     _sortBy = 'created_at';
     _sortDirection = 'desc';
     await loadUsers();
