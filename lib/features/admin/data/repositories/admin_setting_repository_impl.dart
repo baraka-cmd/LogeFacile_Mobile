@@ -98,13 +98,8 @@ class AdminSettingRepositoryImpl implements AdminSettingRepository {
       return [];
     } catch (e) {
       debugPrint('Erreur getSettings: $e');
-
-      // Fallback : cache
-      final cached = await getCachedSettings();
-      if (cached != null && cached.isNotEmpty) {
-        return cached;
-      }
-
+      // Ne jamais réutiliser un cache administratif après un refus d’accès
+      // ou une erreur réseau : les droits peuvent avoir changé côté serveur.
       rethrow;
     }
   }
@@ -237,18 +232,18 @@ class AdminSettingRepositoryImpl implements AdminSettingRepository {
 
   @override
   Future<String> getAppName() async {
-    return getSettingValue('app_name', defaultValue: 'ShopPro');
+    return getSettingValue('site_name', defaultValue: 'LogeFacile');
   }
 
   @override
   Future<String?> getAppLogo() async {
-    final setting = await getSettingByKey('app_logo');
+    final setting = await getSettingByKey('site_logo');
     return setting?.value;
   }
 
   @override
   Future<String> getDefaultCurrency() async {
-    return getSettingValue('default_currency', defaultValue: 'FCFA');
+    return getSettingValue('default_currency', defaultValue: 'USD');
   }
 
   @override
@@ -258,7 +253,7 @@ class AdminSettingRepositoryImpl implements AdminSettingRepository {
 
   @override
   Future<String> getDefaultCountry() async {
-    return getSettingValue('default_country', defaultValue: 'Cameroun');
+    return getSettingValue('default_country', defaultValue: 'CD');
   }
 
   @override
@@ -278,12 +273,12 @@ class AdminSettingRepositoryImpl implements AdminSettingRepository {
 
   @override
   Future<String> getContactEmail() async {
-    return getSettingValue('contact_email', defaultValue: 'contact@shoppro.com');
+    return getSettingValue('contact_email', defaultValue: '');
   }
 
   @override
   Future<String> getContactPhone() async {
-    return getSettingValue('contact_phone', defaultValue: '+237 6 00 00 00 00');
+    return getSettingValue('contact_phone', defaultValue: '');
   }
 
   @override
@@ -299,7 +294,12 @@ class AdminSettingRepositoryImpl implements AdminSettingRepository {
   Future<AdminSetting> updateSetting(AdminSetting setting) async {
     try {
       final model = AdminSettingModel.fromEntity(setting);
-      final response = await _api.updateSetting(setting.key, model.value);
+      final response = await _api.updateSetting(
+        setting.key,
+        model.value,
+        expectedUpdatedAt: setting.updatedAt,
+        expectedVersion: setting.version,
+      );
       final data = response['data'];
       final updated = AdminSettingModel.fromJson(Map<String, dynamic>.from(data as Map));
       await _cacheSettings([updated]);
@@ -311,16 +311,46 @@ class AdminSettingRepositoryImpl implements AdminSettingRepository {
   }
 
   @override
+  Future<AdminSetting> uploadLogo(
+    String filePath, {
+    String? reason,
+    DateTime? expectedUpdatedAt,
+    int? expectedVersion,
+  }) async {
+    final response = await _api.uploadLogo(
+      filePath,
+      reason: reason,
+      expectedUpdatedAt: expectedUpdatedAt,
+      expectedVersion: expectedVersion,
+    );
+    final data = response['data'];
+    if (data is! Map || data['setting'] is! Map) {
+      throw const FormatException('Réponse de téléversement du logo invalide.');
+    }
+    final setting = AdminSettingModel.fromJson(
+      Map<String, dynamic>.from(data['setting'] as Map),
+    );
+    await _cacheSettings([setting]);
+    return setting;
+  }
+
+  @override
   Future<bool> updateSettingValue(
     String key,
     String value, {
     DateTime? effectiveAt,
+    String? reason,
+    DateTime? expectedUpdatedAt,
+    int? expectedVersion,
   }) async {
     try {
       final response = await _api.updateSetting(
         key,
         value,
         effectiveAt: effectiveAt,
+        reason: reason,
+        expectedUpdatedAt: expectedUpdatedAt,
+        expectedVersion: expectedVersion,
       );
       return response['success'] as bool? ?? true;
     } catch (e) {

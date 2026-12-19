@@ -344,6 +344,7 @@ class _AboutScreenState extends State<AboutScreen> {
                 ),
                 if (data.contactEmail != null ||
                     data.contactPhone != null ||
+                    data.contactAddress != null ||
                     data.website != null ||
                     data.socialLinks.isNotEmpty) ...[
                   const SizedBox(height: 16),
@@ -366,6 +367,12 @@ class _AboutScreenState extends State<AboutScreen> {
                             Icons.phone_outlined,
                             data.contactPhone!,
                             'tel:${data.contactPhone!}',
+                          ),
+                        if (data.contactAddress != null)
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: const Icon(Icons.location_on_outlined),
+                            title: Text(data.contactAddress!),
                           ),
                         if (data.website != null)
                           _contactTile(

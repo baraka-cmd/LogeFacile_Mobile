@@ -150,6 +150,8 @@ class AdminSettingProvider extends ChangeNotifier {
       _groupedSettings = grouped;
       _status = AdminSettingStatus.loaded;
     } catch (e) {
+      _groupedSettings = {};
+      _status = AdminSettingStatus.error;
       _errorMessage = e.toString();
       debugPrint('Erreur refreshSettings: $e');
     }
@@ -244,6 +246,9 @@ class AdminSettingProvider extends ChangeNotifier {
     String key,
     String value, {
     DateTime? effectiveAt,
+    String? reason,
+    DateTime? expectedUpdatedAt,
+    int? expectedVersion,
   }) async {
     _hasUnsavedChanges = true;
     notifyListeners();
@@ -253,6 +258,9 @@ class AdminSettingProvider extends ChangeNotifier {
         key,
         value,
         effectiveAt: effectiveAt,
+        reason: reason,
+        expectedUpdatedAt: expectedUpdatedAt,
+        expectedVersion: expectedVersion,
       );
       if (success) {
         _hasUnsavedChanges = false;
@@ -262,6 +270,34 @@ class AdminSettingProvider extends ChangeNotifier {
     } catch (e) {
       _errorMessage = e.toString();
       debugPrint('Erreur updateValue: $e');
+      notifyListeners();
+      return false;
+    }
+  }
+
+  /// Téléverse le logo et remplace la valeur locale uniquement après succès API.
+  Future<bool> uploadLogo(
+    String filePath, {
+    String? reason,
+    DateTime? expectedUpdatedAt,
+    int? expectedVersion,
+  }) async {
+    _status = AdminSettingStatus.saving;
+    notifyListeners();
+    try {
+      final setting = await _repository.uploadLogo(
+        filePath,
+        reason: reason,
+        expectedUpdatedAt: expectedUpdatedAt,
+        expectedVersion: expectedVersion,
+      );
+      _updateInGroup(setting);
+      _status = AdminSettingStatus.loaded;
+      await refreshSettings();
+      return true;
+    } catch (e) {
+      _errorMessage = e.toString();
+      _status = AdminSettingStatus.error;
       notifyListeners();
       return false;
     }

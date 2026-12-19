@@ -46,16 +46,51 @@ class AdminSettingApi {
     String key,
     String value, {
     DateTime? effectiveAt,
+    String? reason,
+    DateTime? expectedUpdatedAt,
+    int? expectedVersion,
   }) {
     return _request(
       'PUT',
       '/admin/settings/${Uri.encodeComponent(key)}',
       body: {
         'value': value,
+        if (reason != null && reason.trim().isNotEmpty) 'reason': reason.trim(),
+        if (expectedUpdatedAt != null) 'expected_updated_at': expectedUpdatedAt.toIso8601String(),
+        if (expectedVersion != null) 'expected_version': expectedVersion,
         if (effectiveAt != null)
           'effective_at': effectiveAt.toIso8601String(),
       },
     );
+  }
+
+  Future<Map<String, dynamic>> uploadLogo(
+    String filePath, {
+    String? reason,
+    DateTime? expectedUpdatedAt,
+    int? expectedVersion,
+  }) async {
+    final response = await _apiClient.sendAuthenticatedMultipart(
+      buildRequest: (headers) async {
+        final request = http.MultipartRequest(
+          'POST',
+          Uri.parse('${ApiConstants.baseUrl}/admin/settings/logo'),
+        );
+        request.headers.addAll(headers);
+        if (reason != null && reason.trim().isNotEmpty) {
+          request.fields['reason'] = reason.trim();
+        }
+        if (expectedUpdatedAt != null) {
+          request.fields['expected_updated_at'] = expectedUpdatedAt.toIso8601String();
+        }
+        if (expectedVersion != null) {
+          request.fields['expected_version'] = expectedVersion.toString();
+        }
+        request.files.add(await http.MultipartFile.fromPath('logo', filePath));
+        return request;
+      },
+    );
+    return _parseResponse(response);
   }
 
   Future<Map<String, dynamic>> bulkUpdateSettings(
@@ -154,6 +189,9 @@ class AdminSettingApi {
       }
       if (response.statusCode == 403) throw Exception('Accès refusé.');
       if (response.statusCode == 404) throw Exception('Paramètre introuvable.');
+      if (response.statusCode == 409) {
+        throw Exception(message ?? 'Ce paramètre a été modifié. Rechargez les données.');
+      }
       if (response.statusCode == 422) {
         throw Exception(
           message ?? 'Erreur de validation: ${errors ?? 'données invalides'}.',

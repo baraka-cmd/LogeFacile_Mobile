@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:logefacile/features/legal/domain/entities/app_about.dart';
 import 'package:logefacile/features/listings/domain/entities/listing.dart';
 import 'package:logefacile/features/listings/presentation/state/listing_form_state.dart';
 
@@ -78,5 +79,57 @@ void main() {
       expect(state.newPhotos.single.path, 'photo-1.jpg');
       expect(ignoredCount, 1);
     });
+    test('applies real estate limits and currencies from public configuration', () {
+      final config = AppRealEstateConfig.fromJson({
+        'allowed_currencies': ['CDF'],
+        'default_currency': 'CDF',
+        'max_listing_images': 4,
+        'max_image_size_kb': 2048,
+        'minimum_title_length': 7,
+        'minimum_description_length': 25,
+        'require_photo_for_publication': false,
+      });
+      final state = ListingFormState();
+      addTearDown(state.dispose);
+
+      state.applyConfiguration(
+        maxListingImages: config.maxListingImages,
+        maxImageSizeKb: config.maxImageSizeKb,
+        minimumTitleLength: config.minimumTitleLength,
+        minimumDescriptionLength: config.minimumDescriptionLength,
+        requirePhotoForPublication: config.requirePhotoForPublication,
+        allowedCurrencies: config.allowedCurrencies,
+        defaultCurrency: config.defaultCurrency,
+      );
+
+      expect(state.maxPhotos, 4);
+      expect(state.maxImageSizeKb, 2048);
+      expect(state.minimumTitleLength, 7);
+      expect(state.minimumDescriptionLength, 25);
+      expect(state.requirePhotoForPublication, isFalse);
+      expect(state.currency, 'CDF');
+      expect(state.currencyOptions, ['CDF']);
+    });
+
+    test('keeps a disabled currency as historical for an existing listing', () {
+      final state = ListingFormState()..currency = 'CDF';
+      addTearDown(state.dispose);
+
+      state.applyConfiguration(
+        maxListingImages: 8,
+        maxImageSizeKb: 5120,
+        minimumTitleLength: 5,
+        minimumDescriptionLength: 10,
+        requirePhotoForPublication: true,
+        allowedCurrencies: ['USD'],
+        defaultCurrency: 'USD',
+        preserveCurrentCurrency: true,
+      );
+
+      expect(state.currency, 'CDF');
+      expect(state.currencyOptions, ['USD', 'CDF']);
+      expect(state.isLegacyCurrency('CDF'), isTrue);
+    });
+
   });
 }

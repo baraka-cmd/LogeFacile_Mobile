@@ -20,7 +20,6 @@
 import 'dart:convert';
 
 // Flutter
-import 'package:flutter/material.dart';
 
 // Entities (même feature admin)
 import '../../domain/entities/admin_setting.dart';
@@ -45,10 +44,17 @@ class AdminSettingModel extends AdminSetting {
     required super.group,
     required super.type,
     super.description,
+    super.label,
+    super.permission,
+    super.editable,
+    super.isSensitive,
+    super.impact,
+    super.validation,
     super.isPublic,
     super.isActive,
     required super.createdAt,
     required super.updatedAt,
+    super.version,
   });
 
   // ============================================
@@ -64,10 +70,17 @@ class AdminSettingModel extends AdminSetting {
       group: entity.group,
       type: entity.type,
       description: entity.description,
+      label: entity.label,
+      permission: entity.permission,
+      editable: entity.editable,
+      isSensitive: entity.isSensitive,
+      impact: entity.impact,
+      validation: entity.validation,
       isPublic: entity.isPublic,
       isActive: entity.isActive,
       createdAt: entity.createdAt,
       updatedAt: entity.updatedAt,
+      version: entity.version,
     );
   }
 
@@ -91,10 +104,17 @@ class AdminSettingModel extends AdminSetting {
       group: AdminSettingGroup.fromCode(json['group'] as String?),
       type: type,
       description: json['description'] as String?,
+      label: json['label'] as String? ?? '',
+      permission: json['permission'] as String? ?? 'admin.settings.update',
+      editable: json['editable'] as bool? ?? false,
+      isSensitive: json['is_sensitive'] as bool? ?? false,
+      impact: json['impact'] as String? ?? 'controlled',
+      validation: json['validation'] is Map ? Map<String, dynamic>.from(json['validation'] as Map) : const {},
       isPublic: json['is_public'] as bool? ?? false,
       isActive: json['is_active'] as bool? ?? true,
       createdAt: DateTime.tryParse(json['created_at'] as String? ?? '') ?? DateTime.now(),
       updatedAt: DateTime.tryParse(json['updated_at'] as String? ?? '') ?? DateTime.now(),
+      version: (json['version'] as num?)?.toInt() ?? 1,
     );
   }
 
@@ -112,10 +132,17 @@ class AdminSettingModel extends AdminSetting {
       'group': group.code,
       'type': type.code,
       'description': description,
+      'label': label,
+      'permission': permission,
+      'editable': editable,
+      'is_sensitive': isSensitive,
+      'impact': impact,
+      'validation': validation,
       'is_public': isPublic,
       'is_active': isActive,
       'created_at': createdAt.toIso8601String(),
       'updated_at': updatedAt.toIso8601String(),
+      'version': version,
     };
   }
 
@@ -132,10 +159,17 @@ class AdminSettingModel extends AdminSetting {
       group: group,
       type: type,
       description: description,
+      label: label,
+      permission: permission,
+      editable: editable,
+      isSensitive: isSensitive,
+      impact: impact,
+      validation: validation,
       isPublic: isPublic,
       isActive: isActive,
       createdAt: createdAt,
       updatedAt: updatedAt,
+      version: version,
     );
   }
 
@@ -175,7 +209,6 @@ class AdminSettingModel extends AdminSetting {
       case AdminSettingType.file:
         return rawValue.toString();
       case AdminSettingType.string:
-      default:
         return rawValue.toString();
     }
   }
@@ -205,7 +238,6 @@ class AdminSettingModel extends AdminSetting {
         }
       case AdminSettingType.file:
       case AdminSettingType.string:
-      default:
         return value;
     }
   }
@@ -334,7 +366,6 @@ class AdminSettingModel extends AdminSetting {
         }
       case AdminSettingType.file:
       case AdminSettingType.string:
-      default:
         return true;
     }
   }
@@ -355,10 +386,17 @@ class AdminSettingModel extends AdminSetting {
     AdminSettingGroup? group,
     AdminSettingType? type,
     String? description,
+    String? label,
+    String? permission,
+    bool? editable,
+    bool? isSensitive,
+    String? impact,
+    Map<String, dynamic>? validation,
     bool? isPublic,
     bool? isActive,
     DateTime? createdAt,
     DateTime? updatedAt,
+    int? version,
   }) {
     return AdminSettingModel(
       id: id ?? this.id,
@@ -367,10 +405,17 @@ class AdminSettingModel extends AdminSetting {
       group: group ?? this.group,
       type: type ?? this.type,
       description: description ?? this.description,
+      label: label ?? this.label,
+      permission: permission ?? this.permission,
+      editable: editable ?? this.editable,
+      isSensitive: isSensitive ?? this.isSensitive,
+      impact: impact ?? this.impact,
+      validation: validation ?? this.validation,
       isPublic: isPublic ?? this.isPublic,
       isActive: isActive ?? this.isActive,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      version: version ?? this.version,
     );
   }
 

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_colors.dart';
@@ -19,23 +20,6 @@ class AdminSettingsScreen extends StatefulWidget {
 }
 
 class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
-  static const _editableKeys = {
-    'site_name',
-    'site_description',
-    'site_logo',
-    'about_mission',
-    'about_features',
-    'website_url',
-    'contact_email',
-    'contact_phone',
-    'default_currency',
-    'meta_title',
-    'meta_description',
-    'facebook_url',
-    'instagram_url',
-    'whatsapp_number',
-  };
-
   @override
   void initState() {
     super.initState();
@@ -71,9 +55,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
           }
 
           final settings =
-              provider.allSettings
-                  .where((setting) => _editableKeys.contains(setting.key))
-                  .toList()
+              provider.allSettings.where((setting) => setting.editable).toList()
                 ..sort((a, b) {
                   final groupOrder = a.group.displayName.compareTo(
                     b.group.displayName,
@@ -81,9 +63,21 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                   return groupOrder != 0 ? groupOrder : a.key.compareTo(b.key);
                 });
           final user = context.watch<AuthProvider>().user;
-          final canUpdate =
-              user?.isAdmin == true ||
-              user?.permissions.contains('admin.settings.update') == true;
+          final isAdmin = user?.isAdmin == true;
+          final permissions = user?.permissions ?? const <String>[];
+          final canViewHistory = isAdmin ||
+              permissions.contains('admin.settings.history.view') ||
+              permissions.contains('admin.settings.view');
+          final visibleGroups = <AdminSettingGroup>[
+            if (isAdmin || permissions.contains('admin.settings.view') || permissions.contains('admin.settings.general.view'))
+              AdminSettingGroup.general,
+            if (isAdmin || permissions.contains('admin.settings.view') || permissions.contains('admin.settings.real_estate.view'))
+              AdminSettingGroup.realEstate,
+            if (isAdmin || permissions.contains('admin.settings.view') || permissions.contains('admin.settings.communication.view'))
+              AdminSettingGroup.communication,
+            if (isAdmin || permissions.contains('admin.settings.security.view'))
+              AdminSettingGroup.security,
+          ];
 
           return RefreshIndicator(
             onRefresh: provider.loadSettings,
@@ -98,14 +92,41 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                ...settings.map(
-                  (setting) => _settingTile(setting, provider, canUpdate),
-                ),
+                for (final group in visibleGroups) ...[
+                  Padding(
+                    padding: const EdgeInsets.only(top: 18, bottom: 8),
+                    child: Text(
+                      group.displayName,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                    ),
+                  ),
+                  ...settings
+                      .where((setting) => setting.group == group)
+                      .map((setting) => _settingTile(
+                            setting,
+                            provider,
+                            isAdmin,
+                            permissions,
+                            canViewHistory,
+                          )),
+                  if (group == AdminSettingGroup.security)
+                    const Card(
+                      child: ListTile(
+                        leading: Icon(Icons.shield_outlined),
+                        title: Text('Sécurité gérée côté serveur'),
+                        subtitle: Text(
+                          'Les secrets, sessions techniques, clés privées et protections fondamentales ne sont pas modifiables depuis l’application mobile.',
+                        ),
+                      ),
+                    ),
+                ],
                 if (settings.isEmpty)
                   const Padding(
                     padding: EdgeInsets.all(24),
                     child: Center(
-                      child: Text('Aucun paramètre modifiable disponible.'),
+                      child: Text('Aucun paramètre métier modifiable disponible.'),
                     ),
                   ),
               ],
@@ -119,12 +140,15 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
   Widget _settingTile(
     AdminSetting setting,
     AdminSettingProvider provider,
-    bool canUpdate,
+    bool isAdmin,
+    List<String> permissions,
+    bool canViewHistory,
   ) {
-    final editable = setting.key != 'site_logo' && canUpdate;
-    final hasHistory = {
-      'about_features',
-    }.contains(setting.key);
+    final editable = setting.editable &&
+        (isAdmin ||
+            permissions.contains(setting.permission) ||
+            permissions.contains('admin.settings.update'));
+    final valueLabel = setting.isSensitive ? '••••••' : setting.displayValue;
     return Card(
       color: AppColors.surface,
       margin: const EdgeInsets.only(bottom: 8),
@@ -134,13 +158,16 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
           style: const TextStyle(fontWeight: FontWeight.w600),
         ),
         subtitle: Text(
-          '${setting.group.displayName} · ${setting.description ?? setting.key}\n${setting.displayValue}',
-          maxLines: 2,
+          '${setting.description ?? setting.key}\\n$valueLabel',
+          maxLines: 3,
           overflow: TextOverflow.ellipsis,
         ),
         isThreeLine: true,
-        trailing: setting.isBoolean
-            ? Switch(
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (setting.isBoolean)
+              Switch(
                 value: setting.boolValue,
                 onChanged: editable
                     ? (value) => _updateSetting(
@@ -150,24 +177,51 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                       )
                     : null,
               )
-            : Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    editable ? Icons.edit_outlined : Icons.lock_outline,
-                    color: AppColors.textTertiary,
-                  ),
-                  if (hasHistory)
-                    IconButton(
-                      tooltip: 'Historique des modifications',
-                      onPressed: () => _showHistory(setting, provider),
-                      icon: const Icon(Icons.history_outlined),
-                    ),
-                ],
+            else
+              Icon(
+                editable ? Icons.edit_outlined : Icons.lock_outline,
+                color: AppColors.textTertiary,
               ),
+            if (canViewHistory)
+              IconButton(
+                tooltip: 'Historique des modifications',
+                onPressed: () => _showHistory(setting, provider),
+                icon: const Icon(Icons.history_outlined),
+              ),
+          ],
+        ),
         onTap: editable && !setting.isBoolean
-            ? () => _editSetting(setting, provider)
+            ? () => setting.isFile
+                ? _uploadLogo(setting, provider)
+                : _editSetting(setting, provider)
             : null,
+      ),
+    );
+  }
+
+  Future<void> _uploadLogo(
+    AdminSetting setting,
+    AdminSettingProvider provider,
+  ) async {
+    final file = await FilePicker.pickFile(type: FileType.image);
+    final path = file?.path;
+    if (path == null || path.isEmpty) return;
+
+    final success = await provider.uploadLogo(
+      path,
+      expectedUpdatedAt: setting.updatedAt,
+      expectedVersion: setting.version,
+      reason: 'Mise à jour du logo officiel',
+    );
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          success
+              ? 'Logo de LogeFacile mis à jour.'
+              : provider.errorMessage ?? 'Impossible de téléverser le logo.',
+        ),
+        backgroundColor: success ? AppColors.success : AppColors.error,
       ),
     );
   }
@@ -213,7 +267,11 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                   return ListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(
-                      '${entry['old_value'] ?? '—'} → ${entry['new_value'] ?? '—'}',
+                      entry['change_type'] == 'activation'
+                          ? ((entry['new_value']?.toString() == 'true')
+                              ? 'Paramètre activé'
+                              : 'Paramètre désactivé')
+                          : '${entry['old_value'] ?? '—'} → ${entry['new_value'] ?? '—'}',
                     ),
                     subtitle: Text(
                       [
@@ -224,6 +282,8 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                           'Effet : ${entry['effective_at']}',
                         if (entry['created_at'] != null)
                           'Créée : ${entry['created_at']}',
+                        if (entry['reason'] != null && entry['reason'].toString().isNotEmpty)
+                          'Motif : ${entry['reason']}',
                       ].join(' · '),
                     ),
                   );
@@ -248,13 +308,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
   ) async {
     final controller = TextEditingController(text: setting.value);
     final formKey = GlobalKey<FormState>();
-    var schedule = false;
-    DateTime? effectiveAt;
-    final isFinancial = {
-      'default_shipping_fee',
-      'free_shipping_threshold',
-      'tax_rate',
-    }.contains(setting.key);
+    final reasonController = TextEditingController();
 
     final save = await showDialog<bool>(
       context: context,
@@ -277,70 +331,88 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                       : 1,
                   decoration: InputDecoration(
                     labelText: setting.type.displayName,
-                    helperText: setting.description,
+                    helperText: [
+                      setting.description,
+                      if (setting.validation['min'] != null)
+                        'Minimum : ${setting.validation['min']}',
+                      if (setting.validation['max'] != null)
+                        'Maximum : ${setting.validation['max']}',
+                      if (setting.validation['options'] is List)
+                        'Choix : ${(setting.validation['options'] as List).join(', ')}',
+                    ].whereType<String>().where((item) => item.isNotEmpty).join(' · '),
                     alignLabelWithHint: true,
                   ),
                   validator: (value) {
-                    if (setting.type == AdminSettingType.integer &&
-                        int.tryParse(value ?? '') == null) {
-                      return 'Saisissez un nombre entier.';
+                    final raw = value ?? '';
+                    if (setting.type == AdminSettingType.integer) {
+                      final parsed = int.tryParse(raw);
+                      if (parsed == null) return 'Saisissez un nombre entier.';
+                      final min = setting.validation['min'] as num?;
+                      final max = setting.validation['max'] as num?;
+                      if (min != null && parsed < min) return 'La valeur minimale est $min.';
+                      if (max != null && parsed > max) return 'La valeur maximale est $max.';
                     }
                     if (setting.type == AdminSettingType.float &&
-                        double.tryParse(value ?? '') == null) {
+                        double.tryParse(raw) == null) {
                       return 'Saisissez un nombre valide.';
+                    }
+                    if (setting.type == AdminSettingType.string) {
+                      final min = setting.validation['min'] as num?;
+                      final max = setting.validation['max'] as num?;
+                      if (min != null && raw.trim().length < min) return 'Minimum : $min caractères.';
+                      if (max != null && raw.trim().length > max) return 'Maximum : $max caractères.';
                     }
                     if ((setting.type == AdminSettingType.json ||
                             setting.type == AdminSettingType.array) &&
-                        !_isValidJsonContainer(value ?? '')) {
+                        !_isValidJsonContainer(raw)) {
                       return 'Saisissez un JSON valide (objet ou tableau).';
                     }
+                    if (setting.key == 'real_estate.allowed_currencies') {
+                      try {
+                        final decoded = jsonDecode(raw);
+                        final options = setting.validation['options'];
+                        if (decoded is! List || decoded.isEmpty ||
+                            (options is List && decoded.any((item) => !options.contains(item)))) {
+                          return 'Choisissez au moins une devise autorisée.';
+                        }
+                      } on FormatException {
+                        return 'Saisissez un tableau JSON valide.';
+                      }
+                    }
                     if (setting.key == 'contact_email' &&
-                        !RegExp(
-                          r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
-                        ).hasMatch(value ?? '')) {
+                        !RegExp(r'^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$').hasMatch(raw)) {
                       return 'Saisissez une adresse e-mail valide.';
+                    }
+                    if (setting.validation['format'] == 'https_url') {
+                      final uri = Uri.tryParse(raw);
+                      if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
+                        return 'Saisissez une URL HTTPS valide.';
+                      }
+                    }
+                    if (setting.validation['format'] == 'phone') {
+                      final digits = raw.replaceAll(RegExp(r'\D'), '');
+                      if (digits.length < 7 || digits.length > 15) {
+                        return 'Le numéro doit contenir entre 7 et 15 chiffres.';
+                      }
+                    }
+                    final allowed = setting.validation['allowed'];
+                    if (allowed is List && !allowed.contains(raw)) {
+                      return 'Choisissez une valeur autorisée.';
                     }
                     return null;
                   },
                 ),
-                if (isFinancial) ...[
-                  const SizedBox(height: 8),
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    value: schedule,
-                    title: const Text('Programmer une date d’effet'),
-                    onChanged: (value) {
-                      setDialogState(() => schedule = value ?? false);
-                    },
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: reasonController,
+                  maxLength: 500,
+                  maxLines: 2,
+                  decoration: const InputDecoration(
+                    labelText: 'Motif de la modification (facultatif)',
+                    alignLabelWithHint: true,
                   ),
-                  if (schedule)
-                    TextButton.icon(
-                      onPressed: () async {
-                        final now = DateTime.now();
-                        final selected = await showDatePicker(
-                          context: context,
-                          firstDate: now.add(const Duration(days: 1)),
-                          lastDate: DateTime(now.year + 5),
-                          initialDate: now.add(const Duration(days: 1)),
-                        );
-                        if (selected != null) {
-                          setDialogState(() {
-                            effectiveAt = DateTime(
-                              selected.year,
-                              selected.month,
-                              selected.day,
-                            );
-                          });
-                        }
-                      },
-                      icon: const Icon(Icons.calendar_today_outlined),
-                      label: Text(
-                        effectiveAt == null
-                            ? 'Choisir la date'
-                            : '${effectiveAt!.day}/${effectiveAt!.month}/${effectiveAt!.year}',
-                      ),
-                    ),
-                ],
+                ),
+
               ],
             ),
           ),
@@ -352,7 +424,6 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
             FilledButton(
               onPressed: () {
                 if (!(formKey.currentState?.validate() ?? false)) return;
-                if (schedule && effectiveAt == null) return;
                 Navigator.pop(dialogContext, true);
               },
               child: const Text('Enregistrer'),
@@ -367,31 +438,32 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
         setting,
         controller.text.trim(),
         provider,
-        effectiveAt: effectiveAt,
+        reason: reasonController.text.trim().isEmpty ? null : reasonController.text.trim(),
       );
     }
     controller.dispose();
+    reasonController.dispose();
   }
 
   Future<void> _updateSetting(
     AdminSetting setting,
     String value,
     AdminSettingProvider provider, {
-    DateTime? effectiveAt,
+    String? reason,
   }) async {
     final success = await provider.updateValue(
       setting.key,
       value,
-      effectiveAt: effectiveAt,
+      reason: reason,
+      expectedUpdatedAt: setting.updatedAt,
+      expectedVersion: setting.version,
     );
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
           success
-              ? effectiveAt == null
-                    ? 'Paramètre enregistré.'
-                    : 'Modification programmée.'
+              ? 'Paramètre enregistré.'
               : provider.errorMessage ?? 'Échec de la mise à jour.',
         ),
         backgroundColor: success ? AppColors.success : AppColors.error,
