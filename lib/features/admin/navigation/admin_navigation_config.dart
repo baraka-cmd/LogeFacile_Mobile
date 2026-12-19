@@ -59,7 +59,10 @@ abstract final class AdminNavigationConfig {
           routeName: AppRoutes.adminDashboard,
           icon: Icons.dashboard_outlined,
           group: 'Pilotage',
-          permission: 'admin.reports.view',
+          anyPermissions: {
+            'admin.dashboard.view',
+            'admin.reports.view',
+          },
           showInBottomNavigation: true,
           order: 1,
         ),
