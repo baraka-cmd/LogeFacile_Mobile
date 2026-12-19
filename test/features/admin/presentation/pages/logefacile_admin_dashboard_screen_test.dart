@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
+import 'package:logefacile/routes/app_routes.dart';
+
 import 'package:logefacile/features/admin/domain/entities/logefacile_admin.dart';
 import 'package:logefacile/features/admin/domain/repositories/logefacile_admin_repository.dart';
 import 'package:logefacile/features/admin/presentation/pages/logefacile_admin_dashboard_screen.dart';
@@ -51,6 +53,65 @@ void main() {
       expect(find.text(label), findsOneWidget);
     }
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('opens existing user and listing destinations from recent activity', (tester) async {
+    final dashboard = _dashboard(
+      recentActivity: const [
+        AdminDashboardActivity(
+          id: 'listing:1',
+          type: 'listing_published',
+          label: 'Nouvelle annonce publiée',
+          occurredAt: null,
+          targetType: 'listing',
+          targetId: 1,
+        ),
+        AdminDashboardActivity(
+          id: 'user:2',
+          type: 'user',
+          label: 'Nouveau compte créé',
+          occurredAt: null,
+          targetType: 'user',
+          targetId: 2,
+        ),
+      ],
+    );
+
+    await _pumpDashboard(
+      tester,
+      user: const User(
+        id: 1,
+        name: 'Administrateur',
+        email: 'admin@example.test',
+        roles: ['admin'],
+      ),
+      dashboard: dashboard,
+      onGenerateRoute: (settings) => MaterialPageRoute<void>(
+        builder: (_) => Scaffold(body: Text(settings.name ?? '')),
+      ),
+    );
+
+    var scrollable = find.byType(Scrollable).last;
+    await tester.scrollUntilVisible(
+      find.text('Nouvelle annonce publiée'),
+      240,
+      scrollable: scrollable,
+    );
+    await tester.tap(find.text('Nouvelle annonce publiée'));
+    await tester.pumpAndSettle();
+    expect(find.text(AppRoutes.adminListingDetail), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    scrollable = find.byType(Scrollable).last;
+    await tester.scrollUntilVisible(
+      find.text('Nouveau compte créé'),
+      240,
+      scrollable: scrollable,
+    );
+    await tester.tap(find.text('Nouveau compte créé'));
+    await tester.pumpAndSettle();
+    expect(find.text(AppRoutes.adminUserDetail), findsOneWidget);
   });
 
   testWidgets('hides unauthorized groups while keeping permitted visit supervision', (tester) async {
@@ -103,6 +164,7 @@ Future<void> _pumpDashboard(
   WidgetTester tester, {
   required User user,
   required LogeFacileAdminDashboard dashboard,
+  RouteFactory? onGenerateRoute,
 }) async {
   final auth = AuthProvider(authRepository: _FakeAuthRepository(user));
   await auth.init();
@@ -117,8 +179,9 @@ Future<void> _pumpDashboard(
           ),
         ),
       ],
-      child: const MaterialApp(
-        home: LogeFacileAdminDashboardScreen(),
+      child: MaterialApp(
+        onGenerateRoute: onGenerateRoute,
+        home: const LogeFacileAdminDashboardScreen(),
       ),
     ),
   );
@@ -126,6 +189,7 @@ Future<void> _pumpDashboard(
 }
 
 LogeFacileAdminDashboard _dashboard({
+  List<AdminDashboardActivity>? recentActivity,
   Map<String, bool> permissions = const {
     'users': true,
     'listings': true,
@@ -187,7 +251,7 @@ LogeFacileAdminDashboard _dashboard({
         {'label': 'En attente du propriétaire', 'count': 1},
       ],
     },
-    recentActivity: const [
+    recentActivity: recentActivity ?? const [
       AdminDashboardActivity(
         id: 'listing:1',
         type: 'listing',
