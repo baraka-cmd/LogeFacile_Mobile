@@ -64,6 +64,7 @@ class _ListingReviewsScreenState extends State<ListingReviewsScreen> {
     ),
     body: Consumer<ListingReviewsProvider>(
       builder: (context, provider, _) {
+        final auth = context.watch<AuthProvider>();
         if (provider.loading && provider.reviews.isEmpty) {
           return const Center(child: CircularProgressIndicator());
         }
@@ -150,7 +151,12 @@ class _ListingReviewsScreenState extends State<ListingReviewsScreen> {
                 )
               else
                 ...provider.reviews.map(
-                  (review) => ListingReviewCard(review: review),
+                  (review) => ListingReviewCard(
+                    review: review,
+                    onReport: auth.isAuthenticated && review.canReport && !provider.reporting
+                        ? () => _reportReview(provider, review.id)
+                        : null,
+                  ),
                 ),
               if (provider.loadingMore)
                 const Center(child: CircularProgressIndicator()),
@@ -168,6 +174,67 @@ class _ListingReviewsScreenState extends State<ListingReviewsScreen> {
       },
     ),
   );
+
+  Future<void> _reportReview(ListingReviewsProvider provider, int reviewId) async {
+    const reasons = <String, String>{
+      'fake_review': 'Avis inventé ou expérience inexistante',
+      'insulting_content': 'Propos insultants ou humiliants',
+      'harassment': 'Harcèlement ou menaces',
+      'personal_information': 'Données personnelles publiées',
+      'irrelevant_content': 'Contenu sans rapport avec le logement',
+      'misleading_information': 'Informations manifestement trompeuses',
+      'spam': 'Publicité ou contenu répétitif',
+      'discriminatory_content': 'Propos discriminatoires',
+      'other': 'Autre motif',
+    };
+    String reason = 'other';
+    final details = TextEditingController();
+    final choice = await showDialog<(String, String?)>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Signaler cet avis'),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            DropdownButtonFormField<String>(
+              initialValue: reason,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Motif du signalement'),
+              items: reasons.entries.map((entry) => DropdownMenuItem(
+                value: entry.key, child: Text(entry.value),
+              )).toList(),
+              onChanged: (value) { if (value != null) setDialogState(() => reason = value); },
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: details,
+              minLines: 2,
+              maxLines: 4,
+              maxLength: 1500,
+              decoration: const InputDecoration(
+                labelText: 'Précisions facultatives',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const Text('Une critique négative n’est pas automatiquement abusive. Signalez uniquement un contenu qui pourrait enfreindre les règles.'),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Annuler')),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, (reason, details.text.trim())),
+              child: const Text('Envoyer le signalement'),
+            ),
+          ],
+        ),
+      ),
+    );
+    details.dispose();
+    if (choice == null || !mounted) return;
+    final ok = await provider.reportReview(reviewId, reason: choice.$1, details: choice.$2);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(ok ? 'Signalement transmis. L’avis reste visible pendant son examen.' : provider.reportError ?? 'Échec du signalement.'),
+    ));
+  }
 
   Future<void> _loadListing(ListingReviewsProvider provider) {
     final auth = context.read<AuthProvider>();
