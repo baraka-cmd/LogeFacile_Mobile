@@ -22,6 +22,7 @@ void main() {
         'is_public': true,
         'is_active': true,
         'version': 4,
+        'public_url': 'https://cdn.logefacile.cd/logo.png',
         'validation': {'min': 1, 'max': 20, 'options': ['USD', 'CDF']},
         'created_at': '2026-12-19T10:00:00Z',
         'updated_at': '2026-12-19T11:00:00Z',
@@ -32,6 +33,7 @@ void main() {
       expect(setting.permission, 'admin.settings.real_estate.update');
       expect(setting.editable, isTrue);
       expect(setting.version, 4);
+      expect(setting.publicUrl, 'https://cdn.logefacile.cd/logo.png');
       expect(setting.intValue, 8);
       expect(setting.validation['max'], 20);
     });
