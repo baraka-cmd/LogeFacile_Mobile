@@ -114,6 +114,9 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
     final draftStatus = draft?['status'] as String?;
     final status = draftStatus ?? document['status'] as String? ?? 'draft';
     final audienceLabel = _audienceLabel('${document['audience'] ?? 'all'}');
+    final acceptanceLabel = document['requires_acceptance'] == true
+        ? ' · Acceptation requise'
+        : '';
     final publicationDate = _dateLabel(draft?['published_at'] ?? document['published_at']);
     final effectiveDate = _dateLabel(draft?['effective_at'] ?? document['effective_at']);
     final user = context.watch<AuthProvider>().user;
@@ -155,7 +158,7 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
             ),
             const SizedBox(height: 4),
             Text(
-              '${document['type'] ?? ''} · $audienceLabel · version ${document['version'] ?? ''}'
+              '${document['type'] ?? ''} · $audienceLabel$acceptanceLabel · version ${document['version'] ?? ''}'
               '${draft == null ? '' : ' · version de travail ${draft['version']} (${_statusLabel(draftStatus ?? 'draft')})'}',
               style: const TextStyle(
                 fontSize: 12,
@@ -268,6 +271,7 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
     final formKey = GlobalKey<FormState>();
     var type = '${draft?['type'] ?? document?['type'] ?? 'terms_conditions'}';
     var audience = '${document?['audience'] ?? 'all'}';
+    var requiresAcceptance = document?['requires_acceptance'] as bool? ?? false;
     final saved = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
@@ -355,6 +359,22 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
                               if (value != null) setDialogState(() => audience = value);
                             },
                     ),
+                    CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      value: requiresAcceptance,
+                      title: const Text('Exiger une acceptation explicite'),
+                      subtitle: const Text(
+                        'L’utilisateur devra confirmer son acceptation de cette version.',
+                      ),
+                      controlAffinity: ListTileControlAffinity.leading,
+                      onChanged: document?['is_active'] == true
+                          ? null
+                          : (value) {
+                              if (value != null) {
+                                setDialogState(() => requiresAcceptance = value);
+                              }
+                            },
+                    ),
                     TextFormField(
                       controller: version,
                       decoration: const InputDecoration(labelText: 'Version'),
@@ -433,6 +453,7 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
           content: content.text.trim(),
           version: version.text.trim(),
           audience: audience,
+          requiresAcceptance: requiresAcceptance,
         );
         await _load();
         _message('Brouillon enregistré.');
