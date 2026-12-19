@@ -671,18 +671,33 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                 children: [
                   _buildRoleBadge(user.roles),
                   _buildStatusBadge(user),
-                  _buildUserMetricBadge(
-                    icon: Icons.shopping_bag_outlined,
-                    label: '${user.totalOrders} commandes',
-                    color: AppColors.info,
-                    backgroundColor: AppColors.infoLight,
-                  ),
-                  if (user.totalSpent > 0)
+                  if (user.listingsCount > 0)
                     _buildUserMetricBadge(
-                      icon: Icons.payments_outlined,
-                      label: user.totalSpentFormatted,
+                      icon: Icons.home_work_outlined,
+                      label: '${user.listingsCount} annonces',
+                      color: AppColors.info,
+                      backgroundColor: AppColors.infoLight,
+                    ),
+                  if (user.visitsRequestedCount > 0)
+                    _buildUserMetricBadge(
+                      icon: Icons.event_available_outlined,
+                      label: '${user.visitsRequestedCount} visites demandées',
+                      color: AppColors.info,
+                      backgroundColor: AppColors.infoLight,
+                    ),
+                  if (user.visitsReceivedCount > 0)
+                    _buildUserMetricBadge(
+                      icon: Icons.calendar_month_outlined,
+                      label: '${user.visitsReceivedCount} visites reçues',
                       color: AppColors.successDark,
                       backgroundColor: AppColors.successLight,
+                    ),
+                  if (user.listingReviewsCount > 0)
+                    _buildUserMetricBadge(
+                      icon: Icons.star_outline_rounded,
+                      label: '${user.listingReviewsCount} avis',
+                      color: AppColors.warningDark,
+                      backgroundColor: AppColors.warningLight,
                     ),
                 ],
               ),
