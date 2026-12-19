@@ -1,4 +1,3 @@
-import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 
 import '../../data/models/participant_visit_dispute_model.dart';
