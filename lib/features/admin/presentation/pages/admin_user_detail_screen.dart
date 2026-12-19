@@ -1126,9 +1126,29 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
         (actor.isAdmin || actor.permissions.contains('admin.users.suspend'));
     final canBan = canManageTarget &&
         (actor.isAdmin || actor.permissions.contains('admin.users.ban'));
+    final canRestore = canManageTarget &&
+        (actor.isAdmin || actor.permissions.contains('admin.users.restore'));
+    final canDelete = canManageTarget &&
+        (actor.isAdmin || actor.permissions.contains('admin.users.delete'));
+
+    if (user.isDeleted) {
+      if (canRestore) {
+        actions.add(
+          _buildActionButton(
+            label: 'Restaurer',
+            icon: Icons.restore,
+            color: AppColors.info,
+            onTap: provider.isUpdating
+                ? null
+                : () => _executeAction(provider, 'restore', user),
+          ),
+        );
+      }
+      return actions;
+    }
 
     // Activer uniquement un compte désactivé
-    if (!user.isBanned && !user.isSuspended && !user.isActive && canActivate) {
+    if (!user.isDeleted && !user.isBanned && !user.isSuspended && !user.isActive && canActivate) {
       actions.add(
         _buildActionButton(
           label: 'Activer',
@@ -1222,6 +1242,19 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
           onTap: provider.isUpdating
               ? null
               : () => _executeAction(provider, 'ban', user),
+        ),
+      );
+    }
+
+    if (canDelete && !targetIsAdministrative && user.id != actor.id) {
+      actions.add(
+        _buildActionButton(
+          label: 'Supprimer',
+          icon: Icons.delete_outline,
+          color: AppColors.error,
+          onTap: provider.isUpdating
+              ? null
+              : () => _executeAction(provider, 'delete', user),
         ),
       );
     }
