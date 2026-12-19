@@ -52,12 +52,36 @@ class _FakeVisitRepository implements VisitRepository {
   );
 
   @override
-  Future<List<Visit>> getVisits({
+  Future<VisitPage> getVisits({
     required bool ownerMode,
     int? listingId,
+    int page = 1,
+    int perPage = 20,
+    String? search,
+    String? category,
   }) async {
     lastOwnerMode = ownerMode;
-    return [visit()];
+    return VisitPage(
+      visits: [visit()],
+      total: 1,
+      currentPage: page,
+      lastPage: 1,
+      perPage: perPage,
+      hasMore: false,
+      summary: const {
+        'pending_action': 1,
+        'tenant_confirmation': 0,
+        'reschedule_action': 0,
+        'confirmed': 0,
+        'today': 0,
+        'upcoming': 0,
+        'completed': 0,
+        'cancelled': 0,
+        'rejected': 0,
+        'expired': 0,
+        'no_show': 0,
+      },
+    );
   }
 
   @override
@@ -81,6 +105,10 @@ class _FakeVisitRepository implements VisitRepository {
   }) async => _action(visit(status: 'confirmed'));
 
   @override
+  Future<Visit> declineProposal({required int id, required bool ownerMode, String? reason}) async =>
+      _action(visit(status: 'confirmed'));
+
+  @override
   Future<Visit> proposeTime({
     required int id,
     required bool ownerMode,
@@ -96,7 +124,12 @@ class _FakeVisitRepository implements VisitRepository {
   }) async => _action(visit(status: 'cancelled'));
 
   @override
-  Future<Visit> completeVisit(int id, {required bool noShow}) async =>
+  Future<Visit> completeVisit(
+    int id, {
+    required bool noShow,
+    String? noShowBy,
+    String? reason,
+  }) async =>
       _action(visit(status: noShow ? 'no_show' : 'completed'));
 
   @override
