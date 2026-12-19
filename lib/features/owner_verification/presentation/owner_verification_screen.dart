@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
-import '../../data/owner_verification_api.dart';
+import '../data/owner_verification_api.dart';
 
 class OwnerVerificationScreen extends StatefulWidget {
   const OwnerVerificationScreen({super.key});
@@ -38,7 +38,8 @@ class _OwnerVerificationScreenState extends State<OwnerVerificationScreen> {
         _catalogue = catalogue is Map ? Map<String, dynamic>.from(catalogue) : {};
         _history = history is List ? history.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList() : [];
         _representation = _caseData?['representation_type']?.toString() ?? 'owner';
-        _selectedType = _availableTypes().keys.firstOrNull;
+        final available = _availableTypes().keys.toList();
+        _selectedType = available.isEmpty ? null : available.first;
         _loading = false;
       });
     } catch (error) {
@@ -194,7 +195,8 @@ class _OwnerVerificationScreenState extends State<OwnerVerificationScreen> {
   Widget _correctionCard(Map<String, dynamic> item, List<Map<String, dynamic>> documents) {
     final open = item['status'] == 'open';
     final documentId = item['document_id'] is num ? (item['document_id'] as num).toInt() : null;
-    final original = documentId == null ? null : documents.where((d) => d['id'] == documentId).firstOrNull;
+    final matches = documentId == null ? <Map<String, dynamic>>[] : documents.where((d) => d['id'] == documentId).toList();
+    final original = matches.isEmpty ? null : matches.first;
     return Card(
       color: Colors.white,
       child: Padding(
