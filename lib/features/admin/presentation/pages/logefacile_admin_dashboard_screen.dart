@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../routes/app_routes.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
+import '../widgets/admin_scaffold.dart';
 import '../../domain/entities/logefacile_admin.dart';
 import '../providers/logefacile_admin_provider.dart';
 
 class LogeFacileAdminDashboardScreen extends StatefulWidget {
   const LogeFacileAdminDashboardScreen({super.key, this.initialTab = 0});
 
+  /// 0 = vue générale, 1 = utilisateurs, 2 = annonces.
   final int initialTab;
 
   @override
@@ -19,19 +22,60 @@ class _LogeFacileAdminDashboardScreenState
     extends State<LogeFacileAdminDashboardScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabs;
+  late final List<_AdminDashboardTab> _availableTabs;
+  late final bool _canViewDashboard;
+  late final bool _canViewUsers;
+  late final bool _canViewListings;
 
   @override
   void initState() {
     super.initState();
+    final user = context.read<AuthProvider>().user;
+    final permissions = user?.permissions.toSet() ?? <String>{};
+    final isAdministrator = user?.isAdmin == true;
+
+    _canViewDashboard =
+        isAdministrator || permissions.contains('admin.reports.view');
+    _canViewUsers =
+        isAdministrator || permissions.contains('admin.users.view');
+    _canViewListings =
+        isAdministrator || permissions.contains('admin.listings.view');
+
+    _availableTabs = [
+      if (_canViewDashboard)
+        const _AdminDashboardTab('overview', 'Vue générale'),
+      if (_canViewUsers) const _AdminDashboardTab('users', 'Utilisateurs'),
+      if (_canViewListings) const _AdminDashboardTab('listings', 'Annonces'),
+    ];
+
+    final requestedKey = switch (widget.initialTab) {
+      1 => 'users',
+      2 => 'listings',
+      _ => 'overview',
+    };
+    final requestedIndex =
+        _availableTabs.indexWhere((tab) => tab.key == requestedKey);
     _tabs = TabController(
-      length: 3,
+      length: _availableTabs.isEmpty ? 1 : _availableTabs.length,
       vsync: this,
-      initialIndex: widget.initialTab.clamp(0, 2).toInt(),
+      initialIndex: requestedIndex < 0 ? 0 : requestedIndex,
     );
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<LogeFacileAdminProvider>().loadAll();
+      if (!mounted) return;
+      context.read<LogeFacileAdminProvider>().loadAvailable(
+        canViewDashboard: _canViewDashboard,
+        canViewUsers: _canViewUsers,
+        canViewListings: _canViewListings,
+      );
     });
   }
+
+  String get _currentRoute => switch (widget.initialTab) {
+    1 => AppRoutes.adminUsers,
+    2 => AppRoutes.adminListings,
+    _ => AppRoutes.adminDashboard,
+  };
 
   @override
   void dispose() {
@@ -41,41 +85,79 @@ class _LogeFacileAdminDashboardScreenState
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Administration LogeFacile'),
-        bottom: TabBar(
-          controller: _tabs,
-          tabs: const [
-            Tab(text: 'Vue globale'),
-            Tab(text: 'Utilisateurs'),
-            Tab(text: 'Annonces'),
-          ],
-        ),
-      ),
-      body: Consumer<LogeFacileAdminProvider>(
-        builder: (context, provider, _) {
-          if (provider.loading && provider.dashboard == null) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (provider.error != null && provider.dashboard == null) {
-            return _ErrorState(
-              message: provider.error!,
-              onRetry: provider.loadAll,
-            );
-          }
-          return TabBarView(
-            controller: _tabs,
-            children: [
-              _OverviewTab(provider: provider),
-              _UsersTab(provider: provider),
-              _ListingsTab(provider: provider),
-            ],
-          );
-        },
+    return AdminScaffold(
+      title: switch (widget.initialTab) {
+        1 => 'Utilisateurs',
+        2 => 'Annonces',
+        _ => 'Vue générale',
+      },
+      subtitle: 'Administration LogeFacile',
+      currentRoute: _currentRoute,
+      onNavigate: (route) {
+        if (route != _currentRoute) {
+          Navigator.of(context).pushReplacementNamed(route);
+        }
+      },
+      child: Column(
+        children: [
+          Material(
+            color: Theme.of(context).colorScheme.surface,
+            child: TabBar(
+              controller: _tabs,
+              isScrollable: true,
+              tabs: [
+                for (final tab in _availableTabs) Tab(text: tab.label),
+              ],
+            ),
+          ),
+          Expanded(
+            child: Consumer<LogeFacileAdminProvider>(
+              builder: (context, provider, _) {
+                if (provider.loading &&
+                    provider.dashboard == null &&
+                    provider.users.isEmpty &&
+                    provider.listings.isEmpty) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (provider.error != null &&
+                    provider.dashboard == null &&
+                    provider.users.isEmpty &&
+                    provider.listings.isEmpty) {
+                  return _ErrorState(
+                    message: provider.error!,
+                    onRetry: () => provider.loadAvailable(
+                      canViewDashboard: _canViewDashboard,
+                      canViewUsers: _canViewUsers,
+                      canViewListings: _canViewListings,
+                    ),
+                  );
+                }
+                return TabBarView(
+                  controller: _tabs,
+                  children: [
+                    for (final tab in _availableTabs)
+                      switch (tab.key) {
+                        'overview' => _OverviewTab(provider: provider),
+                        'users' => _UsersTab(provider: provider),
+                        'listings' => _ListingsTab(provider: provider),
+                        _ => const SizedBox.shrink(),
+                      },
+                  ],
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
+}
+
+class _AdminDashboardTab {
+  final String key;
+  final String label;
+
+  const _AdminDashboardTab(this.key, this.label);
 }
 
 class _OverviewTab extends StatelessWidget {
