@@ -75,7 +75,7 @@ class _AdminKycScreenState extends State<AdminKycScreen> {
       onNavigate: (route) {
         if (route.isNotEmpty) Navigator.of(context).pushNamed(route);
       },
-      onLogout: () {},
+      
       child: ColoredBox(
         color: AppColors.cream,
         child: Column(
