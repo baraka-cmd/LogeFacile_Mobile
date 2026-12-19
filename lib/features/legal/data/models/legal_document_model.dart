@@ -35,7 +35,7 @@ class LegalDocumentModel extends LegalDocument {
       version: _parseString(json['version'], defaultValue: '1.0.0'),
       publishedAt: _parseDate(json['published_at']),
       effectiveAt: _parseDate(json['effective_at']),
-      audience: _parseString(json['audience'], defaultValue: 'all'),
+      audience: _parseString(json['audience'], defaultValue: 'unknown'),
       isActive: _parseBool(json['is_active'], defaultValue: true),
       createdAt: _parseDate(json['created_at']),
       updatedAt: _parseDate(json['updated_at']),
