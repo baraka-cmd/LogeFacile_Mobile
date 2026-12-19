@@ -363,6 +363,19 @@ class RoleBasedDrawer extends StatelessWidget {
     if (permissions.contains('admin.notifications.view') || permissions.contains('admin.notifications.manage')) {
       items.add(_buildDrawerItem(context: context, icon: Icons.notifications_outlined, title: 'Notifications', route: AppRoutes.adminNotifications, color: AppColors.info));
     }
+    if (permissions.contains('admin.notifications.campaigns.view') ||
+        permissions.contains('admin.notifications.campaigns.manage')) {
+      items.add(_buildDrawerItem(context: context, icon: Icons.campaign_outlined, title: 'Campagnes', route: AppRoutes.adminNotificationCampaigns, color: AppColors.info));
+    }
+    if (permissions.contains('admin.content.view') || permissions.contains('admin.faq.manage')) {
+      items.add(_buildDrawerItem(context: context, icon: Icons.quiz_outlined, title: 'FAQ', route: AppRoutes.adminFaq, color: AppColors.info));
+    }
+    if (permissions.contains('admin.content.view') || permissions.contains('admin.banners.view') || permissions.contains('admin.banners.manage')) {
+      items.add(_buildDrawerItem(context: context, icon: Icons.image_outlined, title: 'Bannières', route: AppRoutes.adminBanners, color: AppColors.info));
+    }
+    if (permissions.contains('admin.content.view') || permissions.contains('admin.legal.manage') || permissions.contains('admin.legal.approve') || permissions.contains('admin.legal.publish')) {
+      items.add(_buildDrawerItem(context: context, icon: Icons.description_outlined, title: 'Documents légaux', route: AppRoutes.adminLegal, color: AppColors.info));
+    }
     if (permissions.contains('admin.audit.view')) {
       items.add(_buildDrawerItem(context: context, icon: Icons.history_outlined, title: 'Journal d’audit', route: AppRoutes.adminAudit, color: AppColors.primary));
     }
