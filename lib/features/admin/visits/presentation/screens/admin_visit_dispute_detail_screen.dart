@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../auth/presentation/providers/auth_provider.dart';
+
 import '../providers/admin_visit_provider.dart';
 import '../../../../../routes/app_routes.dart';
 import '../../../presentation/widgets/admin_scaffold.dart';
@@ -112,9 +114,45 @@ class _AdminVisitDisputeDetailScreenState extends State<AdminVisitDisputeDetailS
     );
   }
 
-  Widget _actions(BuildContext context, AdminVisitProvider provider, dynamic dispute) =>
-      _panel(context, 'Actions administratives', [
-        Wrap(spacing: 8, runSpacing: 8, children: [
+  Widget _actions(BuildContext context, AdminVisitProvider provider, dynamic dispute) {
+    final user = context.watch<AuthProvider>().user;
+    bool can(String permission) =>
+        user?.isAdmin == true || (user?.permissions.contains(permission) ?? false);
+    final actions = <Widget>[
+          if (can('admin.visit_disputes.request_information')) ...[
+            OutlinedButton.icon(
+              onPressed: provider.isActionRunning ? null : () => _request(context, provider, dispute, evidence: false),
+              icon: const Icon(Icons.question_answer_outlined), label: const Text('Demander explication'),
+            ),
+            OutlinedButton.icon(
+              onPressed: provider.isActionRunning ? null : () => _request(context, provider, dispute, evidence: true),
+              icon: const Icon(Icons.attach_file), label: const Text('Demander une preuve'),
+            ),
+          ],
+          if (can('admin.visit_disputes.assign'))
+            OutlinedButton.icon(
+              onPressed: provider.isActionRunning ? null : () => _assign(context, provider, dispute),
+              icon: const Icon(Icons.assignment_ind_outlined), label: const Text('Affecter'),
+            ),
+          if (can('admin.visit_disputes.resolve')) ...[
+            FilledButton.icon(
+              onPressed: provider.isActionRunning ? null : () => _resolve(context, provider, dispute),
+              icon: const Icon(Icons.fact_check_outlined), label: const Text('Résoudre'),
+            ),
+            TextButton.icon(
+              onPressed: provider.isActionRunning ? null : () => _dismiss(context, provider, dispute),
+              icon: const Icon(Icons.close), label: const Text('Clôturer sans suite'),
+            ),
+          ],
+          if (can('admin.visit_disputes.escalate'))
+            TextButton.icon(
+              onPressed: provider.isActionRunning ? null : () => _escalate(context, provider, dispute),
+              icon: const Icon(Icons.trending_up), label: const Text('Escalader'),
+            ),
+        ];
+    if (actions.isEmpty) return const SizedBox.shrink();
+    return _panel(context, 'Actions administratives', [
+        Wrap(spacing: 8, runSpacing: 8, children: actions),
           OutlinedButton.icon(
             onPressed: provider.isActionRunning ? null : () => _request(context, provider, dispute, evidence: false),
             icon: const Icon(Icons.question_answer_outlined), label: const Text('Demander explication'),
@@ -144,6 +182,7 @@ class _AdminVisitDisputeDetailScreenState extends State<AdminVisitDisputeDetailS
           padding: EdgeInsets.only(top: 12), child: LinearProgressIndicator(),
         ),
       ]);
+  }
 
   Future<void> _request(BuildContext context, AdminVisitProvider provider, dynamic dispute, {required bool evidence}) async {
     final visit = dispute.visit ?? {};
@@ -191,9 +230,13 @@ class _AdminVisitDisputeDetailScreenState extends State<AdminVisitDisputeDetailS
 
   Future<void> _assign(BuildContext context, AdminVisitProvider provider, dynamic dispute) async {
     final controller = TextEditingController();
-    final confirmed = await _textDialog(context, 'Affecter le dossier', 'Identifiant du membre du personnel', controller);
+    final confirmed = await _textDialog(context, 'Affecter le dossier', 'Identifiant numérique du membre du personnel', controller, numeric: true);
     if (confirmed != true) return;
     final id = int.tryParse(controller.text.trim());
+    if (id == null || id <= 0) {
+      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Identifiant du personnel invalide.')));
+      return;
+    }
     try {
       await provider.runAction(() async => provider.apiAssign(dispute.id, id), disputeId: dispute.id);
     } catch (error) {
@@ -259,10 +302,10 @@ class _AdminVisitDisputeDetailScreenState extends State<AdminVisitDisputeDetailS
     }
   }
 
-  Future<bool?> _textDialog(BuildContext context, String title, String label, TextEditingController controller) =>
+  Future<bool?> _textDialog(BuildContext context, String title, String label, TextEditingController controller, {bool numeric = false}) =>
       showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
         title: Text(title),
-        content: TextField(controller: controller, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: label)),
+        content: TextField(controller: controller, keyboardType: numeric ? TextInputType.number : TextInputType.multiline, maxLines: numeric ? 1 : 4, decoration: InputDecoration(labelText: label, border: const OutlineInputBorder())),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Annuler')),
           FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Continuer')),
