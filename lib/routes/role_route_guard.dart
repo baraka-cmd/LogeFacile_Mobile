@@ -518,7 +518,8 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
     final user = auth.user;
     if (auth.isAuthenticated && user != null && user.canAccess) {
       if (user.isAdmin ||
-          _hasRoutePermission(user.permissions, widget.routeName)) {
+          (user.isAdminStaff &&
+              _hasRoutePermission(user.permissions, widget.routeName))) {
         return widget.child;
       }
     }
@@ -537,16 +538,8 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
     return const Scaffold(body: Center(child: CircularProgressIndicator()));
   }
 
-  bool _hasRealEstateReportPermission(List<String> permissions) {
-    return [
-      'admin.dashboard.view',
-      'admin.users.view',
-      'admin.listings.view',
-      'admin.visits.view',
-      'admin.listing_reviews.view',
-      'admin.support.view',
-    ].any(permissions.contains);
-  }
+  bool _hasRealEstateReportPermission(List<String> permissions) =>
+      permissions.contains('admin.reports.view');
 
   bool _hasRoutePermission(List<String> permissions, String route) {
     bool any(Set<String> required) => required.any(permissions.contains);
@@ -622,8 +615,38 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
     return false;
   }
   String _adminStaffLandingRoute(List<String> permissions) {
-    if (permissions.contains('admin.notifications.manage')) {
+    if (permissions.contains('admin.notifications.view') ||
+        permissions.contains('admin.notifications.manage')) {
       return AppRoutes.adminNotifications;
+    }
+    if (permissions.contains('admin.reports.view')) {
+      return AppRoutes.adminMarketplaceReports;
+    }
+    if (permissions.contains('admin.dashboard.view')) {
+      return AppRoutes.adminDashboard;
+    }
+    if (permissions.contains('admin.users.view')) {
+      return AppRoutes.adminUsers;
+    }
+    if (permissions.contains('admin.listings.view')) {
+      return AppRoutes.adminListings;
+    }
+    if (permissions.contains('admin.visits.view')) {
+      return AppRoutes.adminVisits;
+    }
+    if (permissions.contains('admin.listing_reviews.view')) {
+      return AppRoutes.adminListingReviews;
+    }
+    if (permissions.contains('admin.support.view')) {
+      return AppRoutes.adminSupportInbox;
+    }
+    if (permissions.contains('admin.notifications.campaigns.view') ||
+        permissions.contains('admin.notifications.campaigns.manage')) {
+      return AppRoutes.adminNotificationCampaigns;
+    }
+    if (permissions.contains('admin.banners.view') ||
+        permissions.contains('admin.banners.manage')) {
+      return AppRoutes.adminBanners;
     }
     if (permissions.contains('admin.settings.view')) {
       return AppRoutes.adminSettings;
@@ -633,26 +656,17 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
     }
     if (permissions.contains('admin.legal.manage') ||
         permissions.contains('admin.legal.approve') ||
-        permissions.contains('admin.legal.publish')) {
+        permissions.contains('admin.legal.publish') ||
+        permissions.contains('admin.content.view')) {
       return AppRoutes.adminLegal;
     }
-    if (permissions.contains('admin.faq.manage')) {
+    if (permissions.contains('admin.faq.manage') ||
+        permissions.contains('admin.content.view')) {
       return AppRoutes.adminFaq;
-    }
-    if (permissions.contains('admin.users.view') ||
-        permissions.contains('admin.sellers.view') ||
-        permissions.contains('admin.kyc.view')) {
-      return AppRoutes.adminUsers;
-    }
-    if (permissions.contains('admin.dashboard.view') ||
-        permissions.contains('admin.reports.view')) {
-      return AppRoutes.adminDashboard;
-    }
-    if (_hasRealEstateReportPermission(permissions)) {
-      return AppRoutes.adminMarketplaceReports;
     }
     return AppRoutes.home;
   }
+
   /// Internal private messaging is intentionally disabled in LogeFacile.
   /// Owners and tenants use the contact actions exposed on each listing.
   static bool canAccessMessaging(BuildContext context) => false;
