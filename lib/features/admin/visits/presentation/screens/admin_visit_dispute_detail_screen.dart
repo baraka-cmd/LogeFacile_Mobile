@@ -55,8 +55,17 @@ class _AdminVisitDisputeDetailScreenState extends State<AdminVisitDisputeDetailS
                   _line('Catégorie', dispute.category),
                   _line('Visite', dispute.visitReference ?? '#${dispute.visitId}'),
                   _line('Logement', dispute.listingTitle ?? '—'),
+                  _line('Locataire', dispute.tenantName ?? '—'),
+                  _line('Propriétaire', dispute.ownerName ?? '—'),
+                  _line('Agent affecté', dispute.assigneeName ?? 'Aucun'),
                   _line('Ouvert le', _date(dispute.createdAt)),
                   Text(dispute.description),
+                  if (dispute.resolutionType != null) ...[
+                    const Divider(),
+                    _line('Conclusion', dispute.resolutionType!),
+                    _line('Décidé le', _date(dispute.resolvedAt)),
+                    Text(dispute.resolutionReason ?? ''),
+                  ],
                 ]),
                 _panel(context, 'Chronologie administrative', [
                   if (dispute.events.isEmpty) const Text('Aucun événement enregistré.')
