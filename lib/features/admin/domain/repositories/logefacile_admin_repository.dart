@@ -3,7 +3,7 @@ import '../entities/logefacile_admin.dart';
 abstract class LogeFacileAdminRepository {
   Future<LogeFacileAdminDashboard> getDashboard();
   Future<List<AdminUserSummary>> getUsers({String? search, String? status});
-  Future<List<AdminListingSummary>> getListings({
+  Future<AdminListingPage> getListings({
     Map<String, String> filters = const {},
   });
   Future<AdminListingSummary> getListingDetail(int listingId);
