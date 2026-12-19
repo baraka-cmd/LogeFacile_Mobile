@@ -1026,9 +1026,7 @@ class _OwnerListingCard extends StatelessWidget {
             title: Text('Publier'),
           ),
         ),
-      if (!listing.isArchived &&
-          listing.isPublished &&
-          listing.moderationStatus == 'normal')
+      if (!listing.isArchived && listing.isPublicationPublished)
         const PopupMenuItem(
           value: 'unpublish',
           child: ListTile(
@@ -1037,7 +1035,7 @@ class _OwnerListingCard extends StatelessWidget {
             title: Text('Remettre en brouillon'),
           ),
         ),
-      if (!listing.isArchived && listing.isPublished)
+      if (!listing.isArchived && listing.isPublicationPublished)
         PopupMenuItem(
           value: 'availability',
           child: ListTile(
