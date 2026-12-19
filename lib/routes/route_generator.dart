@@ -11,6 +11,7 @@
 // IMPORTS FLUTTER
 // ============================================
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 // ============================================
 // IMPORTS ROUTES
@@ -95,6 +96,14 @@ import '../features/stock/presentation/pages/stock_detail_screen.dart';
 // ============================================
 import '../features/admin/presentation/pages/logefacile_admin_dashboard_screen.dart';
 import '../features/admin/presentation/pages/admin_listing_detail_screen.dart';
+import '../features/admin/visits/presentation/providers/admin_visit_provider.dart';
+import '../features/admin/visits/presentation/screens/admin_visits_screen.dart';
+import '../features/admin/visits/presentation/screens/admin_visit_detail_screen.dart';
+import '../features/admin/visits/presentation/screens/admin_visit_disputes_screen.dart';
+import '../features/admin/visits/presentation/screens/admin_visit_dispute_detail_screen.dart';
+import '../features/visits/presentation/providers/participant_visit_dispute_provider.dart';
+import '../features/visits/presentation/pages/participant_visit_disputes_screen.dart';
+import '../features/visits/presentation/pages/participant_visit_dispute_detail_screen.dart';
 import '../features/admin/presentation/pages/admin_stats_screen.dart';
 import '../features/admin/presentation/pages/admin_sales_report_screen.dart';
 import '../features/admin/presentation/pages/admin_marketplace_reports_screen.dart';
@@ -624,6 +633,79 @@ class RouteGenerator {
         return RoleRouteGuard.adminRoute(
           settings: settings,
           page: AdminListingDetailScreen(listingId: listingId),
+        );
+
+      case AppRoutes.visitDisputes:
+        final visitId = arguments?['visit_id'] as int?;
+        final ownerMode = arguments?['owner_mode'] == true;
+        if (visitId == null) {
+          return _buildRoute(settings: settings, page: const Scaffold(body: Center(child: Text('Visite invalide'))));
+        }
+        final disputePage = ChangeNotifierProvider(
+          create: (_) => ParticipantVisitDisputeProvider(),
+          child: ParticipantVisitDisputesScreen(visitId: visitId, ownerMode: ownerMode),
+        );
+        return ownerMode
+            ? RoleRouteGuard.ownerRoute(settings: settings, page: disputePage)
+            : RoleRouteGuard.clientRoute(settings: settings, page: disputePage);
+
+      case AppRoutes.visitDisputeDetail:
+        final disputeId = arguments?['dispute_id'] as int?;
+        final ownerMode = arguments?['owner_mode'] == true;
+        if (disputeId == null) {
+          return _buildRoute(settings: settings, page: const Scaffold(body: Center(child: Text('Dossier invalide'))));
+        }
+        final disputeDetailPage = ChangeNotifierProvider(
+          create: (_) => ParticipantVisitDisputeProvider(),
+          child: ParticipantVisitDisputeDetailScreen(disputeId: disputeId),
+        );
+        return ownerMode
+            ? RoleRouteGuard.ownerRoute(settings: settings, page: disputeDetailPage)
+            : RoleRouteGuard.clientRoute(settings: settings, page: disputeDetailPage);
+
+      case AppRoutes.adminVisits:
+        return RoleRouteGuard.adminRoute(
+          settings: settings,
+          page: ChangeNotifierProvider(
+            create: (_) => AdminVisitProvider()..loadVisits(),
+            child: const AdminVisitsScreen(),
+          ),
+        );
+
+      case AppRoutes.adminVisitDetail:
+        final visitId = arguments?['visit_id'] as int?;
+        if (visitId == null) {
+          return _buildRoute(settings: settings, page: const Scaffold(body: Center(child: Text('Visite invalide'))));
+        }
+        return RoleRouteGuard.adminRoute(
+          settings: settings,
+          page: ChangeNotifierProvider(
+            create: (_) => AdminVisitProvider(),
+            child: AdminVisitDetailScreen(visitId: visitId),
+          ),
+        );
+
+      case AppRoutes.adminVisitDisputes:
+        final visitId = arguments?['visit_id'] as int?;
+        return RoleRouteGuard.adminRoute(
+          settings: settings,
+          page: ChangeNotifierProvider(
+            create: (_) => AdminVisitProvider(),
+            child: AdminVisitDisputesScreen(visitId: visitId),
+          ),
+        );
+
+      case AppRoutes.adminVisitDisputeDetail:
+        final disputeId = arguments?['dispute_id'] as int?;
+        if (disputeId == null) {
+          return _buildRoute(settings: settings, page: const Scaffold(body: Center(child: Text('Dossier invalide'))));
+        }
+        return RoleRouteGuard.adminRoute(
+          settings: settings,
+          page: ChangeNotifierProvider(
+            create: (_) => AdminVisitProvider(),
+            child: AdminVisitDisputeDetailScreen(disputeId: disputeId),
+          ),
         );
 
       // ============================================

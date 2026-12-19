@@ -1,0 +1,48 @@
+name: Phase 8 visit supervision quality
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  visit-supervision:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze Phase 8 implementation
+        run: >
+          flutter analyze --no-fatal-infos
+          lib/routes/app_routes.dart
+          lib/routes/route_generator.dart
+          lib/features/admin/presentation/widgets/admin_drawer.dart
+          lib/features/admin/visits/data/models/admin_visit_model.dart
+          lib/features/admin/visits/data/models/visit_dispute_model.dart
+          lib/features/admin/visits/data/sources/admin_visit_api.dart
+          lib/features/admin/visits/presentation/providers/admin_visit_provider.dart
+          lib/features/admin/visits/presentation/screens/admin_visits_screen.dart
+          lib/features/admin/visits/presentation/screens/admin_visit_detail_screen.dart
+          lib/features/admin/visits/presentation/screens/admin_visit_disputes_screen.dart
+          lib/features/admin/visits/presentation/screens/admin_visit_dispute_detail_screen.dart
+          lib/features/visits/data/models/participant_visit_dispute_model.dart
+          lib/features/visits/data/sources/participant_visit_dispute_api.dart
+          lib/features/visits/presentation/providers/participant_visit_dispute_provider.dart
+          lib/features/visits/presentation/pages/participant_visit_disputes_screen.dart
+          lib/features/visits/presentation/pages/participant_visit_dispute_detail_screen.dart
+          lib/features/visits/presentation/pages/visit_detail_screen.dart
+          test/features/admin/visits/admin_visit_models_test.dart
+
+      - name: Test visit supervision models
+        run: flutter test test/features/admin/visits/admin_visit_models_test.dart

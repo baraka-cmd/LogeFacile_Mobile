@@ -479,6 +479,39 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
               reason: visit.cancellationReason!,
             ),
           ],
+          const SizedBox(height: 12),
+          _InfoCard(
+            title: 'Désaccord ou incident ?',
+            icon: Icons.report_problem_outlined,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Vous pouvez signaler un incident ou contester un événement. Ce dossier est examiné séparément et ne modifie pas automatiquement le statut de la visite.',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 11,
+                    height: 1.45,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () => Navigator.pushNamed(
+                      context,
+                      AppRoutes.visitDisputes,
+                      arguments: {'visit_id': visit.id, 'owner_mode': widget.ownerMode},
+                    ),
+                    icon: const Icon(Icons.folder_open_outlined),
+                    label: const Text('Consulter ou ouvrir une contestation'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
         ],
       ),
     );
