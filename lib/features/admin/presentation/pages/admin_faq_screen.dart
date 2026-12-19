@@ -26,6 +26,7 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
   var _reordering = false;
   var _faqStatusFilter = _FaqStatusFilter.all;
   int? _selectedFaqCategoryId;
+  String? _selectedAudience;
   String? _error;
   List<Map<String, dynamic>> _faqs = [];
   List<Map<String, dynamic>> _categories = [];
@@ -51,6 +52,9 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
           (category is Map ? (category['id'] as num?)?.toInt() : null);
       if (_selectedFaqCategoryId != null &&
           categoryId != _selectedFaqCategoryId) {
+        return false;
+      }
+      if (_selectedAudience != null && faq['audience'] != _selectedAudience) {
         return false;
       }
 
@@ -524,6 +528,33 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
               ),
             ),
           ],
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 7,
+            runSpacing: 7,
+            children: [
+              _buildFilterChip(
+                'Toutes les audiences',
+                _selectedAudience == null,
+                () => setState(() => _selectedAudience = null),
+              ),
+              _buildFilterChip(
+                'Communes',
+                _selectedAudience == 'all',
+                () => setState(() => _selectedAudience = 'all'),
+              ),
+              _buildFilterChip(
+                'Locataires',
+                _selectedAudience == 'tenant',
+                () => setState(() => _selectedAudience = 'tenant'),
+              ),
+              _buildFilterChip(
+                'Propriétaires',
+                _selectedAudience == 'owner',
+                () => setState(() => _selectedAudience = 'owner'),
+              ),
+            ],
+          ),
           const SizedBox(height: 9),
           Text(
             '$resultCount résultat${resultCount == 1 ? '' : 's'}',
@@ -598,6 +629,7 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
     final hasFilter =
         _searchController.text.trim().isNotEmpty ||
         _selectedFaqCategoryId != null ||
+        _selectedAudience != null ||
         _faqStatusFilter != _FaqStatusFilter.all;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 26),
@@ -616,6 +648,7 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
             ? () => setState(() {
                 _searchController.clear();
                 _selectedFaqCategoryId = null;
+                _selectedAudience = null;
                 _faqStatusFilter = _FaqStatusFilter.all;
               })
             : (_canManage && _activeCategories.isNotEmpty
@@ -646,6 +679,31 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
             dense: true,
             leading: Icon(Icons.edit_outlined, size: 18),
             title: Text('Modifier'),
+          ),
+        ),
+      );
+    }
+    final faqIndex = _faqs.indexWhere((item) => item['id'] == id);
+    if (_canReorderFaqs && faqIndex > 0) {
+      menuItems.add(
+        const PopupMenuItem(
+          value: 'up',
+          child: ListTile(
+            dense: true,
+            leading: Icon(Icons.arrow_upward_rounded, size: 18),
+            title: Text('Monter'),
+          ),
+        ),
+      );
+    }
+    if (_canReorderFaqs && faqIndex >= 0 && faqIndex < _faqs.length - 1) {
+      menuItems.add(
+        const PopupMenuItem(
+          value: 'down',
+          child: ListTile(
+            dense: true,
+            leading: Icon(Icons.arrow_downward_rounded, size: 18),
+            title: Text('Descendre'),
           ),
         ),
       );
@@ -725,6 +783,10 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
                         _setFaqPublished(id, !published);
                       case 'archive':
                         _archiveFaq(id);
+                      case 'up':
+                        _moveFaq(faqIndex, -1);
+                      case 'down':
+                        _moveFaq(faqIndex, 1);
                     }
                   },
                   itemBuilder: (context) => menuItems,
@@ -1215,6 +1277,28 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
     );
   }
 
+  Future<void> _moveFaq(int index, int offset) async {
+    if (!_canReorderFaqs) return;
+    final reordered = [..._faqs];
+    final destination = index + offset;
+    if (index < 0 || destination < 0 || destination >= reordered.length) return;
+    final item = reordered.removeAt(index);
+    reordered.insert(destination, item);
+    setState(() => _reordering = true);
+    try {
+      await _api.reorderFaqs([
+        for (var order = 0; order < reordered.length; order++)
+          {'id': reordered[order]['id'], 'sort_order': order + 1},
+      ]);
+      if (!mounted) return;
+      setState(() => _faqs = reordered);
+    } catch (error) {
+      _message(error.toString());
+    } finally {
+      if (mounted) setState(() => _reordering = false);
+    }
+  }
+
   Future<void> _moveCategory(int index, int offset) async {
     final reordered = [..._categories];
     final destination = index + offset;
@@ -1479,6 +1563,13 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
         ),
       ) ??
       false;
+
+  bool get _canReorderFaqs =>
+      _canManage &&
+      _searchController.text.trim().isEmpty &&
+      _selectedFaqCategoryId == null &&
+      _selectedAudience == null &&
+      _faqStatusFilter == _FaqStatusFilter.all;
 
   bool get _canManage {
     final user = context.watch<AuthProvider>().user;
