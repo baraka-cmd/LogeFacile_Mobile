@@ -5,10 +5,12 @@ on:
     branches:
       - main
       - integration/logefacile-mobile-release-2026-12-17
+      - integration/logefacile-admin-complete-mobile-2026-12-19
   pull_request:
     branches:
       - main
       - logefacile-phase-1
+      - release/logefacile-mobile-complete-2026-12-18
 
 permissions:
   contents: read
