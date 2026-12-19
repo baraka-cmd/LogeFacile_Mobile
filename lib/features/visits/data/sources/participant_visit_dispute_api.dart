@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:http/http.dart' as http;
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
@@ -26,20 +26,20 @@ class ParticipantVisitDisputeApi {
       _request(Uri.parse('${ApiConstants.baseUrl}/visit-dispute-messages/$messageId/response'),
           method: 'POST', body: {'body': body});
 
-  Future<Map<String, dynamic>> uploadEvidence(int disputeId, PlatformFile file) async {
+  Future<Map<String, dynamic>> uploadEvidence(
+    int disputeId,
+    Uint8List bytes,
+    String fileName,
+  ) async {
     final authorization = await _tokens.getAuthorizationHeader();
     final request = http.MultipartRequest(
       'POST', Uri.parse('${ApiConstants.baseUrl}/visit-disputes/$disputeId/evidence'),
     );
     request.headers['Accept'] = 'application/json';
     if (authorization != null) request.headers['Authorization'] = authorization;
-    if (file.bytes != null) {
-      request.files.add(http.MultipartFile.fromBytes('file', file.bytes!, filename: file.name));
-    } else if (file.path != null) {
-      request.files.add(await http.MultipartFile.fromPath('file', file.path!, filename: file.name));
-    } else {
-      throw Exception('Le fichier sélectionné est inaccessible.');
-    }
+    request.files.add(
+      http.MultipartFile.fromBytes('file', bytes, filename: fileName),
+    );
     final streamed = await request.send();
     final response = await http.Response.fromStream(streamed);
     final decoded = jsonDecode(response.body);
