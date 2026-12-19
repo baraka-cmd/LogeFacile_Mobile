@@ -228,14 +228,14 @@ class _AdminSupportInboxScreenState extends State<AdminSupportInboxScreen> {
     required Map<T, String> items,
     required ValueChanged<T?> onChanged,
   }) {
-    return DropdownButtonFormField<T>(
+    return DropdownButtonFormField<T?>(
       initialValue: value,
       isExpanded: true,
       decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
       items: [
-        DropdownMenuItem<T>(value: null, child: Text('Tous')),
+        DropdownMenuItem<T?>(value: null, child: Text('Tous')),
         for (final entry in items.entries)
-          DropdownMenuItem<T>(value: entry.key, child: Text(entry.value, overflow: TextOverflow.ellipsis)),
+          DropdownMenuItem<T?>(value: entry.key, child: Text(entry.value, overflow: TextOverflow.ellipsis)),
       ],
       onChanged: onChanged,
     );
