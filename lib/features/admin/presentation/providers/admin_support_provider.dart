@@ -94,7 +94,6 @@ class AdminSupportProvider extends ChangeNotifier {
       } else {
         _tickets = [..._tickets, ...pageTickets];
       }
-      _stats ??= null;
     } catch (error) {
       _error = _message(error);
     } finally {
