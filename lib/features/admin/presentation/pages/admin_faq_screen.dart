@@ -24,6 +24,10 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
   var _tab = 0;
   var _loading = true;
   var _reordering = false;
+  var _loadingMoreFaqs = false;
+  int _faqCurrentPage = 1;
+  int _faqLastPage = 1;
+  int _faqTotal = 0;
   var _faqStatusFilter = _FaqStatusFilter.all;
   int? _selectedFaqCategoryId;
   String? _selectedAudience;
@@ -82,6 +86,31 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
     super.dispose();
   }
 
+  Future<void> _loadMoreFaqs() async {
+    if (_loadingMoreFaqs || _faqCurrentPage >= _faqLastPage) return;
+    setState(() => _loadingMoreFaqs = true);
+    try {
+      final nextPage = await _api.getFaqsPage(
+        page: _faqCurrentPage + 1,
+        perPage: 100,
+      );
+      if (!mounted) return;
+      setState(() {
+        _faqs = [
+          ..._faqs,
+          ...(nextPage['items'] as List<Map<String, dynamic>>),
+        ];
+        _faqCurrentPage = nextPage['current_page'] as int;
+        _faqLastPage = nextPage['last_page'] as int;
+        _faqTotal = nextPage['total'] as int;
+      });
+    } catch (error) {
+      _message(error.toString());
+    } finally {
+      if (mounted) setState(() => _loadingMoreFaqs = false);
+    }
+  }
+
   Future<void> _load() async {
     setState(() {
       _loading = true;
@@ -89,13 +118,17 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
     });
     try {
       final values = await Future.wait([
-        _api.getFaqs(),
+        _api.getFaqsPage(page: 1, perPage: 100),
         _api.getFaqCategories(),
         _api.getFaqStats(),
       ]);
       if (!mounted) return;
+      final faqPage = values[0] as Map<String, dynamic>;
       setState(() {
-        _faqs = values[0] as List<Map<String, dynamic>>;
+        _faqs = faqPage['items'] as List<Map<String, dynamic>>;
+        _faqCurrentPage = faqPage['current_page'] as int;
+        _faqLastPage = faqPage['last_page'] as int;
+        _faqTotal = faqPage['total'] as int;
         _categories = values[1] as List<Map<String, dynamic>>;
         _stats = values[2] as Map<String, dynamic>;
         _loading = false;
@@ -415,11 +448,31 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
       child: ListView.builder(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-        itemCount: faqs.length + (faqs.isEmpty ? 2 : 1),
+        itemCount: faqs.length +
+            (faqs.isEmpty ? 2 : 1) +
+            (_faqCurrentPage < _faqLastPage ? 1 : 0),
         itemBuilder: (context, index) {
           if (index == 0) return _buildFaqToolbar(faqs.length);
           if (faqs.isEmpty) return _buildFaqEmptyState();
-          return _faqCard(faqs[index - 1]);
+          if (index <= faqs.length) return _faqCard(faqs[index - 1]);
+          return Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: OutlinedButton.icon(
+              onPressed: _loadingMoreFaqs ? null : _loadMoreFaqs,
+              icon: _loadingMoreFaqs
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.expand_more),
+              label: Text(
+                _loadingMoreFaqs
+                    ? 'Chargement...'
+                    : 'Charger plus (${_faqs.length}/$_faqTotal)',
+              ),
+            ),
+          );
         },
       ),
     );
