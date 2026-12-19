@@ -41,13 +41,8 @@ class BannerProvider extends ChangeNotifier {
     String? position = 'home',
   }) async {
     final revision = ++_requestRevision;
-    if (audience != _loadedAudience) {
-      _loadedAudience = audience;
-      _banners = [];
-      _homeTopBanners = [];
-      _homeMiddleBanners = [];
-      _homeBottomBanners = [];
-    }
+    _loadedAudience = audience;
+    _clearPublicBanners();
     _setStatus(BannerStatus.loading);
     _clearError();
 
@@ -91,13 +86,8 @@ class BannerProvider extends ChangeNotifier {
   /// Charger les bannières du haut
   Future<void> loadHomeTopBanners({String audience = 'all'}) async {
     final revision = ++_requestRevision;
-    if (audience != _loadedAudience) {
-      _loadedAudience = audience;
-      _banners = [];
-      _homeTopBanners = [];
-      _homeMiddleBanners = [];
-      _homeBottomBanners = [];
-    }
+    _loadedAudience = audience;
+    _clearPublicBanners();
     _setStatus(BannerStatus.loading);
 
     try {
@@ -208,6 +198,13 @@ class BannerProvider extends ChangeNotifier {
   }
 
   // Méthodes privées
+  void _clearPublicBanners() {
+    _banners = [];
+    _homeTopBanners = [];
+    _homeMiddleBanners = [];
+    _homeBottomBanners = [];
+  }
+
   void _setStatus(BannerStatus newStatus) {
     _status = newStatus;
   }
