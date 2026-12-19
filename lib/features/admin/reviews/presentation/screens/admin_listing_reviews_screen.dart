@@ -19,6 +19,10 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabs;
   final _search = TextEditingController();
+  final _listingId = TextEditingController();
+  final _ownerId = TextEditingController();
+  final _dateFrom = TextEditingController();
+  final _dateTo = TextEditingController();
   String _publication = '';
   String _reportStatus = '';
   String _ratingBucket = '';
@@ -39,20 +43,33 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
   void dispose() {
     _tabs.dispose();
     _search.dispose();
+    _listingId.dispose();
+    _ownerId.dispose();
+    _dateFrom.dispose();
+    _dateTo.dispose();
     super.dispose();
   }
 
   void _loadReviews([int page = 1]) {
+    if (_period == 'custom' && (_dateFrom.text.trim().isEmpty || _dateTo.text.trim().isEmpty)) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Renseignez les deux dates pour une période personnalisée.')));
+      return;
+    }
     context.read<AdminListingReviewProvider>().loadReviews(
       search: _search.text, publicationStatus: _publication,
       reportStatus: _reportStatus, ratingBucket: _ratingBucket,
-      reported: _reported, period: _period, targetPage: page,
+      reported: _reported, period: _period,
+      listingId: int.tryParse(_listingId.text.trim()),
+      ownerId: int.tryParse(_ownerId.text.trim()),
+      dateFrom: _dateFrom.text.trim(), dateTo: _dateTo.text.trim(), targetPage: page,
     );
   }
 
   void _loadReports([int page = 1]) {
     context.read<AdminListingReviewProvider>().loadReports(
-      search: _search.text, status: _reportStatus, targetPage: page,
+      search: _search.text, status: _reportStatus,
+      listingId: int.tryParse(_listingId.text.trim()),
+      dateFrom: _dateFrom.text.trim(), dateTo: _dateTo.text.trim(), targetPage: page,
     );
   }
 
@@ -206,8 +223,52 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
           ),
           if (!reports) _filter<String>(
             value: _period, label: 'Période',
-            items: const {'': 'Toutes les dates', 'today': 'Aujourd’hui', 'week': 'Cette semaine', 'month': 'Ce mois'},
+            items: const {'': 'Toutes les dates', 'today': 'Aujourd’hui', 'week': 'Cette semaine', 'month': 'Ce mois', 'custom': 'Période personnalisée'},
             onChanged: (v) { setState(() => _period = v); _loadReviews(); },
+          ),
+        ]),
+        const SizedBox(height: 8),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          SizedBox(
+            width: 150,
+            child: TextField(
+              controller: _listingId,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'ID logement', border: OutlineInputBorder(), isDense: true),
+              onSubmitted: (_) => reports ? _loadReports() : _loadReviews(),
+            ),
+          ),
+          if (!reports)
+            SizedBox(
+              width: 150,
+              child: TextField(
+                controller: _ownerId,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'ID propriétaire', border: OutlineInputBorder(), isDense: true),
+                onSubmitted: (_) => _loadReviews(),
+              ),
+            ),
+          if (reports || _period == 'custom') ...[
+            SizedBox(
+              width: 150,
+              child: TextField(
+                controller: _dateFrom,
+                decoration: const InputDecoration(labelText: 'Du (AAAA-MM-JJ)', border: OutlineInputBorder(), isDense: true),
+                onSubmitted: (_) => reports ? _loadReports() : _loadReviews(),
+              ),
+            ),
+            SizedBox(
+              width: 150,
+              child: TextField(
+                controller: _dateTo,
+                decoration: const InputDecoration(labelText: 'Au (AAAA-MM-JJ)', border: OutlineInputBorder(), isDense: true),
+                onSubmitted: (_) => reports ? _loadReports() : _loadReviews(),
+              ),
+            ),
+          ],
+          FilledButton.tonal(
+            onPressed: () => reports ? _loadReports() : _loadReviews(),
+            child: const Text('Appliquer'),
           ),
         ]),
       ]),
