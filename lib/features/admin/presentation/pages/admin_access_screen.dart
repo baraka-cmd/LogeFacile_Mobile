@@ -896,6 +896,9 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
   Widget _permissionTile(Map<String, dynamic> permission) {
     final name = permission['name'] as String? ?? '';
     final isSelected = _selected.contains(name);
+    final sensitivity = permission['sensitivity'] as String? ?? 'normal';
+    final isLegacy = permission['legacy'] == true;
+    final isAssignable = permission['assignable'] != false;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 180),
       curve: Curves.easeOut,
@@ -928,23 +931,67 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
             color: AppColors.textPrimary,
           ),
         ),
-        subtitle: Text(
-          name,
-          style: const TextStyle(
-            fontFamily: 'Poppins',
-            fontSize: 9,
-            color: AppColors.textTertiary,
-          ),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              name,
+              style: const TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 9,
+                color: AppColors.textTertiary,
+              ),
+            ),
+            if (sensitivity != 'normal' || isLegacy)
+              Padding(
+                padding: const EdgeInsets.only(top: 3),
+                child: Wrap(
+                  spacing: 5,
+                  runSpacing: 3,
+                  children: [
+                    if (sensitivity != 'normal')
+                      _permissionTag(
+                        sensitivity == 'critical' ? 'Droit critique' : 'Droit sensible',
+                        isCritical: sensitivity == 'critical',
+                      ),
+                    if (isLegacy) _permissionTag('Permission héritée'),
+                  ],
+                ),
+              ),
+          ],
         ),
-        onChanged: (selected) {
-          setState(() {
-            if (selected == true) {
-              _selected.add(name);
-            } else {
-              _selected.remove(name);
-            }
-          });
-        },
+        onChanged: isAssignable
+            ? (selected) {
+                setState(() {
+                  if (selected == true) {
+                    _selected.add(name);
+                  } else {
+                    _selected.remove(name);
+                  }
+                });
+              }
+            : null,
+      ),
+    );
+  }
+
+  Widget _permissionTag(String label, {bool isCritical = false}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: isCritical
+            ? AppColors.error.withValues(alpha: 0.09)
+            : AppColors.surfaceAlt,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontFamily: 'Poppins',
+          fontSize: 8,
+          fontWeight: FontWeight.w600,
+          color: isCritical ? AppColors.error : AppColors.textSecondary,
+        ),
       ),
     );
   }
