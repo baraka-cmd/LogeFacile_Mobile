@@ -21,6 +21,8 @@ class LogeFacileAdminProvider extends ChangeNotifier {
   int _listingCurrentPage = 1;
   int _listingLastPage = 1;
   bool _listingHasMore = false;
+  Map<String, String> _listingFilters = {};
+  Map<String, String> _listingReportFilters = {};
   bool _loading = false;
   bool _actionLoading = false;
   String? _error;
@@ -87,6 +89,7 @@ class LogeFacileAdminProvider extends ChangeNotifier {
   Future<void> loadListings({
     Map<String, String> filters = const {},
   }) async {
+    _listingFilters = Map<String, String>.from(filters);
     _loading = true;
     _error = null;
     notifyListeners();
@@ -137,6 +140,7 @@ class LogeFacileAdminProvider extends ChangeNotifier {
   Future<void> loadListingReportInbox({
     Map<String, String> filters = const {},
   }) async {
+    _listingReportFilters = Map<String, String>.from(filters);
     _loading = true;
     _error = null;
     notifyListeners();
@@ -158,7 +162,7 @@ class LogeFacileAdminProvider extends ChangeNotifier {
     notifyListeners();
     try {
       await _repository.assignListingReport(reportId);
-      await loadListingReportInbox(filters: {'status': 'in_review'});
+      await loadListingReportInbox(filters: _listingReportFilters);
       return true;
     } catch (error) {
       _error = error.toString();
@@ -183,7 +187,7 @@ class LogeFacileAdminProvider extends ChangeNotifier {
         resolutionCode: resolutionCode,
         resolution: resolution,
       );
-      await loadListingReportInbox();
+      await loadListingReportInbox(filters: _listingReportFilters);
       return true;
     } catch (error) {
       _error = error.toString();
@@ -221,6 +225,7 @@ class LogeFacileAdminProvider extends ChangeNotifier {
     Map<String, String> filters = const {},
   }) async {
     if (_loading || !_listingHasMore) return;
+    _listingFilters = Map<String, String>.from(filters);
     _loading = true;
     _error = null;
     notifyListeners();
@@ -302,7 +307,7 @@ class LogeFacileAdminProvider extends ChangeNotifier {
         removalScope: removalScope,
         reportIds: reportIds,
       );
-      await loadListings();
+      await loadListings(filters: _listingFilters);
       return true;
     } catch (error) {
       _error = error.toString();
