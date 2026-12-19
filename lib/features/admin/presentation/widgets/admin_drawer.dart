@@ -111,6 +111,16 @@ class AdminDrawer extends StatefulWidget {
           icon: Icons.bar_chart_outlined,
           route: AppRoutes.adminStats,
         ),
+        AdminDrawerItem(
+          label: 'Annonces immobilières',
+          icon: Icons.home_work_outlined,
+          route: AppRoutes.adminListings,
+        ),
+        AdminDrawerItem(
+          label: 'Signalements d’annonces',
+          icon: Icons.report_gmailerrorred_outlined,
+          route: AppRoutes.adminListingReports,
+        ),
       ],
     },
     {
