@@ -75,12 +75,7 @@ class LogeFacileAdminRepositoryImpl implements LogeFacileAdminRepository {
     Map<String, String> filters = const {},
   }) async {
     final response = await _api.listingReportInbox(filters: filters);
-    final data = response['data'] as List<dynamic>? ?? const [];
-    return data
-        .map((item) => AdminListingReportSummary.fromJson(
-              Map<String, dynamic>.from(item as Map),
-            ))
-        .toList();
+    return AdminListingReportsPage.fromJson(response);
   }
 
   @override
