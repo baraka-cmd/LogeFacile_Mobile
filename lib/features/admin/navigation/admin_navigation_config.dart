@@ -59,7 +59,10 @@ abstract final class AdminNavigationConfig {
           routeName: AppRoutes.adminDashboard,
           icon: Icons.dashboard_outlined,
           group: 'Pilotage',
-          permission: 'admin.dashboard.view',
+          anyPermissions: {
+            'admin.dashboard.view',
+            'admin.reports.view',
+          },
           showInBottomNavigation: true,
           order: 1,
         ),
@@ -176,8 +179,8 @@ abstract final class AdminNavigationConfig {
           icon: Icons.campaign_outlined,
           group: 'Assistance et communication',
           anyPermissions: {
-            'admin.notifications.campaigns.view',
-            'admin.notifications.campaigns.manage',
+            'admin.notifications.view',
+            'admin.notifications.broadcast',
             'admin.notifications.manage',
           },
           order: 11,
