@@ -548,6 +548,8 @@ class _AdminListingDetailScreenState extends State<AdminListingDetailScreen> {
         'owner_photos_cleared' => 'Photos supprimées par le propriétaire',
         'owner_published' => 'Annonce publiée par le propriétaire',
         'owner_unpublished' => 'Annonce dépubliée par le propriétaire',
+        'owner_archived' => 'Annonce archivée par le propriétaire',
+        'owner_restored' => 'Annonce restaurée par le propriétaire',
         'owner_availability_changed' => 'Disponibilité modifiée par le propriétaire',
         _ => value,
       };
