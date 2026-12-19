@@ -195,6 +195,7 @@ class _VisitListScreenState extends State<VisitListScreen> {
                   child: visits.isEmpty
                       ? _buildEmptyState()
                       : ListView.separated(
+                          key: const ValueKey('owner-visits-list'),
                           physics: const AlwaysScrollableScrollPhysics(),
                           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                           itemCount: visits.length,
