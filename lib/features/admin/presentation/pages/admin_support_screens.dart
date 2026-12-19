@@ -150,6 +150,15 @@ class _AdminSupportInboxScreenState extends State<AdminSupportInboxScreen> {
                         onChanged: (value) => provider.setFilter('assigned_to', value),
                       ),
                     ),
+                    OutlinedButton.icon(
+                      onPressed: () => _chooseDateRange(context, provider),
+                      icon: const Icon(Icons.date_range),
+                      label: Text(
+                        provider.filters['date_from'] == null
+                            ? 'Période'
+                            : 'Du ${provider.filters['date_from']!.substring(0, 10)} au ${provider.filters['date_to']!.substring(0, 10)}',
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -218,6 +227,25 @@ class _AdminSupportInboxScreenState extends State<AdminSupportInboxScreen> {
         },
       ),
     );
+  }
+
+  Future<void> _chooseDateRange(
+    BuildContext context,
+    AdminSupportProvider provider,
+  ) async {
+    final now = DateTime.now();
+    final range = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2020),
+      lastDate: now.add(const Duration(days: 1)),
+      initialDateRange: provider.filters['date_from'] != null
+          ? DateTimeRange(
+              start: DateTime.parse(provider.filters['date_from']!),
+              end: DateTime.parse(provider.filters['date_to']!),
+            )
+          : null,
+    );
+    if (range != null) provider.setDateRange(range.start, range.end);
   }
 
   Widget _filter<T>({
@@ -343,6 +371,24 @@ class _AdminSupportDetailScreenState extends State<AdminSupportDetailScreen> {
                                 : () => _openAttachment(context, provider, message.attachmentUrl!),
                           ),
                         ),
+                      if (ticket.events.isNotEmpty) ...[
+                        const SizedBox(height: 18),
+                        Text('Historique administratif', style: Theme.of(context).textTheme.titleLarge),
+                        const SizedBox(height: 8),
+                        Card(
+                          child: Column(
+                            children: [
+                              for (final event in ticket.events)
+                                ListTile(
+                                  leading: const Icon(Icons.history),
+                                  title: Text(event.description.isEmpty ? event.action : event.description),
+                                  subtitle: Text('${event.actor} • ${_date(event.createdAt)}'),
+                                  isThreeLine: false,
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
                       if (provider.error != null)
                         Padding(
                           padding: const EdgeInsets.only(top: 8),
@@ -520,11 +566,14 @@ class _TicketActions extends StatelessWidget {
                     child: DropdownButtonFormField<String>(
                       initialValue: ticket.priority,
                       decoration: const InputDecoration(labelText: 'Priorité', border: OutlineInputBorder()),
-                      items: const [
-                        DropdownMenuItem(value: 'low', child: Text('Faible')),
-                        DropdownMenuItem(value: 'medium', child: Text('Normale')),
-                        DropdownMenuItem(value: 'high', child: Text('Élevée')),
-                        DropdownMenuItem(value: 'urgent', child: Text('Urgente')),
+                      items: [
+                        if (ticket.category != 'fraud_suspicion')
+                          const DropdownMenuItem(value: 'low', child: Text('Faible')),
+                        if (ticket.category != 'fraud_suspicion')
+                          const DropdownMenuItem(value: 'medium', child: Text('Normale')),
+                        if (ticket.category != 'fraud_suspicion')
+                          const DropdownMenuItem(value: 'high', child: Text('Élevée')),
+                        const DropdownMenuItem(value: 'urgent', child: Text('Urgente')),
                       ],
                       onChanged: (value) {
                         if (value != null && value != ticket.priority) onPriority(value);
@@ -632,6 +681,13 @@ class _TicketContext extends StatelessWidget {
             Text('Compte : ${author['account_type'] == 'owner' ? 'Propriétaire' : author['account_type'] == 'tenant' ? 'Locataire' : 'Autre'}'),
             if ((author['email']?.toString() ?? '').isNotEmpty) Text('E-mail : ${author['email']}'),
             if ((author['phone']?.toString() ?? '').isNotEmpty) Text('Téléphone : ${author['phone']}'),
+            if (ticket.visit != null) ...[
+              const Divider(height: 22),
+              Text('Visite liée', style: Theme.of(context).textTheme.titleMedium),
+              Text('Référence : ${ticket.visit?['reference'] ?? '—'}'),
+              Text('Statut : ${ticket.visit?['status'] ?? '—'}'),
+              Text('Date prévue : ${_date(DateTime.tryParse(ticket.visit?['scheduled_at']?.toString() ?? ''))}'),
+            ],
             if (listing != null) ...[
               const Divider(height: 22),
               Text('Annonce concernée', style: Theme.of(context).textTheme.titleMedium),
