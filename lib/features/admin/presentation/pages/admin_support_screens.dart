@@ -386,7 +386,7 @@ class _AdminSupportDetailScreenState extends State<AdminSupportDetailScreen> {
                                     [
                                       '${event.actor} • ${_date(event.createdAt)}',
                                       _eventChangeSummary(event),
-                                    ].where((value) => value.isNotEmpty).join('\\n'),
+                                    ].where((value) => value.isNotEmpty).join('\n'),
                                   ),
                                   isThreeLine: true,
                                 ),
