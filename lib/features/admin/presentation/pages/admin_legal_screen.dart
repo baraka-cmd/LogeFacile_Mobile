@@ -595,7 +595,9 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
     final date = DateTime.tryParse(value?.toString() ?? '');
     if (date == null) return '—';
     final local = date.toLocal();
-    return '${local.day.toString().padLeft(2, '0')}/${local.month.toString().padLeft(2, '0')}/${local.year}';
+    final day = local.day.toString().padLeft(2, '0');
+    final month = local.month.toString().padLeft(2, '0');
+    return '$day/$month/${local.year}';
   }
 
   String _audienceLabel(String audience) => switch (audience) {
