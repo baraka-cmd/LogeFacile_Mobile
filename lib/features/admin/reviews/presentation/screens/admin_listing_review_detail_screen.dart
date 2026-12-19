@@ -87,7 +87,7 @@ class _AdminListingReviewDetailScreenState extends State<AdminListingReviewDetai
                 ),
               ]),
               const SizedBox(height: 12),
-              _images(review.images),
+              _images(review.images, review.mediaAccessAllowed),
               const SizedBox(height: 12),
               _response(review.ownerResponse),
               const SizedBox(height: 12),
@@ -153,9 +153,10 @@ class _AdminListingReviewDetailScreenState extends State<AdminListingReviewDetai
     ]),
   );
 
-  Widget _images(List<AdminReviewImage> images) => _section('Photos jointes', [
-    if (images.isEmpty) const Text('Aucune photo jointe à cet avis.'),
-    if (images.isNotEmpty)
+  Widget _images(List<AdminReviewImage> images, bool mediaAccessAllowed) => _section('Photos jointes', [
+    if (!mediaAccessAllowed) const Text('Accès aux photos réservé aux agents disposant de la permission dédiée.'),
+    if (mediaAccessAllowed && images.isEmpty) const Text('Aucune photo jointe à cet avis.'),
+    if (mediaAccessAllowed && images.isNotEmpty)
       SizedBox(
         height: 124,
         child: ListView.separated(
