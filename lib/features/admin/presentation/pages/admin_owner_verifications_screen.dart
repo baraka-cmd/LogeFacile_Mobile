@@ -253,7 +253,9 @@ class _AdminOwnerVerificationsScreenState extends State<AdminOwnerVerificationsS
           final subtitle = (item['reference'] ?? '').toString() + ' · ' + _label(item['status']) +
               '\nIdentité : ' + _label(item['identity_status']) +
               ' · Droit : ' + _label(item['authority_status']) +
-              '\nAgent : ' + (agent['name']?.toString() ?? 'Non attribué');
+              '\nAgent : ' + (agent['name']?.toString() ?? 'Non attribué') +
+              '\nAnnonces : ' + (owner['listings_count'] ?? 0).toString() +
+              ' · Activité : ' + _formatDate(item['last_activity_at']);
           return Card(
             color: Colors.white,
             child: ListTile(
@@ -360,6 +362,8 @@ class _AdminOwnerVerificationDetailScreenState extends State<AdminOwnerVerificat
         _line('Nom', owner['name']), _line('Email', owner['email']),
         _line('Téléphone', owner['phone']), _line('État du compte', owner['account_status']),
         _line('Identifiant', owner['id']), _line('Agent', agent['name'] ?? 'Non attribué'),
+        _line('Nombre d’annonces', owner['listings_count']),
+        _line('Dernière activité', _formatDate(data['last_activity_at'])),
         _line('Qualité déclarée', quality),
       ]),
       const SizedBox(height: 12),
@@ -696,6 +700,13 @@ Widget _line(String label, dynamic value) => Padding(
     Expanded(child: Text(value?.toString().isNotEmpty == true ? value.toString() : '—', style: const TextStyle(fontSize: 12))),
   ]),
 );
+
+String _formatDate(dynamic value) {
+  final parsed = DateTime.tryParse(value?.toString() ?? '');
+  if (parsed == null) return '—';
+  final local = parsed.toLocal();
+  return '${local.day.toString().padLeft(2, '0')}/${local.month.toString().padLeft(2, '0')}/${local.year}';
+}
 
 String _label(dynamic value) {
   final raw = value?.toString() ?? '';
