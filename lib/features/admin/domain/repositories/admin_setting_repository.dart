@@ -252,13 +252,13 @@ abstract class AdminSettingRepository {
   ///
   /// Paramètres :
   /// - [key] : Clé du paramètre
-  Future<bool> activateSetting(String key);
+  Future<bool> activateSetting(String key, {required int expectedVersion, required DateTime expectedUpdatedAt, String? reason});
 
   /// Désactive un paramètre.
   ///
   /// Paramètres :
   /// - [key] : Clé du paramètre
-  Future<bool> deactivateSetting(String key);
+  Future<bool> deactivateSetting(String key, {required int expectedVersion, required DateTime expectedUpdatedAt, String? reason});
 
   // ============================================
   // VALIDATION
