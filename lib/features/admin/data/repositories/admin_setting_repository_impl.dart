@@ -361,18 +361,20 @@ class AdminSettingRepositoryImpl implements AdminSettingRepository {
 
   @override
   Future<int> bulkUpdateSettings(List<AdminSetting> settings) async {
-    var count = 0;
-    for (final setting in settings) {
-      if (await updateSettingValue(
-        setting.key,
-        setting.value,
-        expectedUpdatedAt: setting.updatedAt,
-        expectedVersion: setting.version,
-      )) {
-        count++;
-      }
-    }
-    return count;
+    final editable = settings.where((setting) => setting.isEditable).toList();
+    if (editable.isEmpty) return 0;
+
+    final response = await _api.bulkUpdateSettings(
+      editable.map((setting) => {
+        'key': setting.key,
+        'value': setting.value,
+        'reason': 'Mise à jour groupée depuis l’administration LogeFacile.',
+        'expected_updated_at': setting.updatedAt.toIso8601String(),
+        'expected_version': setting.version,
+      }).toList(),
+    );
+    final data = response['data'];
+    return data is Map ? (data['count'] as num?)?.toInt() ?? 0 : 0;
   }
 
   @override
@@ -380,20 +382,23 @@ class AdminSettingRepositoryImpl implements AdminSettingRepository {
     AdminSettingGroup group,
     List<AdminSetting> settings,
   ) async {
-    var count = 0;
-    for (final setting in settings) {
-      if (setting.group == group) {
-        if (await updateSettingValue(
-        setting.key,
-        setting.value,
-        expectedUpdatedAt: setting.updatedAt,
-        expectedVersion: setting.version,
-      )) {
-          count++;
-        }
-      }
-    }
-    return count;
+    final editable = settings
+        .where((setting) => setting.group == group && setting.isEditable)
+        .toList();
+    if (editable.isEmpty) return 0;
+
+    final response = await _api.updateGroupSettings(
+      group.code,
+      editable.map((setting) => {
+        'key': setting.key,
+        'value': setting.value,
+        'reason': 'Mise à jour du domaine ${group.code} depuis l’administration LogeFacile.',
+        'expected_updated_at': setting.updatedAt.toIso8601String(),
+        'expected_version': setting.version,
+      }).toList(),
+    );
+    final data = response['data'];
+    return data is Map ? (data['count'] as num?)?.toInt() ?? 0 : 0;
   }
 
   // ============================================
