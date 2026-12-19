@@ -4,7 +4,7 @@
 // Barre supérieure de l'accueil avec :
 // - Salutation personnalisée "Bonjour 👋"
 // - Barre de recherche proéminente
-// - Badge panier avec compteur
+// - Accès aux favoris des logements
 // - Badge notifications
 // - Design épuré et moderne
 // ============================================
