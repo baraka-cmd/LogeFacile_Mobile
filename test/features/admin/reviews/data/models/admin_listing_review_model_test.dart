@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:logefacile_mobile/features/admin/reviews/data/models/admin_listing_review_model.dart';
+import 'package:logefacile/features/admin/reviews/data/models/admin_listing_review_model.dart';
 
 void main() {
   group('AdminListingReviewModel', () {
