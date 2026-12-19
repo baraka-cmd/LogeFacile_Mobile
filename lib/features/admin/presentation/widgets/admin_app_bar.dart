@@ -68,6 +68,7 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   /// Masquer le hamburger lorsque la navigation latérale est permanente.
   final bool showMenuButton;
+  final bool showNotificationsButton;
 
   // ============================================
   // CONSTRUCTEUR
@@ -85,6 +86,7 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.onProfileTap,
     this.actions,
     this.showMenuButton = true,
+    this.showNotificationsButton = true,
   });
 
   // ============================================
@@ -176,9 +178,10 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
           // ============================================
           // NOTIFICATIONS
           // ============================================
-          _buildNotificationButton(context),
-
-          const SizedBox(width: 8),
+          if (showNotificationsButton) ...[
+            _buildNotificationButton(context),
+            const SizedBox(width: 8),
+          ],
 
           // ============================================
           // AVATAR ADMIN
