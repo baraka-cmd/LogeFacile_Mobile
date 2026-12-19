@@ -127,6 +127,9 @@ class AdminSetting {
   /// Version optimiste utilisée pour empêcher les écrasements concurrents.
   final int version;
 
+  /// URL publique utilisée pour l’aperçu des fichiers de marque.
+  final String? publicUrl;
+
   // ============================================
   // CONSTRUCTEUR
   // ============================================
@@ -149,6 +152,7 @@ class AdminSetting {
     required this.createdAt,
     required this.updatedAt,
     this.version = 1,
+    this.publicUrl,
   });
 
   // ============================================
@@ -352,6 +356,7 @@ class AdminSetting {
       'created_at': createdAt.toIso8601String(),
       'updated_at': updatedAt.toIso8601String(),
       'version': version,
+      'public_url': publicUrl,
     };
   }
 
@@ -401,6 +406,7 @@ class AdminSetting {
     DateTime? createdAt,
     DateTime? updatedAt,
     int? version,
+    String? publicUrl,
   }) {
     return AdminSetting(
       id: id ?? this.id,
@@ -420,6 +426,7 @@ class AdminSetting {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       version: version ?? this.version,
+      publicUrl: publicUrl ?? this.publicUrl,
     );
   }
 
