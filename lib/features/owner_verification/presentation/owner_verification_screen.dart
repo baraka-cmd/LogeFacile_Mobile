@@ -271,10 +271,6 @@ class _OwnerVerificationScreenState extends State<OwnerVerificationScreen> {
       allowedExtensions: const ['jpg', 'jpeg', 'png', 'pdf'],
     );
     if (file == null) return;
-    if (file.size > 5 * 1024 * 1024) {
-      _toast('Le fichier dépasse la taille maximale de 5 Mo.');
-      return;
-    }
     final bytes = await file.readAsBytes();
     if (bytes.lengthInBytes > 5 * 1024 * 1024) {
       _toast('Le fichier dépasse la taille maximale de 5 Mo.');
