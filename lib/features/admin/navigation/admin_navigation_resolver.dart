@@ -1,4 +1,5 @@
 import '../../auth/domain/entities/user.dart';
+import '../../../routes/app_routes.dart';
 import 'admin_navigation_config.dart';
 
 /// Filtre les destinations à partir des capacités reçues de Laravel.
@@ -46,6 +47,14 @@ abstract final class AdminNavigationResolver {
       return false;
     }
     if (user.isAdmin) return true;
+
+    // Les routes d'action ne doivent pas hériter d'une simple permission de lecture.
+    if (routeName == AppRoutes.adminUserCreate) {
+      return user.permissions.contains('admin.users.create');
+    }
+    if (routeName == AppRoutes.adminUserDetail) {
+      return user.permissions.contains('admin.users.view');
+    }
 
     for (final item in AdminNavigationConfig.allItems) {
       if (item.matchesRoute(routeName)) {
