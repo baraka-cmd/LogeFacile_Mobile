@@ -917,7 +917,10 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
               : AppColors.borderColor.withValues(alpha: 0.7),
         ),
       ),
-      child: CheckboxListTile(
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(13),
+        child: CheckboxListTile(
         value: isSelected,
         dense: true,
         visualDensity: const VisualDensity(vertical: -1),
