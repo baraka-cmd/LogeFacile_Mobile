@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../features/auth/domain/entities/user_role.dart';
 import '../features/auth/presentation/providers/auth_provider.dart';
 import 'app_routes.dart';
+import '../features/admin/navigation/admin_navigation_resolver.dart';
 
 class RoleRouteGuard {
   static Route<dynamic> deliveryDriverRoute({
@@ -507,41 +508,8 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
   }
 
   bool _hasRoutePermission(List<String> permissions, String route) {
-    if (route == AppRoutes.adminDashboard) {
-      return permissions.any((permission) => permission.startsWith('admin.'));
-    }
-    if (route == AppRoutes.adminUsers || route == AppRoutes.adminUserDetail) {
-      return permissions.contains('admin.users.view') ||
-          permissions.contains('admin.sellers.view') ||
-          permissions.contains('admin.kyc.view');
-    }
-    if (route == AppRoutes.adminMarketplaceReports) {
-      return permissions.contains('admin.reports.financial') ||
-          permissions.contains('admin.reports.view');
-    }
-    if (route == AppRoutes.adminLegal) {
-      return permissions.contains('admin.legal.manage') ||
-          permissions.contains('admin.legal.approve') ||
-          permissions.contains('admin.legal.publish');
-    }
-
-    final permission = switch (route) {
-      AppRoutes.adminNotificationCampaigns => 'admin.notifications.manage',
-      AppRoutes.adminNotifications => 'admin.notifications.manage',
-      AppRoutes.adminSettings => 'admin.settings.view',
-      AppRoutes.adminAudit => 'admin.audit.view',
-      AppRoutes.adminLegal => 'admin.legal.manage',
-      AppRoutes.adminFaq => 'admin.faq.manage',
-      AppRoutes.adminStats => 'admin.reports.view',
-      AppRoutes.adminSalesReport => 'admin.reports.financial',
-      AppRoutes.adminSellers ||
-      AppRoutes.adminSellerDetail => 'admin.sellers.view',
-      AppRoutes.adminKyc || AppRoutes.adminKycDetail => 'admin.kyc.view',
-      AppRoutes.adminUsers || AppRoutes.adminUserDetail => 'admin.users.view',
-      AppRoutes.adminUserCreate => 'admin.users.create',
-      _ => null,
-    };
-    return permission != null && permissions.contains(permission);
+    final user = context.read<AuthProvider>().user;
+    return AdminNavigationResolver.canAccessRoute(user, route);
   }
 
   String _adminStaffLandingRoute(List<String> permissions) {
