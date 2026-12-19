@@ -258,26 +258,6 @@ class RouteGenerator {
     AppRoutes.sellerStocks,
   };
 
-  /// Modules immobiliers dont les endpoints ne sont pas encore présents dans
-  /// la branche API consolidée. Ne pas exposer des écrans qui retourneraient
-  /// systématiquement 404 ou des données simulées.
-  static const Set<String> _awaitingApiIntegrationRoutes = {
-    // Les endpoints de vérification propriétaire sont référencés dans
-    // routes/api.php, mais leur contrôleur n'existe pas encore dans l'API.
-    AppRoutes.adminOwnerVerifications,
-    AppRoutes.adminOwnerVerificationDetail,
-    AppRoutes.ownerVerification,
-
-    // Les litiges de visite n'ont pas encore de routes dans l'API consolidée.
-    AppRoutes.adminVisitDisputes,
-    AppRoutes.adminVisitDisputeDetail,
-    AppRoutes.visitDisputes,
-    AppRoutes.visitDisputeDetail,
-
-    // Les signalements d'annonces (distincts des avis) ne sont pas exposés.
-    AppRoutes.adminListingReports,
-  };
-
   /// Routes de commerce héritées du projet source SHOPPRO.
   /// Elles restent déclarées pour compatibilité de compilation, mais ne sont
   /// plus accessibles dans LogeFacile.
@@ -351,15 +331,6 @@ class RouteGenerator {
       return _buildRoute(
         settings: settings,
         page: const _LegacyCommerceDisabledScreen(),
-      );
-    }
-    if (_awaitingApiIntegrationRoutes.contains(settings.name)) {
-      return _buildRoute(
-        settings: settings,
-        page: const _ModuleUnavailableScreen(
-          message:
-              'Ce module sera activé après intégration et validation de ses endpoints dans l’API LogeFacile.',
-        ),
       );
     }
     final routeName = settings.name;
