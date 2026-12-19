@@ -698,7 +698,7 @@ class _VisitHeaderCard extends StatelessWidget {
                   ),
                 ),
               ),
-              VisitStatusBadge(visit: visit, ownerMode: ownerMode),
+              VisitStatusBadge(visit: visit),
             ],
           ),
           const SizedBox(height: 9),
