@@ -10,6 +10,12 @@ class AdminNotificationCampaign {
     required this.failedCount,
     required this.channels,
     this.scheduledAt,
+    this.createdBy,
+    this.approvedBy,
+    this.approvedAt,
+    this.requiresApproval = false,
+    this.skippedCount = 0,
+    this.processedCount = 0,
   });
 
   final int id;
@@ -22,4 +28,10 @@ class AdminNotificationCampaign {
   final int failedCount;
   final List<String> channels;
   final DateTime? scheduledAt;
+  final int? createdBy;
+  final int? approvedBy;
+  final DateTime? approvedAt;
+  final bool requiresApproval;
+  final int skippedCount;
+  final int processedCount;
 }
