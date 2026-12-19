@@ -270,7 +270,7 @@ void main() {
     expect(AdminNavigationResolver.hasMoreItems(staff), isTrue);
     expect(
       AdminNavigationConfig.allItems.any((item) => item.id == 'visits'),
-      isFalse,
+      isTrue,
     );
   });
 }
