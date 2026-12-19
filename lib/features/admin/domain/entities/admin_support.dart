@@ -104,6 +104,40 @@ class AdminSupportMessage {
   }
 }
 
+class AdminSupportEvent {
+  final int id;
+  final String action;
+  final String description;
+  final String actor;
+  final Map<String, dynamic>? oldData;
+  final Map<String, dynamic>? newData;
+  final DateTime? createdAt;
+
+  const AdminSupportEvent({
+    required this.id,
+    required this.action,
+    required this.description,
+    required this.actor,
+    this.oldData,
+    this.newData,
+    this.createdAt,
+  });
+
+  factory AdminSupportEvent.fromJson(Map<String, dynamic> json) {
+    Map<String, dynamic>? map(dynamic value) =>
+        value is Map ? Map<String, dynamic>.from(value) : null;
+    return AdminSupportEvent(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      action: json['action']?.toString() ?? '',
+      description: json['description']?.toString() ?? '',
+      actor: json['actor']?.toString() ?? 'Équipe support',
+      oldData: map(json['old_data']),
+      newData: map(json['new_data']),
+      createdAt: DateTime.tryParse(json['created_at']?.toString() ?? ''),
+    );
+  }
+}
+
 class AdminSupportTicket {
   final int id;
   final String ticketNumber;
@@ -116,6 +150,7 @@ class AdminSupportTicket {
   final String priority;
   final Map<String, dynamic>? user;
   final Map<String, dynamic>? listing;
+  final Map<String, dynamic>? visit;
   final Map<String, dynamic>? assignedAgent;
   final String? attachmentUrl;
   final DateTime? assignedAt;
@@ -126,6 +161,7 @@ class AdminSupportTicket {
   final int unreadUserMessagesCount;
   final int messagesCount;
   final List<AdminSupportMessage> messages;
+  final List<AdminSupportEvent> events;
 
   const AdminSupportTicket({
     required this.id,
@@ -139,6 +175,7 @@ class AdminSupportTicket {
     required this.priority,
     this.user,
     this.listing,
+    this.visit,
     this.assignedAgent,
     this.attachmentUrl,
     this.assignedAt,
@@ -149,6 +186,7 @@ class AdminSupportTicket {
     this.unreadUserMessagesCount = 0,
     this.messagesCount = 0,
     this.messages = const [],
+    this.events = const [],
   });
 
   String get authorName => user?['name']?.toString() ?? 'Utilisateur';
@@ -185,6 +223,12 @@ class AdminSupportTicket {
   factory AdminSupportTicket.fromJson(Map<String, dynamic> json) {
     Map<String, dynamic>? mapValue(dynamic value) =>
         value is Map ? Map<String, dynamic>.from(value) : null;
+    final rawEvents = json['events'];
+    final events = rawEvents is List
+        ? rawEvents.whereType<Map>().map((item) => AdminSupportEvent.fromJson(
+              Map<String, dynamic>.from(item),
+            )).toList(growable: false)
+        : const <AdminSupportEvent>[];
     final rawMessages = json['messages'];
     final messages = rawMessages is List
         ? rawMessages
@@ -207,6 +251,7 @@ class AdminSupportTicket {
       priority: json['priority']?.toString() ?? 'medium',
       user: mapValue(json['user']),
       listing: mapValue(json['listing']),
+      visit: mapValue(json['visit']),
       assignedAgent: mapValue(json['assigned_agent']),
       attachmentUrl: json['attachment_url']?.toString(),
       assignedAt: DateTime.tryParse(json['assigned_at']?.toString() ?? ''),
@@ -219,6 +264,7 @@ class AdminSupportTicket {
           (json['unread_user_messages_count'] as num?)?.toInt() ?? 0,
       messagesCount: (json['messages_count'] as num?)?.toInt() ?? 0,
       messages: messages,
+      events: events,
     );
   }
 }
