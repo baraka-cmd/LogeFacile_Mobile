@@ -30,6 +30,9 @@ class _AdminNotificationCampaignsScreenState
   String? _error;
   String _query = '';
   String _selectedStatus = 'all';
+  int _currentPage = 1;
+  int _lastPage = 1;
+  int _totalCampaigns = 0;
 
   @override
   void initState() {
@@ -43,16 +46,33 @@ class _AdminNotificationCampaignsScreenState
     super.dispose();
   }
 
-  Future<void> _load() async {
+  Future<void> _load({int? page}) async {
+    final requestedPage = page ?? _currentPage;
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      final campaigns = await _api.getCampaigns();
+      final response = await _api.getCampaignsPage(
+        page: requestedPage,
+        perPage: 25,
+        status: _selectedStatus,
+        search: _query,
+      );
+      final payload = response['data'];
+      final pageData = payload is Map ? payload : <String, dynamic>{};
+      final items = pageData['data'];
       if (!mounted) return;
       setState(() {
-        _campaigns = campaigns;
+        _campaigns = items is List
+            ? items.whereType<Map>().map((item) =>
+                AdminNotificationCampaignModel.fromJson(
+                  Map<String, dynamic>.from(item),
+                )).toList(growable: false)
+            : const [];
+        _currentPage = (pageData['current_page'] as num?)?.toInt() ?? requestedPage;
+        _lastPage = (pageData['last_page'] as num?)?.toInt() ?? 1;
+        _totalCampaigns = (pageData['total'] as num?)?.toInt() ?? _campaigns.length;
         _loading = false;
       });
     } catch (error) {
@@ -541,7 +561,7 @@ class _AdminNotificationCampaignsScreenState
               ),
             ),
             Text(
-              '${campaigns.length} résultat${campaigns.length == 1 ? '' : 's'}',
+              '$_totalCampaigns résultat${_totalCampaigns == 1 ? '' : 's'}',
               style: const TextStyle(
                 fontFamily: 'Poppins',
                 color: AppColors.textTertiary,
@@ -575,6 +595,7 @@ class _AdminNotificationCampaignsScreenState
                     onPressed: () {
                       _searchController.clear();
                       setState(() => _query = '');
+                      _load(page: 1);
                     },
                     icon: const Icon(Icons.close, size: 18),
                   ),
@@ -627,6 +648,27 @@ class _AdminNotificationCampaignsScreenState
                 )
                 .toList(),
           ),
+        if (_lastPage > 1) ...[
+          const SizedBox(height: 18),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              OutlinedButton.icon(
+                onPressed: _currentPage > 1 ? () => _load(page: _currentPage - 1) : null,
+                icon: const Icon(Icons.chevron_left, size: 18),
+                label: const Text('Précédent'),
+              ),
+              const SizedBox(width: 14),
+              Text('Page $_currentPage / $_lastPage', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              const SizedBox(width: 14),
+              OutlinedButton.icon(
+                onPressed: _currentPage < _lastPage ? () => _load(page: _currentPage + 1) : null,
+                icon: const Icon(Icons.chevron_right, size: 18),
+                label: const Text('Suivant'),
+              ),
+            ],
+          ),
+        ],
       ],
     );
   }
@@ -1069,6 +1111,7 @@ class _AdminNotificationCampaignsScreenState
 
   void _selectStatus(String status) {
     setState(() => _selectedStatus = status);
+    _load(page: 1);
   }
 
   Color _statusColor(String status) => switch (status) {
