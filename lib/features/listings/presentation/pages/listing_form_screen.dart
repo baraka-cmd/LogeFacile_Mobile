@@ -199,7 +199,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
 
   Future<void> _takePhoto() async {
     if (_existingPhotos.length + _newPhotos.length >=
-        ListingFormState.maxPhotos) {
+        _formState.maxPhotos) {
       _showPhotoLimitMessage();
       return;
     }
@@ -217,7 +217,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
 
   void _showPhotoLimitMessage() {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Vous pouvez ajouter jusqu’à ${_formState.maxPhotos} photos.')),
+      SnackBar(content: Text('Vous pouvez ajouter jusqu’à ${_formState.maxPhotos} photos.')),
     );
   }
 
@@ -231,6 +231,16 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
     });
     final files = List<File>.of(_newPhotos);
     for (var index = 0; index < files.length; index++) {
+      final sizeBytes = await files[index].length();
+      final maxBytes = _formState.maxImageSizeKb * 1024;
+      if (sizeBytes > maxBytes) {
+        if (!mounted) return;
+        setState(() {
+          _photoError = 'Chaque photo doit faire au maximum ${_formState.maxImageSizeKb} Ko.';
+          _uploadingPhotos = false;
+        });
+        return;
+      }
       final uploaded = await context.read<ListingProvider>().uploadPhoto(
         listing.id,
         files[index],
@@ -892,7 +902,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
           children: [
             Expanded(
               child: OutlinedButton.icon(
-                onPressed: totalPhotos >= ListingFormState.maxPhotos
+                onPressed: totalPhotos >= _formState.maxPhotos
                     ? null
                     : _pickGalleryPhotos,
                 icon: Icon(Icons.photo_library_outlined),
@@ -905,7 +915,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
               borderRadius: BorderRadius.circular(12),
               child: IconButton(
                 tooltip: 'Prendre une photo',
-                onPressed: totalPhotos >= ListingFormState.maxPhotos
+                onPressed: totalPhotos >= _formState.maxPhotos
                     ? null
                     : _takePhoto,
                 icon: Icon(
@@ -939,7 +949,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
-                '$totalPhotos/${ListingFormState.maxPhotos} photos',
+                '$totalPhotos/${_formState.maxPhotos} photos',
                 style: TextStyle(
                   color: totalPhotos > 0
                       ? AppColors.accentPressed
