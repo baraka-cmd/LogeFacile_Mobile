@@ -114,7 +114,7 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
     final draftStatus = draft?['status'] as String?;
     final status = draftStatus ?? document['status'] as String? ?? 'draft';
     final audienceLabel = _audienceLabel('${document['audience'] ?? 'all'}');
-    final acceptanceLabel = document['requires_acceptance'] == true
+    final acceptanceLabel = (draft?['requires_acceptance'] ?? document['requires_acceptance']) == true
         ? ' · Acceptation requise'
         : '';
     final publicationDate = _dateLabel(draft?['published_at'] ?? document['published_at']);
@@ -290,7 +290,10 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
     final formKey = GlobalKey<FormState>();
     var type = '${draft?['type'] ?? document?['type'] ?? 'terms_conditions'}';
     var audience = '${document?['audience'] ?? 'all'}';
-    var requiresAcceptance = document?['requires_acceptance'] as bool? ?? false;
+    var requiresAcceptance =
+        draft?['requires_acceptance'] as bool? ??
+        document?['requires_acceptance'] as bool? ??
+        false;
     final saved = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
@@ -386,13 +389,11 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
                         'L’utilisateur devra confirmer son acceptation de cette version.',
                       ),
                       controlAffinity: ListTileControlAffinity.leading,
-                      onChanged: document?['is_active'] == true
-                          ? null
-                          : (value) {
-                              if (value != null) {
-                                setDialogState(() => requiresAcceptance = value);
-                              }
-                            },
+                      onChanged: (value) {
+                        if (value != null) {
+                          setDialogState(() => requiresAcceptance = value);
+                        }
+                      },
                     ),
                     TextFormField(
                       controller: version,
