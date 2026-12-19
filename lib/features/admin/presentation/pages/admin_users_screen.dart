@@ -920,7 +920,11 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
     Color textColor;
     String label;
 
-    if (user.isBanned) {
+    if (user.isDeleted) {
+      bgColor = AppColors.surfaceAlt;
+      textColor = AppColors.textTertiary;
+      label = 'Supprimé';
+    } else if (user.isBanned) {
       bgColor = AppColors.errorLight;
       textColor = AppColors.errorDark;
       label = 'Banni';
