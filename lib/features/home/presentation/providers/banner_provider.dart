@@ -20,7 +20,6 @@ class BannerProvider extends ChangeNotifier {
   List<BannerModel> _homeBottomBanners = [];
   List<BannerModel> _adminBanners = [];
   String? _errorMessage;
-  String _loadedAudience = 'all';
   int _requestRevision = 0;
 
   // Getters
@@ -41,7 +40,6 @@ class BannerProvider extends ChangeNotifier {
     String? position = 'home',
   }) async {
     final revision = ++_requestRevision;
-    _loadedAudience = audience;
     _clearPublicBanners();
     _setStatus(BannerStatus.loading);
     _clearError();
