@@ -1,0 +1,168 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../data/models/admin_visit_model.dart';
+import '../providers/admin_visit_provider.dart';
+import '../../../../../routes/app_routes.dart';
+import '../../../presentation/widgets/admin_scaffold.dart';
+
+class AdminVisitDetailScreen extends StatefulWidget {
+  final int visitId;
+  const AdminVisitDetailScreen({super.key, required this.visitId});
+
+  @override
+  State<AdminVisitDetailScreen> createState() => _AdminVisitDetailScreenState();
+}
+
+class _AdminVisitDetailScreenState extends State<AdminVisitDetailScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<AdminVisitProvider>().loadVisit(widget.visitId);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AdminScaffold(
+      title: 'Détail de la visite',
+      currentRoute: AppRoutes.adminVisitDetail,
+      onNavigate: (route) { if (route.isNotEmpty) Navigator.pushNamed(context, route); },
+      child: Consumer<AdminVisitProvider>(
+        builder: (context, provider, _) {
+          if (provider.isLoading) return const Center(child: CircularProgressIndicator());
+          if (provider.errorMessage != null) {
+            return Center(child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Text(provider.errorMessage!, textAlign: TextAlign.center),
+                const SizedBox(height: 12),
+                OutlinedButton(onPressed: () => provider.loadVisit(widget.visitId), child: const Text('Réessayer')),
+              ]),
+            ));
+          }
+          final visit = provider.selectedVisit;
+          if (visit == null) return const Center(child: Text('Visite introuvable.'));
+          return _content(context, visit);
+        },
+      ),
+    );
+  }
+
+  Widget _content(BuildContext context, AdminVisitModel visit) {
+    final theme = Theme.of(context);
+    final listing = visit.listing ?? {};
+    return RefreshIndicator(
+      onRefresh: () => context.read<AdminVisitProvider>().loadVisit(widget.visitId),
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          _section(context, 'Référence et état', [
+            _line('Référence', visit.reference),
+            _line('Statut métier', _status(visit.status)),
+            _line('Créée le', _date(visit.createdAt)),
+            _line('Demandée pour', _date(visit.requestedFor)),
+            _line('Proposition', _date(visit.proposedFor)),
+            _line('Créneau confirmé', _date(visit.scheduledAt)),
+          ]),
+          _section(context, 'Logement', [
+            _line('Annonce', listing['title']?.toString() ?? 'Non disponible'),
+            _line('Type', listing['property_type']?.toString() ?? '—'),
+            _line('Quartier', listing['neighborhood']?.toString() ?? '—'),
+            _line('Loyer', listing['monthly_rent'] == null ? '—' : '${listing['monthly_rent']} ${listing['currency'] ?? ''}'),
+            _line('Chambres', listing['bedrooms']?.toString() ?? '—'),
+            _line('Disponibilité', listing['availability_status']?.toString() ?? '—'),
+            _line('Publication', listing['moderation_status']?.toString() ?? '—'),
+          ]),
+          _section(context, 'Locataire', [
+            _line('Nom', visit.tenant?['name']?.toString() ?? '—'),
+            _line('Identifiant', visit.tenant?['id']?.toString() ?? '—'),
+            _line('Téléphone autorisé', visit.tenant?['phone']?.toString() ?? 'Non accessible avec vos permissions'),
+            _line('Compte', visit.tenant?['account_status']?.toString() ?? '—'),
+          ]),
+          _section(context, 'Propriétaire', [
+            _line('Nom', visit.owner?['name']?.toString() ?? '—'),
+            _line('Identifiant', visit.owner?['id']?.toString() ?? '—'),
+            _line('Téléphone autorisé', visit.owner?['phone']?.toString() ?? 'Non accessible avec vos permissions'),
+            _line('Compte', visit.owner?['account_status']?.toString() ?? '—'),
+          ]),
+          if ((visit.message ?? '').isNotEmpty)
+            _section(context, 'Message initial', [Text(visit.message!)]),
+          _section(context, 'Chronologie métier', [
+            if (visit.history.isEmpty) const Text('Aucun événement historique enregistré.')
+            else ...visit.history.map((event) => _historyTile(context, event)),
+          ]),
+          _section(context, 'Contestations associées', [
+            if (visit.disputes.isEmpty) const Text('Aucune contestation enregistrée.')
+            else ...visit.disputes.map((d) => ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.report_problem_outlined),
+              title: Text('Dossier #${d['id']} · ${d['category'] ?? 'Incident'}'),
+              subtitle: Text('État : ${d['status'] ?? '—'}'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.pushNamed(context, AppRoutes.adminVisitDisputeDetail,
+                  arguments: {'dispute_id': (d['id'] as num).toInt()}),
+            )),
+            OutlinedButton.icon(
+              onPressed: () => Navigator.pushNamed(context, AppRoutes.adminVisitDisputes,
+                  arguments: {'visit_id': visit.id}),
+              icon: const Icon(Icons.folder_open),
+              label: const Text('Ouvrir le centre des contestations'),
+            ),
+          ]),
+        ],
+      ),
+    );
+  }
+
+  Widget _historyTile(BuildContext context, Map<String, dynamic> event) {
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: const Icon(Icons.history),
+      title: Text(event['action']?.toString() ?? 'Événement'),
+      subtitle: Text([
+        'Acteur : ${event['actor_name'] ?? event['source'] ?? 'Système'}',
+        if (event['old_status'] != null || event['new_status'] != null)
+          '${event['old_status'] ?? '—'} → ${event['new_status'] ?? '—'}',
+        if (event['reason'] != null) event['reason'].toString(),
+        _date(DateTime.tryParse(event['created_at']?.toString() ?? '')),
+      ].join('\n')),
+      isThreeLine: true,
+    );
+  }
+
+  Widget _section(BuildContext context, String title, List<Widget> children) =>
+      Card(
+        margin: const EdgeInsets.only(bottom: 12),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 10),
+            ...children,
+          ]),
+        ),
+      );
+
+  Widget _line(String label, String value) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      SizedBox(width: 132, child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600))),
+      Expanded(child: Text(value)),
+    ]),
+  );
+
+  String _status(String value) => const {
+    'pending': 'En attente', 'awaiting_tenant_confirmation': 'Confirmation du locataire attendue',
+    'reschedule_pending': 'Changement de créneau en attente', 'confirmed': 'Confirmée',
+    'rejected': 'Refusée', 'cancelled': 'Annulée', 'completed': 'Terminée',
+    'no_show': 'Absence déclarée', 'expired': 'Expirée',
+  }[value] ?? value;
+
+  String _date(DateTime? value) {
+    if (value == null) return '—';
+    final d = value.toLocal();
+    return '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year} ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+  }
+}
