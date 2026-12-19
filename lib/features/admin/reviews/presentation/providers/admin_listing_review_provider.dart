@@ -23,7 +23,7 @@ class AdminListingReviewProvider extends ChangeNotifier {
   Future<void> loadReviews({
     String search = '', String publicationStatus = '', String reportStatus = '',
     String ratingBucket = '', String period = '', String reported = '',
-    int? rating, int? listingId, int? ownerId, int targetPage = 1,
+    int? rating, int? listingId, int? ownerId, String dateFrom = '', String dateTo = '', int targetPage = 1,
   }) async {
     loading = true; error = null; notifyListeners();
     try {
@@ -37,7 +37,11 @@ class AdminListingReviewProvider extends ChangeNotifier {
         if (reported.isNotEmpty) 'reported': reported,
         if (rating != null) 'rating': '$rating',
         if (listingId != null) 'listing_id': '$listingId',
+        if (dateFrom.isNotEmpty) 'date_from': dateFrom,
+        if (dateTo.isNotEmpty) 'date_to': dateTo,
         if (ownerId != null) 'owner_id': '$ownerId',
+        if (dateFrom.isNotEmpty) 'date_from': dateFrom,
+        if (dateTo.isNotEmpty) 'date_to': dateTo,
       });
       final data = response['data'] is List ? response['data'] as List : const [];
       reviews = data.whereType<Map>().map((item) =>
@@ -57,7 +61,7 @@ class AdminListingReviewProvider extends ChangeNotifier {
 
   Future<void> loadReports({
     String search = '', String status = '', String reason = '',
-    int? listingId, int targetPage = 1,
+    int? listingId, String dateFrom = '', String dateTo = '', int targetPage = 1,
   }) async {
     loading = true; error = null; notifyListeners();
     try {
