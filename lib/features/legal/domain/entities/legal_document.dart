@@ -95,9 +95,10 @@ class LegalDocument {
 
   /// Le document est-il publié ?
   bool get isPublished {
+    final applicableAt = effectiveAt ?? publishedAt;
     return isActive &&
-        publishedAt != null &&
-        publishedAt!.isBefore(DateTime.now());
+        applicableAt != null &&
+        !applicableAt.isAfter(DateTime.now());
   }
 
   // ============================================
@@ -107,7 +108,14 @@ class LegalDocument {
   /// Date de publication formatée
   String get formattedPublishedAt {
     if (publishedAt == null) return 'Non publié';
-    return '${publishedAt!.day}/${publishedAt!.month}/${publishedAt!.year}';
+    final local = publishedAt!.toLocal();
+    return '${local.day}/${local.month}/${local.year}';
+  }
+
+  String get formattedEffectiveAt {
+    if (effectiveAt == null) return formattedPublishedAt;
+    final local = effectiveAt!.toLocal();
+    return '${local.day}/${local.month}/${local.year}';
   }
 
   // ============================================
@@ -177,6 +185,8 @@ class LegalDocument {
       content: json['content'] as String? ?? '',
       version: json['version'] as String? ?? '1.0.0',
       publishedAt: DateTime.tryParse(json['published_at'] as String? ?? ''),
+      effectiveAt: DateTime.tryParse(json['effective_at'] as String? ?? ''),
+      audience: json['audience'] as String? ?? 'all',
       isActive: json['is_active'] as bool? ?? true,
       isAccepted: json['is_accepted'] as bool? ?? false,
       createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),
