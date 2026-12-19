@@ -14,7 +14,7 @@ Aucun deuxième module de gestion des comptes n’est introduit.
 - Recherche serveur par nom, email, téléphone ou identifiant.
 - Délai de saisie de 350 ms avant requête.
 - Génération de requête dans le provider : une réponse ancienne ne peut pas remplacer les résultats d’une recherche plus récente.
-- Filtres combinables : profil métier, statut et intervention nécessaire.
+- Filtres combinables : profil métier, statut (y compris comptes supprimés logiquement) et intervention nécessaire.
 - Pagination pilotée par les métadonnées Laravel, y compris `has_more`.
 - Les coordonnées sont masquées si le backend ne retourne pas la permission de les consulter.
 - Les badges et compteurs distinguent propriétaire et locataire ; les anciennes statistiques de commandes et de dépenses sont retirées de cette fiche.
@@ -37,6 +37,8 @@ Une restriction du propriétaire retire ses annonces du catalogue public sans le
 ## 4. Création
 
 Le formulaire ne propose que les profils métier « Locataire » et « Propriétaire ». Il ne demande plus de mot de passe permanent et ne propose aucun rôle administratif.
+
+La fiche d’un compte supprimé logiquement reste consultable avec les droits requis ; l’action « Restaurer » le remet en état désactivé. Une activation séparée est nécessaire avant toute reconnexion. Les actions « Supprimer » et « Restaurer » sont protégées par leurs permissions dédiées.
 
 Après création, le message indique si le serveur a confirmé l’envoi du lien sécurisé de définition du mot de passe. Un échec d’envoi n’est pas présenté comme un succès d’invitation.
 
