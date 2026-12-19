@@ -30,7 +30,7 @@ void main() {
       );
 
       expect(find.text('Administration LogeFacile'), findsOneWidget);
-      expect(find.text('Notifications'), findsOneWidget);
+      expect(find.byTooltip('Notifications'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }
