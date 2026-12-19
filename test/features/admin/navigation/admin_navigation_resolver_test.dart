@@ -154,6 +154,46 @@ void main() {
     );
   });
 
+  test('canonical content and notification read permissions expose their screens', () {
+    const contentViewer = User(
+      id: 8,
+      name: 'Lecteur contenu',
+      email: 'content-reader@example.test',
+      roles: ['admin_staff'],
+      permissions: ['admin.content.view'],
+    );
+    const notificationViewer = User(
+      id: 9,
+      name: 'Lecteur notifications',
+      email: 'notification-reader@example.test',
+      roles: ['admin_staff'],
+      permissions: ['admin.notifications.view'],
+    );
+
+    expect(
+      AdminNavigationResolver.canAccessRoute(contentViewer, AppRoutes.adminFaq),
+      isTrue,
+    );
+    expect(
+      AdminNavigationResolver.canAccessRoute(contentViewer, AppRoutes.adminLegal),
+      isTrue,
+    );
+    expect(
+      AdminNavigationResolver.canAccessRoute(
+        notificationViewer,
+        AppRoutes.adminNotifications,
+      ),
+      isTrue,
+    );
+    expect(
+      AdminNavigationResolver.canAccessRoute(
+        notificationViewer,
+        AppRoutes.adminNotificationCampaigns,
+      ),
+      isTrue,
+    );
+  });
+
   test('bottom navigation is limited to authorized primary destinations', () {
     const staff = User(
       id: 3,
