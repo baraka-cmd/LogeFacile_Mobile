@@ -9,11 +9,15 @@
 - `08-api-flutter-contracts.md` — correspondances API–Flutter observées.
 - `09-feature-decision-inventory.md` — décisions fonctionnelles provisoires.
 - `10-dependencies-and-risks.md` — dépendances, héritage SHOPPRO et risques.
-- `10-tests-and-validation.md` — tests identifiés et commandes de validation à exécuter.
+- `10-tests-and-validation.md` — tests identifiés et résultat CI.
 - `11-ci-status-review.md` — historique CI par SHA.
 - `11-phase-0-acceptance-report.md` — verdict et conditions de levée.
+- `12-admin-access-phase-3-review.md` — revue de la branche de refonte des permissions.
+
+## État de validation
+La CI Flutter sur la branche d'audit a échoué à `flutter analyze` à cause de deux warnings d'imports inutilisés dans `home_appbar.dart`. `flutter test` a été ignoré. La Phase 0 est donc bloquée.
 
 ## Limites
-Aucun `flutter analyze`, `flutter test`, build Android/iOS ou parcours sur appareil n'a été exécuté pendant cette revue distante. Le rapport reste bloqué jusqu'à la sélection d'une baseline alignée avec l'API et à l'exécution des validations.
+Aucun parcours sur émulateur/appareil et aucune validation locale n'ont été réalisés pendant cet audit distant.
 
 **Règle Git :** aucun merge dans `main` pendant la Phase 0.
