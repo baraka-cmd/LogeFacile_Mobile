@@ -46,6 +46,9 @@ class LegalRepositoryImpl implements LegalRepository {
         // ne jamais réexposer un document réservé à une autre audience.
         return cachedDocuments
             .where((document) => document.audience == 'all')
+            // isAccepted is account-specific and must never be trusted from
+            // a shared local cache when the active account is unknown/offline.
+            .map((document) => document.copyWith(isAccepted: false))
             .toList(growable: false);
       }
       rethrow;
@@ -60,7 +63,9 @@ class LegalRepositoryImpl implements LegalRepository {
       return document;
     } catch (e) {
       final cached = await _localDataSource.getCachedDocumentBySlug(slug);
-      return cached?.audience == 'all' ? cached : null;
+      return cached?.audience == 'all'
+          ? cached!.copyWith(isAccepted: false)
+          : null;
     }
   }
 
@@ -71,12 +76,16 @@ class LegalRepositoryImpl implements LegalRepository {
       if (document != null) await _cacheDocument(document);
       if (document != null) return document;
       final cached = await _localDataSource.getCachedDocumentByType(type);
-      return cached?.audience == 'all' ? cached : null;
+      return cached?.audience == 'all'
+          ? cached!.copyWith(isAccepted: false)
+          : null;
     } catch (e) {
       final cachedDocument = await _localDataSource.getCachedDocumentByType(
         type,
       );
-      if (cachedDocument?.audience == 'all') return cachedDocument;
+      if (cachedDocument?.audience == 'all') {
+        return cachedDocument!.copyWith(isAccepted: false);
+      }
       rethrow;
     }
   }
