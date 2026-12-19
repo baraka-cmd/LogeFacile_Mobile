@@ -69,6 +69,48 @@ class AdminNotificationCampaignApi {
     );
   }
 
+
+  Future<Map<String, dynamic>> preview(int id) async {
+    final response = await _request('POST', '/admin/notifications/campaigns/$id/preview');
+    return _asMap(response);
+  }
+
+  Future<void> submitReview(int id) async {
+    await _request('POST', '/admin/notifications/campaigns/$id/submit-review');
+  }
+
+  Future<void> approve(int id) async {
+    await _request('POST', '/admin/notifications/campaigns/$id/approve');
+  }
+
+  Future<Map<String, dynamic>> getCampaignDetail(int id) async {
+    final response = await _request('GET', '/admin/notifications/campaigns/$id');
+    return _asMap(response);
+  }
+
+  Future<Map<String, dynamic>> getRecipients(
+    int id, {
+    int page = 1,
+    int perPage = 25,
+    String? status,
+  }) async {
+    final response = await _request(
+      'GET',
+      '/admin/notifications/campaigns/$id/recipients',
+      query: {
+        'page': '$page',
+        'per_page': '$perPage',
+        if (status != null) 'status': status,
+      },
+    );
+    return _asMap(response);
+  }
+
+  Future<Map<String, dynamic>> getStatistics(int id) async {
+    final response = await _request('GET', '/admin/notifications/campaigns/$id/statistics');
+    return _asMap(response);
+  }
+
   Future<void> send(int id) async {
     await _request('POST', '/admin/notifications/campaigns/$id/send');
   }
