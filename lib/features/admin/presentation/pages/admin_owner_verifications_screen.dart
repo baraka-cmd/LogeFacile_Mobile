@@ -397,9 +397,9 @@ class _AdminOwnerVerificationDetailScreenState extends State<AdminOwnerVerificat
         if (data['decision_reason'] != null) _line('Motif', data['decision_reason']),
       ]),
       const SizedBox(height: 12),
-      _panel('Justificatifs', docs.isEmpty ? [const Text('Aucun justificatif.')] : docs.map(_document).toList()),
+      _panel('Justificatifs', docs.isEmpty ? <Widget>[const Text('Aucun justificatif.')] : docs.map<Widget>(_document).toList()),
       const SizedBox(height: 12),
-      _panel('Demandes de correction', corrections.isEmpty ? [const Text('Aucune demande.')] : corrections.map((item) => ListTile(
+      _panel('Demandes de correction', corrections.isEmpty ? <Widget>[const Text('Aucune demande.')] : corrections.map<Widget>((item) => ListTile(
         contentPadding: EdgeInsets.zero,
         title: Text(item['reason']?.toString() ?? 'Correction'),
         subtitle: Text((item['category'] ?? '').toString() + ' · ' + (item['status'] ?? '').toString() +
@@ -413,7 +413,7 @@ class _AdminOwnerVerificationDetailScreenState extends State<AdminOwnerVerificat
             ? [const Text('Votre rôle ne permet pas de consulter l’historique détaillé.')]
             : (_events.isEmpty
                 ? [const Text('Aucun événement.')]
-                : _events.map((event) => ListTile(
+                : _events.map<Widget>((event) => ListTile(
                     contentPadding: EdgeInsets.zero,
                     dense: true,
                     title: Text(_label(event['event_type'])),
@@ -422,6 +422,42 @@ class _AdminOwnerVerificationDetailScreenState extends State<AdminOwnerVerificat
                       '\n' + (event['reason'] ?? '').toString() + '\n' + (event['created_at'] ?? '').toString()),
                   )).toList()),
       ),
+    ]);
+  }
+
+  Widget _document(Map<String, dynamic> doc) {
+    final canAccess = doc['access_available'] == true;
+    final status = _data?['status']?.toString() ?? '';
+    final user = context.watch<AuthProvider>().user;
+    final assignedAgent = _map(_data?['assigned_agent']);
+    final isAssignedToMe = assignedAgent['id'] == user?.id;
+    final canReview = status == 'under_review'
+        && _can('admin.owners.verification.review')
+        && (isAssignedToMe || user?.isAdmin == true);
+
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: const Icon(Icons.description_outlined),
+      title: Text(doc['original_filename']?.toString() ?? _label(doc['document_type'])),
+      subtitle: Text('${_label(doc['scan_status'])} · ${_label(doc['review_status'])}'),
+      trailing: Wrap(mainAxisSize: MainAxisSize.min, children: [
+        if (canAccess)
+          IconButton(
+            tooltip: 'Consulter le justificatif',
+            onPressed: () => _openDocument(doc),
+            icon: const Icon(Icons.visibility_outlined),
+          ),
+        if (canAccess && canReview)
+          PopupMenuButton<String>(
+            tooltip: 'Examiner le document',
+            onSelected: (value) => _reviewDocument(doc, value),
+            itemBuilder: (context) => const [
+              PopupMenuItem(value: 'accepted', child: Text('Accepter')),
+              PopupMenuItem(value: 'insufficient', child: Text('Insuffisant')),
+              PopupMenuItem(value: 'replacement_required', child: Text('Demander un remplacement')),
+            ],
+          ),
+      ]),
     );
   }
 
@@ -431,6 +467,7 @@ class _AdminOwnerVerificationDetailScreenState extends State<AdminOwnerVerificat
     final agent = _map(data['assigned_agent']);
     final mine = agent['id'] == user?.id;
     return Wrap(spacing: 8, runSpacing: 8, children: [
+      if (_busy) const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
       if (!['approved', 'rejected', 'withdrawn'].contains(status) && _can('admin.owners.verification.assign'))
         OutlinedButton(onPressed: _assignAgent, child: Text(mine ? 'Gérer l’affectation' : 'Attribuer / réattribuer')),
       if (['submitted', 'resubmitted'].contains(status) && _can('admin.owners.verification.review') && (mine || (agent['id'] == null && _can('admin.owners.verification.assign')) || user?.isAdmin == true))
