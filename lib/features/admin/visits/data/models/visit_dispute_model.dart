@@ -31,7 +31,7 @@ class VisitDisputeModel {
     this.responseDueAt, this.isOverdue = false, this.evidenceAccess = true,
     this.resolutionType, this.resolutionReason, this.resolvedAt,
     this.messages = const [], this.evidences = const [], this.events = const [],
-    this.visit,
+    this.contestedEventIds = const [], this.visit,
   });
 
   factory VisitDisputeModel.fromJson(Map<String, dynamic> json) {
