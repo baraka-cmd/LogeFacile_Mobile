@@ -701,14 +701,14 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                   if (user.profileType == 'owner')
                     _buildUserMetricBadge(
                       icon: Icons.home_work_outlined,
-                      label: '${user.activity['owner']?['listings_total'] ?? user.toJson()['listings_count'] ?? 0} annonces',
+                      label: '${user.listingsCount} annonces',
                       color: AppColors.warningDark,
                       backgroundColor: AppColors.warningLight,
                     ),
                   if (user.profileType == 'tenant')
                     _buildUserMetricBadge(
                       icon: Icons.favorite_outline,
-                      label: '${user.toJson()['listing_favorites_count'] ?? user.favoritesCount} favoris',
+                      label: '${user.listingFavoritesCount} favoris',
                       color: AppColors.successDark,
                       backgroundColor: AppColors.successLight,
                     ),
