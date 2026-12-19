@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_colors.dart';
@@ -184,9 +185,41 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
               ),
           ],
         ),
-        onTap: editable && !setting.isBoolean && !setting.isFile
-            ? () => _editSetting(setting, provider)
+        onTap: editable && !setting.isBoolean
+            ? () => setting.isFile
+                ? _uploadLogo(setting, provider)
+                : _editSetting(setting, provider)
             : null,
+      ),
+    );
+  }
+
+  Future<void> _uploadLogo(
+    AdminSetting setting,
+    AdminSettingProvider provider,
+  ) async {
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.image,
+      allowMultiple: false,
+      withData: false,
+    );
+    final path = result?.files.single.path;
+    if (path == null || path.isEmpty) return;
+
+    final success = await provider.uploadLogo(
+      path,
+      expectedUpdatedAt: setting.updatedAt,
+      reason: 'Mise à jour du logo officiel',
+    );
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          success
+              ? 'Logo de LogeFacile mis à jour.'
+              : provider.errorMessage ?? 'Impossible de téléverser le logo.',
+        ),
+        backgroundColor: success ? AppColors.success : AppColors.error,
       ),
     );
   }
