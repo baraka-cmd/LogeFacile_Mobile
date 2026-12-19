@@ -107,36 +107,45 @@ class AdminDataTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: AppColors.cardShadow,
-      ),
-      child: Column(
-        children: [
-          // ============================================
-          // EN-TÊTE
-          // ============================================
-          _buildHeader(context),
-
-          // Séparateur
-          Container(
-            height: 1,
-            color: Theme.of(context).colorScheme.outlineVariant,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final tableWidth = constraints.maxWidth < 720
+            ? 720.0
+            : constraints.maxWidth;
+        return Container(
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surface,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: Theme.of(context).colorScheme.outlineVariant,
+            ),
           ),
-
-          // ============================================
-          // CORPS DU TABLEAU
-          // ============================================
-          if (isLoading)
-            _buildLoadingState(context)
-          else if (rows.isEmpty)
-            _buildEmptyState(context)
-          else
-            _buildRows(context),
-        ],
-      ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: SizedBox(
+                width: tableWidth,
+                child: Column(
+                  children: [
+                    _buildHeader(context),
+                    Divider(
+                      height: 1,
+                      color: Theme.of(context).colorScheme.outlineVariant,
+                    ),
+                    if (isLoading)
+                      _buildLoadingState(context)
+                    else if (rows.isEmpty)
+                      _buildEmptyState(context)
+                    else
+                      _buildRows(context),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 
