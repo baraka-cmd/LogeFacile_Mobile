@@ -65,12 +65,25 @@ class OwnerVerificationApi {
     int perPage = 20,
     String? search,
     String? status,
+    String? identityStatus,
+    String? authorityStatus,
+    int? assignedTo,
+    bool unassigned = false,
+    DateTime? submittedFrom,
+    DateTime? submittedTo,
   }) async {
+    String date(DateTime value) => value.toIso8601String().substring(0, 10);
     return _json('GET', '/admin/owner-verifications', query: {
       'page': '$page',
       'per_page': '$perPage',
       if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
       if (status != null && status.isNotEmpty) 'status': status,
+      if (identityStatus != null && identityStatus.isNotEmpty) 'identity_status': identityStatus,
+      if (authorityStatus != null && authorityStatus.isNotEmpty) 'authority_status': authorityStatus,
+      if (assignedTo != null) 'assigned_to': '$assignedTo',
+      if (unassigned) 'unassigned': '1',
+      if (submittedFrom != null) 'submitted_from': date(submittedFrom),
+      if (submittedTo != null) 'submitted_to': date(submittedTo),
     });
   }
 
