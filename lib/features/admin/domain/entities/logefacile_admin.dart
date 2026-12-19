@@ -12,6 +12,8 @@ class LogeFacileAdminDashboard {
   final int flaggedListings;
   final String periodKey;
   final String timezone;
+  final String? periodFrom;
+  final String? periodTo;
   final Map<String, bool> permissions;
   final Map<String, dynamic> periodStatistics;
   final Map<String, dynamic> visits;
@@ -37,6 +39,8 @@ class LogeFacileAdminDashboard {
     this.flaggedListings = 0,
     this.periodKey = '30d',
     this.timezone = 'UTC',
+    this.periodFrom,
+    this.periodTo,
     this.permissions = const {},
     this.periodStatistics = const {},
     this.visits = const {},
@@ -74,6 +78,8 @@ class LogeFacileAdminDashboard {
       flaggedListings: _intValue(statistics['annonces_signalees']),
       periodKey: period['key']?.toString() ?? '30d',
       timezone: period['timezone']?.toString() ?? 'UTC',
+      periodFrom: period['from']?.toString(),
+      periodTo: period['to']?.toString(),
       permissions: permissions,
       periodStatistics: _asMap(json['period_statistics']),
       visits: _asMap(json['visits']),
@@ -112,6 +118,8 @@ class LogeFacileAdminDashboard {
       flaggedListings: flaggedListings,
       periodKey: periodKey,
       timezone: timezone,
+      periodFrom: periodFrom,
+      periodTo: periodTo,
       permissions: permissions,
       periodStatistics: periodStatistics,
       visits: visits,
