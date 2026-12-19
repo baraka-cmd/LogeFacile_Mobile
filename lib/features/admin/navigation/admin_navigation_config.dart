@@ -111,9 +111,9 @@ abstract final class AdminNavigationConfig {
           icon: Icons.campaign_outlined,
           group: 'Assistance et communication',
           anyPermissions: {
-            'admin.notifications.campaigns.view',
-            'admin.notifications.campaigns.manage',
+            'admin.notifications.view',
             'admin.notifications.manage',
+            'admin.notifications.broadcast',
           },
           order: 11,
         ),
