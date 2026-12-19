@@ -4,6 +4,7 @@ class AdminNotificationCampaignModel extends AdminNotificationCampaign {
   const AdminNotificationCampaignModel({
     required super.id,
     required super.title,
+    super.name,
     required super.body,
     required super.audience,
     required super.status,
