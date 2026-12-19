@@ -138,9 +138,12 @@ class AuthProvider extends ChangeNotifier {
           _user!.permissions.contains('admin.kyc.view')) {
         return AppRoutes.adminUsers;
       }
-      if (_user!.permissions.contains('admin.reports.view') ||
-          _user!.permissions.contains('admin.reports.financial')) {
+      if (_user!.permissions.contains('admin.dashboard.view') ||
+          _user!.permissions.contains('admin.reports.view')) {
         return AppRoutes.adminDashboard;
+      }
+      if (_user!.permissions.contains('admin.reports.financial')) {
+        return AppRoutes.adminMarketplaceReports;
       }
       return AppRoutes.home;
     }

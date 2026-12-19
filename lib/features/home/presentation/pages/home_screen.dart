@@ -131,10 +131,10 @@ class _HomeScreenState extends State<HomeScreen> {
       return const LogeFacileAdminDashboardScreen();
     }
     if (authProvider.user?.isAdminStaff == true) {
-      final hasAdminPermission = authProvider.user!.permissions.any(
-        (permission) => permission.startsWith('admin.'),
-      );
-      return hasAdminPermission
+      final permissions = authProvider.user!.permissions;
+      final canViewDashboard = permissions.contains('admin.dashboard.view') ||
+          permissions.contains('admin.reports.view');
+      return canViewDashboard
           ? const LogeFacileAdminDashboardScreen()
           : _buildAdminAccessNotice(context);
     }

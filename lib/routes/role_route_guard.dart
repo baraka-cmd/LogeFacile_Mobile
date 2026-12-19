@@ -508,7 +508,8 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
 
   bool _hasRoutePermission(List<String> permissions, String route) {
     if (route == AppRoutes.adminDashboard) {
-      return permissions.any((permission) => permission.startsWith('admin.'));
+      return permissions.contains('admin.dashboard.view') ||
+          permissions.contains('admin.reports.view');
     }
     if (route == AppRoutes.adminUsers || route == AppRoutes.adminUserDetail) {
       return permissions.contains('admin.users.view') ||
@@ -567,10 +568,13 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
         permissions.contains('admin.kyc.view')) {
       return AppRoutes.adminUsers;
     }
-    if (permissions.contains('admin.reports.financial') ||
+    if (permissions.contains('admin.dashboard.view') ||
         permissions.contains('admin.reports.view')) {
       return AppRoutes.adminDashboard;
     }
-    return AppRoutes.adminDashboard;
+    if (permissions.contains('admin.reports.financial')) {
+      return AppRoutes.adminMarketplaceReports;
+    }
+    return AppRoutes.home;
   }
 }
