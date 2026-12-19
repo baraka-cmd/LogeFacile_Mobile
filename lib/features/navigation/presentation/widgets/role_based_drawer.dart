@@ -375,8 +375,7 @@ class RoleBasedDrawer extends StatelessWidget {
     if (permissions.contains('admin.notifications.view') || permissions.contains('admin.notifications.manage')) {
       items.add(_buildDrawerItem(context: context, icon: Icons.notifications_outlined, title: 'Notifications', route: AppRoutes.adminNotifications, color: AppColors.info));
     }
-    if (permissions.contains('admin.notifications.campaigns.view') ||
-        permissions.contains('admin.notifications.campaigns.manage')) {
+    if (permissions.contains('admin.notifications.broadcast')) {
       items.add(_buildDrawerItem(context: context, icon: Icons.campaign_outlined, title: 'Campagnes', route: AppRoutes.adminNotificationCampaigns, color: AppColors.info));
     }
     if (permissions.contains('admin.content.view') || permissions.contains('admin.faq.manage')) {
