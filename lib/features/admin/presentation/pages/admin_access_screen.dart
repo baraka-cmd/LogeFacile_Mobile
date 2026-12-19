@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
 import '../../data/sources/admin_marketplace_api.dart';
+import '../../data/sources/admin_governance_api.dart';
 import '../widgets/admin_scaffold.dart';
 
 class AdminAccessScreen extends StatefulWidget {
@@ -14,10 +15,14 @@ class AdminAccessScreen extends StatefulWidget {
 
 class _AdminAccessScreenState extends State<AdminAccessScreen> {
   final _api = AdminMarketplaceApi();
+  final _historyApi = AdminGovernanceApi();
   final _staffSearchController = TextEditingController();
   List<Map<String, dynamic>> _permissions = [];
   List<Map<String, dynamic>> _roles = [];
   List<Map<String, dynamic>> _staff = [];
+  List<Map<String, dynamic>> _history = [];
+  bool _historyLoading = false;
+  String? _historyError;
   final Set<String> _selected = {};
   int _assignedUsers = 0;
   bool _loading = true;
@@ -68,6 +73,7 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
         _loading = false;
       });
       await _searchStaff();
+      await _loadHistory();
     } catch (error) {
       if (!mounted) return;
       setState(() {
@@ -93,7 +99,7 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
         if (route.isNotEmpty) Navigator.of(context).pushNamed(route);
       },
       child: DefaultTabController(
-        length: 3,
+        length: 4,
         child: ColoredBox(
           color: AppColors.surfaceAlt,
           child: _loading
@@ -140,6 +146,7 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
                         Tab(text: 'Personnel'),
                         Tab(text: 'Rôles personnalisés'),
                         Tab(text: 'Affectations'),
+                        Tab(text: 'Historique'),
                       ],
                     ),
                   ),
@@ -149,6 +156,7 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
                         _staffRolePermissions(grouped),
                         _customRolesTab(),
                         _staffAssignmentsTab(),
+                        _historyTab(),
                       ],
                     ),
                   ),
@@ -680,6 +688,147 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
     );
   }
 
+  Future<void> _loadHistory() async {
+    if (mounted) {
+      setState(() {
+        _historyLoading = true;
+        _historyError = null;
+      });
+    }
+    try {
+      final entries = await _historyApi.getAuditLogs(
+        'logs',
+        filters: {'module': 'users', 'per_page': 100},
+      );
+      final accessActions = entries.where((entry) {
+        final action = entry['action']?.toString() ?? '';
+        return action == 'update_staff_permissions' ||
+            action == 'create_admin_role' ||
+            action == 'update_admin_role' ||
+            action == 'delete_admin_role' ||
+            action == 'update_admin_staff_roles';
+      }).toList();
+      if (!mounted) return;
+      setState(() {
+        _history = accessActions;
+        _historyLoading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _historyError = error.toString();
+        _historyLoading = false;
+      });
+    }
+  }
+
+  Widget _historyTab() {
+    if (_historyLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (_historyError != null) {
+      return _message(
+        'Impossible de charger l’historique des accès : $_historyError',
+        action: 'Réessayer',
+        onPressed: _loadHistory,
+      );
+    }
+    if (_history.isEmpty) {
+      return _message('Aucune modification des accès administratifs enregistrée.');
+    }
+
+    return RefreshIndicator(
+      onRefresh: _loadHistory,
+      child: ListView.builder(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
+        itemCount: _history.length,
+        itemBuilder: (context, index) {
+          final entry = _history[index];
+          final action = entry['action']?.toString() ?? 'Modification d’accès';
+          final actor = entry['actor']?.toString() ?? 'Compte inconnu';
+          final description = entry['description']?.toString() ?? '';
+          final targetType = entry['target_type']?.toString() ?? '';
+          final targetId = entry['target_id']?.toString() ?? '';
+          final createdAt = DateTime.tryParse(
+            entry['created_at']?.toString() ?? '',
+          );
+          final successful = entry['is_successful'] == true;
+
+          return Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(15),
+              border: Border.all(color: AppColors.borderColor),
+              boxShadow: AppColors.softShadow,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        action.replaceAll('_', ' '),
+                        style: const TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    _permissionTag(successful ? 'Réussi' : 'Échec',
+                        isCritical: !successful),
+                  ],
+                ),
+                if (description.isNotEmpty) ...[
+                  const SizedBox(height: 5),
+                  Text(
+                    description,
+                    style: const TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 10,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 8),
+                Text(
+                  'Acteur : $actor',
+                  style: const TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 10,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                if (targetType.isNotEmpty || targetId.isNotEmpty)
+                  Text(
+                    'Cible : $targetType #$targetId',
+                    style: const TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 9,
+                      color: AppColors.textTertiary,
+                    ),
+                  ),
+                if (createdAt != null)
+                  Text(
+                    'Date : ${createdAt.toLocal().toString().substring(0, 16)}',
+                    style: const TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 9,
+                      color: AppColors.textTertiary,
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   Widget _staffAssignmentsTab() {
     return Column(
       children: [
@@ -895,6 +1044,9 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
   Widget _permissionTile(Map<String, dynamic> permission) {
     final name = permission['name'] as String? ?? '';
     final isSelected = _selected.contains(name);
+    final sensitivity = permission['sensitivity'] as String? ?? 'normal';
+    final isLegacy = permission['legacy'] == true;
+    final isAssignable = permission['assignable'] != false;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 180),
       curve: Curves.easeOut,
@@ -927,23 +1079,67 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
             color: AppColors.textPrimary,
           ),
         ),
-        subtitle: Text(
-          name,
-          style: const TextStyle(
-            fontFamily: 'Poppins',
-            fontSize: 9,
-            color: AppColors.textTertiary,
-          ),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              name,
+              style: const TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 9,
+                color: AppColors.textTertiary,
+              ),
+            ),
+            if (sensitivity != 'normal' || isLegacy)
+              Padding(
+                padding: const EdgeInsets.only(top: 3),
+                child: Wrap(
+                  spacing: 5,
+                  runSpacing: 3,
+                  children: [
+                    if (sensitivity != 'normal')
+                      _permissionTag(
+                        sensitivity == 'critical' ? 'Droit critique' : 'Droit sensible',
+                        isCritical: sensitivity == 'critical',
+                      ),
+                    if (isLegacy) _permissionTag('Permission héritée'),
+                  ],
+                ),
+              ),
+          ],
         ),
-        onChanged: (selected) {
-          setState(() {
-            if (selected == true) {
-              _selected.add(name);
-            } else {
-              _selected.remove(name);
-            }
-          });
-        },
+        onChanged: isAssignable
+            ? (selected) {
+                setState(() {
+                  if (selected == true) {
+                    _selected.add(name);
+                  } else {
+                    _selected.remove(name);
+                  }
+                });
+              }
+            : null,
+      ),
+    );
+  }
+
+  Widget _permissionTag(String label, {bool isCritical = false}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: isCritical
+            ? AppColors.error.withValues(alpha: 0.09)
+            : AppColors.surfaceAlt,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontFamily: 'Poppins',
+          fontSize: 8,
+          fontWeight: FontWeight.w600,
+          color: isCritical ? AppColors.error : AppColors.textSecondary,
+        ),
       ),
     );
   }
@@ -1136,6 +1332,20 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
                             permission['display_name'] as String? ?? name,
                             style: const TextStyle(fontSize: 13),
                           ),
+                          subtitle: (permission['sensitivity'] == 'normal' &&
+                                  permission['legacy'] != true)
+                              ? null
+                              : Text(
+                                  [
+                                    if (permission['sensitivity'] == 'critical')
+                                      'Droit critique',
+                                    if (permission['sensitivity'] == 'high')
+                                      'Droit sensible',
+                                    if (permission['legacy'] == true)
+                                      'Permission héritée',
+                                  ].join(' · '),
+                                  style: const TextStyle(fontSize: 10),
+                                ),
                           onChanged: (value) => setDialogState(() {
                             if (value == true) {
                               selected.add(name);
