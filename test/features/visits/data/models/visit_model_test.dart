@@ -16,6 +16,14 @@ void main() {
         'requested_for': '2026-12-18T12:00:00Z',
         'proposed_for': '2026-12-19T13:30:00Z',
         'proposed_by': 2,
+        'proposed_by_name': 'Jean K.',
+        'active_scheduled_at': '2026-12-19T13:30:00Z',
+        'next_action_by': 'tenant',
+        'permissions': {
+          'can_confirm': true,
+          'can_decline_proposal': true,
+          'can_propose_time': true,
+        },
         'listing': {
           'title': 'Maison Himbi',
           'property_type': 'house',
@@ -23,6 +31,8 @@ void main() {
           'monthly_rent': 250,
           'currency': 'USD',
           'photo_url': 'https://example.test/maison.jpg',
+          'bedrooms': 3,
+          'availability_status': 'available',
         },
         'tenant': {'name': 'Aline M.', 'phone': '+243810000000'},
         'owner': {'name': 'Jean K.', 'phone': '+243820000000'},
@@ -38,7 +48,10 @@ void main() {
             'new_status': 'reschedule_pending',
             'created_at': '2026-12-11T09:00:00Z',
             'reason': 'Available uniquement le lendemain.',
-            'metadata': {'proposed_for': '2026-12-19T13:30:00Z'},
+            'metadata': {
+              'proposed_for': '2026-12-19T13:30:00Z',
+              'previous_scheduled_at': '2026-12-18T12:00:00Z',
+            },
           },
         ],
       });
@@ -51,9 +64,20 @@ void main() {
       expect(visit.tenantName, 'Aline M.');
       expect(visit.ownerPhone, '+243820000000');
       expect(visit.proposedFor, DateTime.parse('2026-12-19T13:30:00Z'));
+      expect(visit.activeScheduledAt, visit.proposedFor);
+      expect(visit.nextActionBy, 'tenant');
+      expect(visit.proposedByName, 'Jean K.');
+      expect(visit.permissions['can_confirm'], isTrue);
+      expect(visit.permissions['can_decline_proposal'], isTrue);
+      expect(visit.bedrooms, 3);
+      expect(visit.availabilityStatus, 'available');
       expect(visit.history, hasLength(2));
       expect(visit.history.last.label, 'Nouveau créneau proposé');
       expect(visit.history.last.proposedFor, visit.proposedFor);
+      expect(
+        visit.history.last.previousScheduledAt,
+        DateTime.parse('2026-12-18T12:00:00Z'),
+      );
       expect(visit.statusLabel, 'Créneau proposé');
     },
   );
