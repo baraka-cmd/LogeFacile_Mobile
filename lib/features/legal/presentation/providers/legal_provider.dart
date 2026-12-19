@@ -82,6 +82,12 @@ class LegalProvider extends ChangeNotifier {
     // Ne pas afficher les documents de l'ancien compte pendant un changement
     // de session ou pendant une nouvelle résolution d'audience.
     _documents = [];
+    _termsConditions = null;
+    _privacyPolicy = null;
+    _refundPolicy = null;
+    _shippingPolicy = null;
+    _about = null;
+    _currentDocument = null;
     _setStatus(LegalStatus.loading);
     _clearError();
 
