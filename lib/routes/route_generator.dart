@@ -1335,3 +1335,41 @@ class RouteGenerator {
 
 /// Écran explicite pour les anciens liens de commerce qui ne font plus partie
 /// du produit LogeFacile.
+
+/// Écran neutre pour les anciennes routes commerciales retirées de LogeFacile.
+class _LegacyCommerceDisabledScreen extends StatelessWidget {
+  const _LegacyCommerceDisabledScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Fonctionnalité indisponible')),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.home_work_outlined, size: 48),
+              const SizedBox(height: 16),
+              Text(
+                'Cette ancienne fonctionnalité commerciale n’est pas disponible dans LogeFacile.',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+              const SizedBox(height: 20),
+              FilledButton.icon(
+                onPressed: () => Navigator.of(context).pushNamedAndRemoveUntil(
+                  AppRoutes.home,
+                  (route) => false,
+                ),
+                icon: const Icon(Icons.home_outlined),
+                label: const Text('Retour à l’accueil'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
