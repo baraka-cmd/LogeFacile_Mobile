@@ -523,6 +523,18 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
           permissions.contains('admin.sellers.view') ||
           permissions.contains('admin.kyc.view');
     }
+    if (route == AppRoutes.adminListings) {
+      return permissions.contains('admin.listings.view') ||
+          permissions.contains('admin.listings.manage');
+    }
+    if (route == AppRoutes.adminListingReports) {
+      return permissions.contains('admin.listings.reports.view') ||
+          permissions.contains('admin.listings.manage');
+    }
+    if (route == AppRoutes.adminListingDetail) {
+      return permissions.contains('admin.listings.view_details') ||
+          permissions.contains('admin.listings.manage');
+    }
     if (route == AppRoutes.adminMarketplaceReports) {
       return permissions.contains('admin.reports.financial') ||
           permissions.contains('admin.reports.view');
@@ -552,9 +564,7 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
       AppRoutes.adminUserCreate => 'admin.users.create',
       _ => null,
     };
-    return permission != null &&
-        (permissions.contains(permission) ||
-            permissions.contains('admin.listings.manage'));
+    return permission != null && permissions.contains(permission);
   }
 
   String _adminStaffLandingRoute(List<String> permissions) {
