@@ -201,6 +201,7 @@ class _ListingsTabState extends State<_ListingsTab> {
   String _direction = 'desc';
   String _currency = 'USD';
   String _reportStatus = '';
+  String _lifecycleStatus = '';
   DateTime? _fromDate;
   DateTime? _toDate;
 
@@ -213,6 +214,7 @@ class _ListingsTabState extends State<_ListingsTab> {
     if (_neighborhood.isNotEmpty) 'neighborhood': _neighborhood,
     if (_ownerSearch.isNotEmpty) 'owner_search': _ownerSearch,
     if (_reportStatus.isNotEmpty) 'report_status': _reportStatus,
+    if (_lifecycleStatus.isNotEmpty) 'lifecycle_status': _lifecycleStatus,
     if (_fromDate != null) 'from': _dateParam(_fromDate!),
     if (_toDate != null) 'to': _dateParam(_toDate!),
     'sort': _sort,
@@ -257,6 +259,8 @@ class _ListingsTabState extends State<_ListingsTab> {
             runSpacing: 8,
             children: [
               _ListingStat('Total', stats['total'] ?? provider.listingTotal),
+              _ListingStat('Actives', stats['active'] ?? 0),
+              _ListingStat('Archivées', stats['archived'] ?? 0),
               _ListingStat('Publiées', stats['published'] ?? 0),
               _ListingStat('En attente', stats['pending'] ?? 0),
               _ListingStat('Ancien état', stats['legacy_unreviewed'] ?? 0),
@@ -341,6 +345,25 @@ class _ListingsTabState extends State<_ListingsTab> {
                   ],
                   onChanged: (value) {
                     _availabilityStatus = value ?? '';
+                    _applyFilters();
+                  },
+                ),
+              ),
+              SizedBox(
+                width: 190,
+                child: DropdownButtonFormField<String>(
+                  initialValue: _lifecycleStatus,
+                  decoration: const InputDecoration(
+                    labelText: 'Cycle de vie',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: const [
+                    DropdownMenuItem(value: '', child: Text('Tous')),
+                    DropdownMenuItem(value: 'active', child: Text('Actives')),
+                    DropdownMenuItem(value: 'archived', child: Text('Archivées')),
+                  ],
+                  onChanged: (value) {
+                    _lifecycleStatus = value ?? '';
                     _applyFilters();
                   },
                 ),
@@ -559,6 +582,7 @@ class _ListingsTabState extends State<_ListingsTab> {
                             _StatusPill('Pub. ${listing.status}'),
                             _StatusPill('Logement ${listing.availabilityStatus}'),
                             _StatusPill('Mod. ${listing.moderationStatus}'),
+                            _StatusPill('Cycle ${listing.lifecycleStatus}'),
                             if (listing.openReportsCount > 0)
                               _StatusPill('${listing.openReportsCount} signalement(s) ouvert(s)'),
                           ],
