@@ -513,8 +513,13 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
       metrics.addAll([
         (icon: Icons.home_work_outlined, label: 'Annonces', value: '${owner['listings_total'] ?? user.listingsCount}', color: AppColors.warningDark, bg: AppColors.warningLight),
         (icon: Icons.public_outlined, label: 'Publiées', value: '${owner['listings_published'] ?? 0}', color: AppColors.info, bg: AppColors.infoLight),
+        (icon: Icons.check_circle_outline, label: 'Disponibles', value: '${owner['listings_available'] ?? 0}', color: AppColors.success, bg: AppColors.successLight),
+        (icon: Icons.key_outlined, label: 'Louées', value: '${owner['listings_rented'] ?? 0}', color: AppColors.info, bg: AppColors.infoLight),
+        (icon: Icons.archive_outlined, label: 'Retirées', value: '${owner['listings_removed'] ?? 0}', color: AppColors.textTertiary, bg: AppColors.surfaceAlt),
         (icon: Icons.event_available_outlined, label: 'Visites reçues', value: '${owner['visits_received'] ?? user.visitsReceivedCount}', color: AppColors.success, bg: AppColors.successLight),
+        (icon: Icons.hourglass_empty, label: 'Visites en attente', value: '${owner['visits_pending'] ?? 0}', color: AppColors.warning, bg: AppColors.warningLight),
         (icon: Icons.event_outlined, label: 'Visites confirmées', value: '${owner['visits_confirmed'] ?? 0}', color: AppColors.info, bg: AppColors.infoLight),
+        (icon: Icons.event_available, label: 'Visites terminées', value: '${owner['visits_completed'] ?? 0}', color: AppColors.success, bg: AppColors.successLight),
         (icon: Icons.star_outline, label: 'Avis publiés', value: '${owner['reviews_published'] ?? user.listingReviewsCount}', color: AppColors.warning, bg: AppColors.warningLight),
         (icon: Icons.flag_outlined, label: 'Avis signalés', value: '${owner['reviews_reported'] ?? 0}', color: AppColors.error, bg: AppColors.errorLight),
       ]);
@@ -524,6 +529,8 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
         (icon: Icons.event_outlined, label: 'Visites demandées', value: '${tenant['visits_requested'] ?? user.visitsRequestedCount}', color: AppColors.info, bg: AppColors.infoLight),
         (icon: Icons.hourglass_empty, label: 'Visites en attente', value: '${tenant['visits_pending'] ?? 0}', color: AppColors.warning, bg: AppColors.warningLight),
         (icon: Icons.event_available_outlined, label: 'Visites confirmées', value: '${tenant['visits_confirmed'] ?? 0}', color: AppColors.success, bg: AppColors.successLight),
+        (icon: Icons.event_available, label: 'Visites terminées', value: '${tenant['visits_completed'] ?? 0}', color: AppColors.success, bg: AppColors.successLight),
+        (icon: Icons.event_busy_outlined, label: 'Visites annulées / autres', value: '${tenant['visits_cancelled'] ?? 0}', color: AppColors.error, bg: AppColors.errorLight),
         (icon: Icons.star_outline, label: 'Avis publiés', value: '${tenant['reviews_published'] ?? user.listingReviewsCount}', color: AppColors.warning, bg: AppColors.warningLight),
       ]);
     } else {
