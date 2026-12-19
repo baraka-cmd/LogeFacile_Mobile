@@ -11,7 +11,7 @@ abstract class LogeFacileAdminRepository {
     int listingId,
   );
   Future<List<AdminListingReportSummary>> getListingReports(int listingId);
-  Future<List<AdminListingReportSummary>> getListingReportInbox({
+  Future<AdminListingReportsPage> getListingReportInbox({
     Map<String, String> filters = const {},
   });
   Future<AdminListingReportSummary> assignListingReport(int reportId);
