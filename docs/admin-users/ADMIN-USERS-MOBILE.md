@@ -32,7 +32,7 @@ La fiche présente :
 
 Les listes d’activité ne sont chargées qu’à l’ouverture de leur section. Elles utilisent `GET /admin/users/{id}/activity`, la permission `admin.users.view_activity` et la pagination serveur. Un bouton « Charger plus » récupère la page suivante.
 
-Les actions visibles dépendent des permissions de l’acteur et du type du compte cible. Les comptes administratifs ne peuvent pas être gérés par un autre membre du personnel.
+Une restriction du propriétaire retire ses annonces du catalogue public sans les supprimer ni les dépublier ; les visites déjà créées sont conservées et restent consultables dans les sections d’activité. Les actions visibles dépendent des permissions de l’acteur et du type du compte cible. Les comptes administratifs ne peuvent pas être gérés par un autre membre du personnel.
 
 ## 4. Création
 
