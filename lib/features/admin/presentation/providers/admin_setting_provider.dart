@@ -246,6 +246,7 @@ class AdminSettingProvider extends ChangeNotifier {
     DateTime? effectiveAt,
     String? reason,
     DateTime? expectedUpdatedAt,
+    int? expectedVersion,
   }) async {
     _hasUnsavedChanges = true;
     notifyListeners();
@@ -257,6 +258,7 @@ class AdminSettingProvider extends ChangeNotifier {
         effectiveAt: effectiveAt,
         reason: reason,
         expectedUpdatedAt: expectedUpdatedAt,
+        expectedVersion: expectedVersion,
       );
       if (success) {
         _hasUnsavedChanges = false;
@@ -276,6 +278,7 @@ class AdminSettingProvider extends ChangeNotifier {
     String filePath, {
     String? reason,
     DateTime? expectedUpdatedAt,
+    int? expectedVersion,
   }) async {
     _status = AdminSettingStatus.saving;
     notifyListeners();
@@ -284,6 +287,7 @@ class AdminSettingProvider extends ChangeNotifier {
         filePath,
         reason: reason,
         expectedUpdatedAt: expectedUpdatedAt,
+        expectedVersion: expectedVersion,
       );
       _updateInGroup(setting);
       _status = AdminSettingStatus.loaded;
