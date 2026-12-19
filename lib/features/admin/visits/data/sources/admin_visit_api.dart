@@ -52,6 +52,9 @@ class AdminVisitApi {
       _request(Uri.parse('${ApiConstants.baseUrl}/admin/visit-disputes/$id/dismiss'),
           method: 'POST', body: {'reason': reason});
 
+  Future<Map<String, dynamic>> escalationRecipients() =>
+      _request(Uri.parse('${ApiConstants.baseUrl}/admin/visit-disputes/escalation-recipients'));
+
   Future<Map<String, dynamic>> escalate(int id, String reason, int recipientId) =>
       _request(
         Uri.parse('${ApiConstants.baseUrl}/admin/visit-disputes/$id/escalate'),
