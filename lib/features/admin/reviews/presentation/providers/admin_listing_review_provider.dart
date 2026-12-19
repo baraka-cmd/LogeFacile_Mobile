@@ -40,9 +40,6 @@ class AdminListingReviewProvider extends ChangeNotifier {
         if (ownerId != null) 'owner_id': '$ownerId',
         if (dateFrom.isNotEmpty) 'date_from': dateFrom,
         if (dateTo.isNotEmpty) 'date_to': dateTo,
-        if (ownerId != null) 'owner_id': '$ownerId',
-        if (dateFrom.isNotEmpty) 'date_from': dateFrom,
-        if (dateTo.isNotEmpty) 'date_to': dateTo,
       });
       final data = response['data'] is List ? response['data'] as List : const [];
       reviews = data.whereType<Map>().map((item) =>
@@ -72,6 +69,9 @@ class AdminListingReviewProvider extends ChangeNotifier {
         if (status.isNotEmpty) 'status': status,
         if (reason.isNotEmpty) 'reason': reason,
         if (listingId != null) 'listing_id': '$listingId',
+        if (ownerId != null) 'owner_id': '$ownerId',
+        if (dateFrom.isNotEmpty) 'date_from': dateFrom,
+        if (dateTo.isNotEmpty) 'date_to': dateTo,
       });
       final data = response['data'] is List ? response['data'] as List : const [];
       reports = data.whereType<Map>().map((item) =>
