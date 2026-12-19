@@ -514,6 +514,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       ('Désactivés', AdminUserStatus.inactive),
       ('Suspendus', AdminUserStatus.suspended),
       ('Bannis', AdminUserStatus.banned),
+      ('Supprimés', AdminUserStatus.deleted),
     ];
     return SizedBox(
       height: 36,
