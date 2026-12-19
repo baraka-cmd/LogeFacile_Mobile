@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../domain/entities/logefacile_admin.dart';
 import '../providers/logefacile_admin_provider.dart';
 
@@ -56,6 +57,7 @@ class _AdminListingDetailScreenState extends State<AdminListingDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AuthProvider>();
     final listing = _listing;
     return Scaffold(
       appBar: AppBar(
@@ -93,9 +95,12 @@ class _AdminListingDetailScreenState extends State<AdminListingDetailScreen> {
                           const SizedBox(height: 18),
                           _buildModerationActions(listing),
                           const SizedBox(height: 18),
-                          _buildReportsSection(context),
-                          const SizedBox(height: 18),
-                          _buildHistorySection(context),
+                          if (_can('admin.listings.reports.view')) ...[
+                            _buildReportsSection(context),
+                            const SizedBox(height: 18),
+                          ],
+                          if (_can('admin.listings.history.view'))
+                            _buildHistorySection(context),
                         ],
                       ),
                     ),
@@ -262,7 +267,7 @@ class _AdminListingDetailScreenState extends State<AdminListingDetailScreen> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              if (canReview)
+              if (canReview && _can('admin.listings.review'))
                 OutlinedButton.icon(
                   onPressed: _busy ? null : () => _performAction(
                     listing,
@@ -273,7 +278,7 @@ class _AdminListingDetailScreenState extends State<AdminListingDetailScreen> {
                   icon: const Icon(Icons.verified_outlined),
                   label: const Text('Conforme'),
                 ),
-              if (canReview)
+              if (canReview && _can('admin.listings.flag'))
                 OutlinedButton.icon(
                   onPressed: _busy ? null : () => _performAction(
                     listing,
@@ -284,7 +289,7 @@ class _AdminListingDetailScreenState extends State<AdminListingDetailScreen> {
                   icon: const Icon(Icons.flag_outlined),
                   label: const Text('Signaler'),
                 ),
-              if (canReview)
+              if (canReview && _can('admin.listings.review'))
                 OutlinedButton.icon(
                   onPressed: _busy ? null : () => _performAction(
                     listing,
@@ -295,7 +300,7 @@ class _AdminListingDetailScreenState extends State<AdminListingDetailScreen> {
                   icon: const Icon(Icons.manage_search),
                   label: const Text('En examen'),
                 ),
-              if (canRemove)
+              if (canRemove && _can('admin.listings.remove'))
                 FilledButton.icon(
                   onPressed: _busy ? null : () => _performAction(
                     listing,
@@ -307,7 +312,7 @@ class _AdminListingDetailScreenState extends State<AdminListingDetailScreen> {
                   icon: const Icon(Icons.visibility_off_outlined),
                   label: const Text('Retirer'),
                 ),
-              if (canReinstate)
+              if (canReinstate && _can('admin.listings.reinstate'))
                 FilledButton.icon(
                   onPressed: _busy ? null : () => _performAction(
                     listing,
@@ -371,6 +376,13 @@ class _AdminListingDetailScreenState extends State<AdminListingDetailScreen> {
               )).toList(),
             ),
     );
+  }
+
+  bool _can(String permission) {
+    final auth = context.read<AuthProvider>();
+    return auth.isAdmin ||
+        auth.user?.permissions.contains(permission) == true ||
+        auth.user?.permissions.contains('admin.listings.manage') == true;
   }
 
   bool get _busy => context.watch<LogeFacileAdminProvider>().actionLoading;
