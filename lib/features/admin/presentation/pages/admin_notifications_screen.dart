@@ -16,6 +16,7 @@ import 'package:provider/provider.dart';
 // Core
 import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 
 // Providers (même feature admin)
 import '../providers/admin_notification_provider.dart';
