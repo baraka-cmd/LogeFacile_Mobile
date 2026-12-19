@@ -53,6 +53,7 @@ class AdminNotificationCampaignApi {
   }
 
   Future<void> createDraft({
+    required String name,
     required String title,
     required String body,
     required String audience,
@@ -61,6 +62,7 @@ class AdminNotificationCampaignApi {
       'POST',
       '/admin/notifications/campaigns',
       body: {
+        'name': name,
         'title': title,
         'body': body,
         'audience': audience,
