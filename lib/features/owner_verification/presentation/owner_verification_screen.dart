@@ -20,15 +20,17 @@ class _OwnerVerificationScreenState extends State<OwnerVerificationScreen> {
   String? _error;
   bool _loading = true;
   bool _busy = false;
+  int _loadGeneration = 0;
 
   @override
   void initState() { super.initState(); _load(); }
 
   Future<void> _load() async {
+    final generation = ++_loadGeneration;
     setState(() { _loading = true; _error = null; });
     try {
       final values = await Future.wait([_api.getOwnerCase(), _api.getOwnerHistory()]);
-      if (!mounted) return;
+      if (!mounted || generation != _loadGeneration) return;
       final data = values[0]['data'];
       final catalogue = values[0]['document_types'];
       final history = values[1]['data'];
@@ -42,7 +44,7 @@ class _OwnerVerificationScreenState extends State<OwnerVerificationScreen> {
         _loading = false;
       });
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted || generation != _loadGeneration) return;
       setState(() { _error = error.toString(); _loading = false; });
     }
   }
