@@ -151,7 +151,7 @@ class AdminVisitProvider extends ChangeNotifier {
     await _api.resolve(id, resolution, reason, notifyParticipants: notifyParticipants);
   }
   Future<void> apiDismiss(int id, String reason) async { await _api.dismiss(id, reason); }
-  Future<void> apiEscalate(int id, String reason) async { await _api.escalate(id, reason); }
+  Future<void> apiEscalate(int id, String reason, int recipientId) async { await _api.escalate(id, reason, recipientId); }
 
   Future<void> openEvidence(int disputeId, int evidenceId, String name) =>
       _api.openEvidence(disputeId, evidenceId, name);
