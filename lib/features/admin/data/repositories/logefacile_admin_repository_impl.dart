@@ -31,16 +31,11 @@ class LogeFacileAdminRepositoryImpl implements LogeFacileAdminRepository {
   }
 
   @override
-  Future<List<AdminListingSummary>> getListings({
+  Future<AdminListingPage> getListings({
     Map<String, String> filters = const {},
   }) async {
     final response = await _api.listings(filters: filters);
-    final data = response['data'] as List<dynamic>? ?? const [];
-    return data
-        .map((item) => AdminListingSummary.fromJson(
-              Map<String, dynamic>.from(item as Map),
-            ))
-        .toList();
+    return AdminListingPage.fromJson(response);
   }
 
   @override
