@@ -133,14 +133,14 @@ class AuthProvider extends ChangeNotifier {
     }
 
     // 3. Redirection selon le rôle
-    if (_user?.isAdminStaff == true) {
-      return AdminNavigationResolver.firstAvailableRoute(_user!) ??
-          AppRoutes.home;
-    }
-
     if (isAdmin) {
       debugPrint('🟣 AuthProvider: Admin → /admin/dashboard');
       return AppRoutes.adminDashboard;
+    }
+
+    if (_user != null && AdminNavigationResolver.isAdministrative(_user!)) {
+      return AdminNavigationResolver.firstAvailableRoute(_user!) ??
+          AppRoutes.home;
     }
 
     if (isOwner) {
