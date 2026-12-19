@@ -834,7 +834,7 @@ class _AdminUserCreateScreenState extends State<AdminUserCreateScreen> {
               Expanded(
                 child: Text(
                   created.credentialSetup == 'reset_link_sent'
-                      ? 'Compte créé. Le lien sécurisé a été envoyé à ${created.email}.'
+                      ? 'Compte créé. Le lien sécurisé a été envoyé à l’adresse fournie.'
                       : 'Compte créé, mais le lien de définition du mot de passe n’a pas été envoyé.',
                   style: const TextStyle(fontFamily: 'Poppins', fontSize: 13),
                 ),
