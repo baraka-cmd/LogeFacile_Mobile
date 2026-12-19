@@ -588,7 +588,7 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
         route == AppRoutes.adminListingReviewDetail) {
       return permissions.contains('admin.listing_reviews.view');
     }
-    if (route == AppRoutes.adminListings) {
+    if (route == AppRoutes.adminListings || route == AppRoutes.adminListingDetail) {
       return permissions.contains('admin.listings.view');
     }
     if (route == AppRoutes.adminListingReports) {
