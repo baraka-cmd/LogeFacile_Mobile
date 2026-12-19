@@ -708,17 +708,21 @@ class _AdminNotificationCampaignsScreenState
   bool get _canManageCampaigns {
     final user = context.watch<AuthProvider>().user;
     return user?.isAdmin == true ||
-        user?.permissions.contains('admin.notifications.manage') == true;
+        user?.permissions.contains('admin.notifications.manage') == true ||
+        user?.permissions.contains('admin.notifications.campaigns.manage') == true;
   }
 
   Widget _campaignCard(AdminNotificationCampaign campaign) {
     final user = context.watch<AuthProvider>().user;
     final canManage =
         user?.isAdmin == true ||
-        user?.permissions.contains('admin.notifications.manage') == true;
+        user?.permissions.contains('admin.notifications.manage') == true ||
+        user?.permissions.contains('admin.notifications.campaigns.manage') == true;
     final canBroadcast =
         user?.isAdmin == true ||
-        user?.permissions.contains('admin.notifications.broadcast') == true;
+        user?.permissions.contains('admin.notifications.broadcast') == true ||
+        user?.permissions.contains('admin.notifications.campaigns.manage') == true ||
+        user?.permissions.contains('admin.notifications.manage') == true;
     final canSend = canBroadcast && campaign.status == 'draft' &&
         (!campaign.requiresApproval || campaign.approvedAt != null);
     final canSubmitReview = canManage && campaign.status == 'draft' && campaign.requiresApproval;
