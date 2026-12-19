@@ -19,6 +19,9 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabs;
   final _search = TextEditingController();
+  final _listingId = TextEditingController();
+  final _ownerId = TextEditingController();
+  DateTimeRange? _dateRange;
   String _publication = '';
   String _reportStatus = '';
   String _ratingBucket = '';
@@ -39,6 +42,8 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
   void dispose() {
     _tabs.dispose();
     _search.dispose();
+    _listingId.dispose();
+    _ownerId.dispose();
     super.dispose();
   }
 
@@ -46,13 +51,23 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
     context.read<AdminListingReviewProvider>().loadReviews(
       search: _search.text, publicationStatus: _publication,
       reportStatus: _reportStatus, ratingBucket: _ratingBucket,
-      reported: _reported, period: _period, targetPage: page,
+      reported: _reported, period: _dateRange == null ? _period : 'custom',
+      listingId: int.tryParse(_listingId.text.trim()),
+      ownerId: int.tryParse(_ownerId.text.trim()),
+      dateFrom: _dateRange?.start.toIso8601String().substring(0, 10) ?? '',
+      dateTo: _dateRange?.end.toIso8601String().substring(0, 10) ?? '',
+      targetPage: page,
     );
   }
 
   void _loadReports([int page = 1]) {
     context.read<AdminListingReviewProvider>().loadReports(
-      search: _search.text, status: _reportStatus, targetPage: page,
+      search: _search.text, status: _reportStatus,
+      listingId: int.tryParse(_listingId.text.trim()),
+      ownerId: int.tryParse(_ownerId.text.trim()),
+      dateFrom: _dateRange?.start.toIso8601String().substring(0, 10) ?? '',
+      dateTo: _dateRange?.end.toIso8601String().substring(0, 10) ?? '',
+      targetPage: page,
     );
   }
 
@@ -209,6 +224,75 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
             items: const {'': 'Toutes les dates', 'today': 'Aujourd’hui', 'week': 'Cette semaine', 'month': 'Ce mois'},
             onChanged: (v) { setState(() => _period = v); _loadReviews(); },
           ),
+        ]),
+        const SizedBox(height: 8),
+        Row(children: [
+          Expanded(
+            child: TextField(
+              controller: _listingId,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: 'ID logement',
+                border: OutlineInputBorder(),
+                isDense: true,
+              ),
+              onSubmitted: (_) => reports ? _loadReports() : _loadReviews(),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: TextField(
+              controller: _ownerId,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: 'ID propriétaire',
+                border: OutlineInputBorder(),
+                isDense: true,
+              ),
+              onSubmitted: (_) => reports ? _loadReports() : _loadReviews(),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Appliquer les filtres',
+            onPressed: () => reports ? _loadReports() : _loadReviews(),
+            icon: const Icon(Icons.filter_alt),
+          ),
+        ]),
+        const SizedBox(height: 4),
+        Wrap(spacing: 8, children: [
+          OutlinedButton.icon(
+            onPressed: () async {
+              final now = DateTime.now();
+              final selected = await showDateRangePicker(
+                context: context,
+                firstDate: DateTime(2020),
+                lastDate: DateTime(now.year + 1),
+                initialDateRange: _dateRange,
+              );
+              if (selected != null) {
+                setState(() {
+                  _dateRange = selected;
+                  _period = 'custom';
+                });
+                reports ? _loadReports() : _loadReviews();
+              }
+            },
+            icon: const Icon(Icons.date_range),
+            label: Text(_dateRange == null
+                ? 'Période personnalisée'
+                : '${_dateRange!.start.toIso8601String().substring(0, 10)} → ${_dateRange!.end.toIso8601String().substring(0, 10)}'),
+          ),
+          if (_dateRange != null)
+            TextButton(
+              onPressed: () {
+                setState(() {
+                  _dateRange = null;
+                  _period = '';
+                });
+                reports ? _loadReports() : _loadReviews();
+              },
+              child: const Text('Effacer'),
+            ),
         ]),
       ]),
     );
