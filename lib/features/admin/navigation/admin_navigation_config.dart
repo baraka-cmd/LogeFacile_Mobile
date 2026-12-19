@@ -121,7 +121,7 @@ abstract final class AdminNavigationConfig {
           group: 'Pilotage',
           permission: 'admin.reports.view',
           showInBottomNavigation: true,
-          order: 6,
+          order: 4,
         ),
       ],
     ),
@@ -140,7 +140,7 @@ abstract final class AdminNavigationConfig {
             'admin.notifications.manage',
           },
           showInBottomNavigation: true,
-          order: 10,
+          order: 3,
         ),
         AdminNavigationItem(
           id: 'campaigns',
