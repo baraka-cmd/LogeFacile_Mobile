@@ -190,6 +190,12 @@ abstract class AdminSettingRepository {
   /// - [value] : Nouvelle valeur
   ///
   /// Retourne true si la mise à jour a réussi.
+  Future<AdminSetting> uploadLogo(
+    String filePath, {
+    String? reason,
+    DateTime? expectedUpdatedAt,
+  });
+
   Future<bool> updateSettingValue(
     String key,
     String value, {
