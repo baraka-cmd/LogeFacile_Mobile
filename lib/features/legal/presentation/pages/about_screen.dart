@@ -309,6 +309,15 @@ class _AboutScreenState extends State<AboutScreen> {
                           context,
                         ).pushNamed(AppRoutes.privacyPolicy),
                       ),
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.policy_outlined),
+                        title: const Text('Autres documents et politiques'),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => Navigator.of(
+                          context,
+                        ).pushNamed(AppRoutes.legalDocuments),
+                      ),
                     ],
                   ),
                 ),
