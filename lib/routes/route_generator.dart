@@ -185,6 +185,8 @@ import '../features/visits/presentation/pages/visit_detail_screen.dart';
 import '../features/reviews/presentation/pages/owner_reviews_screen.dart';
 import '../features/reviews/presentation/pages/owner_review_detail_screen.dart';
 import '../features/reviews/presentation/pages/listing_reviews_screen.dart';
+import '../features/messaging/presentation/pages/conversation_inbox_screen.dart';
+import '../features/messaging/presentation/pages/conversation_chat_screen.dart';
 
 // ============================================
 // CLASSE PRINCIPALE
@@ -441,6 +443,59 @@ class RouteGenerator {
         return _buildRoute(
           settings: settings,
           page: const NotificationsScreen(),
+        );
+
+      // ============================================
+      // 💬 MESSAGERIE LOCATAIRE / PROPRIÉTAIRE
+      // ============================================
+      case AppRoutes.conversations:
+        return RoleRouteGuard.messagingRoute(
+          settings: settings,
+          page: const ConversationInboxScreen(),
+        );
+
+      case AppRoutes.conversationChat:
+        final conversationUuid =
+            arguments?['conversation_uuid'] as String?;
+        if (conversationUuid == null || conversationUuid.trim().isEmpty) {
+          return _buildRoute(
+            settings: settings,
+            page: const Scaffold(
+              body: Center(child: Text('Conversation invalide')),
+            ),
+          );
+        }
+        return RoleRouteGuard.messagingRoute(
+          settings: settings,
+          page: ConversationChatScreen(
+            conversationUuid: conversationUuid.trim(),
+          ),
+        );
+
+      case AppRoutes.conversationEmail:
+        final conversationUuid =
+            arguments?['conversation_uuid'] as String?;
+        final recipientName = arguments?['recipient_name'] as String?;
+        final recipientEmail = arguments?['recipient_email'] as String?;
+        if (conversationUuid == null ||
+            conversationUuid.trim().isEmpty ||
+            recipientName == null ||
+            recipientEmail == null ||
+            recipientEmail.trim().isEmpty) {
+          return _buildRoute(
+            settings: settings,
+            page: const Scaffold(
+              body: Center(child: Text('Contact invalide')),
+            ),
+          );
+        }
+        return RoleRouteGuard.messagingRoute(
+          settings: settings,
+          page: ContactEmailScreen(
+            conversationUuid: conversationUuid.trim(),
+            recipientName: recipientName,
+            recipientEmail: recipientEmail.trim(),
+          ),
         );
 
       // ============================================
