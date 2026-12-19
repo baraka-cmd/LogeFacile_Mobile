@@ -318,7 +318,10 @@ class RoleBasedDrawer extends StatelessWidget {
       _buildDrawerItem(context: context, icon: Icons.dashboard_outlined, title: 'Tableau de bord', route: AppRoutes.adminDashboard, color: AppColors.primary),
       _buildDrawerItem(context: context, icon: Icons.people_outline, title: 'Comptes et profils', route: AppRoutes.adminUsers, color: AppColors.primary),
       _buildDrawerItem(context: context, icon: Icons.home_work_outlined, title: 'Annonces', route: AppRoutes.adminListings, color: AppColors.primary),
+      _buildDrawerItem(context: context, icon: Icons.verified_user_outlined, title: 'Vérification des propriétaires', route: AppRoutes.adminOwnerVerifications, color: AppColors.primary),
+      _buildDrawerItem(context: context, icon: Icons.flag_outlined, title: 'Signalements d’annonces', route: AppRoutes.adminListingReports, color: AppColors.warning),
       _buildDrawerItem(context: context, icon: Icons.event_available_outlined, title: 'Visites', route: AppRoutes.adminVisits, color: AppColors.primary),
+      _buildDrawerItem(context: context, icon: Icons.gavel_outlined, title: 'Contestations de visites', route: AppRoutes.adminVisitDisputes, color: AppColors.warning),
       _buildDrawerItem(context: context, icon: Icons.rate_review_outlined, title: 'Avis sur les logements', route: AppRoutes.adminListingReviews, color: AppColors.warning),
       _buildDrawerItem(context: context, icon: Icons.analytics_outlined, title: 'Analyses immobilières', route: AppRoutes.adminMarketplaceReports, color: AppColors.info),
       _buildSectionLabel('COMMUNICATION'),
@@ -347,6 +350,15 @@ class RoleBasedDrawer extends StatelessWidget {
     }
     if (permissions.contains('admin.listings.view')) {
       items.add(_buildDrawerItem(context: context, icon: Icons.home_work_outlined, title: 'Annonces', route: AppRoutes.adminListings, color: AppColors.primary));
+    }
+    if (permissions.contains('admin.owners.verification.view')) {
+      items.add(_buildDrawerItem(context: context, icon: Icons.verified_user_outlined, title: 'Vérification des propriétaires', route: AppRoutes.adminOwnerVerifications, color: AppColors.primary));
+    }
+    if (permissions.contains('admin.listings.reports.view') || permissions.contains('admin.listings.manage')) {
+      items.add(_buildDrawerItem(context: context, icon: Icons.flag_outlined, title: 'Signalements d’annonces', route: AppRoutes.adminListingReports, color: AppColors.warning));
+    }
+    if (permissions.contains('admin.visit_disputes.view')) {
+      items.add(_buildDrawerItem(context: context, icon: Icons.gavel_outlined, title: 'Contestations de visites', route: AppRoutes.adminVisitDisputes, color: AppColors.warning));
     }
     if (permissions.contains('admin.visits.view')) {
       items.add(_buildDrawerItem(context: context, icon: Icons.event_available_outlined, title: 'Visites', route: AppRoutes.adminVisits, color: AppColors.primary));
@@ -392,6 +404,7 @@ class RoleBasedDrawer extends StatelessWidget {
     return [
       _buildSectionLabel('GESTION IMMOBILIÈRE'),
       _buildDrawerItem(context: context, icon: Icons.dashboard_outlined, title: 'Tableau de bord', route: AppRoutes.ownerDashboard, color: AppColors.primary),
+      _buildDrawerItem(context: context, icon: Icons.verified_user_outlined, title: 'Vérification du compte', route: AppRoutes.ownerVerification, color: AppColors.primary),
       _buildDrawerItem(context: context, icon: Icons.home_work_outlined, title: 'Mes logements', route: AppRoutes.myListings, color: AppColors.primary),
       _buildDrawerItem(context: context, icon: Icons.add_home_outlined, title: 'Ajouter un logement', route: AppRoutes.listingForm, color: AppColors.primary),
       _buildDrawerItem(context: context, icon: Icons.event_note_outlined, title: 'Visites reçues', route: AppRoutes.ownerVisits, color: AppColors.primary),
