@@ -156,7 +156,8 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 2),
       child: Wrap(spacing: 8, runSpacing: 8, children: [
-        _stat('Nouveaux / en cours', value('open_reports')),
+        _stat('Nouveaux', value('new_reports')),
+        _stat('En cours', value('under_review_reports')),
         _stat('Résolus', value('resolved_reports')),
         _stat('Rejetés', value('dismissed_reports')),
         _stat('Escaladés', value('escalated_reports')),
