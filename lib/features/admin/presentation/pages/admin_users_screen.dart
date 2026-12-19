@@ -291,18 +291,18 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
         color: AppColors.textSecondary,
       ),
       (
-        label: 'Vendeurs',
-        value: provider.roleCounts['seller'] ?? 0,
+        label: 'Propriétaires',
+        value: provider.roleCounts['owner'] ?? 0,
         color: AppColors.warning,
       ),
       (
-        label: 'Livreurs',
-        value: provider.roleCounts['delivery_driver'] ?? 0,
+        label: 'Locataires',
+        value: provider.roleCounts['tenant'] ?? 0,
         color: AppColors.info,
       ),
       (
-        label: 'Clients',
-        value: provider.roleCounts['client'] ?? 0,
+        label: 'Locataires',
+        value: provider.roleCounts['tenant'] ?? 0,
         color: AppColors.success,
       ),
     ];
@@ -452,9 +452,8 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       {'label': 'Tous', 'role': null},
       {'label': 'Admins', 'role': AdminUserRole.admin},
       {'label': 'Personnel', 'role': AdminUserRole.adminStaff},
-      {'label': 'Vendeurs', 'role': AdminUserRole.seller},
-      {'label': 'Livreurs', 'role': AdminUserRole.deliveryDriver},
-      {'label': 'Clients', 'role': AdminUserRole.client},
+      {'label': 'Propriétaires', 'role': AdminUserRole.owner},
+      {'label': 'Locataires', 'role': AdminUserRole.tenant},
     ];
 
     return SizedBox(
@@ -839,7 +838,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
   // ============================================
 
   Widget _buildRoleBadge(List<AdminUserRole> roles) {
-    String label = 'Client';
+    String label = 'Locataire';
     Color color = AppColors.successDark;
     Color bgColor = AppColors.successLight;
 
@@ -847,8 +846,9 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       final orderedRoles = [
         AdminUserRole.admin,
         AdminUserRole.adminStaff,
+        AdminUserRole.owner,
+        AdminUserRole.tenant,
         AdminUserRole.seller,
-        AdminUserRole.deliveryDriver,
         AdminUserRole.client,
       ];
       final role = orderedRoles.firstWhere(
@@ -859,9 +859,12 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       if (role == AdminUserRole.admin || role == AdminUserRole.adminStaff) {
         color = AppColors.textSecondary;
         bgColor = AppColors.surfaceMuted;
-      } else if (role == AdminUserRole.seller) {
+      } else if (role == AdminUserRole.owner || role == AdminUserRole.seller) {
         color = AppColors.warningDark;
         bgColor = AppColors.warningLight;
+      } else if (role == AdminUserRole.tenant || role == AdminUserRole.client) {
+        color = AppColors.successDark;
+        bgColor = AppColors.successLight;
       } else if (role == AdminUserRole.deliveryDriver) {
         color = AppColors.infoDark;
         bgColor = AppColors.infoLight;
