@@ -55,6 +55,45 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('shows a recoverable error when the dashboard request fails', (tester) async {
+    await _pumpDashboard(
+      tester,
+      user: const User(
+        id: 1,
+        name: 'Administrateur',
+        email: 'admin@example.test',
+        roles: ['admin'],
+      ),
+      dashboard: _dashboard(),
+      failDashboard: true,
+    );
+
+    expect(find.textContaining('Erreur dashboard de test'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('shows an explicit empty activity state', (tester) async {
+    await _pumpDashboard(
+      tester,
+      user: const User(
+        id: 1,
+        name: 'Administrateur',
+        email: 'admin@example.test',
+        roles: ['admin'],
+      ),
+      dashboard: _dashboard(recentActivity: const []),
+    );
+
+    final scrollable = find.byType(Scrollable).last;
+    await tester.scrollUntilVisible(
+      find.text('Aucun événement enregistré pour cette période.'),
+      240,
+      scrollable: scrollable,
+    );
+    expect(find.text('Aucun événement enregistré pour cette période.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('opens existing user and listing destinations from recent activity', (tester) async {
     final dashboard = _dashboard(
       recentActivity: const [
@@ -165,6 +204,7 @@ Future<void> _pumpDashboard(
   required User user,
   required LogeFacileAdminDashboard dashboard,
   RouteFactory? onGenerateRoute,
+  bool failDashboard = false,
 }) async {
   final auth = AuthProvider(authRepository: _FakeAuthRepository(user));
   await auth.init();
@@ -175,7 +215,10 @@ Future<void> _pumpDashboard(
         ChangeNotifierProvider<AuthProvider>.value(value: auth),
         ChangeNotifierProvider<LogeFacileAdminProvider>(
           create: (_) => LogeFacileAdminProvider(
-            repository: _FakeDashboardRepository(dashboard),
+            repository: _FakeDashboardRepository(
+              dashboard,
+              failDashboard: failDashboard,
+            ),
           ),
         ),
       ],
@@ -283,7 +326,9 @@ class _FakeAuthRepository implements AuthRepository {
 class _FakeDashboardRepository implements LogeFacileAdminRepository {
   final LogeFacileAdminDashboard dashboard;
 
-  _FakeDashboardRepository(this.dashboard);
+  final bool failDashboard;
+
+  _FakeDashboardRepository(this.dashboard, {this.failDashboard = false});
 
   @override
   Future<LogeFacileAdminDashboard> getDashboard({
@@ -293,7 +338,10 @@ class _FakeDashboardRepository implements LogeFacileAdminRepository {
     String? timezone,
     int activityPage = 1,
     int activityPerPage = 10,
-  }) async => dashboard;
+  }) async {
+    if (failDashboard) throw StateError('Erreur dashboard de test');
+    return dashboard;
+  }
 
   @override
   Future<List<AdminUserSummary>> getUsers({String? search, String? status}) async => [];
