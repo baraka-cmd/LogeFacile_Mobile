@@ -132,20 +132,20 @@ void main() {
     });
 
     test('accepts supported currency codes supplied by the server', () {
-    final state = ListingFormState();
-    addTearDown(state.dispose);
+      final state = ListingFormState();
+      addTearDown(state.dispose);
 
-    state.applyConfiguration(
-      allowedCurrencies: [' eur ', 'USD', 'GBP', 'invalid'],
-      defaultCurrency: 'EUR',
-      maxListingImages: 8,
-      maxImageSizeKb: 5120,
-      minimumTitleLength: 5,
-      minimumDescriptionLength: 10,
-      requirePhotoForPublication: true,
-    );
+      state.applyConfiguration(
+        allowedCurrencies: [' eur ', 'USD', 'GBP', 'invalid'],
+        defaultCurrency: 'EUR',
+        maxListingImages: 8,
+        maxImageSizeKb: 5120,
+        minimumTitleLength: 5,
+        minimumDescriptionLength: 10,
+        requirePhotoForPublication: true,
+      );
 
-    expect(state.allowedCurrencies, ['EUR', 'GBP', 'USD']);
+      expect(state.allowedCurrencies, ['EUR', 'GBP', 'USD']);
       expect(state.currency, 'EUR');
     });
   });
