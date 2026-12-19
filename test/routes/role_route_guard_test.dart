@@ -70,6 +70,53 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('messaging access is limited to authenticated rental roles', (tester) async {
+    final tenant = _FakeAuthProvider(
+      const User(
+        id: 11,
+        name: 'Tenant',
+        email: 'tenant@example.test',
+        roles: ['tenant'],
+      ),
+    );
+    final owner = _FakeAuthProvider(
+      const User(
+        id: 12,
+        name: 'Owner',
+        email: 'owner@example.test',
+        roles: ['owner'],
+      ),
+    );
+    final seller = _FakeAuthProvider(
+      const User(
+        id: 13,
+        name: 'Seller',
+        email: 'seller@example.test',
+        roles: ['seller'],
+      ),
+    );
+
+    Future<bool> canMessage(_FakeAuthProvider auth) async {
+      late BuildContext context;
+      await tester.pumpWidget(
+        ChangeNotifierProvider<AuthProvider>.value(
+          value: auth,
+          child: Builder(
+            builder: (value) {
+              context = value;
+              return const MaterialApp(home: SizedBox.shrink());
+            },
+          ),
+        ),
+      );
+      return RoleRouteGuard.canAccessMessaging(context);
+    }
+
+    expect(await canMessage(tenant), isTrue);
+    expect(await canMessage(owner), isTrue);
+    expect(await canMessage(seller), isFalse);
+  });
+
   testWidgets('owner role cannot fall through to the legacy seller workspace', (tester) async {
     final ownerWithLegacySellerRole = _FakeAuthProvider(
       const User(
