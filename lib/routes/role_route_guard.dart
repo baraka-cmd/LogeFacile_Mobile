@@ -257,7 +257,8 @@ class RoleRouteGuard {
     final auth = context.read<AuthProvider>();
     final user = auth.user;
     return auth.isAuthenticated &&
-        user?.canAccess == true &&
+        user != null &&
+        user.canAccess &&
         (user.isOwner || user.isTenant);
   }
 
