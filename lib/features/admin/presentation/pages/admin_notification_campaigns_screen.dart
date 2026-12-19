@@ -715,12 +715,10 @@ class _AdminNotificationCampaignsScreenState
     final user = context.watch<AuthProvider>().user;
     final canManage =
         user?.isAdmin == true ||
-        user?.permissions.contains('admin.notifications.manage') == true ||
-        user?.permissions.contains('admin.notifications.campaigns.manage') == true;
+        user?.permissions.contains('admin.notifications.manage') == true;
     final canBroadcast =
         user?.isAdmin == true ||
-        user?.permissions.contains('admin.notifications.broadcast') == true ||
-        user?.permissions.contains('admin.notifications.campaigns.manage') == true;
+        user?.permissions.contains('admin.notifications.broadcast') == true;
     final canSend = canBroadcast && campaign.status == 'draft' &&
         (!campaign.requiresApproval || campaign.approvedAt != null);
     final canSubmitReview = canManage && campaign.status == 'draft' && campaign.requiresApproval;
