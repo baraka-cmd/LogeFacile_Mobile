@@ -608,4 +608,8 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
     }
     return AppRoutes.home;
   }
+  /// Internal private messaging is intentionally disabled in LogeFacile.
+  /// Owners and tenants use the contact actions exposed on each listing.
+  static bool canAccessMessaging(BuildContext context) => false;
+
 }
