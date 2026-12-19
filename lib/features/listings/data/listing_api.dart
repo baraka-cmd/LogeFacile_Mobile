@@ -5,7 +5,6 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 
 import '../../../core/constants/api_constants.dart';
-import '../../../core/network/api_client.dart';
 import '../../../core/services/api_media_url_resolver.dart';
 import '../../../core/services/token_service.dart';
 import '../domain/entities/listing.dart';
@@ -265,7 +264,7 @@ class ListingApi {
   }
 
   Future<List<Map<String, dynamic>>> publicCategories() async {
-    final response = await http
+    final response = await _client
         .get(
           Uri.parse('${ApiConstants.baseUrl}/annonces/categories'),
           headers: await _headers(),
@@ -333,10 +332,14 @@ class ListingApi {
     final uri = Uri.parse('${ApiConstants.baseUrl}$path');
     final response = _authenticatedHttpRequest != null
         ? await _authenticatedHttpRequest(method, uri)
-        : await ApiClient().sendAuthenticatedHttp(
-            method: method,
-            uri: uri,
-          );
+        : switch (method.toUpperCase()) {
+            'GET' => await _client.get(uri, headers: await _headers()),
+            'POST' => await _client.post(uri, headers: await _headers()),
+            'PUT' => await _client.put(uri, headers: await _headers()),
+            'PATCH' => await _client.patch(uri, headers: await _headers()),
+            'DELETE' => await _client.delete(uri, headers: await _headers()),
+            _ => throw ArgumentError.value(method, 'method', 'HTTP method not supported'),
+          };
     return _decodeResponse(response);
   }
 
