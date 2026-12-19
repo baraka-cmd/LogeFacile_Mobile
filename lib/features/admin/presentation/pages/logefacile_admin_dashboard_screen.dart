@@ -193,7 +193,7 @@ class _OverviewTab extends StatelessWidget {
                     ],
                   ),
                   Text(
-                    'Fuseau de la plateforme : \${dashboard.timezone}',
+                    'Fuseau de la plateforme : ${dashboard.timezone}',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],
