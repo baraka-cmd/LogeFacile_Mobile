@@ -351,6 +351,10 @@ class _ReportCard extends StatelessWidget {
             ],
             if (report.assigneeName?.isNotEmpty == true)
               Text('Agent : ${report.assigneeName}'),
+            if (report.resolution?.isNotEmpty == true)
+              Text('Résolution : ${report.resolution}'),
+            if (report.reviewedAt?.isNotEmpty == true)
+              Text('Examiné le : ${report.reviewedAt}'),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
