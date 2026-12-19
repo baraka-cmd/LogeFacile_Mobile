@@ -134,6 +134,11 @@ class _AdminVisitsScreenState extends State<AdminVisitsScreen> {
                 ),
               ),
               IconButton.filledTonal(
+                tooltip: 'Filtres avancés',
+                onPressed: () => _advancedFilters(context, provider),
+                icon: const Icon(Icons.tune),
+              ),
+              IconButton.filledTonal(
                 tooltip: 'Choisir une période',
                 onPressed: () async {
                   final range = await showDateRangePicker(
@@ -157,6 +162,59 @@ class _AdminVisitsScreenState extends State<AdminVisitsScreen> {
     );
   }
 
+  Future<void> _advancedFilters(BuildContext context, AdminVisitProvider provider) async {
+    final owner = TextEditingController(text: provider.visitFilters['owner_id'] ?? '');
+    final tenant = TextEditingController(text: provider.visitFilters['tenant_id'] ?? '');
+    final listing = TextEditingController(text: provider.visitFilters['listing_id'] ?? '');
+    final neighborhood = TextEditingController(text: provider.visitFilters['neighborhood'] ?? '');
+    final agent = TextEditingController(text: provider.visitFilters['assigned_to'] ?? '');
+    final applied = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Filtres avancés'),
+        content: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            _filterField(owner, 'Identifiant propriétaire', numeric: true),
+            _filterField(tenant, 'Identifiant locataire', numeric: true),
+            _filterField(listing, 'Identifiant annonce', numeric: true),
+            _filterField(neighborhood, 'Quartier'),
+            _filterField(agent, 'Agent affecté (ID)', numeric: true),
+          ]),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Annuler')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Appliquer')),
+        ],
+      ),
+    );
+    if (applied == true) {
+      void set(String key, String value) {
+        if (value.trim().isEmpty) {
+          provider.visitFilters.remove(key);
+        } else {
+          provider.visitFilters[key] = value.trim();
+        }
+      }
+      set('owner_id', owner.text);
+      set('tenant_id', tenant.text);
+      set('listing_id', listing.text);
+      set('neighborhood', neighborhood.text);
+      set('assigned_to', agent.text);
+      await provider.loadVisits();
+    }
+    owner.dispose(); tenant.dispose(); listing.dispose(); neighborhood.dispose(); agent.dispose();
+  }
+
+  Widget _filterField(TextEditingController controller, String label, {bool numeric = false}) =>
+      Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: TextField(
+          controller: controller,
+          keyboardType: numeric ? TextInputType.number : TextInputType.text,
+          decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
+        ),
+      );
+
   Widget _summary(AdminVisitProvider provider) {
     final items = <(String, String, IconData)>[
       ('Total', 'total', Icons.calendar_month_outlined),
@@ -165,6 +223,7 @@ class _AdminVisitsScreenState extends State<AdminVisitsScreen> {
       ('Terminées', 'completed', Icons.task_alt_outlined),
       ('Annulées', 'cancelled', Icons.event_busy_outlined),
       ('Contestations', 'open_disputes', Icons.report_problem_outlined),
+      ('Réponse attendue', 'awaiting_response', Icons.mark_email_unread_outlined),
     ];
     return SizedBox(
       height: 92,
