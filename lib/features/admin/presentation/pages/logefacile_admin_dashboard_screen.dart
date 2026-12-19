@@ -50,7 +50,9 @@ class _LogeFacileAdminDashboardScreenState
     _canActivateUsers =
         isAdministrator || permissions.contains('admin.users.update');
     _canModerateListings =
-        isAdministrator || permissions.contains('admin.listings.manage');
+        isAdministrator ||
+        permissions.contains('admin.listings.moderate') ||
+        permissions.contains('admin.listings.manage');
 
     _availableTabs = [
       if (_canViewDashboard)
