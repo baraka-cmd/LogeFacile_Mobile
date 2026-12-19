@@ -109,6 +109,7 @@ class AdminScaffold extends StatelessWidget {
                       adminName: adminName,
                       adminEmail: adminEmail,
                       adminAvatar: adminAvatar,
+                      width: width < 360 ? width * 0.88 : 304,
                       onNavigate: (route) {
                         Navigator.of(context).pop();
                         onNavigate?.call(route);
