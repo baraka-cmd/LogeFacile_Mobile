@@ -233,6 +233,40 @@ class RoleRouteGuard {
     );
   }
 
+  static Route<dynamic> ownerVerificationRoute({
+    required RouteSettings settings,
+    required Widget page,
+  }) {
+    return PageRouteBuilder(
+      settings: settings,
+      pageBuilder: (context, animation, secondaryAnimation) {
+        return FutureBuilder<bool>(
+          future: checkOwnerVerificationAccess(context),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Scaffold(body: Center(child: CircularProgressIndicator()));
+            }
+            if (snapshot.data == true) return page;
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (context.mounted) Navigator.of(context).pushReplacementNamed(AppRoutes.home);
+            });
+            return const Scaffold(body: SizedBox.shrink());
+          },
+        );
+      },
+      transitionsBuilder: (context, animation, secondaryAnimation, child) =>
+          FadeTransition(opacity: animation, child: child),
+      transitionDuration: const Duration(milliseconds: 300),
+    );
+  }
+
+  static Future<bool> checkOwnerVerificationAccess(BuildContext context) async {
+    final auth = context.read<AuthProvider>();
+    if (!auth.isAuthenticated) return false;
+    final user = auth.user;
+    return user?.isOwner == true || user?.isSeller == true;
+  }
+
   /// Route client (tous les connectés)
   static Route<dynamic> clientRoute({
     required RouteSettings settings,
