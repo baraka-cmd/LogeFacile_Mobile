@@ -386,14 +386,16 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
                       value: requiresAcceptance,
                       title: const Text('Exiger une acceptation explicite'),
                       subtitle: const Text(
-                        'L’utilisateur devra confirmer son acceptation de cette version.',
+                        'L’acceptation est exigée pour les versions de ce document.',
                       ),
                       controlAffinity: ListTileControlAffinity.leading,
-                      onChanged: (value) {
-                        if (value != null) {
-                          setDialogState(() => requiresAcceptance = value);
-                        }
-                      },
+                      onChanged: document?['is_active'] == true
+                          ? null
+                          : (value) {
+                              if (value != null) {
+                                setDialogState(() => requiresAcceptance = value);
+                              }
+                            },
                     ),
                     TextFormField(
                       controller: version,
