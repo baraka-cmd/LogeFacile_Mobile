@@ -21,6 +21,7 @@ class AdminScaffold extends StatelessWidget {
     this.adminAvatar,
     this.notificationCount = 0,
     this.onNavigate,
+    this.leading,
     this.onNotificationsTap,
     this.onLogout,
     this.appBarActions,
@@ -36,6 +37,7 @@ class AdminScaffold extends StatelessWidget {
   final String? adminAvatar;
   final int notificationCount;
   final ValueChanged<String>? onNavigate;
+  final Widget? leading;
   final VoidCallback? onNotificationsTap;
   final VoidCallback? onLogout;
   final List<Widget>? appBarActions;
@@ -70,10 +72,11 @@ class AdminScaffold extends StatelessWidget {
               onMenuTap: isMobile
                   ? () => _scaffoldKey.currentState?.openDrawer()
                   : null,
+              leading: leading,
               onNotificationsTap: onNotificationsTap,
               onProfileTap: null,
               actions: appBarActions,
-              showMenuButton: isMobile,
+              showMenuButton: isMobile && leading == null,
               showProfile: false,
             ),
             Expanded(
