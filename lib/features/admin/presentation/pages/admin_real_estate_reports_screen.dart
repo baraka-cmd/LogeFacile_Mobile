@@ -1,0 +1,410 @@
+import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../../../core/constants/app_colors.dart';
+import '../../../../routes/app_routes.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../data/sources/admin_real_estate_report_api.dart';
+import '../widgets/admin_error_state.dart';
+import '../widgets/admin_loading_state.dart';
+import '../widgets/admin_scaffold.dart';
+
+enum _ReportTab {
+  overview('Vue générale', 'overview', 'admin.dashboard.view'),
+  users('Utilisateurs', 'users', 'admin.users.view'),
+  listings('Annonces', 'listings', 'admin.listings.view'),
+  visits('Visites', 'visits', 'admin.visits.view'),
+  reviews('Avis', 'reviews', 'admin.listing_reviews.view'),
+  support('Assistance', 'support', 'admin.support.view');
+
+  const _ReportTab(this.label, this.endpoint, this.permission);
+  final String label;
+  final String endpoint;
+  final String permission;
+}
+
+class AdminRealEstateReportsScreen extends StatefulWidget {
+  const AdminRealEstateReportsScreen({super.key, this.api});
+
+  final AdminRealEstateReportApi? api;
+
+  @override
+  State<AdminRealEstateReportsScreen> createState() =>
+      _AdminRealEstateReportsScreenState();
+}
+
+class _AdminRealEstateReportsScreenState extends State<AdminRealEstateReportsScreen> {
+  late final AdminRealEstateReportApi _api =
+      widget.api ?? AdminRealEstateReportApi();
+  _ReportTab _selected = _ReportTab.overview;
+  String _period = '30d';
+  String _groupBy = 'day';
+  Map<String, dynamic>? _data;
+  Object? _error;
+  bool _loading = true;
+  int _requestId = 0;
+  late List<_ReportTab> _available;
+
+  @override
+  void initState() {
+    super.initState();
+    final user = context.read<AuthProvider>().user;
+    _available = _ReportTab.values.where((tab) =>
+      user?.isAdmin == true || user?.permissions.contains(tab.permission) == true
+    ).toList();
+    if (_available.isEmpty) _available = [];
+    if (_available.isNotEmpty) _selected = _available.first;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _available.isNotEmpty) _load();
+    });
+  }
+
+  Future<void> _load() async {
+    if (_available.isEmpty) return;
+    final requestId = ++_requestId;
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final data = await _api.getReport(
+        report: _selected.endpoint,
+        period: _period,
+        timezone: DateTime.now().timeZoneName == 'CAT' ? 'Africa/Lubumbashi' : 'Africa/Kinshasa',
+        groupBy: _groupBy,
+      );
+      if (!mounted || requestId != _requestId) return;
+      setState(() {
+        _data = data;
+        _loading = false;
+      });
+    } catch (error) {
+      if (!mounted || requestId != _requestId) return;
+      setState(() {
+        _error = error;
+        _loading = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AdminScaffold(
+      title: 'Analyses immobilières',
+      subtitle: 'Observation et pilotage de l’activité LogeFacile',
+      currentRoute: AppRoutes.adminMarketplaceReports,
+      onNavigate: (route) {
+        if (route.isNotEmpty) Navigator.of(context).pushNamed(route);
+      },
+      onNotificationsTap: () =>
+          Navigator.of(context).pushNamed(AppRoutes.adminNotifications),
+      onLogout: () {},
+      child: _buildBody(),
+    );
+  }
+
+  Widget _buildBody() {
+    if (_available.isEmpty) {
+      return const Center(child: Text('Aucune permission de consultation des rapports.'));
+    }
+    return RefreshIndicator(
+      onRefresh: _load,
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          _buildFilters(),
+          const SizedBox(height: 14),
+          SizedBox(
+            height: 44,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: _available.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
+              itemBuilder: (context, index) {
+                final tab = _available[index];
+                return ChoiceChip(
+                  label: Text(tab.label),
+                  selected: tab == _selected,
+                  onSelected: (_) {
+                    setState(() {
+                      _selected = tab;
+                      _data = null;
+                    });
+                    _load();
+                  },
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 16),
+          if (_loading && _data == null)
+            const AdminLoadingState(type: AdminLoadingType.list, itemCount: 4)
+          else if (_error != null && _data == null)
+            AdminErrorState(message: '$_error', onRetry: _load)
+          else if (_loading)
+            const LinearProgressIndicator()
+          else if (_error != null)
+            AdminErrorState(message: '$_error', onRetry: _load)
+          else if (_data != null)
+            _selected == _ReportTab.overview
+                ? _buildOverview(_data!)
+                : _buildReport(_data!),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFilters() {
+    const periods = {
+      '7d': '7 jours',
+      '30d': '30 jours',
+      '90d': '90 jours',
+      '12m': '12 mois',
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text('Période analysée', style: TextStyle(fontWeight: FontWeight.w600)),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          children: periods.entries.map((entry) => ChoiceChip(
+            label: Text(entry.value),
+            selected: _period == entry.key,
+            onSelected: (_) {
+              setState(() {
+                _period = entry.key;
+                _data = null;
+              });
+              _load();
+            },
+          )).toList(),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            const Text('Granularité', style: TextStyle(fontSize: 12)),
+            const SizedBox(width: 10),
+            DropdownButton<String>(
+              value: _groupBy,
+              items: const [
+                DropdownMenuItem(value: 'day', child: Text('Jour')),
+                DropdownMenuItem(value: 'week', child: Text('Semaine')),
+                DropdownMenuItem(value: 'month', child: Text('Mois')),
+              ],
+              onChanged: (value) {
+                if (value == null) return;
+                setState(() {
+                  _groupBy = value;
+                  _data = null;
+                });
+                _load();
+              },
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildOverview(Map<String, dynamic> data) {
+    final reports = _map(data['reports']);
+    if (reports.isEmpty) {
+      return const _EmptyReport(message: 'Aucune donnée accessible pour cette vue.');
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final entry in reports.entries) ...[
+          Text(_label(entry.key), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+          const SizedBox(height: 8),
+          _summaryCards(_map(entry.value)),
+          const SizedBox(height: 18),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildReport(Map<String, dynamic> data) {
+    final summary = _map(data['summary']);
+    final series = _list(data['series']);
+    final breakdown = _map(data['breakdown']);
+    final unavailable = _map(data['unavailable_metrics']);
+    final definitions = _map(data['definitions']);
+    if (summary.isEmpty && breakdown.isEmpty) {
+      return const _EmptyReport(message: 'Aucune donnée disponible pour la période sélectionnée.');
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _summaryCards(summary),
+        const SizedBox(height: 18),
+        if (series.isNotEmpty) ...[
+          const Text('Évolution sur la période', style: TextStyle(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 10),
+          _seriesChart(series),
+          const SizedBox(height: 20),
+        ],
+        for (final entry in breakdown.entries) ...[
+          Text(_label(entry.key), style: const TextStyle(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+          _breakdown(entry.value),
+          const SizedBox(height: 18),
+        ],
+        if (unavailable.isNotEmpty)
+          ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            title: const Text('Indicateurs indisponibles et limites'),
+            children: unavailable.entries.map((e) => ListTile(
+              dense: true,
+              title: Text(_label(e.key)),
+              subtitle: Text(e.value.toString()),
+            )).toList(),
+          ),
+        if (definitions.isNotEmpty)
+          ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            title: const Text('Définitions des indicateurs'),
+            children: definitions.entries.map((e) => ListTile(
+              dense: true,
+              title: Text(_label(e.key)),
+              subtitle: Text(e.value.toString()),
+            )).toList(),
+          ),
+        if (data['generated_at'] != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: Text('Généré le ${data['generated_at']}', style: Theme.of(context).textTheme.bodySmall),
+          ),
+      ],
+    );
+  }
+
+  Widget _summaryCards(Map<String, dynamic> summary) {
+    if (summary.isEmpty) return const _EmptyReport(message: 'Aucun indicateur disponible.');
+    final entries = summary.entries.toList();
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: entries.length,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: 10,
+        mainAxisSpacing: 10,
+        childAspectRatio: 1.75,
+      ),
+      itemBuilder: (context, index) {
+        final entry = entries[index];
+        final value = entry.value;
+        return Card(
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(_label(entry.key), maxLines: 2, overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall),
+                const SizedBox(height: 7),
+                Text(value == null ? '—' : value is num ? value.toString() : value.toString(),
+                  maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: AppColors.primary)),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _seriesChart(List<Map<String, dynamic>> rows) {
+    final points = <FlSpot>[];
+    for (var i = 0; i < rows.length; i++) {
+      final value = rows[i]['value'];
+      points.add(FlSpot(i.toDouble(), value is num ? value.toDouble() : 0));
+    }
+    if (points.isEmpty) return const _EmptyReport(message: 'Aucune évolution à afficher.');
+    final maxY = points.map((e) => e.y).fold<double>(0, (a, b) => a > b ? a : b);
+    return SizedBox(
+      height: 190,
+      child: LineChart(LineChartData(
+        minY: 0,
+        maxY: maxY == 0 ? 1 : maxY * 1.2,
+        gridData: const FlGridData(show: true, drawVerticalLine: false),
+        titlesData: FlTitlesData(
+          topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          bottomTitles: AxisTitles(sideTitles: SideTitles(
+            showTitles: true,
+            interval: (rows.length / 4).ceilToDouble().clamp(1, 999),
+            getTitlesWidget: (value, meta) {
+              final index = value.toInt();
+              if (index < 0 || index >= rows.length) return const SizedBox.shrink();
+              return Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(rows[index]['period']?.toString() ?? '', style: const TextStyle(fontSize: 8)),
+              );
+            },
+          )),
+        ),
+        lineBarsData: [LineChartBarData(
+          spots: points,
+          isCurved: true,
+          barWidth: 2.5,
+          dotData: const FlDotData(show: false),
+          belowBarData: BarAreaData(show: true),
+        )],
+      )),
+    );
+  }
+
+  Widget _breakdown(dynamic raw) {
+    if (raw is! List || raw.isEmpty) return const _EmptyReport(message: 'Aucune répartition disponible.');
+    final rows = raw.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+    final max = rows.map((e) => (e['value'] as num?)?.toDouble() ?? 0)
+        .fold<double>(0, (a, b) => a > b ? a : b);
+    return Column(
+      children: rows.map((row) {
+        final value = (row['value'] as num?)?.toDouble() ?? 0;
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(children: [
+                Expanded(child: Text(row['label']?.toString() ?? '—', style: const TextStyle(fontSize: 12))),
+                Text(value.toStringAsFixed(value % 1 == 0 ? 0 : 1), style: const TextStyle(fontWeight: FontWeight.w600)),
+              ]),
+              const SizedBox(height: 5),
+              LinearProgressIndicator(value: max <= 0 ? 0 : value / max, minHeight: 6),
+            ],
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  Map<String, dynamic> _map(dynamic value) =>
+      value is Map ? Map<String, dynamic>.from(value) : <String, dynamic>{};
+
+  List<Map<String, dynamic>> _list(dynamic value) => value is List
+      ? value.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList()
+      : <Map<String, dynamic>>[];
+
+  String _label(String key) => key
+      .replaceAll('_', ' ')
+      .replaceFirstMapped(RegExp(r'^[a-z]'), (m) => m[0]!.toUpperCase());
+
+}
+
+class _EmptyReport extends StatelessWidget {
+  const _EmptyReport({required this.message});
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(22),
+    child: Center(child: Text(message, textAlign: TextAlign.center)),
+  );
+}
