@@ -394,7 +394,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                       }
                     }
                     if (setting.validation['format'] == 'phone') {
-                      final digits = raw.replaceAll(RegExp(r'\\D'), '');
+                      final digits = raw.replaceAll(RegExp(r'\D'), '');
                       if (digits.length < 7 || digits.length > 15) {
                         return 'Le numéro doit contenir entre 7 et 15 chiffres.';
                       }
