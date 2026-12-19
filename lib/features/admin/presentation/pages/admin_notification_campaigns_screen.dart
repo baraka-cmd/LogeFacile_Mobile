@@ -758,12 +758,27 @@ class _AdminNotificationCampaignsScreenState
         user?.permissions.contains('admin.notifications.campaigns.manage') == true;
   }
 
+  bool get _canViewRecipients {
+    final user = context.watch<AuthProvider>().user;
+    final canViewCampaigns = user?.isAdmin == true ||
+        user?.permissions.contains('admin.notifications.campaigns.view') == true ||
+        user?.permissions.contains('admin.notifications.campaigns.manage') == true ||
+        user?.permissions.contains('admin.notifications.broadcast') == true ||
+        user?.permissions.contains('admin.notifications.manage') == true;
+    return canViewCampaigns &&
+        (user?.isAdmin == true ||
+            user?.permissions.contains('admin.notifications.campaigns.view_recipients') == true ||
+            user?.permissions.contains('admin.notifications.campaigns.manage') == true ||
+            user?.permissions.contains('admin.notifications.broadcast') == true);
+  }
+
   Widget _campaignCard(AdminNotificationCampaign campaign) {
     final user = context.watch<AuthProvider>().user;
     final canView =
         user?.isAdmin == true ||
         user?.permissions.contains('admin.notifications.campaigns.view') == true ||
         user?.permissions.contains('admin.notifications.campaigns.manage') == true ||
+        user?.permissions.contains('admin.notifications.broadcast') == true ||
         user?.permissions.contains('admin.notifications.manage') == true;
     final canManage =
         user?.isAdmin == true ||
