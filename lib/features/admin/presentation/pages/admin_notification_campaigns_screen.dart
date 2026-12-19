@@ -725,7 +725,8 @@ class _AdminNotificationCampaignsScreenState
     final canApprove = canBroadcast && campaign.status == 'review_pending' &&
         campaign.createdBy != user?.id;
     final canPreview = canManage && campaign.status == 'draft';
-    final canRetry = canBroadcast && ['failed', 'partially_sent', 'partial'].contains(campaign.status);
+    final canRetry = canBroadcast && campaign.failedCount > 0 &&
+        ['failed', 'partially_sent', 'partial'].contains(campaign.status);
     final canCancel = canBroadcast &&
         ['draft', 'review_pending', 'scheduled'].contains(campaign.status);
     final progress = campaign.totalRecipients == 0
