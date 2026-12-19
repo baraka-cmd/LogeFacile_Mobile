@@ -144,22 +144,42 @@ class _AdminListingReportsScreenState extends State<AdminListingReportsScreen> {
                             Center(child: Text('Aucun signalement pour ce filtre.')),
                           ],
                         )
-                      : ListView.separated(
+                      : ListView.builder(
                           padding: const EdgeInsets.all(16),
-                          itemCount: provider.listingReportInbox.length,
-                          separatorBuilder: (_, __) => const SizedBox(height: 8),
+                          itemCount: provider.listingReportInbox.length +
+                              (provider.listingReportHasMore ? 1 : 0),
                           itemBuilder: (context, index) {
+                            if (index == provider.listingReportInbox.length) {
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                child: OutlinedButton(
+                                  onPressed: provider.loading
+                                      ? null
+                                      : () => provider.loadMoreListingReports(
+                                            filters: {
+                                              if (_search.isNotEmpty) 'search': _search,
+                                              if (_status.isNotEmpty) 'status': _status,
+                                              if (_reasonCode.isNotEmpty) 'reason_code': _reasonCode,
+                                            },
+                                          ),
+                                  child: const Text('Charger les signalements suivants'),
+                                ),
+                              );
+                            }
                             final report = provider.listingReportInbox[index];
-                            return _ReportCard(
-                              report: report,
-                              busy: provider.actionLoading,
-                              canManage: _can('admin.listings.reports.manage'),
-                              onAssign: () async {
-                                final ok = await provider.assignListingReport(report.id);
-                                if (ok && mounted) _showMessage('Signalement attribué.');
-                              },
-                              onResolve: () => _resolve(provider, report),
-                              onDismiss: () => _dismiss(provider, report),
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: _ReportCard(
+                                report: report,
+                                busy: provider.actionLoading,
+                                canManage: _can('admin.listings.reports.manage'),
+                                onAssign: () async {
+                                  final ok = await provider.assignListingReport(report.id);
+                                  if (ok && mounted) _showMessage('Signalement attribué.');
+                                },
+                                onResolve: () => _resolve(provider, report),
+                                onDismiss: () => _dismiss(provider, report),
+                              ),
                             );
                           },
                         ),
