@@ -31,28 +31,87 @@ class LogeFacileAdminRepositoryImpl implements LogeFacileAdminRepository {
   }
 
   @override
-  Future<List<AdminListingSummary>> getListings({
-    String? search,
-    String? moderationStatus,
+  Future<AdminListingPage> getListings({
+    Map<String, String> filters = const {},
   }) async {
-    final response = await _api.listings(
-      search: search,
-      moderationStatus: moderationStatus,
-    );
-    final data = response['data'] as List<dynamic>;
-    return data
-        .map(
-          (item) => AdminListingSummary.fromJson(
-            Map<String, dynamic>.from(item as Map),
-          ),
-        )
-        .toList();
+    final response = await _api.listings(filters: filters);
+    return AdminListingPage.fromJson(response);
   }
 
   @override
   Future<AdminListingSummary> getListingDetail(int listingId) async {
     final response = await _api.listingDetail(listingId);
     return AdminListingSummary.fromJson(
+      Map<String, dynamic>.from(response['data'] as Map),
+    );
+  }
+
+  @override
+  Future<List<AdminListingModerationEventSummary>> getListingHistory(
+    int listingId,
+  ) async {
+    final response = await _api.listingHistory(listingId);
+    final data = response['data'] as List<dynamic>? ?? const [];
+    return data
+        .map((item) => AdminListingModerationEventSummary.fromJson(
+              Map<String, dynamic>.from(item as Map),
+            ))
+        .toList();
+  }
+
+  @override
+  Future<List<AdminListingReportSummary>> getListingReports(int listingId) async {
+    final response = await _api.listingReports(listingId);
+    final data = response['data'] as List<dynamic>? ?? const [];
+    return data
+        .map((item) => AdminListingReportSummary.fromJson(
+              Map<String, dynamic>.from(item as Map),
+            ))
+        .toList();
+  }
+
+  @override
+  Future<AdminListingReportsPage> getListingReportInbox({
+    Map<String, String> filters = const {},
+  }) async {
+    final response = await _api.listingReportInbox(filters: filters);
+    return AdminListingReportsPage.fromJson(response);
+  }
+
+  @override
+  Future<AdminListingReportSummary> assignListingReport(int reportId) async {
+    final response = await _api.assignListingReport(reportId);
+    return AdminListingReportSummary.fromJson(
+      Map<String, dynamic>.from(response['data'] as Map),
+    );
+  }
+
+  @override
+  Future<AdminListingReportSummary> resolveListingReport(
+    int reportId, {
+    required String resolutionCode,
+    required String resolution,
+  }) async {
+    final response = await _api.resolveListingReport(
+      reportId,
+      resolutionCode: resolutionCode,
+      resolution: resolution,
+    );
+    return AdminListingReportSummary.fromJson(
+      Map<String, dynamic>.from(response['data'] as Map),
+    );
+  }
+
+  @override
+  Future<AdminListingReportSummary> dismissListingReport(
+    int reportId, {
+    required String resolution,
+  }) async {
+    final response = await _api.dismissListingReport(
+      reportId,
+      resolution: resolution,
+    );
+    return AdminListingReportSummary.fromJson(
       Map<String, dynamic>.from(response['data'] as Map),
     );
   }
@@ -65,8 +124,20 @@ class LogeFacileAdminRepositoryImpl implements LogeFacileAdminRepository {
 
   @override
   Future<void> moderateListing(
-    int listingId,
-    String moderationStatus,
-    String? reason,
-  ) => _api.moderateListing(listingId, moderationStatus, reason);
+    int listingId, {
+    required String action,
+    required String reasonCode,
+    required String reason,
+    String? removalScope,
+    List<int> reportIds = const [],
+  }) async {
+    await _api.moderateListing(
+      listingId,
+      action: action,
+      reasonCode: reasonCode,
+      reason: reason,
+      removalScope: removalScope,
+      reportIds: reportIds,
+    );
+  }
 }
