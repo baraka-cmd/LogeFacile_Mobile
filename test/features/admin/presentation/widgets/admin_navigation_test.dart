@@ -1,53 +1,83 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+
+import 'package:logefacile/features/admin/presentation/widgets/admin_bottom_nav_bar.dart';
 import 'package:logefacile/features/admin/presentation/widgets/admin_scaffold.dart';
+import 'package:logefacile/features/admin/presentation/widgets/admin_sidebar.dart';
 import 'package:logefacile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:logefacile/features/auth/presentation/providers/auth_provider.dart';
 
 void main() {
-  testWidgets('admin navigation and drawer fit a compact mobile viewport', (
-    tester,
-  ) async {
+  Future<void> pumpAdmin(
+    WidgetTester tester, {
+    required Size size,
+  }) async {
+    await tester.view.setPhysicalSize(size);
+    await tester.view.setDevicePixelRatio(1);
     await tester.pumpWidget(
       ChangeNotifierProvider<AuthProvider>(
         create: (_) => AuthProvider(authRepository: _AuthRepositoryFake()),
         child: MaterialApp(
-          home: MediaQuery(
-            data: const MediaQueryData(size: Size(320, 720)),
-            child: AdminScaffold(
-              title: 'Tableau de bord',
-              subtitle: 'Espace administration',
-              currentRoute: '/admin/dashboard',
-              onNavigate: (_) {},
-              child: const Center(child: Text('Contenu')),
-            ),
+          home: AdminScaffold(
+            title: 'Tableau de bord',
+            subtitle: 'Pilotage de LogeFacile',
+            currentRoute: '/admin/dashboard',
+            onNavigate: (_) {},
+            child: const Center(child: Text('Contenu administratif')),
           ),
         ),
       ),
     );
     await tester.pumpAndSettle();
+  }
 
+  tearDown(() {
+    // Le viewport est réinitialisé par le binding entre les tests.
+  });
+
+  testWidgets('mobile uses drawer and a five-destination bottom navigation', (
+    tester,
+  ) async {
+    await pumpAdmin(tester, size: const Size(390, 844));
+
+    expect(find.byType(AdminBottomNavBar), findsOneWidget);
+    expect(find.byIcon(Icons.menu_rounded), findsOneWidget);
     expect(find.text('Accueil'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.byIcon(Icons.menu_rounded));
+    await tester.tap(find.byTooltip('Ouvrir la navigation'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Dashboard'), findsOneWidget);
+    expect(find.byType(AdminSidebar), findsOneWidget);
+    expect(find.text('LogeFacile'), findsOneWidget);
+    expect(find.text('Tableau de bord'), findsOneWidget);
+    expect(find.textContaining('ShopPro'), findsNothing);
     expect(tester.takeException(), isNull);
+  });
 
-    await tester.enterText(find.byType(TextField), 'stock');
-    await tester.pumpAndSettle();
+  testWidgets('tablet uses a compact persistent navigation rail', (
+    tester,
+  ) async {
+    await pumpAdmin(tester, size: const Size(800, 900));
 
-    expect(find.text('Stocks'), findsOneWidget);
-    expect(find.text('Dashboard'), findsNothing);
+    expect(find.byType(AdminBottomNavBar), findsNothing);
+    expect(find.byType(AdminSidebar), findsOneWidget);
+    expect(find.byTooltip('Tableau de bord'), findsOneWidget);
+    expect(find.byIcon(Icons.menu_rounded), findsNothing);
     expect(tester.takeException(), isNull);
+  });
 
-    await tester.tap(find.byTooltip('Effacer la recherche'));
-    await tester.pumpAndSettle();
+  testWidgets('desktop uses the full persistent LogeFacile sidebar', (
+    tester,
+  ) async {
+    await pumpAdmin(tester, size: const Size(1440, 1000));
 
-    expect(find.text('Dashboard'), findsOneWidget);
+    expect(find.byType(AdminBottomNavBar), findsNothing);
+    expect(find.byType(AdminSidebar), findsOneWidget);
+    expect(find.text('LogeFacile'), findsOneWidget);
+    expect(find.text('Administration'), findsOneWidget);
+    expect(find.textContaining('ShopPro'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }
