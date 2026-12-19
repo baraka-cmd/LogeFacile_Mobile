@@ -328,6 +328,8 @@ class _AdminSupportDetailScreenState extends State<AdminSupportDetailScreen> {
               _hasPermission(context, 'admin.support.manage');
           final canChangeStatus = _hasPermission(context, 'admin.support.manage');
           final canReply = _hasPermission(context, 'admin.support.reply');
+          final canViewAttachments = _hasPermission(context, 'admin.support.view_attachments') ||
+              _hasPermission(context, 'admin.support.manage');
 
           return Column(
             children: [
@@ -339,7 +341,7 @@ class _AdminSupportDetailScreenState extends State<AdminSupportDetailScreen> {
                     children: [
                       _TicketHeading(ticket: ticket),
                       const SizedBox(height: 14),
-                      _TicketContext(ticket: ticket),
+                      _TicketContext(ticket: ticket, canViewAttachments: canViewAttachments),
                       const SizedBox(height: 14),
                       if (canAssign || canChangePriority || canChangeStatus)
                         _TicketActions(
@@ -366,7 +368,7 @@ class _AdminSupportDetailScreenState extends State<AdminSupportDetailScreen> {
                         ...ticket.messages.map(
                           (message) => _MessageBubble(
                             message: message,
-                            onAttachment: message.attachmentUrl == null
+                            onAttachment: !canViewAttachments || message.attachmentUrl == null
                                 ? null
                                 : () => _openAttachment(context, provider, message.attachmentUrl!),
                           ),
@@ -667,8 +669,9 @@ class _TicketHeading extends StatelessWidget {
 }
 
 class _TicketContext extends StatelessWidget {
-  const _TicketContext({required this.ticket});
+  const _TicketContext({required this.ticket, required this.canViewAttachments});
   final AdminSupportTicket ticket;
+  final bool canViewAttachments;
 
   @override
   Widget build(BuildContext context) {
@@ -713,7 +716,7 @@ class _TicketContext extends StatelessWidget {
             const Divider(height: 22),
             Text('Agent : ${ticket.assignedAgentName}'),
             if (ticket.assignedAt != null) Text('Affecté le ${_date(ticket.assignedAt)}'),
-            if (ticket.attachmentUrl != null)
+            if (canViewAttachments && ticket.attachmentUrl != null)
               TextButton.icon(
                 onPressed: () async {
                   try {
