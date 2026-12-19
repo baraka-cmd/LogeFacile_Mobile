@@ -552,6 +552,7 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
 
     final permission = switch (route) {
       AppRoutes.adminListings => 'admin.listings.view',
+      AppRoutes.adminMarketplaceReports => 'admin.reports.view',
       AppRoutes.adminListingReports => 'admin.listings.reports.view',
       AppRoutes.adminSupportInbox || AppRoutes.adminSupportDetail => 'admin.support.view',
       AppRoutes.adminVisits || AppRoutes.adminVisitDetail => 'admin.visits.view',
