@@ -25,6 +25,7 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
   final _dateTo = TextEditingController();
   String _publication = '';
   String _reportStatus = '';
+  String _reportReason = '';
   String _ratingBucket = '';
   String _reported = '';
   String _period = '';
@@ -67,7 +68,7 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
 
   void _loadReports([int page = 1]) {
     context.read<AdminListingReviewProvider>().loadReports(
-      search: _search.text, status: _reportStatus,
+      search: _search.text, status: _reportStatus, reason: _reportReason,
       listingId: int.tryParse(_listingId.text.trim()),
       dateFrom: _dateFrom.text.trim(), dateTo: _dateTo.text.trim(), targetPage: page,
     );
@@ -211,6 +212,18 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
             items: const {'': 'Tous', 'open': 'Nouveaux', 'under_review': 'En examen', 'resolved': 'Résolus', 'dismissed': 'Rejetés', 'escalated': 'Escaladés'},
             onChanged: (v) { setState(() => _reportStatus = v); reports ? _loadReports() : _loadReviews(); },
           ),
+          if (reports) _filter<String>(
+            value: _reportReason, label: 'Motif',
+            items: const {
+              '': 'Tous les motifs', 'fake_review': 'Avis inventé',
+              'insulting_content': 'Insultes', 'harassment': 'Harcèlement',
+              'personal_information': 'Données personnelles',
+              'irrelevant_content': 'Hors sujet',
+              'misleading_information': 'Trompeur', 'spam': 'Spam',
+              'discriminatory_content': 'Discriminatoire', 'other': 'Autre',
+            },
+            onChanged: (v) { setState(() => _reportReason = v); _loadReports(); },
+          ),
           if (!reports) _filter<String>(
             value: _ratingBucket, label: 'Note',
             items: const {'': 'Toutes les notes', 'negative': 'Négatifs (1–2)', 'neutral': 'Neutres (3)', 'positive': 'Positifs (4–5)'},
@@ -224,7 +237,7 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
           if (!reports) _filter<String>(
             value: _period, label: 'Période',
             items: const {'': 'Toutes les dates', 'today': 'Aujourd’hui', 'week': 'Cette semaine', 'month': 'Ce mois', 'custom': 'Période personnalisée'},
-            onChanged: (v) { setState(() => _period = v); _loadReviews(); },
+            onChanged: (v) { setState(() { _period = v; if (v != 'custom') { _dateFrom.clear(); _dateTo.clear(); } }); _loadReviews(); },
           ),
         ]),
         const SizedBox(height: 8),
