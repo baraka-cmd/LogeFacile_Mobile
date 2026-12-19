@@ -124,6 +124,27 @@ class AdminUserApi {
   // DÉTAILS
   // ============================================
 
+  Future<Map<String, dynamic>> getUserActivity(
+    int id, {
+    required String section,
+    int page = 1,
+    int perPage = 20,
+  }) async {
+    try {
+      final response = await _dio.get(
+        '/admin/users/$id/activity',
+        queryParameters: {
+          'section': section,
+          'page': page,
+          'per_page': perPage,
+        },
+      );
+      return _parseResponse(response);
+    } on DioException catch (e) {
+      throw _handleError(e);
+    }
+  }
+
   Future<Map<String, dynamic>> getUserById(int id) async {
     try {
       final response = await _dio.get('/admin/users/$id');
