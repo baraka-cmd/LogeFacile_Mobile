@@ -374,7 +374,7 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
   }
 
   Future<void> _resolveReport(AdminListingReviewReportModel report) async {
-    final decision = await _decisionDialog();
+    final decision = await _decisionDialog(report);
     if (decision == null || !mounted) return;
     final ok = await context.read<AdminListingReviewProvider>().resolveReport(
       report.id, decision: decision['decision']!, reasonCode: decision['reason_code']!,
@@ -386,7 +386,7 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
     ));
   }
 
-  Future<Map<String, String>?> _decisionDialog() async {
+  Future<Map<String, String>?> _decisionDialog(AdminListingReviewReportModel report) async {
     String decision = 'start_review';
     String reason = 'other';
     final note = TextEditingController();
@@ -398,12 +398,15 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
           DropdownButtonFormField<String>(
             initialValue: decision, decoration: const InputDecoration(labelText: 'Décision'),
             items: [
-              const DropdownMenuItem(value: 'start_review', child: Text('Commencer l’examen')),
-              const DropdownMenuItem(value: 'keep', child: Text('Maintenir / publier')),
+              if (report.status == 'open')
+                const DropdownMenuItem(value: 'start_review', child: Text('Commencer l’examen')),
+              if (report.reviewStatus != 'hidden' || _can('admin.listing_reviews.restore') || _can('moderate-review'))
+                const DropdownMenuItem(value: 'keep', child: Text('Maintenir / publier')),
               if (_can('admin.listing_reviews.hide') || _can('moderate-review'))
                 const DropdownMenuItem(value: 'hide', child: Text('Masquer l’avis')),
               const DropdownMenuItem(value: 'dismiss', child: Text('Rejeter le signalement')),
-              const DropdownMenuItem(value: 'escalate', child: Text('Escalader')),
+              if (report.status != 'escalated')
+                const DropdownMenuItem(value: 'escalate', child: Text('Escalader')),
             ],
             onChanged: (v) => setDialogState(() => decision = v ?? decision),
           ),
