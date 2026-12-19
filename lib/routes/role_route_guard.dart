@@ -233,6 +233,40 @@ class RoleRouteGuard {
     );
   }
 
+  static Route<dynamic> ownerVerificationRoute({
+    required RouteSettings settings,
+    required Widget page,
+  }) {
+    return PageRouteBuilder(
+      settings: settings,
+      pageBuilder: (context, animation, secondaryAnimation) {
+        return FutureBuilder<bool>(
+          future: checkOwnerVerificationAccess(context),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Scaffold(body: Center(child: CircularProgressIndicator()));
+            }
+            if (snapshot.data == true) return page;
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (context.mounted) Navigator.of(context).pushReplacementNamed(AppRoutes.home);
+            });
+            return const Scaffold(body: SizedBox.shrink());
+          },
+        );
+      },
+      transitionsBuilder: (context, animation, secondaryAnimation, child) =>
+          FadeTransition(opacity: animation, child: child),
+      transitionDuration: const Duration(milliseconds: 300),
+    );
+  }
+
+  static Future<bool> checkOwnerVerificationAccess(BuildContext context) async {
+    final auth = context.read<AuthProvider>();
+    if (!auth.isAuthenticated) return false;
+    final user = auth.user;
+    return user?.isOwner == true || user?.isSeller == true;
+  }
+
   /// Route client (tous les connectés)
   static Route<dynamic> clientRoute({
     required RouteSettings settings,
@@ -394,6 +428,9 @@ class RoleRouteGuard {
     if (permissions.contains('admin.faq.manage')) {
       return AppRoutes.adminFaq;
     }
+    if (permissions.contains('admin.owners.verification.view')) {
+      return AppRoutes.adminOwnerVerifications;
+    }
     if (permissions.contains('admin.users.view') ||
         permissions.contains('admin.sellers.view') ||
         permissions.contains('admin.kyc.view')) {
@@ -537,6 +574,7 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
       AppRoutes.adminSellers ||
       AppRoutes.adminSellerDetail => 'admin.sellers.view',
       AppRoutes.adminKyc || AppRoutes.adminKycDetail => 'admin.kyc.view',
+      AppRoutes.adminOwnerVerifications || AppRoutes.adminOwnerVerificationDetail => 'admin.owners.verification.view',
       AppRoutes.adminUsers || AppRoutes.adminUserDetail => 'admin.users.view',
       AppRoutes.adminUserCreate => 'admin.users.create',
       _ => null,

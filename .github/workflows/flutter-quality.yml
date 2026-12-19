@@ -75,5 +75,19 @@ jobs:
           test/features/listings/presentation/providers/listing_favorite_provider_test.dart
           test/features/owners/presentation/pages/owner_detail_screen_test.dart
 
+      - name: Analyze owner verification feature
+        run: >
+          flutter analyze --no-fatal-infos
+          lib/features/owner_verification/data/owner_verification_api.dart
+          lib/features/owner_verification/presentation/owner_verification_screen.dart
+          lib/features/admin/presentation/pages/admin_owner_verifications_screen.dart
+          lib/routes/app_routes.dart
+          lib/routes/route_generator.dart
+          lib/routes/role_route_guard.dart
+          lib/features/admin/presentation/widgets/admin_drawer.dart
+          lib/features/navigation/presentation/widgets/role_based_drawer.dart
+          lib/features/navigation/presentation/widgets/role_dashboard.dart
+          lib/core/network/api_client.dart
+
       - name: Run Flutter tests
         run: flutter test
