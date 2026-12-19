@@ -430,9 +430,9 @@ class AdminSettingRepositoryImpl implements AdminSettingRepository {
   }
 
   @override
-  Future<bool> activateSetting(String key) async {
+  Future<bool> activateSetting(String key, {required int expectedVersion, required DateTime expectedUpdatedAt, String? reason}) async {
     try {
-      final response = await _api.activateSetting(key);
+      final response = await _api.activateSetting(key, expectedVersion: expectedVersion, expectedUpdatedAt: expectedUpdatedAt.toIso8601String(), reason: reason);
       return response['success'] as bool? ?? true;
     } catch (e) {
       debugPrint('Erreur activateSetting: $e');
@@ -441,9 +441,9 @@ class AdminSettingRepositoryImpl implements AdminSettingRepository {
   }
 
   @override
-  Future<bool> deactivateSetting(String key) async {
+  Future<bool> deactivateSetting(String key, {required int expectedVersion, required DateTime expectedUpdatedAt, String? reason}) async {
     try {
-      final response = await _api.deactivateSetting(key);
+      final response = await _api.deactivateSetting(key, expectedVersion: expectedVersion, expectedUpdatedAt: expectedUpdatedAt.toIso8601String(), reason: reason);
       return response['success'] as bool? ?? true;
     } catch (e) {
       debugPrint('Erreur deactivateSetting: $e');
