@@ -62,6 +62,31 @@ class AdminSettingApi {
     );
   }
 
+  Future<Map<String, dynamic>> uploadLogo(
+    String filePath, {
+    String? reason,
+    DateTime? expectedUpdatedAt,
+  }) async {
+    final response = await _apiClient.sendAuthenticatedMultipart(
+      buildRequest: (headers) async {
+        final request = http.MultipartRequest(
+          'POST',
+          Uri.parse('${ApiConstants.baseUrl}/admin/settings/logo'),
+        );
+        request.headers.addAll(headers);
+        if (reason != null && reason.trim().isNotEmpty) {
+          request.fields['reason'] = reason.trim();
+        }
+        if (expectedUpdatedAt != null) {
+          request.fields['expected_updated_at'] = expectedUpdatedAt.toIso8601String();
+        }
+        request.files.add(await http.MultipartFile.fromPath('logo', filePath));
+        return request;
+      },
+    );
+    return _parseResponse(response);
+  }
+
   Future<Map<String, dynamic>> bulkUpdateSettings(
     List<Map<String, dynamic>> settings,
   ) {
