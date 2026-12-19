@@ -85,7 +85,6 @@ class _AdminPromotionsScreenState extends State<AdminPromotionsScreen> {
       onNotificationsTap: () {
         Navigator.of(context).pushNamed(AppRoutes.adminNotifications);
       },
-      onLogout: () {},
       floatingActionButton: FloatingActionButton(
         onPressed: () => _navigateToCreate(),
         backgroundColor: AppColors.warning,
