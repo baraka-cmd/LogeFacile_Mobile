@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../navigation/admin_navigation_resolver.dart';
 
 class AdminNavItem {
   const AdminNavItem({
@@ -34,59 +35,30 @@ class AdminBottomNavBar extends StatelessWidget {
   final ValueChanged<String>? onNavigate;
   final int notificationCount;
 
-  static const List<AdminNavItem> _items = [
-    AdminNavItem(
-      label: 'Accueil',
-      icon: Icons.space_dashboard_outlined,
-      activeIcon: Icons.space_dashboard_rounded,
-      route: AppRoutes.adminDashboard,
-      permissions: {'admin.dashboard.view', 'admin.reports.view'},
-    ),
-    AdminNavItem(
-      label: 'Comptes',
-      icon: Icons.people_alt_outlined,
-      activeIcon: Icons.people_alt_rounded,
-      route: AppRoutes.adminUsers,
-      permissions: {'admin.users.view', 'admin.sellers.view', 'admin.kyc.view'},
-    ),
-    AdminNavItem(
-      label: 'Analyses',
-      icon: Icons.query_stats_outlined,
-      activeIcon: Icons.query_stats_rounded,
-      route: AppRoutes.adminMarketplaceReports,
-      permissions: {
-        'admin.dashboard.view',
-        'admin.users.view',
-        'admin.listings.view',
-        'admin.visits.view',
-        'admin.listing_reviews.view',
-        'admin.support.view',
-      },
-    ),
-    AdminNavItem(
-      label: 'Alertes',
-      icon: Icons.notifications_none_rounded,
-      activeIcon: Icons.notifications_rounded,
-      route: AppRoutes.adminNotifications,
-      permissions: {'admin.notifications.manage'},
-    ),
-    AdminNavItem(
-      label: 'Plus',
-      icon: Icons.grid_view_rounded,
-      activeIcon: Icons.grid_view_rounded,
-      route: '',
-    ),
-  ];
-
   List<AdminNavItem> _visibleItems(BuildContext context) {
     final user = context.watch<AuthProvider>().user;
-    if (user == null) return [_items.first, _items.last];
-    if (user.isAdmin) return _items;
-    final visible = _items.where((item) {
-      if (item.route.isEmpty) return false;
-      return item.permissions.any(user.permissions.contains);
-    }).take(4).toList();
-    return [...visible, _items.last];
+    final items = AdminNavigationResolver.bottomItems(user)
+        .map(
+          (item) => AdminNavItem(
+            label: item.label,
+            icon: item.icon,
+            activeIcon: item.icon,
+            route: item.routeName,
+          ),
+        )
+        .toList();
+
+    if (AdminNavigationResolver.hasMoreItems(user)) {
+      items.add(
+        const AdminNavItem(
+          label: 'Plus',
+          icon: Icons.grid_view_rounded,
+          activeIcon: Icons.grid_view_rounded,
+          route: '',
+        ),
+      );
+    }
+    return items;
   }
 
   bool _isActive(String route) =>
