@@ -95,6 +95,7 @@ import '../features/stock/presentation/pages/stock_detail_screen.dart';
 // ============================================
 import '../features/admin/presentation/pages/logefacile_admin_dashboard_screen.dart';
 import '../features/admin/presentation/pages/admin_listing_detail_screen.dart';
+import '../features/admin/presentation/pages/admin_listing_reports_screen.dart';
 import '../features/admin/presentation/pages/admin_stats_screen.dart';
 import '../features/admin/presentation/pages/admin_sales_report_screen.dart';
 import '../features/admin/presentation/pages/admin_marketplace_reports_screen.dart';
@@ -611,6 +612,18 @@ class RouteGenerator {
         return RoleRouteGuard.adminRoute(
           settings: settings,
           page: const LogeFacileAdminDashboardScreen(),
+        );
+
+      case AppRoutes.adminListings:
+        return RoleRouteGuard.adminRoute(
+          settings: settings,
+          page: const LogeFacileAdminDashboardScreen(initialTab: 2),
+        );
+
+      case AppRoutes.adminListingReports:
+        return RoleRouteGuard.adminRoute(
+          settings: settings,
+          page: const AdminListingReportsScreen(),
         );
 
       case AppRoutes.adminListingDetail:
