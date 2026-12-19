@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../navigation/admin_navigation_resolver.dart';
+import '../../../../routes/app_routes.dart';
 
 class AdminMenuItem {
   const AdminMenuItem({
@@ -93,10 +94,21 @@ class AdminSidebar extends StatelessWidget {
         );
         final theme = Theme.of(context);
         if (compact) {
-          final railItems = sections
+          final allRailItems = sections
               .expand((section) => section.items)
-              .take(5)
               .toList(growable: false);
+          const priorityRoutes = [
+            AppRoutes.adminDashboard,
+            AppRoutes.adminUsers,
+            AppRoutes.adminListings,
+            AppRoutes.adminVisits,
+            AppRoutes.adminMarketplaceReports,
+          ];
+          final railItems = [
+            for (final route in priorityRoutes)
+              for (final item in allRailItems)
+                if (item.route == route) item,
+          ];
           if (railItems.isEmpty) return const SizedBox.shrink();
           final activeIndex = railItems.indexWhere(
             (item) => _isActive(item.route),
