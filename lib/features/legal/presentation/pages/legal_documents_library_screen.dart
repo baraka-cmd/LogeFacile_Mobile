@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../auth/presentation/providers/auth_provider.dart';
+
 import '../../domain/entities/legal_document.dart';
 import '../providers/legal_provider.dart';
 import '../widgets/legal_document_content.dart';
@@ -136,7 +138,8 @@ class _LegalDocumentsLibraryScreenState
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   LegalDocumentContent(content: document.content),
-                                  if (document.requiresAcceptance) ...[
+                                  if (document.requiresAcceptance &&
+                                      context.watch<AuthProvider>().isAuthenticated) ...[
                                     const SizedBox(height: 16),
                                     if (document.isAccepted)
                                       const Text(
