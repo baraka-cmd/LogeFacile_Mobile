@@ -1045,16 +1045,12 @@ class _AdminNotificationCampaignsScreenState
                     items: const [
                       DropdownMenuItem(
                         value: 'all',
-                        child: Text('Clients, vendeurs et livreurs'),
+                        child: Text('Tous les utilisateurs'),
                       ),
-                      DropdownMenuItem(value: 'client', child: Text('Clients')),
+                      DropdownMenuItem(value: 'tenant', child: Text('Locataires')),
                       DropdownMenuItem(
-                        value: 'seller',
-                        child: Text('Vendeurs'),
-                      ),
-                      DropdownMenuItem(
-                        value: 'delivery_driver',
-                        child: Text('Livreurs'),
+                        value: 'owner',
+                        child: Text('Propriétaires'),
                       ),
                     ],
                     onChanged: (value) {
