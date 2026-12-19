@@ -727,6 +727,7 @@ class _TicketContext extends StatelessWidget {
               const Divider(height: 22),
               Text('Annonce concernée', style: Theme.of(context).textTheme.titleMedium),
               Text(listing['title']?.toString() ?? 'Annonce'),
+              Text('Propriétaire : ${(listing['owner'] as Map?)?['name'] ?? '—'}'),
               Text('Quartier : ${listing['neighborhood'] ?? '—'}'),
               Text('Disponibilité : ${listing['status'] ?? '—'}'),
               Text('Modération : ${listing['moderation_status'] ?? '—'}'),
