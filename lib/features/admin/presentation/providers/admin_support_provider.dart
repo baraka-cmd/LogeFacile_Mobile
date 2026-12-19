@@ -161,6 +161,11 @@ class AdminSupportProvider extends ChangeNotifier {
     loadInbox();
   }
 
+  void clearFilters() {
+    _filters.clear();
+    loadInbox();
+  }
+
   void setFlag(String key, bool enabled) {
     if (enabled) {
       _filters[key] = '1';
