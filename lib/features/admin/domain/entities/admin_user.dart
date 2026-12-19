@@ -143,6 +143,7 @@ class AdminUser {
   final Map<String, dynamic> activity;
   final int listingsCount;
   final int listingFavoritesCount;
+  final int listingReviewsCount;
   final int visitsRequestedCount;
   final int visitsReceivedCount;
   final int supportTicketsCount;
@@ -220,6 +221,7 @@ class AdminUser {
     this.activity = const {},
     this.listingsCount = 0,
     this.listingFavoritesCount = 0,
+    this.listingReviewsCount = 0,
     this.visitsRequestedCount = 0,
     this.visitsReceivedCount = 0,
     this.supportTicketsCount = 0,
@@ -367,6 +369,7 @@ class AdminUser {
       'activity': activity,
       'listings_count': listingsCount,
       'listing_favorites_count': listingFavoritesCount,
+      'listing_reviews_count': listingReviewsCount,
       'visits_requested_count': visitsRequestedCount,
       'visits_received_count': visitsReceivedCount,
       'support_tickets_count': supportTicketsCount,
@@ -425,6 +428,7 @@ class AdminUser {
           : const {},
       listingsCount: (json['listings_count'] as num?)?.toInt() ?? 0,
       listingFavoritesCount: (json['listing_favorites_count'] as num?)?.toInt() ?? 0,
+      listingReviewsCount: (json['listing_reviews_count'] as num?)?.toInt() ?? 0,
       visitsRequestedCount: (json['visits_requested_count'] as num?)?.toInt() ?? 0,
       visitsReceivedCount: (json['visits_received_count'] as num?)?.toInt() ?? 0,
       supportTicketsCount: (json['support_tickets_count'] as num?)?.toInt() ?? 0,
@@ -496,6 +500,7 @@ class AdminUser {
     Map<String, dynamic>? activity,
     int? listingsCount,
     int? listingFavoritesCount,
+    int? listingReviewsCount,
     int? visitsRequestedCount,
     int? visitsReceivedCount,
     int? supportTicketsCount,
@@ -538,6 +543,7 @@ class AdminUser {
       activity: activity ?? this.activity,
       listingsCount: listingsCount ?? this.listingsCount,
       listingFavoritesCount: listingFavoritesCount ?? this.listingFavoritesCount,
+      listingReviewsCount: listingReviewsCount ?? this.listingReviewsCount,
       visitsRequestedCount: visitsRequestedCount ?? this.visitsRequestedCount,
       visitsReceivedCount: visitsReceivedCount ?? this.visitsReceivedCount,
       supportTicketsCount: supportTicketsCount ?? this.supportTicketsCount,
