@@ -300,11 +300,6 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
         value: provider.roleCounts['tenant'] ?? 0,
         color: AppColors.info,
       ),
-      (
-        label: 'Locataires',
-        value: provider.roleCounts['tenant'] ?? 0,
-        color: AppColors.success,
-      ),
     ];
     final roleTotal = metrics.fold<int>(
       0,
