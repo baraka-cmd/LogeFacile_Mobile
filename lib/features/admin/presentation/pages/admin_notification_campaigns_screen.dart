@@ -714,6 +714,11 @@ class _AdminNotificationCampaignsScreenState
 
   Widget _campaignCard(AdminNotificationCampaign campaign) {
     final user = context.watch<AuthProvider>().user;
+    final canView =
+        user?.isAdmin == true ||
+        user?.permissions.contains('admin.notifications.campaigns.view') == true ||
+        user?.permissions.contains('admin.notifications.campaigns.manage') == true ||
+        user?.permissions.contains('admin.notifications.manage') == true;
     final canManage =
         user?.isAdmin == true ||
         user?.permissions.contains('admin.notifications.manage') == true ||
@@ -920,7 +925,7 @@ class _AdminNotificationCampaignsScreenState
                     spacing: 8,
                     runSpacing: 6,
                     children: [
-                      if (canManage)
+                      if (canView)
                         OutlinedButton.icon(
                           onPressed: () => _showCampaignDetails(campaign.id),
                           icon: const Icon(Icons.analytics_outlined, size: 17),
