@@ -67,6 +67,13 @@ jobs:
           test/features/visits/data/models/visit_model_test.dart
           test/features/visits/presentation/pages/visit_list_screen_test.dart
           test/features/visits/presentation/providers/visit_provider_test.dart
+          lib/features/admin/presentation/pages/logefacile_admin_dashboard_screen.dart
+          lib/features/admin/domain/entities/logefacile_admin.dart
+          lib/features/admin/domain/repositories/logefacile_admin_repository.dart
+          lib/features/admin/data/sources/logefacile_admin_api.dart
+          lib/features/admin/data/repositories/logefacile_admin_repository_impl.dart
+          lib/features/admin/presentation/providers/logefacile_admin_provider.dart
+          test/features/admin/domain/entities/logefacile_admin_dashboard_test.dart
           lib/main.dart
           test/features/home/presentation/widgets/home_appbar_test.dart
           test/features/listings/data/listing_api_favorites_test.dart
