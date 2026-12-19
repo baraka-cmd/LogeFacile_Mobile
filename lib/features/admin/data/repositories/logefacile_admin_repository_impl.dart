@@ -71,7 +71,7 @@ class LogeFacileAdminRepositoryImpl implements LogeFacileAdminRepository {
   }
 
   @override
-  Future<List<AdminListingReportSummary>> getListingReportInbox({
+  Future<AdminListingReportsPage> getListingReportInbox({
     Map<String, String> filters = const {},
   }) async {
     final response = await _api.listingReportInbox(filters: filters);
