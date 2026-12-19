@@ -17,6 +17,7 @@ L'écran utilise le client API existant `AdminMarketplaceApi` pour lire le catal
 - Mise en évidence des permissions sensibles/critiques et héritées dans l'éditeur de rôle.
 - Confirmation explicite avant l'enregistrement d'une permission sensible ou critique, pour le rôle `admin_staff` et les rôles personnalisés.
 - Envoi de `expected_version` lors des modifications de rôles ; les erreurs HTTP `401`, `403`, `409`, `422` et `500` reçoivent des messages adaptés.
+- `AuthProvider` actualise le profil et les permissions lorsque l'application revient au premier plan ; `notifyListeners()` met à jour le résolveur de navigation. L'API continue de contrôler chaque opération même si le cache UI est momentanément ancien.
 - Affichage des permissions historiques, inactives ou inconnues en lecture seule ; Flutter n'envoie que les permissions actives attribuables et Laravel préserve les autres.
 - Ajout d'un quatrième onglet « Historique ».
 - L'historique réutilise `AdminGovernanceApi.getAuditLogs('logs')` et filtre les actions de création/modification/suppression de rôles et de modification des permissions du personnel.
