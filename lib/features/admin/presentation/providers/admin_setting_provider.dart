@@ -271,6 +271,32 @@ class AdminSettingProvider extends ChangeNotifier {
     }
   }
 
+  /// Téléverse le logo et remplace la valeur locale uniquement après succès API.
+  Future<bool> uploadLogo(
+    String filePath, {
+    String? reason,
+    DateTime? expectedUpdatedAt,
+  }) async {
+    _status = AdminSettingStatus.saving;
+    notifyListeners();
+    try {
+      final setting = await _repository.uploadLogo(
+        filePath,
+        reason: reason,
+        expectedUpdatedAt: expectedUpdatedAt,
+      );
+      _updateInGroup(setting);
+      _status = AdminSettingStatus.loaded;
+      await refreshSettings();
+      return true;
+    } catch (e) {
+      _errorMessage = e.toString();
+      _status = AdminSettingStatus.error;
+      notifyListeners();
+      return false;
+    }
+  }
+
   /// Met à jour plusieurs paramètres en même temps.
   Future<int> bulkUpdate(List<AdminSetting> settings) async {
     final count = await _repository.bulkUpdateSettings(settings);
