@@ -33,10 +33,12 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
   @override
   void initState() {
     super.initState();
-    _tabs = TabController(length: 2, vsync: this, initialIndex: widget.initialTab.clamp(0, 1));
+    final canViewReports = _can('admin.listing_reviews.view_reports') || _can('moderate-review');
+    _tabs = TabController(length: canViewReports ? 2 : 1, vsync: this,
+      initialIndex: canViewReports ? widget.initialTab.clamp(0, 1) : 0);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadReviews();
-      _loadReports();
+      if (canViewReports) _loadReports();
     });
   }
 
@@ -77,6 +79,7 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
   @override
   Widget build(BuildContext context) {
     final user = context.watch<AuthProvider>().user;
+    final canViewReports = _can('admin.listing_reviews.view_reports') || _can('moderate-review');
     return AdminScaffold(
       title: 'Avis immobiliers',
       subtitle: 'Réputation des logements et modération',
@@ -88,12 +91,15 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
       child: Column(children: [
         Material(
           color: Theme.of(context).colorScheme.surface,
-          child: TabBar(controller: _tabs, tabs: const [
-            Tab(icon: Icon(Icons.star_outline), text: 'Tous les avis'),
-            Tab(icon: Icon(Icons.flag_outlined), text: 'Signalements'),
+          child: TabBar(controller: _tabs, tabs: [
+            const Tab(icon: Icon(Icons.star_outline), text: 'Tous les avis'),
+            if (canViewReports) const Tab(icon: Icon(Icons.flag_outlined), text: 'Signalements'),
           ]),
         ),
-        Expanded(child: TabBarView(controller: _tabs, children: [_reviewsTab(), _reportsTab()])),
+        Expanded(child: TabBarView(controller: _tabs, children: [
+          _reviewsTab(),
+          if (canViewReports) _reportsTab(),
+        ])),
       ]),
     );
   }
@@ -324,10 +330,12 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
             Text((review.tenantName ?? 'Locataire') + ' • ' + (review.neighborhood ?? 'Quartier non renseigné') + ' • ' + review.reportsCount.toString() + ' signalement(s)'),
           ]),
         ),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () => Navigator.of(context).pushNamed(
-          AppRoutes.adminListingReviewDetail, arguments: {'review_id': review.id},
-        ).then((_) => _loadReviews(providerPage(context))),
+        trailing: Icon(_can('admin.listing_reviews.view_details') || _can('moderate-review') ? Icons.chevron_right : Icons.lock_outline),
+        onTap: _can('admin.listing_reviews.view_details') || _can('moderate-review')
+            ? () => Navigator.of(context).pushNamed(
+                AppRoutes.adminListingReviewDetail, arguments: {'review_id': review.id},
+              ).then((_) => _loadReviews(providerPage(context)))
+            : null,
       ),
     );
   }
@@ -354,7 +362,7 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
           const SizedBox(height: 8),
           Wrap(spacing: 8, children: [
             TextButton(
-              onPressed: report.reviewId == null ? null : () => Navigator.of(context).pushNamed(
+              onPressed: report.reviewId == null || (!_can('admin.listing_reviews.view_details') && !_can('moderate-review')) ? null : () => Navigator.of(context).pushNamed(
                 AppRoutes.adminListingReviewDetail, arguments: {'review_id': report.reviewId},
               ),
               child: const Text('Consulter l’avis'),
