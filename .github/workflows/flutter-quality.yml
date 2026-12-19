@@ -67,6 +67,13 @@ jobs:
           test/features/visits/data/models/visit_model_test.dart
           test/features/visits/presentation/pages/visit_list_screen_test.dart
           test/features/visits/presentation/providers/visit_provider_test.dart
+          lib/features/admin/domain/entities/admin_setting.dart
+          lib/features/admin/data/models/admin_setting_model.dart
+          lib/features/admin/domain/repositories/admin_setting_repository.dart
+          lib/features/admin/data/repositories/admin_setting_repository_impl.dart
+          lib/features/admin/data/sources/admin_setting_api.dart
+          lib/features/admin/presentation/providers/admin_setting_provider.dart
+          lib/features/admin/presentation/pages/admin_settings_screen.dart
           lib/main.dart
           test/features/home/presentation/widgets/home_appbar_test.dart
           test/features/listings/data/listing_api_favorites_test.dart
