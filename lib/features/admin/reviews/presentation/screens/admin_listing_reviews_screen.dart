@@ -349,6 +349,7 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
           Text('Motif : ' + _reasonLabel(report.reason)),
           if ((report.details ?? '').isNotEmpty) Text(report.details!),
           if ((report.reviewExcerpt ?? '').isNotEmpty) Text('Avis : ' + report.reviewExcerpt!, maxLines: 2, overflow: TextOverflow.ellipsis),
+          Text('Locataire : ' + (report.tenantName ?? '—') + ' • Propriétaire : ' + (report.ownerName ?? '—')),
           Text('Signalé par ' + (report.reporterName ?? 'Utilisateur')),
           const SizedBox(height: 8),
           Wrap(spacing: 8, children: [
