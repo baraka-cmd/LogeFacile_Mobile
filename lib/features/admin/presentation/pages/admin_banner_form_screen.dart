@@ -309,7 +309,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
                 controller: _sortOrderController,
                 label: 'Priorité d’affichage',
                 hint: '0 = priorité la plus élevée',
-                icon: Icons.low_priority,
+                icon: Icons.sort,
                 keyboardType: TextInputType.number,
                 validator: (value) {
                   final priority = int.tryParse((value ?? '').trim());
