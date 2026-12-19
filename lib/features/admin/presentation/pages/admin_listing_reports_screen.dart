@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../routes/app_routes.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../domain/entities/logefacile_admin.dart';
 import '../providers/logefacile_admin_provider.dart';
@@ -179,6 +180,11 @@ class _AdminListingReportsScreenState extends State<AdminListingReportsScreen> {
                                 },
                                 onResolve: () => _resolve(provider, report),
                                 onDismiss: () => _dismiss(provider, report),
+                                onOpenListing: () => Navigator.pushNamed(
+                                  context,
+                                  AppRoutes.adminListingDetail,
+                                  arguments: {'listingId': report.listingId},
+                                ),
                               ),
                             );
                           },
@@ -303,6 +309,7 @@ class _ReportCard extends StatelessWidget {
     required this.onAssign,
     required this.onResolve,
     required this.onDismiss,
+    required this.onOpenListing,
   });
 
   final AdminListingReportSummary report;
@@ -311,6 +318,7 @@ class _ReportCard extends StatelessWidget {
   final VoidCallback onAssign;
   final VoidCallback onResolve;
   final VoidCallback onDismiss;
+  final VoidCallback onOpenListing;
 
   @override
   Widget build(BuildContext context) {
@@ -357,6 +365,14 @@ class _ReportCard extends StatelessWidget {
               Text('Résolution : ${report.resolution}'),
             if (report.reviewedAt?.isNotEmpty == true)
               Text('Examiné le : ${report.reviewedAt}'),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: onOpenListing,
+                icon: const Icon(Icons.open_in_new),
+                label: const Text('Ouvrir l’annonce'),
+              ),
+            ),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
