@@ -25,6 +25,7 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
   String? _historyError;
   final Set<String> _selected = {};
   int _assignedUsers = 0;
+  int? _staffRoleVersion;
   bool _loading = true;
   bool _saving = false;
   bool _staffLoading = false;
@@ -104,6 +105,7 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
           ..clear()
           ..addAll(assignedPermissions);
         _assignedUsers = (role['assigned_users_count'] as num?)?.toInt() ?? 0;
+        _staffRoleVersion = (role['lock_version'] as num?)?.toInt();
         _roles = roles;
         _loading = false;
       });
@@ -1483,6 +1485,8 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
                   value['slug'] = slugController.text.trim();
                 } else {
                   value['is_active'] = active;
+                  value['expected_version'] =
+                      (role['lock_version'] as num?)?.toInt() ?? 0;
                 }
                 Navigator.pop(context, value);
               },
@@ -1631,10 +1635,20 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
         .map((permission) => permission['name'] as String)
         .toList()
       ..sort();
+    final expectedVersion = _staffRoleVersion;
+    if (expectedVersion == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Version des droits indisponible. Rechargez la page.')),
+      );
+      return;
+    }
     if (!await _confirmSensitivePermissions(selectedAssignable)) return;
     setState(() => _saving = true);
     try {
-      await _api.updateStaffPermissions(selectedAssignable);
+      await _api.updateStaffPermissions(
+        selectedAssignable,
+        expectedVersion: expectedVersion,
+      );
       await _load();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
