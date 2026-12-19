@@ -26,25 +26,78 @@ class LogeFacileAdminApi {
   }
 
   Future<Map<String, dynamic>> listings({
-    String? search,
-    String? moderationStatus,
+    Map<String, String> filters = const {},
   }) async {
     final query = <String, String>{
-      'per_page': '50',
-      if (search != null && search.isNotEmpty) 'search': search,
-      if (moderationStatus != null && moderationStatus.isNotEmpty)
-        'moderation_status': moderationStatus,
+      'per_page': '20',
+      ...filters,
     };
     return _request(
-      Uri.parse(
-        '${ApiConstants.baseUrl}/admin/annonces',
-      ).replace(queryParameters: query),
+      Uri.parse('${ApiConstants.baseUrl}/admin/annonces')
+          .replace(queryParameters: query),
     );
   }
 
   Future<Map<String, dynamic>> listingDetail(int listingId) async {
     return _request(
       Uri.parse('${ApiConstants.baseUrl}/admin/annonces/$listingId'),
+    );
+  }
+
+  Future<Map<String, dynamic>> listingHistory(int listingId) async {
+    return _request(
+      Uri.parse('${ApiConstants.baseUrl}/admin/annonces/$listingId/history'),
+    );
+  }
+
+  Future<Map<String, dynamic>> listingReports(int listingId) async {
+    return _request(
+      Uri.parse('${ApiConstants.baseUrl}/admin/annonces/$listingId/reports'),
+    );
+  }
+
+  Future<Map<String, dynamic>> listingReportInbox({
+    Map<String, String> filters = const {},
+  }) async {
+    return _request(
+      Uri.parse('${ApiConstants.baseUrl}/admin/listing-reports')
+          .replace(queryParameters: {'per_page': '20', ...filters}),
+    );
+  }
+
+  Future<Map<String, dynamic>> assignListingReport(int reportId) async {
+    return _request(
+      Uri.parse('${ApiConstants.baseUrl}/admin/listing-reports/$reportId/assign'),
+      method: 'POST',
+    );
+  }
+
+  Future<Map<String, dynamic>> resolveListingReport(
+    int reportId, {
+    required String resolutionCode,
+    required String resolution,
+  }) async {
+    return _request(
+      Uri.parse('${ApiConstants.baseUrl}/admin/listing-reports/$reportId/resolve'),
+      method: 'POST',
+      body: {
+        'resolution_code': resolutionCode,
+        'resolution': resolution,
+      },
+    );
+  }
+
+  Future<Map<String, dynamic>> dismissListingReport(
+    int reportId, {
+    required String resolution,
+  }) async {
+    return _request(
+      Uri.parse('${ApiConstants.baseUrl}/admin/listing-reports/$reportId/dismiss'),
+      method: 'POST',
+      body: {
+        'resolution_code': 'not_confirmed',
+        'resolution': resolution,
+      },
     );
   }
 
@@ -62,17 +115,23 @@ class LogeFacileAdminApi {
     );
   }
 
-  Future<void> moderateListing(
-    int listingId,
-    String moderationStatus,
-    String? reason,
-  ) async {
-    await _request(
+  Future<Map<String, dynamic>> moderateListing(
+    int listingId, {
+    required String action,
+    required String reasonCode,
+    required String reason,
+    String? removalScope,
+    List<int> reportIds = const [],
+  }) async {
+    return _request(
       Uri.parse('${ApiConstants.baseUrl}/admin/annonces/$listingId/moderation'),
       method: 'PATCH',
       body: {
-        'moderation_status': moderationStatus,
-        if (reason != null) 'reason': reason,
+        'action': action,
+        'reason_code': reasonCode,
+        'reason': reason,
+        if (removalScope != null) 'removal_scope': removalScope,
+        if (reportIds.isNotEmpty) 'report_ids': reportIds,
       },
     );
   }
