@@ -19,11 +19,13 @@
 | `release/logefacile-mobile-complete-2026-12-18` | 324 | 636 | Très divergente ; ne pas fusionner aveuglément |
 | `integration/logefacile-mobile-release-2026-12-17` | 0 | 7 | En retard de 7 commits |
 | `integration/logefacile-mobile-final-2026-12-17` | 324 | 636 | Très divergente |
-| `feat/admin-navigation-phase-2` | 13 | 7 | Navigation admin centralisée et garde de routes ; candidat de travail, pas baseline |
-| `feature/admin-access-phase-3` | 9 | 7 | Changements navigation/admin ; candidat de travail, pas baseline |
+| `feat/admin-navigation-phase-2` | 13 | 7 | Navigation admin centralisée et garde de routes ; candidate non intégrée |
+| `feature/admin-access-phase-3` | 9 | 7 selon comparaison main | PR #34 : 10 fichiers modifiés (+715/-274), écran d'accès et docs ; CI Flutter en échec |
 | `docs/admin-functional-organization-2026-12-19` | 2 | 7 | Documentation seulement ; PR #30 ouverte |
 
-La branche `feat/admin-navigation-phase-2` ajoute une configuration de navigation et un résolveur de permissions centralisés, et remplace le contrôle dashboard permissif par une permission précise `admin.reports.view`. Elle ajoute aussi la destination `adminListings` et les permissions de lecture bannières/annonces. Ces changements ne sont pas dans le SHA main audité ici.
+La branche `feat/admin-navigation-phase-2` ajoute une configuration de navigation et un résolveur de permissions centralisés, remplace le contrôle dashboard permissif par `admin.reports.view` et ajoute la destination `adminListings`. Ces changements ne sont pas dans le SHA main audité ici.
+
+La branche `feature/admin-access-phase-3` modifie l'écran d'accès (1540 lignes), qui utilise `AdminMarketplaceApi` basé sur Dio et contourne les repositories/providers. Sa CI sur le SHA `89d171a...` échoue à l'analyse Flutter (deux imports inutilisés dans `home_appbar.dart`) et ignore `flutter test`. La branche est également très en retard sur Phase 2 (4 commits en avance, 33 en retard par rapport à cette branche). Elle ne peut pas être fusionnée telle quelle.
 
 ## Protection Git
 
