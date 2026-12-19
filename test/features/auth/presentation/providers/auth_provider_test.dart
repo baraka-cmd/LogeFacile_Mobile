@@ -6,6 +6,7 @@ import 'package:logefacile/features/auth/presentation/providers/auth_provider.da
 import 'package:logefacile/routes/app_routes.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   group('AuthProvider profile refresh', () {
     test('refreshes role permissions when the app resumes', () async {
       final repository = _AuthRepositoryStub(
