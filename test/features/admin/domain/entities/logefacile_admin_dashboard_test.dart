@@ -80,6 +80,8 @@ void main() {
       expect(dashboard.flaggedListings, 1);
       expect(dashboard.periodKey, '30d');
       expect(dashboard.timezone, 'Africa/Kinshasa');
+      expect(dashboard.periodFrom, '2026-11-20T00:00:00+02:00');
+      expect(dashboard.periodTo, '2026-12-19T23:59:59+02:00');
       expect(dashboard.canView('visits'), isTrue);
       expect(dashboard.canView('reviews'), isFalse);
       expect(dashboard.charts['inscriptions']!.single['total'], 2);
