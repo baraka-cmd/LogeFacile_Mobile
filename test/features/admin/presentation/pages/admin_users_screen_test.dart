@@ -67,6 +67,7 @@ class _AdminUserRepositoryFake implements AdminUserRepository {
     String? searchQuery,
     AdminUserRole? role,
     AdminUserStatus? status,
+    bool needsAttention = false,
     String? sortBy,
     String? sortDirection,
   }) async => users;
