@@ -132,4 +132,20 @@ void main() {
     });
 
   });
+  test('accepts supported currency codes supplied by the server', () {
+    final state = ListingFormState();
+
+    state.applyConfiguration(
+      allowedCurrencies: [' eur ', 'USD', 'GBP', 'invalid'],
+      defaultCurrency: 'EUR',
+      maxPhotos: 8,
+      minimumTitleLength: 5,
+      minimumDescriptionLength: 10,
+      requirePhotoForPublication: true,
+    );
+
+    expect(state.allowedCurrencies, ['EUR', 'GBP', 'USD']);
+    expect(state.currency, 'EUR');
+  });
+
 }
