@@ -189,6 +189,8 @@ class AppRoutes {
   // 👑 ROUTES ADMIN - AVIS
   // ============================================
   static const String adminReviews = '/admin/reviews';
+  static const String adminListingReviews = '/admin/listing-reviews';
+  static const String adminListingReviewDetail = '/admin/listing-reviews/detail';
 
   // ============================================
   // 👑 ROUTES ADMIN - BANNIÈRES
