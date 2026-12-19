@@ -24,6 +24,45 @@ class LogeFacileAdminProvider extends ChangeNotifier {
   bool get actionLoading => _actionLoading;
   String? get error => _error;
 
+  /// Charge uniquement les ressources autorisées par les capacités Laravel.
+  /// Chaque appel est isolé afin qu'un 403 sur un module ne bloque pas les autres.
+  Future<void> loadAvailable({
+    required bool canViewDashboard,
+    required bool canViewUsers,
+    required bool canViewListings,
+  }) async {
+    _loading = true;
+    _error = null;
+    notifyListeners();
+    final errors = <String>[];
+
+    if (canViewDashboard) {
+      try {
+        _dashboard = await _repository.getDashboard();
+      } catch (error) {
+        errors.add(error.toString());
+      }
+    }
+    if (canViewUsers) {
+      try {
+        _users = await _repository.getUsers();
+      } catch (error) {
+        errors.add(error.toString());
+      }
+    }
+    if (canViewListings) {
+      try {
+        _listings = await _repository.getListings();
+      } catch (error) {
+        errors.add(error.toString());
+      }
+    }
+
+    _error = errors.isEmpty ? null : errors.join(' • ');
+    _loading = false;
+    notifyListeners();
+  }
+
   Future<void> loadAll() async {
     _loading = true;
     _error = null;
@@ -101,7 +140,7 @@ class LogeFacileAdminProvider extends ChangeNotifier {
       } else {
         await _repository.activateUser(user.id);
       }
-      await loadAll();
+      await loadUsers();
       return true;
     } catch (error) {
       _error = error.toString();
@@ -123,7 +162,7 @@ class LogeFacileAdminProvider extends ChangeNotifier {
     notifyListeners();
     try {
       await _repository.moderateListing(listing.id, status, reason);
-      await loadAll();
+      await loadListings();
       return true;
     } catch (error) {
       _error = error.toString();
