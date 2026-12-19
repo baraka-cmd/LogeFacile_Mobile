@@ -134,11 +134,13 @@ void main() {
   });
   test('accepts supported currency codes supplied by the server', () {
     final state = ListingFormState();
+    addTearDown(state.dispose);
 
     state.applyConfiguration(
       allowedCurrencies: [' eur ', 'USD', 'GBP', 'invalid'],
       defaultCurrency: 'EUR',
-      maxPhotos: 8,
+      maxListingImages: 8,
+      maxImageSizeKb: 5120,
       minimumTitleLength: 5,
       minimumDescriptionLength: 10,
       requirePhotoForPublication: true,
