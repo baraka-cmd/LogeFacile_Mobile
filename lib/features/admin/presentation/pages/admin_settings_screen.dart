@@ -302,10 +302,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
   ) async {
     final controller = TextEditingController(text: setting.value);
     final formKey = GlobalKey<FormState>();
-    var schedule = false;
-    DateTime? effectiveAt;
     final reasonController = TextEditingController();
-    final isFinancial = setting.key == 'default_currency';
 
     final save = await showDialog<bool>(
       context: context,
@@ -364,44 +361,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                     alignLabelWithHint: true,
                   ),
                 ),
-                if (isFinancial) ...[
-                  const SizedBox(height: 8),
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    value: schedule,
-                    title: const Text('Programmer une date d’effet'),
-                    onChanged: (value) {
-                      setDialogState(() => schedule = value ?? false);
-                    },
-                  ),
-                  if (schedule)
-                    TextButton.icon(
-                      onPressed: () async {
-                        final now = DateTime.now();
-                        final selected = await showDatePicker(
-                          context: context,
-                          firstDate: now.add(const Duration(days: 1)),
-                          lastDate: DateTime(now.year + 5),
-                          initialDate: now.add(const Duration(days: 1)),
-                        );
-                        if (selected != null) {
-                          setDialogState(() {
-                            effectiveAt = DateTime(
-                              selected.year,
-                              selected.month,
-                              selected.day,
-                            );
-                          });
-                        }
-                      },
-                      icon: const Icon(Icons.calendar_today_outlined),
-                      label: Text(
-                        effectiveAt == null
-                            ? 'Choisir la date'
-                            : '${effectiveAt!.day}/${effectiveAt!.month}/${effectiveAt!.year}',
-                      ),
-                    ),
-                ],
+
               ],
             ),
           ),
@@ -413,7 +373,6 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
             FilledButton(
               onPressed: () {
                 if (!(formKey.currentState?.validate() ?? false)) return;
-                if (schedule && effectiveAt == null) return;
                 Navigator.pop(dialogContext, true);
               },
               child: const Text('Enregistrer'),
@@ -428,7 +387,6 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
         setting,
         controller.text.trim(),
         provider,
-        effectiveAt: effectiveAt,
         reason: reasonController.text.trim().isEmpty ? null : reasonController.text.trim(),
       );
     }
@@ -440,13 +398,11 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
     AdminSetting setting,
     String value,
     AdminSettingProvider provider, {
-    DateTime? effectiveAt,
     String? reason,
   }) async {
     final success = await provider.updateValue(
       setting.key,
       value,
-      effectiveAt: effectiveAt,
       reason: reason,
       expectedUpdatedAt: setting.updatedAt,
     );
@@ -455,9 +411,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
       SnackBar(
         content: Text(
           success
-              ? effectiveAt == null
-                    ? 'Paramètre enregistré.'
-                    : 'Modification programmée.'
+              ? 'Paramètre enregistré.'
               : provider.errorMessage ?? 'Échec de la mise à jour.',
         ),
         backgroundColor: success ? AppColors.success : AppColors.error,
