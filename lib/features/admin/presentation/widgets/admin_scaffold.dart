@@ -72,10 +72,10 @@ class AdminScaffold extends StatelessWidget {
                   ? () => _scaffoldKey.currentState?.openDrawer()
                   : null,
               onNotificationsTap: onNotificationsTap,
-              onProfileTap: () => _navigate(context, '/admin/profile'),
+              onProfileTap: null,
               actions: appBarActions,
               showMenuButton: isMobile,
-              showProfile: !isMobile,
+              showProfile: false,
             ),
             Expanded(
               child: Align(
