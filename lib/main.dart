@@ -71,6 +71,7 @@ import 'features/support/presentation/providers/support_provider.dart';
 import 'features/admin/presentation/providers/admin_setting_provider.dart';
 import 'features/admin/presentation/providers/admin_notification_provider.dart';
 import 'features/admin/presentation/providers/logefacile_admin_provider.dart';
+import 'features/admin/listing_reviews/presentation/admin_listing_review_provider.dart';
 import 'features/owner_dashboard/presentation/providers/owner_dashboard_provider.dart';
 
 // ============================================
@@ -184,6 +185,9 @@ Future<void> main() async {
         // ============================================
         ChangeNotifierProvider<LogeFacileAdminProvider>(
           create: (_) => LogeFacileAdminProvider(),
+        ),
+        ChangeNotifierProvider<AdminListingReviewProvider>(
+          create: (_) => AdminListingReviewProvider(),
         ),
         ChangeNotifierProvider<AdminSettingProvider>(
           create: (_) => AdminSettingProvider(),
