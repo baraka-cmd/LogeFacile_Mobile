@@ -133,14 +133,23 @@ class AuthProvider extends ChangeNotifier {
 
     // 3. Redirection selon le rôle
     if (_user?.isAdminStaff == true) {
-      if (_user!.permissions.contains('admin.sellers.view')) {
-        return AppRoutes.adminSellers;
-      }
-      if (_user!.permissions.contains('admin.kyc.view')) {
-        return AppRoutes.adminKyc;
-      }
-      if (_user!.permissions.contains('admin.users.view')) {
+      if (_user!.permissions.contains('admin.users.view') ||
+          _user!.permissions.contains('admin.sellers.view') ||
+          _user!.permissions.contains('admin.kyc.view')) {
         return AppRoutes.adminUsers;
+      }
+      if (_user!.permissions.contains('admin.dashboard.view') ||
+          _user!.permissions.contains('admin.reports.view')) {
+        return AppRoutes.adminDashboard;
+      }
+      if (_user!.permissions.any((permission) => [
+        'admin.users.view',
+        'admin.listings.view',
+        'admin.visits.view',
+        'admin.listing_reviews.view',
+        'admin.support.view',
+      ].contains(permission))) {
+        return AppRoutes.adminMarketplaceReports;
       }
       return AppRoutes.home;
     }
@@ -155,9 +164,9 @@ class AuthProvider extends ChangeNotifier {
       return AppRoutes.ownerDashboard;
     }
 
-    if (isDeliveryDriver) {
-      debugPrint('🚚 AuthProvider: Livreur → /driver/dashboard');
-      return AppRoutes.driverDashboard;
+    if (isSeller || isDeliveryDriver) {
+      debugPrint('🔒 AuthProvider: rôle commercial hérité → accueil de migration');
+      return AppRoutes.home;
     }
 
     if (isTenant) {

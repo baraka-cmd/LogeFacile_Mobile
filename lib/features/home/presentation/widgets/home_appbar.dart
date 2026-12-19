@@ -4,7 +4,7 @@
 // Barre supérieure de l'accueil avec :
 // - Salutation personnalisée "Bonjour 👋"
 // - Barre de recherche proéminente
-// - Accès aux favoris des logements
+// - Badge panier avec compteur
 // - Badge notifications
 // - Design épuré et moderne
 // ============================================
@@ -15,10 +15,10 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../../notifications/presentation/providers/notification_provider.dart';
-import '../../../listings/presentation/providers/listing_favorite_provider.dart';
-import '../../../../routes/app_routes.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../routes/app_routes.dart';
+import '../../../listings/presentation/providers/listing_favorite_provider.dart';
+import '../../../notifications/presentation/providers/notification_provider.dart';
 
 // ============================================
 // WIDGET PRINCIPAL

@@ -3,8 +3,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
-import '../core/constants/app_colors.dart';
 import '../features/auth/domain/entities/user_role.dart';
 import '../features/auth/presentation/providers/auth_provider.dart';
 import 'app_routes.dart';
@@ -113,8 +111,9 @@ class RoleRouteGuard {
     // Les rôles owner et seller ont le même niveau hiérarchique, mais
     // leurs espaces métier ne sont pas interchangeables.
     if (requiredRole == UserRole.owner) return user?.isOwner == true;
-    if (requiredRole == UserRole.seller) {
-      return user?.isSeller == true && user?.isOwner != true;
+    if (requiredRole == UserRole.seller) return false;
+    if (requiredRole == UserRole.client || requiredRole == UserRole.tenant) {
+      return user?.isTenant == true || user?.isClient == true;
     }
 
     if (user?.isAdminStaff == true) {
@@ -279,7 +278,7 @@ class RoleRouteGuard {
         );
         break;
       case UserRole.seller:
-        Navigator.of(context).pushReplacementNamed(AppRoutes.sellerDashboard);
+        Navigator.of(context).pushReplacementNamed(AppRoutes.home);
         break;
       case UserRole.owner:
         Navigator.of(context).pushReplacementNamed(AppRoutes.ownerDashboard);
@@ -288,7 +287,7 @@ class RoleRouteGuard {
         Navigator.of(context).pushReplacementNamed(AppRoutes.home);
         break;
       case UserRole.deliveryDriver:
-        Navigator.of(context).pushReplacementNamed(AppRoutes.driverDashboard);
+        Navigator.of(context).pushReplacementNamed(AppRoutes.home);
         break;
       case UserRole.client:
         Navigator.of(context).pushReplacementNamed(AppRoutes.home);
@@ -321,7 +320,7 @@ class RoleRouteGuard {
         );
         break;
       case UserRole.seller:
-        Navigator.of(context).pushReplacementNamed(AppRoutes.sellerDashboard);
+        Navigator.of(context).pushReplacementNamed(AppRoutes.home);
         break;
       case UserRole.owner:
         Navigator.of(context).pushReplacementNamed(AppRoutes.ownerDashboard);
@@ -330,7 +329,7 @@ class RoleRouteGuard {
         Navigator.of(context).pushReplacementNamed(AppRoutes.home);
         break;
       case UserRole.deliveryDriver:
-        Navigator.of(context).pushReplacementNamed(AppRoutes.driverDashboard);
+        Navigator.of(context).pushReplacementNamed(AppRoutes.home);
         break;
       default:
         Navigator.of(context).pushReplacementNamed(AppRoutes.home);
@@ -366,7 +365,7 @@ class RoleRouteGuard {
   /// Vérifier si l'utilisateur est vendeur
   static bool isSeller(BuildContext context) {
     final role = getCurrentRole(context);
-    return role == UserRole.seller || role == UserRole.admin;
+    return role == UserRole.seller;
   }
 
   /// Vérifier si l'utilisateur est client
@@ -374,8 +373,18 @@ class RoleRouteGuard {
     final role = getCurrentRole(context);
     return role == UserRole.client ||
         role == UserRole.tenant ||
-        role == UserRole.seller ||
         role == UserRole.admin;
+  }
+
+  static bool _hasRealEstateReportPermission(List<String> permissions) {
+    return [
+      'admin.dashboard.view',
+      'admin.users.view',
+      'admin.listings.view',
+      'admin.visits.view',
+      'admin.listing_reviews.view',
+      'admin.support.view',
+    ].any(permissions.contains);
   }
 
   static String _adminStaffLandingRoute(List<String> permissions) {
@@ -396,20 +405,17 @@ class RoleRouteGuard {
     if (permissions.contains('admin.faq.manage')) {
       return AppRoutes.adminFaq;
     }
-    if (permissions.contains('admin.reports.financial')) {
-      return AppRoutes.adminSalesReport;
-    }
-    if (permissions.contains('admin.reports.view')) {
-      return AppRoutes.adminStats;
-    }
-    if (permissions.contains('admin.sellers.view')) {
-      return AppRoutes.adminSellers;
-    }
-    if (permissions.contains('admin.kyc.view')) {
-      return AppRoutes.adminKyc;
-    }
-    if (permissions.contains('admin.users.view')) {
+    if (permissions.contains('admin.users.view') ||
+        permissions.contains('admin.sellers.view') ||
+        permissions.contains('admin.kyc.view')) {
       return AppRoutes.adminUsers;
+    }
+    if (permissions.contains('admin.dashboard.view') ||
+        permissions.contains('admin.reports.view')) {
+      return AppRoutes.adminDashboard;
+    }
+    if (_hasRealEstateReportPermission(permissions)) {
+      return AppRoutes.adminMarketplaceReports;
     }
     return AppRoutes.home;
   }
@@ -422,7 +428,7 @@ class RoleRouteGuard {
           'Accès refusé. Vous n\'avez pas les droits nécessaires.',
           style: TextStyle(fontFamily: 'Poppins', fontSize: 13),
         ),
-        backgroundColor: AppColors.danger,
+        backgroundColor: Colors.red,
         behavior: SnackBarBehavior.floating,
         margin: EdgeInsets.all(20),
         duration: Duration(seconds: 3),
@@ -514,10 +520,29 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
     return const Scaffold(body: Center(child: CircularProgressIndicator()));
   }
 
+  bool _hasRealEstateReportPermission(List<String> permissions) {
+    return [
+      'admin.dashboard.view',
+      'admin.users.view',
+      'admin.listings.view',
+      'admin.visits.view',
+      'admin.listing_reviews.view',
+      'admin.support.view',
+    ].any(permissions.contains);
+  }
+
   bool _hasRoutePermission(List<String> permissions, String route) {
-    if (route == AppRoutes.adminMarketplaceReports) {
-      return permissions.contains('admin.reports.financial') ||
+    if (route == AppRoutes.adminDashboard) {
+      return permissions.contains('admin.dashboard.view') ||
           permissions.contains('admin.reports.view');
+    }
+    if (route == AppRoutes.adminUsers || route == AppRoutes.adminUserDetail) {
+      return permissions.contains('admin.users.view') ||
+          permissions.contains('admin.sellers.view') ||
+          permissions.contains('admin.kyc.view');
+    }
+    if (route == AppRoutes.adminMarketplaceReports) {
+      return _hasRealEstateReportPermission(permissions);
     }
     if (route == AppRoutes.adminLegal) {
       return permissions.contains('admin.legal.manage') ||
@@ -562,20 +587,17 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
     if (permissions.contains('admin.faq.manage')) {
       return AppRoutes.adminFaq;
     }
-    if (permissions.contains('admin.reports.financial')) {
-      return AppRoutes.adminSalesReport;
-    }
-    if (permissions.contains('admin.reports.view')) {
-      return AppRoutes.adminStats;
-    }
-    if (permissions.contains('admin.sellers.view')) {
-      return AppRoutes.adminSellers;
-    }
-    if (permissions.contains('admin.kyc.view')) {
-      return AppRoutes.adminKyc;
-    }
-    if (permissions.contains('admin.users.view')) {
+    if (permissions.contains('admin.users.view') ||
+        permissions.contains('admin.sellers.view') ||
+        permissions.contains('admin.kyc.view')) {
       return AppRoutes.adminUsers;
+    }
+    if (permissions.contains('admin.dashboard.view') ||
+        permissions.contains('admin.reports.view')) {
+      return AppRoutes.adminDashboard;
+    }
+    if (_hasRealEstateReportPermission(permissions)) {
+      return AppRoutes.adminMarketplaceReports;
     }
     return AppRoutes.home;
   }
