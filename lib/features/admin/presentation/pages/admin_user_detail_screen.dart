@@ -642,6 +642,12 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
           _buildInfoRow('ID', '${user.id}'),
           _buildInfoRow('Nom complet', user.fullName),
           _buildInfoRow('Email', user.email),
+          if (user.suspensionReason?.isNotEmpty == true)
+            _buildInfoRow('Motif de suspension', user.suspensionReason!),
+          if (user.suspensionEndsAt != null)
+            _buildInfoRow('Fin de suspension', user.suspensionEndsAt!.toLocal().toString()),
+          if (user.banReason?.isNotEmpty == true)
+            _buildInfoRow('Motif de bannissement', user.banReason!),
           if (user.firstName != null) _buildInfoRow('Prénom', user.firstName!),
           if (user.lastName != null) _buildInfoRow('Nom', user.lastName!),
           if (user.phone != null && user.phone!.isNotEmpty)
@@ -737,15 +743,14 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
   ) {
     final actions = <Widget>[];
     final actor = context.watch<AuthProvider>().user;
-    final canUpdate =
-        actor != null &&
-        (actor.isAdmin || actor.permissions.contains('admin.users.update'));
-    final canSuspend =
-        actor != null &&
-        (actor.isAdmin || actor.permissions.contains('admin.users.suspend'));
-    final canBan =
-        actor != null &&
-        (actor.isAdmin || actor.permissions.contains('admin.users.ban'));
+    final targetIsAdministrative = user.isAdmin || user.isAdminStaff;
+    final canManageTarget = actor != null && (actor.isAdmin || !targetIsAdministrative);
+    final canUpdate = canManageTarget &&
+        (actor!.isAdmin || actor.permissions.contains('admin.users.update'));
+    final canSuspend = canManageTarget &&
+        (actor!.isAdmin || actor.permissions.contains('admin.users.suspend'));
+    final canBan = canManageTarget &&
+        (actor!.isAdmin || actor.permissions.contains('admin.users.ban'));
 
     // Activer (si inactif ou suspendu)
     if (!user.isBanned && !user.isSuspended && !user.isActive && canUpdate) {
@@ -762,7 +767,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
     }
 
     // Désactiver (si actif)
-    if (user.isActive && !user.isBanned && canUpdate) {
+    if (user.isActive && !user.isBanned && canUpdate && user.id != actor?.id) {
       actions.add(
         _buildActionButton(
           label: 'Désactiver',
@@ -776,7 +781,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
     }
 
     // Suspendre (si actif et non suspendu)
-    if (user.isActive && !user.isSuspended && !user.isBanned && canSuspend) {
+    if (user.isActive && !user.isSuspended && !user.isBanned && canSuspend && user.id != actor?.id) {
       actions.add(
         _buildActionButton(
           label: 'Suspendre',
@@ -819,7 +824,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
     // Changer rôle
     final canManageProfiles = actor != null &&
         (actor.isAdmin || actor.permissions.contains('admin.users.manage_roles'));
-    if (canManageProfiles && !user.isAdmin) {
+    if (canManageProfiles && !targetIsAdministrative) {
       actions.add(
         _buildActionButton(
           label: 'Changer rôle',
@@ -833,7 +838,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
     }
 
     // Bannir (si pas déjà banni)
-    if (!user.isBanned && canBan) {
+    if (!user.isBanned && canBan && user.id != actor?.id) {
       actions.add(
         _buildActionButton(
           label: 'Bannir',
