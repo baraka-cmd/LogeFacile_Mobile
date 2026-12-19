@@ -55,6 +55,11 @@ abstract final class AdminNavigationResolver {
     }
     if (user.isAdmin) return true;
 
+    // La consultation des bannières ne donne pas accès au formulaire d'écriture.
+    if (routeName == AppRoutes.adminBannerForm) {
+      return user.permissions.contains('admin.banners.manage');
+    }
+
     // Ces écrans hérités sont explicitement désactivés dans RouteGenerator.
     // Ils ne doivent pas être réactivés par le préfixe /admin/users.
     if (routeName == AppRoutes.adminUserCreate ||
