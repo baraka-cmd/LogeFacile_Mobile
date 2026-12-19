@@ -545,13 +545,13 @@ class _TicketActions extends StatelessWidget {
   final ValueChanged<String> onStatus;
 
   List<String> _transitions(String status) => switch (status) {
-    'open' => ['in_progress', 'waiting_user', 'pending', 'resolved', 'closed'],
-    'pending' => ['open', 'in_progress', 'waiting_user', 'resolved', 'closed'],
-    'in_progress' => ['waiting_user', 'pending', 'resolved', 'closed'],
-    'waiting_user' => ['in_progress', 'resolved', 'closed'],
+    'open' => ['in_progress', 'waiting_user', 'pending', 'resolved'],
+    'pending' => ['open', 'in_progress', 'waiting_user', 'resolved'],
+    'in_progress' => ['waiting_user', 'pending', 'resolved'],
+    'waiting_user' => ['in_progress', 'resolved'],
     'resolved' => ['reopened', 'closed'],
     'closed' => ['reopened'],
-    'reopened' => ['in_progress', 'waiting_user', 'resolved', 'closed'],
+    'reopened' => ['in_progress', 'waiting_user', 'resolved'],
     _ => [],
   };
 
