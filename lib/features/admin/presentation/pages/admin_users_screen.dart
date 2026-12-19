@@ -648,28 +648,29 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                           ],
                         ),
                         const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            const Icon(
-                              Icons.mail_outline_rounded,
-                              size: 13,
-                              color: AppColors.textTertiary,
-                            ),
-                            const SizedBox(width: 5),
-                            Expanded(
-                              child: Text(
-                                user.email,
-                                style: const TextStyle(
-                                  fontFamily: 'Poppins',
-                                  fontSize: 11,
-                                  color: AppColors.textSecondary,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                        if (user.email.isNotEmpty)
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.mail_outline_rounded,
+                                size: 13,
+                                color: AppColors.textTertiary,
                               ),
-                            ),
-                          ],
-                        ),
+                              const SizedBox(width: 5),
+                              Expanded(
+                                child: Text(
+                                  user.email,
+                                  style: const TextStyle(
+                                    fontFamily: 'Poppins',
+                                    fontSize: 11,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
                         if (user.phone?.isNotEmpty == true) ...[
                           const SizedBox(height: 4),
                           Row(
