@@ -55,6 +55,7 @@ class AdminSettingModel extends AdminSetting {
     required super.createdAt,
     required super.updatedAt,
     super.version,
+    super.publicUrl,
   });
 
   // ============================================
@@ -81,6 +82,7 @@ class AdminSettingModel extends AdminSetting {
       createdAt: entity.createdAt,
       updatedAt: entity.updatedAt,
       version: entity.version,
+      publicUrl: entity.publicUrl,
     );
   }
 
@@ -115,6 +117,7 @@ class AdminSettingModel extends AdminSetting {
       createdAt: DateTime.tryParse(json['created_at'] as String? ?? '') ?? DateTime.now(),
       updatedAt: DateTime.tryParse(json['updated_at'] as String? ?? '') ?? DateTime.now(),
       version: (json['version'] as num?)?.toInt() ?? 1,
+      publicUrl: json['public_url'] as String?,
     );
   }
 
@@ -143,6 +146,7 @@ class AdminSettingModel extends AdminSetting {
       'created_at': createdAt.toIso8601String(),
       'updated_at': updatedAt.toIso8601String(),
       'version': version,
+      'public_url': publicUrl,
     };
   }
 
@@ -170,6 +174,7 @@ class AdminSettingModel extends AdminSetting {
       createdAt: createdAt,
       updatedAt: updatedAt,
       version: version,
+      publicUrl: publicUrl,
     );
   }
 
@@ -397,6 +402,7 @@ class AdminSettingModel extends AdminSetting {
     DateTime? createdAt,
     DateTime? updatedAt,
     int? version,
+    String? publicUrl,
   }) {
     return AdminSettingModel(
       id: id ?? this.id,
@@ -416,6 +422,7 @@ class AdminSettingModel extends AdminSetting {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       version: version ?? this.version,
+      publicUrl: publicUrl ?? this.publicUrl,
     );
   }
 
