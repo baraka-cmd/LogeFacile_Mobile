@@ -1432,6 +1432,16 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
         successMessage = 'Utilisateur banni';
         errorMessage = 'Impossible de bannir';
         break;
+      case 'delete':
+        success = await provider.deleteUser(user.id);
+        successMessage = 'Compte supprimé logiquement';
+        errorMessage = 'Impossible de supprimer le compte';
+        break;
+      case 'restore':
+        success = await provider.restoreUser(user.id);
+        successMessage = 'Compte restauré en état désactivé';
+        errorMessage = 'Impossible de restaurer le compte';
+        break;
     }
 
     if (!mounted) return;
@@ -1570,6 +1580,20 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
             '${user.fullName} ne pourra plus accéder à son compte. Action irréversible.';
         dialogType = AdminDialogType.danger;
         confirmLabel = 'Bannir';
+        break;
+      case 'delete':
+        title = 'Supprimer ce compte ?';
+        message =
+            'Le compte de ${user.fullName} sera supprimé logiquement. Il pourra être restauré par un administrateur autorisé ; ses annonces ne seront pas republiées automatiquement.';
+        dialogType = AdminDialogType.danger;
+        confirmLabel = 'Supprimer';
+        break;
+      case 'restore':
+        title = 'Restaurer ce compte ?';
+        message =
+            'Le compte de ${user.fullName} sera restauré en état désactivé. Une activation distincte sera nécessaire pour autoriser sa connexion.';
+        dialogType = AdminDialogType.confirm;
+        confirmLabel = 'Restaurer';
         break;
       default:
         return false;
