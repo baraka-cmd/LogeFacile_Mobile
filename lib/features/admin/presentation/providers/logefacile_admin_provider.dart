@@ -49,15 +49,22 @@ class LogeFacileAdminProvider extends ChangeNotifier {
     _loading = true;
     _error = null;
     notifyListeners();
+    final errors = <String>[];
+
     try {
-      final results = await Future.wait([
-        _repository.getDashboard(),
-        _repository.getUsers(),
-        _repository.getListings(),
-      ]);
-      _dashboard = results[0] as LogeFacileAdminDashboard;
-      _users = results[1] as List<AdminUserSummary>;
-      final listingPage = results[2] as AdminListingPage;
+      _dashboard = await _repository.getDashboard();
+    } catch (error) {
+      errors.add('Tableau de bord : $error');
+    }
+
+    try {
+      _users = await _repository.getUsers();
+    } catch (error) {
+      errors.add('Utilisateurs : $error');
+    }
+
+    try {
+      final listingPage = await _repository.getListings();
       _listings = listingPage.items;
       _listingStatistics = listingPage.statistics;
       _listingTotal = listingPage.total;
@@ -65,11 +72,12 @@ class LogeFacileAdminProvider extends ChangeNotifier {
       _listingLastPage = listingPage.lastPage;
       _listingHasMore = listingPage.hasMore;
     } catch (error) {
-      _error = error.toString();
-    } finally {
-      _loading = false;
-      notifyListeners();
+      errors.add('Annonces : $error');
     }
+
+    _error = errors.isEmpty ? null : errors.join('\n');
+    _loading = false;
+    notifyListeners();
   }
 
   Future<void> loadUsers({String? search, String? status}) async {
