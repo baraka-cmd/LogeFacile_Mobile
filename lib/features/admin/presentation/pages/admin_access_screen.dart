@@ -1,8 +1,12 @@
+import 'package:dio/dio.dart';
+import 'package:provider/provider.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../data/sources/admin_marketplace_api.dart';
+import '../../data/sources/admin_governance_api.dart';
 import '../widgets/admin_scaffold.dart';
 
 class AdminAccessScreen extends StatefulWidget {
@@ -14,12 +18,17 @@ class AdminAccessScreen extends StatefulWidget {
 
 class _AdminAccessScreenState extends State<AdminAccessScreen> {
   final _api = AdminMarketplaceApi();
+  final _historyApi = AdminGovernanceApi();
   final _staffSearchController = TextEditingController();
   List<Map<String, dynamic>> _permissions = [];
   List<Map<String, dynamic>> _roles = [];
   List<Map<String, dynamic>> _staff = [];
+  List<Map<String, dynamic>> _history = [];
+  bool _historyLoading = false;
+  String? _historyError;
   final Set<String> _selected = {};
   int _assignedUsers = 0;
+  int? _staffRoleVersion;
   bool _loading = true;
   bool _saving = false;
   bool _staffLoading = false;
@@ -51,27 +60,64 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
         _api.getAccessRoles(),
       ]);
       final role = values[1] as Map<String, dynamic>;
+      final roles = values[2] as List<Map<String, dynamic>>;
+      final mergedPermissions = <String, Map<String, dynamic>>{};
+
+      for (final item in (values[0] as List).whereType<Map>()) {
+        final permission = Map<String, dynamic>.from(item);
+        final name = permission['name'] as String?;
+        if (name != null) mergedPermissions[name] = permission;
+      }
+
+      for (final source in [role, ...roles]) {
+        for (final item in (source['permissions'] as List? ?? const [])
+            .whereType<Map>()) {
+          final permission = Map<String, dynamic>.from(item);
+          final name = permission['name'] as String?;
+          if (name == null) continue;
+          mergedPermissions.putIfAbsent(name, () => {
+                ...permission,
+                'assignable': permission['assignable'] == true &&
+                    permission['is_active'] != false,
+                'known': permission['known'] == true,
+                'legacy': permission['legacy'] == true ||
+                    permission['known'] != true,
+              });
+        }
+      }
+
+      final allPermissions = mergedPermissions.values.toList()
+        ..sort((a, b) {
+          final groupOrder = (a['group'] as String? ?? '')
+              .compareTo(b['group'] as String? ?? '');
+          return groupOrder != 0
+              ? groupOrder
+              : (a['name'] as String? ?? '')
+                  .compareTo(b['name'] as String? ?? '');
+        });
       final assignedPermissions = (role['permissions'] as List? ?? const [])
           .whereType<Map>()
-          .map((item) => Map<String, dynamic>.from(item))
           .map((item) => item['name'])
           .whereType<String>()
           .toSet();
+
       if (!mounted) return;
       setState(() {
-        _permissions = values[0] as List<Map<String, dynamic>>;
+        _permissions = allPermissions;
         _selected
           ..clear()
           ..addAll(assignedPermissions);
         _assignedUsers = (role['assigned_users_count'] as num?)?.toInt() ?? 0;
-        _roles = values[2] as List<Map<String, dynamic>>;
+        _staffRoleVersion = (role['lock_version'] as num?)?.toInt();
+        _roles = roles;
         _loading = false;
       });
       await _searchStaff();
+      if (mounted) await _loadHistory();
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _error = error.toString();
+        _error = _friendlyAccessError(error);
         _loading = false;
       });
     }
@@ -93,7 +139,7 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
         if (route.isNotEmpty) Navigator.of(context).pushNamed(route);
       },
       child: DefaultTabController(
-        length: 3,
+        length: 4,
         child: ColoredBox(
           color: AppColors.surfaceAlt,
           child: _loading
@@ -140,6 +186,7 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
                         Tab(text: 'Personnel'),
                         Tab(text: 'Rôles personnalisés'),
                         Tab(text: 'Affectations'),
+                        Tab(text: 'Historique'),
                       ],
                     ),
                   ),
@@ -149,6 +196,7 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
                         _staffRolePermissions(grouped),
                         _customRolesTab(),
                         _staffAssignmentsTab(),
+                        _historyTab(),
                       ],
                     ),
                   ),
@@ -680,6 +728,147 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
     );
   }
 
+  Future<void> _loadHistory() async {
+    if (mounted) {
+      setState(() {
+        _historyLoading = true;
+        _historyError = null;
+      });
+    }
+    try {
+      final entries = await _historyApi.getAuditLogs(
+        'logs',
+        filters: {'module': 'users', 'per_page': 100},
+      );
+      final accessActions = entries.where((entry) {
+        final action = entry['action']?.toString() ?? '';
+        return action == 'update_staff_permissions' ||
+            action == 'create_admin_role' ||
+            action == 'update_admin_role' ||
+            action == 'delete_admin_role' ||
+            action == 'update_admin_staff_roles';
+      }).toList();
+      if (!mounted) return;
+      setState(() {
+        _history = accessActions;
+        _historyLoading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _historyError = _friendlyAccessError(error);
+        _historyLoading = false;
+      });
+    }
+  }
+
+  Widget _historyTab() {
+    if (_historyLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (_historyError != null) {
+      return _message(
+        'Impossible de charger l’historique des accès : $_historyError',
+        action: 'Réessayer',
+        onPressed: _loadHistory,
+      );
+    }
+    if (_history.isEmpty) {
+      return _message('Aucune modification des accès administratifs enregistrée.');
+    }
+
+    return RefreshIndicator(
+      onRefresh: _loadHistory,
+      child: ListView.builder(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
+        itemCount: _history.length,
+        itemBuilder: (context, index) {
+          final entry = _history[index];
+          final action = entry['action']?.toString() ?? 'Modification d’accès';
+          final actor = entry['actor']?.toString() ?? 'Compte inconnu';
+          final description = entry['description']?.toString() ?? '';
+          final targetType = entry['target_type']?.toString() ?? '';
+          final targetId = entry['target_id']?.toString() ?? '';
+          final createdAt = DateTime.tryParse(
+            entry['created_at']?.toString() ?? '',
+          );
+          final successful = entry['is_successful'] == true;
+
+          return Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(15),
+              border: Border.all(color: AppColors.borderColor),
+              boxShadow: AppColors.softShadow,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        action.replaceAll('_', ' '),
+                        style: const TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    _permissionTag(successful ? 'Réussi' : 'Échec',
+                        isCritical: !successful),
+                  ],
+                ),
+                if (description.isNotEmpty) ...[
+                  const SizedBox(height: 5),
+                  Text(
+                    description,
+                    style: const TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 10,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 8),
+                Text(
+                  'Acteur : $actor',
+                  style: const TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 10,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                if (targetType.isNotEmpty || targetId.isNotEmpty)
+                  Text(
+                    'Cible : $targetType #$targetId',
+                    style: const TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 9,
+                      color: AppColors.textTertiary,
+                    ),
+                  ),
+                if (createdAt != null)
+                  Text(
+                    'Date : ${createdAt.toLocal().toString().substring(0, 16)}',
+                    style: const TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 9,
+                      color: AppColors.textTertiary,
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   Widget _staffAssignmentsTab() {
     return Column(
       children: [
@@ -895,6 +1084,10 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
   Widget _permissionTile(Map<String, dynamic> permission) {
     final name = permission['name'] as String? ?? '';
     final isSelected = _selected.contains(name);
+    final sensitivity = permission['sensitivity'] as String? ?? 'normal';
+    final isLegacy = permission['legacy'] == true;
+    final isAssignable = permission['assignable'] == true &&
+        permission['is_active'] != false;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 180),
       curve: Curves.easeOut,
@@ -927,31 +1120,154 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
             color: AppColors.textPrimary,
           ),
         ),
-        subtitle: Text(
-          name,
-          style: const TextStyle(
-            fontFamily: 'Poppins',
-            fontSize: 9,
-            color: AppColors.textTertiary,
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              name,
+              style: const TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 9,
+                color: AppColors.textTertiary,
+              ),
+            ),
+            if (sensitivity != 'normal' || isLegacy)
+              Padding(
+                padding: const EdgeInsets.only(top: 3),
+                child: Wrap(
+                  spacing: 5,
+                  runSpacing: 3,
+                  children: [
+                    if (sensitivity != 'normal')
+                      _permissionTag(
+                        sensitivity == 'critical' ? 'Droit critique' : 'Droit sensible',
+                        isCritical: sensitivity == 'critical',
+                      ),
+                    if (permission['known'] == false)
+                      _permissionTag('Permission inconnue', isCritical: true),
+                    if (isLegacy) _permissionTag('Permission héritée'),
+                  ],
+                ),
+              ),
+          ],
+        ),
+        onChanged: isAssignable
+            ? (selected) {
+                setState(() {
+                  if (selected == true) {
+                    _selected.add(name);
+                  } else {
+                    _selected.remove(name);
+                  }
+                });
+              }
+            : null,
+      ),
+    );
+  }
+
+  Future<bool> _confirmSensitivePermissions(Iterable<String> names) async {
+    final selectedNames = names.toSet();
+    final sensitive = _permissions.where((permission) {
+      final name = permission['name'] as String? ?? '';
+      return selectedNames.contains(name) &&
+          (permission['sensitivity'] as String? ?? 'normal') != 'normal';
+    }).toList();
+
+    if (sensitive.isEmpty) return true;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Confirmer les droits sensibles'),
+        content: SizedBox(
+          width: 420,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Les permissions suivantes donnent accès à des opérations ou données sensibles :',
+              ),
+              const SizedBox(height: 10),
+              ...sensitive.map((permission) {
+                final label = permission['display_name'] as String? ??
+                    permission['name'] as String? ??
+                    'Permission';
+                final level = permission['sensitivity'] == 'critical'
+                    ? 'Critique'
+                    : 'Sensible';
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Text('• $label — $level'),
+                );
+              }),
+              const SizedBox(height: 8),
+              const Text('Confirmez-vous explicitement cette attribution ?'),
+            ],
           ),
         ),
-        onChanged: (selected) {
-          setState(() {
-            if (selected == true) {
-              _selected.add(name);
-            } else {
-              _selected.remove(name);
-            }
-          });
-        },
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Confirmer les droits'),
+          ),
+        ],
+      ),
+    );
+
+    return confirmed == true;
+  }
+
+  Widget _permissionTag(String label, {bool isCritical = false}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: isCritical
+            ? AppColors.error.withValues(alpha: 0.09)
+            : AppColors.surfaceAlt,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontFamily: 'Poppins',
+          fontSize: 8,
+          fontWeight: FontWeight.w600,
+          color: isCritical ? AppColors.error : AppColors.textSecondary,
+        ),
       ),
     );
   }
 
   String _groupLabel(String group) {
     switch (group) {
+      case 'dashboard':
+        return 'Tableau de bord';
+      case 'listings':
+        return 'Annonces immobilières';
+      case 'listing_reviews':
+        return 'Avis et signalements';
+      case 'notifications':
+        return 'Notifications';
+      case 'content':
+        return 'Contenu de la plateforme';
+      case 'reports':
+        return 'Rapports';
+      case 'settings':
+        return 'Paramètres';
+      case 'banners':
+        return 'Bannières';
+      case 'legal':
+        return 'Documents légaux';
+      case 'faq':
+        return 'Questions fréquentes';
       case 'sellers':
-        return 'Vendeurs et boutiques';
+        return 'Propriétaires et profils';
       case 'kyc':
         return 'Conformité KYC';
       case 'users':
@@ -966,6 +1282,26 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
 
   IconData _groupIcon(String group) {
     switch (group) {
+      case 'dashboard':
+        return Icons.dashboard_outlined;
+      case 'listings':
+        return Icons.home_work_outlined;
+      case 'listing_reviews':
+        return Icons.rate_review_outlined;
+      case 'notifications':
+        return Icons.notifications_outlined;
+      case 'content':
+        return Icons.article_outlined;
+      case 'reports':
+        return Icons.analytics_outlined;
+      case 'settings':
+        return Icons.settings_outlined;
+      case 'banners':
+        return Icons.image_outlined;
+      case 'legal':
+        return Icons.gavel_outlined;
+      case 'faq':
+        return Icons.help_outline_rounded;
       case 'sellers':
         return Icons.storefront_outlined;
       case 'kyc':
@@ -983,6 +1319,36 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
     final parts = name.trim().split(RegExp(r'\s+')).where((part) => part.isNotEmpty);
     final values = parts.take(2).map((part) => part[0].toUpperCase()).join();
     return values.isEmpty ? '?' : values;
+  }
+
+  Future<void> _refreshCurrentProfile() async {
+    if (!mounted) return;
+    await context.read<AuthProvider>().refreshProfile();
+  }
+
+  String _friendlyAccessError(Object error) {
+    if (error is DioException) {
+      final status = error.response?.statusCode;
+      switch (status) {
+        case 401:
+          return 'Votre session a expiré. Reconnectez-vous.';
+        case 403:
+          return 'Votre compte ne possède pas les autorisations nécessaires.';
+        case 409:
+          return 'Les accès ont changé depuis leur chargement. Rechargez la page avant de réessayer.';
+        case 422:
+          return 'Certaines permissions ne sont plus disponibles. Rechargez les données.';
+        case 500:
+          return 'Une erreur du serveur est survenue. Réessayez plus tard.';
+      }
+
+      final data = error.response?.data;
+      if (data is Map && data['message'] is String) {
+        return data['message'] as String;
+      }
+    }
+
+    return error.toString();
   }
 
   Widget _message(String message, {String? action, VoidCallback? onPressed}) {
@@ -1056,7 +1422,7 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Recherche impossible : $error')),
+          SnackBar(content: Text('Recherche impossible : ${_friendlyAccessError(error)}')),
         );
       }
     } finally {
@@ -1136,13 +1502,32 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
                             permission['display_name'] as String? ?? name,
                             style: const TextStyle(fontSize: 13),
                           ),
-                          onChanged: (value) => setDialogState(() {
-                            if (value == true) {
-                              selected.add(name);
-                            } else {
-                              selected.remove(name);
-                            }
-                          }),
+                          subtitle: (permission['sensitivity'] == 'normal' &&
+                                  permission['legacy'] != true)
+                              ? null
+                              : Text(
+                                  [
+                                    if (permission['sensitivity'] == 'critical')
+                                      'Droit critique',
+                                    if (permission['sensitivity'] == 'high')
+                                      'Droit sensible',
+                                    if (permission['known'] == false)
+                                      'Permission inconnue — conservée',
+                                    if (permission['legacy'] == true)
+                                      'Permission héritée',
+                                  ].join(' · '),
+                                  style: const TextStyle(fontSize: 10),
+                                ),
+                          onChanged: permission['assignable'] == true &&
+                                  permission['is_active'] != false
+                              ? (value) => setDialogState(() {
+                                  if (value == true) {
+                                    selected.add(name);
+                                  } else {
+                                    selected.remove(name);
+                                  }
+                                })
+                              : null,
                         );
                       }).toList(),
                     ),
@@ -1161,12 +1546,20 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
                 final value = <String, dynamic>{
                   'display_name': displayNameController.text.trim(),
                   'description': descriptionController.text.trim(),
-                  'permission_names': selected.toList()..sort(),
+                  'permission_names': selected
+                      .where((name) => _permissions.any((permission) =>
+                          permission['name'] == name &&
+                          permission['assignable'] == true &&
+                          permission['is_active'] != false))
+                      .toList()
+                    ..sort(),
                 };
                 if (role == null) {
                   value['slug'] = slugController.text.trim();
                 } else {
                   value['is_active'] = active;
+                  value['expected_version'] =
+                      (role['lock_version'] as num?)?.toInt() ?? 0;
                 }
                 Navigator.pop(context, value);
               },
@@ -1180,6 +1573,8 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
     descriptionController.dispose();
     slugController.dispose();
     if (payload == null) return;
+    final permissionNames = (payload['permission_names'] as List).cast<String>();
+    if (!await _confirmSensitivePermissions(permissionNames)) return;
 
     setState(() => _saving = true);
     try {
@@ -1188,11 +1583,12 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
       } else {
         await _api.updateAccessRole(role['id'] as int, payload);
       }
+      await _refreshCurrentProfile();
       await _load();
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Enregistrement impossible : $error')),
+          SnackBar(content: Text('Enregistrement impossible : ${_friendlyAccessError(error)}')),
         );
       }
     } finally {
@@ -1224,11 +1620,12 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
     if (confirmed != true) return;
     try {
       await _api.deleteAccessRole(role['id'] as int);
+      await _refreshCurrentProfile();
       await _load();
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Suppression impossible : $error')),
+          SnackBar(content: Text('Suppression impossible : ${_friendlyAccessError(error)}')),
         );
       }
     }
@@ -1294,20 +1691,41 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
         staff['id'] as int,
         result.toList()..sort(),
       );
+      await _refreshCurrentProfile();
       await _searchStaff();
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Affectation impossible : $error')),
+          SnackBar(content: Text('Affectation impossible : ${_friendlyAccessError(error)}')),
         );
       }
     }
   }
 
   Future<void> _save() async {
+    final selectedAssignable = _permissions
+        .where((permission) =>
+            _selected.contains(permission['name']) &&
+            permission['assignable'] == true &&
+            permission['is_active'] != false)
+        .map((permission) => permission['name'] as String)
+        .toList()
+      ..sort();
+    final expectedVersion = _staffRoleVersion;
+    if (expectedVersion == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Version des droits indisponible. Rechargez la page.')),
+      );
+      return;
+    }
+    if (!await _confirmSensitivePermissions(selectedAssignable)) return;
     setState(() => _saving = true);
     try {
-      await _api.updateStaffPermissions(_selected.toList()..sort());
+      await _api.updateStaffPermissions(
+        selectedAssignable,
+        expectedVersion: expectedVersion,
+      );
+      await _refreshCurrentProfile();
       await _load();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -1317,7 +1735,7 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Enregistrement impossible : $error')),
+          SnackBar(content: Text('Enregistrement impossible : ${_friendlyAccessError(error)}')),
         );
       }
     } finally {

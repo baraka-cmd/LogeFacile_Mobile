@@ -121,6 +121,13 @@ void main() {
       name: 'Lecteur campagnes',
       email: 'campaigns@example.test',
       roles: ['admin_staff'],
+      permissions: ['admin.notifications.broadcast'],
+    );
+    const unknownCampaignReader = User(
+      id: 25,
+      name: 'Ancienne permission campagnes',
+      email: 'old-campaign-reader@example.test',
+      roles: ['admin_staff'],
       permissions: ['admin.notifications.campaigns.view'],
     );
     const contentReader = User(
@@ -143,7 +150,7 @@ void main() {
         notificationReader,
         AppRoutes.adminNotificationCampaigns,
       ),
-      isFalse,
+      isTrue,
     );
     expect(
       AdminNavigationResolver.canAccessRoute(
@@ -151,6 +158,13 @@ void main() {
         AppRoutes.adminNotificationCampaigns,
       ),
       isTrue,
+    );
+    expect(
+      AdminNavigationResolver.canAccessRoute(
+        unknownCampaignReader,
+        AppRoutes.adminNotificationCampaigns,
+      ),
+      isFalse,
     );
     expect(
       AdminNavigationResolver.canAccessRoute(
