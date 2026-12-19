@@ -74,6 +74,7 @@ jobs:
           lib/features/admin/presentation/pages/logefacile_admin_dashboard_screen.dart
           lib/features/admin/reviews/data/models/admin_listing_review_model.dart
           lib/features/admin/reviews/data/sources/admin_listing_review_api.dart
+          lib/features/admin/visits/data/sources/admin_visit_api.dart
           lib/features/admin/reviews/presentation/providers/admin_listing_review_provider.dart
           lib/features/admin/reviews/presentation/screens/admin_listing_reviews_screen.dart
           lib/features/admin/reviews/presentation/screens/admin_listing_review_detail_screen.dart
