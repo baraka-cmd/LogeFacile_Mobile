@@ -23,15 +23,15 @@ void main() {
     expect(find.text('home'), findsNothing);
   });
 
-  testWidgets('visits permission alone cannot open the general dashboard', (tester) async {
+  testWidgets('visits permission routes staff to real-estate analytics, not the dashboard', (tester) async {
     final auth = await _authenticatedProvider(
       const ['admin.visits.view'],
     );
 
-    expect(auth.getRedirectRoute(), AppRoutes.home);
+    expect(auth.getRedirectRoute(), AppRoutes.adminMarketplaceReports);
 
     await _pumpGuardedRoute(tester, auth);
-    expect(find.text('home'), findsOneWidget);
+    expect(find.text('reports'), findsOneWidget);
     expect(find.text('dashboard'), findsNothing);
   });
 
@@ -46,12 +46,12 @@ void main() {
     expect(find.text('dashboard'), findsOneWidget);
   });
 
-  test('financial report permission does not grant the general dashboard', () async {
+  test('legacy financial report permission does not grant real-estate analytics', () async {
     final auth = await _authenticatedProvider(
       const ['admin.reports.financial'],
     );
 
-    expect(auth.getRedirectRoute(), AppRoutes.adminMarketplaceReports);
+    expect(auth.getRedirectRoute(), AppRoutes.home);
   });
 }
 
@@ -86,6 +86,10 @@ Future<void> _pumpGuardedRoute(
                 child: const Scaffold(body: Text('dashboard')),
               ),
           AppRoutes.home: (_) => const Scaffold(body: Text('home')),
+          AppRoutes.adminMarketplaceReports: (_) => RoleRouteGuard.adminGate(
+                routeName: AppRoutes.adminMarketplaceReports,
+                child: const Scaffold(body: Text('reports')),
+              ),
         },
       ),
     ),

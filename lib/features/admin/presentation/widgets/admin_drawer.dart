@@ -117,12 +117,7 @@ class AdminDrawer extends StatefulWidget {
       'title': 'Catalogue',
       'items': [
         AdminDrawerItem(
-          label: 'Rapport des ventes',
-          icon: Icons.analytics_outlined,
-          route: AppRoutes.adminSalesReport,
-        ),
-        AdminDrawerItem(
-          label: 'Rapports marketplace',
+          label: 'Analyses immobilières',
           icon: Icons.query_stats_outlined,
           route: AppRoutes.adminMarketplaceReports,
         ),
@@ -352,7 +347,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
       AppRoutes.adminUsers: 'admin.users.view',
       AppRoutes.adminStats: 'admin.reports.view',
       AppRoutes.adminSalesReport: 'admin.reports.financial',
-      AppRoutes.adminMarketplaceReports: 'admin.reports.financial',
+      AppRoutes.adminMarketplaceReports: 'admin.dashboard.view',
       AppRoutes.adminFaq: 'admin.faq.manage',
       AppRoutes.adminAudit: 'admin.audit.view',
       AppRoutes.adminLegal: 'admin.legal.manage',
@@ -366,8 +361,14 @@ class _AdminDrawerState extends State<AdminDrawer> {
             item,
           ) {
             if (item.route == AppRoutes.adminMarketplaceReports) {
-              return user.permissions.contains('admin.reports.financial') ||
-                  user.permissions.contains('admin.reports.view');
+              return [
+                'admin.dashboard.view',
+                'admin.users.view',
+                'admin.listings.view',
+                'admin.visits.view',
+                'admin.listing_reviews.view',
+                'admin.support.view',
+              ].any(user.permissions.contains);
             }
             if (item.route == AppRoutes.adminLegal) {
               return user.permissions.contains('admin.legal.manage') ||
