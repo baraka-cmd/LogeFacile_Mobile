@@ -17,11 +17,11 @@ Flutter lit ces informations dans `UserModel.fromJson` et les conserve dans l'en
 | `/admin/users` | `admin.users.view` |
 | `/admin/listings` | `admin.listings.view` |
 | `/admin/listings/detail` | `admin.listings.view` |
-| `/admin/notifications` | `admin.notifications.manage` |
-| `/admin/notifications/campaigns` | `admin.notifications.manage` |
-| `/admin/faq` | `admin.faq.manage` |
+| `/admin/notifications` | `admin.notifications.view` ou `admin.notifications.manage` |
+| `/admin/notifications/campaigns` | `admin.notifications.campaigns.view`, `admin.notifications.campaigns.manage` ou `admin.notifications.manage` |
+| `/admin/faq` | `admin.content.view` ou `admin.faq.manage` |
 | `/admin/banners` | `admin.banners.view` |
-| `/admin/legal` | `admin.legal.manage`, `admin.legal.approve` ou `admin.legal.publish` |
+| `/admin/legal` | `admin.content.view`, `admin.legal.manage`, `admin.legal.approve` ou `admin.legal.publish` |
 | `/admin/audit` | `admin.audit.view` |
 | `/admin/settings` | `admin.settings.view` |
 | `/admin/access` | administrateur principal uniquement |
@@ -40,9 +40,15 @@ L'accès à une page ne confère pas automatiquement les droits d'action.
 - Modération des annonces : `admin.listings.manage`.
 - Lecture des bannières : `admin.banners.view`.
 - Gestion des bannières : `admin.banners.manage`.
-- Gestion des FAQ : `admin.faq.manage`.
+- Consultation des FAQ : `admin.content.view` ou `admin.faq.manage`.
+- Création, modification, archivage des FAQ et catégories : `admin.faq.manage`.
+- Publication / dépublication des FAQ et catégories : `admin.faq.publish`.
 - Publication des FAQ : `admin.faq.publish`.
-- Gestion, approbation et publication des documents légaux : permissions dédiées.
+- Consultation des documents légaux : `admin.content.view` ou une permission légale dédiée.
+- Création, modification et archivage des documents légaux : `admin.legal.manage`.
+- Approbation : `admin.legal.approve` ; publication / dépublication : `admin.legal.publish`.
+- Consultation des notifications : `admin.notifications.view` ou `admin.notifications.manage` ; leur mutation exige `admin.notifications.manage`.
+- Consultation des campagnes : `admin.notifications.campaigns.view`, `admin.notifications.campaigns.manage` ou `admin.notifications.manage` ; création / annulation exige une permission de gestion, diffusion / programmation exige `admin.notifications.campaigns.manage` ou `admin.notifications.broadcast`.
 
 Les actions utilisateur et de modération sont masquées dans les onglets LogeFacile lorsqu'elles ne sont pas accordées. Laravel reste responsable du contrôle final.
 
