@@ -8,6 +8,8 @@ class VisitDisputeModel {
   final String? listingTitle;
   final String? openerName;
   final String? assigneeName;
+  final int? escalatedToId;
+  final String? escalatedToName;
   final String? tenantName;
   final String? ownerName;
   final DateTime? createdAt;
@@ -26,7 +28,8 @@ class VisitDisputeModel {
   const VisitDisputeModel({
     required this.id, required this.visitId, required this.category,
     required this.status, required this.description, this.visitReference,
-    this.listingTitle, this.openerName, this.assigneeName, this.tenantName,
+    this.listingTitle, this.openerName, this.assigneeName,
+    this.escalatedToId, this.escalatedToName, this.tenantName,
     this.ownerName, this.createdAt,
     this.responseDueAt, this.isOverdue = false, this.evidenceAccess = true,
     this.resolutionType, this.resolutionReason, this.resolvedAt,
@@ -60,6 +63,8 @@ class VisitDisputeModel {
       openerName: json['opener_name']?.toString(),
       assigneeName: json['assignee_name']?.toString() ??
           (json['assignee'] is Map ? json['assignee']['name']?.toString() : null),
+      escalatedToId: (json['escalated_to'] as num?)?.toInt(),
+      escalatedToName: json['escalated_to_name']?.toString(),
       tenantName: json['tenant_name']?.toString() ?? tenant?['name']?.toString(),
       ownerName: json['owner_name']?.toString() ?? owner?['name']?.toString(),
       createdAt: date(json['created_at']),
