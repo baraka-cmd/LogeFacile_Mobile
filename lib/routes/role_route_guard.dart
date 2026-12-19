@@ -421,8 +421,7 @@ class RoleRouteGuard {
     if (permissions.contains('admin.support.view')) {
       return AppRoutes.adminSupportInbox;
     }
-    if (permissions.contains('admin.notifications.campaigns.view') ||
-        permissions.contains('admin.notifications.campaigns.manage')) {
+    if (permissions.contains('admin.notifications.broadcast')) {
       return AppRoutes.adminNotificationCampaigns;
     }
     if (permissions.contains('admin.banners.view') ||
@@ -557,7 +556,8 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
     bool any(Set<String> required) => required.any(permissions.contains);
 
     if (route == AppRoutes.adminDashboard) {
-      return permissions.contains('admin.dashboard.view');
+      return permissions.contains('admin.dashboard.view') ||
+          permissions.contains('admin.reports.view');
     }
     if (route == AppRoutes.adminUsers || route == AppRoutes.adminUserDetail) {
       return permissions.contains('admin.users.view');
@@ -584,8 +584,8 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
     }
     if (route == AppRoutes.adminNotificationCampaigns) {
       return any({
-        'admin.notifications.campaigns.view',
-        'admin.notifications.campaigns.manage',
+        'admin.notifications.view',
+        'admin.notifications.broadcast',
         'admin.notifications.manage',
       });
     }
