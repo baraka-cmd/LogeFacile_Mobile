@@ -4,9 +4,10 @@ import '../../../../core/constants/app_colors.dart';
 import '../../domain/entities/listing_review.dart';
 
 class ListingReviewCard extends StatelessWidget {
-  const ListingReviewCard({super.key, required this.review});
+  const ListingReviewCard({super.key, required this.review, this.onReport});
 
   final ListingReviewEntry review;
+  final VoidCallback? onReport;
 
   @override
   Widget build(BuildContext context) {
@@ -142,6 +143,17 @@ class ListingReviewCard extends StatelessWidget {
                     ),
                   ),
                 ),
+              ),
+            ),
+          ],
+          if (onReport != null) ...[
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: onReport,
+                icon: const Icon(Icons.flag_outlined, size: 16),
+                label: const Text('Signaler cet avis'),
               ),
             ),
           ],

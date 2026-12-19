@@ -128,6 +128,9 @@ class AppRoutes {
   static const String adminVisitDetail = '/admin/visits/detail';
   static const String adminVisitDisputes = '/admin/visit-disputes';
   static const String adminVisitDisputeDetail = '/admin/visit-disputes/detail';
+  static const String adminListingReviews = '/admin/listing-reviews';
+  static const String adminListingReviewReports = '/admin/listing-review-reports';
+  static const String adminListingReviewDetail = '/admin/listing-reviews/detail';
   static const String visitDisputes = '/visits/disputes';
   static const String visitDisputeDetail = '/visits/disputes/detail';
   static const String adminStats = '/admin/stats';

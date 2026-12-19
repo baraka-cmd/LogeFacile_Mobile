@@ -191,6 +191,16 @@ class AdminDrawer extends StatefulWidget {
           icon: Icons.report_problem_outlined,
           route: AppRoutes.adminVisitDisputes,
         ),
+        AdminDrawerItem(
+          label: 'Avis des logements',
+          icon: Icons.star_outline,
+          route: AppRoutes.adminListingReviews,
+        ),
+        AdminDrawerItem(
+          label: 'Signalements d’avis',
+          icon: Icons.flag_outlined,
+          route: AppRoutes.adminListingReviewReports,
+        ),
       ],
     },
     {
@@ -200,11 +210,6 @@ class AdminDrawer extends StatefulWidget {
           label: 'FAQ & assistance',
           icon: Icons.help_outline,
           route: AppRoutes.adminFaq,
-        ),
-        AdminDrawerItem(
-          label: 'Avis clients',
-          icon: Icons.star_outline,
-          route: AppRoutes.adminReviews,
         ),
         AdminDrawerItem(
           label: 'Bannières',
@@ -365,6 +370,8 @@ class _AdminDrawerState extends State<AdminDrawer> {
       AppRoutes.adminSellers: 'admin.sellers.view',
       AppRoutes.adminVisits: 'admin.visits.view',
       AppRoutes.adminVisitDisputes: 'admin.visit_disputes.view',
+      AppRoutes.adminListingReviews: 'admin.listing_reviews.view',
+      AppRoutes.adminListingReviewReports: 'admin.listing_reviews.view_reports',
       AppRoutes.adminKyc: 'admin.kyc.view',
       AppRoutes.adminUsers: 'admin.users.view',
       AppRoutes.adminStats: 'admin.reports.view',
@@ -385,6 +392,14 @@ class _AdminDrawerState extends State<AdminDrawer> {
             if (item.route == AppRoutes.adminMarketplaceReports) {
               return user.permissions.contains('admin.reports.financial') ||
                   user.permissions.contains('admin.reports.view');
+            }
+            if (item.route == AppRoutes.adminListingReviewReports) {
+              return user.permissions.contains('admin.listing_reviews.view_reports') ||
+                  user.permissions.contains('moderate-review');
+            }
+            if (item.route == AppRoutes.adminListingReviews) {
+              return user.permissions.contains('admin.listing_reviews.view') ||
+                  user.permissions.contains('moderate-review');
             }
             if (item.route == AppRoutes.adminLegal) {
               return user.permissions.contains('admin.legal.manage') ||

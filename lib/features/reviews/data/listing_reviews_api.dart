@@ -38,6 +38,21 @@ class ListingReviewsApi {
     return _decode(await _client.get(uri, headers: await _headers()));
   }
 
+  Future<Map<String, dynamic>> reportReview(
+    int reviewId, {
+    required String reason,
+    String? details,
+  }) async => _decode(
+    await _client.post(
+      Uri.parse('$_baseUrl/listing-reviews/$reviewId/reports'),
+      headers: await _headers(),
+      body: jsonEncode({
+        'reason': reason,
+        if (details?.trim().isNotEmpty == true) 'details': details!.trim(),
+      }),
+    ),
+  );
+
   Future<Map<String, dynamic>> eligibility(int listingId) async {
     final response = await _client.get(
       Uri.parse('$_baseUrl/me/annonces/$listingId/reviews/eligibility'),
