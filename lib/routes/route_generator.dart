@@ -98,6 +98,18 @@ import '../features/admin/presentation/pages/admin_listing_detail_screen.dart';
 import '../features/admin/presentation/pages/admin_stats_screen.dart';
 import '../features/admin/presentation/pages/admin_sales_report_screen.dart';
 import '../features/admin/presentation/pages/admin_real_estate_reports_screen.dart';
+import '../features/admin/presentation/pages/admin_listing_reports_screen.dart';
+import '../features/admin/presentation/pages/admin_support_screens.dart';
+import '../features/admin/presentation/pages/admin_owner_verifications_screen.dart';
+import '../features/admin/visits/presentation/screens/admin_visits_screen.dart';
+import '../features/admin/visits/presentation/screens/admin_visit_detail_screen.dart';
+import '../features/admin/visits/presentation/screens/admin_visit_disputes_screen.dart';
+import '../features/admin/visits/presentation/screens/admin_visit_dispute_detail_screen.dart';
+import '../features/admin/reviews/presentation/screens/admin_listing_reviews_screen.dart';
+import '../features/admin/reviews/presentation/screens/admin_listing_review_detail_screen.dart';
+import '../features/owner_verification/presentation/owner_verification_screen.dart';
+import '../features/visits/presentation/pages/participant_visit_disputes_screen.dart';
+import '../features/visits/presentation/pages/participant_visit_dispute_detail_screen.dart';
 import '../features/admin/presentation/pages/admin_notifications_screen.dart';
 import '../features/admin/presentation/pages/admin_notification_campaigns_screen.dart';
 import '../features/admin/presentation/pages/admin_audit_screen.dart';
@@ -646,6 +658,33 @@ class RouteGenerator {
           settings: settings,
           page: const AdminRealEstateReportsScreen(),
         );
+      
+      case AppRoutes.adminListings:
+        return _buildRoute(
+          settings: settings,
+          page: const LogeFacileAdminDashboardScreen(initialTab: 2),
+        );
+
+      case AppRoutes.adminListingReports:
+        return _buildRoute(
+          settings: settings,
+          page: const AdminListingReportsScreen(),
+        );
+
+      case AppRoutes.adminSupportInbox:
+        return _buildRoute(
+          settings: settings,
+          page: const AdminSupportInboxScreen(),
+        );
+
+      case AppRoutes.adminSupportDetail:
+        return _buildRoute(
+          settings: settings,
+          page: AdminSupportDetailScreen(
+            ticketId: arguments?['ticket_id'] as int? ?? 0,
+          ),
+        );
+
 
       // ============================================
       // 👑 ROUTE ADMIN - NOTIFICATIONS
@@ -766,17 +805,59 @@ class RouteGenerator {
           ),
         );
 
-      case AppRoutes.adminKyc:
-        return _buildRoute(settings: settings, page: const AdminKycScreen());
 
-      case AppRoutes.adminKycDetail:
+      case AppRoutes.adminOwnerVerifications:
         return _buildRoute(
           settings: settings,
-          page: AdminKycDetailScreen(
-            submissionId: arguments?['submission_id'] as int? ?? 0,
+          page: const AdminOwnerVerificationsScreen(),
+        );
+
+      case AppRoutes.adminOwnerVerificationDetail:
+        return _buildRoute(
+          settings: settings,
+          page: AdminOwnerVerificationDetailScreen(
+            caseId: arguments?['case_id'] as int? ?? 0,
           ),
         );
 
+      // Anciennes routes KYC vendeur désactivées dans LogeFacile.
+      case AppRoutes.adminKyc:
+      case AppRoutes.adminKycDetail:
+        return _buildRoute(
+          settings: settings,
+          page: const _LegacyCommerceDisabledScreen(),
+        );
+
+
+      case AppRoutes.adminVisits:
+        return _buildRoute(
+          settings: settings,
+          page: const AdminVisitsScreen(),
+        );
+
+      case AppRoutes.adminVisitDetail:
+        return _buildRoute(
+          settings: settings,
+          page: AdminVisitDetailScreen(
+            visitId: arguments?['visit_id'] as int? ?? 0,
+          ),
+        );
+
+      case AppRoutes.adminVisitDisputes:
+        return _buildRoute(
+          settings: settings,
+          page: AdminVisitDisputesScreen(
+            visitId: arguments?['visit_id'] as int?,
+          ),
+        );
+
+      case AppRoutes.adminVisitDisputeDetail:
+        return _buildRoute(
+          settings: settings,
+          page: AdminVisitDisputeDetailScreen(
+            disputeId: arguments?['dispute_id'] as int? ?? 0,
+          ),
+        );
       case AppRoutes.adminAccess:
         return _buildRoute(settings: settings, page: const AdminAccessScreen());
 
@@ -825,6 +906,26 @@ class RouteGenerator {
           settings: settings,
           page: const AdminReviewsScreen(),
         );
+      case AppRoutes.adminListingReviews:
+        return _buildRoute(
+          settings: settings,
+          page: const AdminListingReviewsScreen(initialTab: 0),
+        );
+
+      case AppRoutes.adminListingReviewReports:
+        return _buildRoute(
+          settings: settings,
+          page: const AdminListingReviewsScreen(initialTab: 1),
+        );
+
+      case AppRoutes.adminListingReviewDetail:
+        return _buildRoute(
+          settings: settings,
+          page: AdminListingReviewDetailScreen(
+            reviewId: arguments?['review_id'] as int? ?? 0,
+          ),
+        );
+
 
       // ============================================
       // 👑 ROUTE ADMIN - BANNIÈRES
@@ -943,6 +1044,28 @@ class RouteGenerator {
           ),
         );
 
+
+      case AppRoutes.visitDisputes:
+        final visitId = arguments?['visit_id'] as int? ?? 0;
+        final ownerMode = arguments?['owner_mode'] as bool? ?? false;
+        final page = ParticipantVisitDisputesScreen(
+          visitId: visitId,
+          ownerMode: ownerMode,
+        );
+        return ownerMode
+            ? RoleRouteGuard.ownerRoute(settings: settings, page: page)
+            : RoleRouteGuard.clientRoute(settings: settings, page: page);
+
+      case AppRoutes.visitDisputeDetail:
+        final disputeId = arguments?['dispute_id'] as int? ?? 0;
+        final ownerMode = arguments?['owner_mode'] as bool? ?? false;
+        final page = ParticipantVisitDisputeDetailScreen(
+          disputeId: disputeId,
+        );
+        return ownerMode
+            ? RoleRouteGuard.ownerRoute(settings: settings, page: page)
+            : RoleRouteGuard.clientRoute(settings: settings, page: page);
+
       case AppRoutes.visitDetail:
         final visitId = arguments?['visit_id'] as int?;
         final ownerMode = arguments?['owner_mode'] as bool? ?? false;
@@ -980,6 +1103,13 @@ class RouteGenerator {
             ownerId: ownerId,
             isOwnerPreview: isOwnerPreview,
           ),
+        );
+
+
+      case AppRoutes.ownerVerification:
+        return RoleRouteGuard.ownerRoute(
+          settings: settings,
+          page: const OwnerVerificationScreen(),
         );
 
       case AppRoutes.ownerDashboard:
