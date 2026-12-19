@@ -10,6 +10,7 @@ class AdminListingReviewProvider extends ChangeNotifier {
   List<AdminListingReviewModel> reviews = [];
   List<AdminListingReviewReportModel> reports = [];
   List<AdminListingReviewHistoryModel> history = [];
+  String? historyError;
   AdminListingReviewModel? selectedReview;
   Map<String, dynamic> statistics = {};
   bool loading = false;
@@ -87,14 +88,19 @@ class AdminListingReviewProvider extends ChangeNotifier {
   }
 
   Future<bool> loadDetail(int reviewId) async {
-    loading = true; error = null; notifyListeners();
+    loading = true; error = null; historyError = null; notifyListeners();
     try {
       final response = await _api.detail(reviewId);
       selectedReview = AdminListingReviewModel.fromJson(Map<String, dynamic>.from(response['data'] as Map));
-      history = (await _api.history(reviewId)).map(AdminListingReviewHistoryModel.fromJson).toList();
+      try {
+        history = (await _api.history(reviewId)).map(AdminListingReviewHistoryModel.fromJson).toList();
+      } catch (exception) {
+        history = [];
+        historyError = exception.toString();
+      }
       return true;
     } catch (exception) {
-      error = exception.toString(); selectedReview = null; history = [];
+      error = exception.toString(); selectedReview = null; history = []; historyError = null;
       return false;
     } finally {
       loading = false; notifyListeners();
