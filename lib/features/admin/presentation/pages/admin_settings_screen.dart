@@ -203,12 +203,8 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
     AdminSetting setting,
     AdminSettingProvider provider,
   ) async {
-    final result = await FilePicker.platform.pickFiles(
-      type: FileType.image,
-      allowMultiple: false,
-      withData: false,
-    );
-    final path = result?.files.single.path;
+    final file = await FilePicker.pickFile(type: FileType.image);
+    final path = file?.path;
     if (path == null || path.isEmpty) return;
 
     final success = await provider.uploadLogo(
