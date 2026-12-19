@@ -36,6 +36,12 @@ jobs:
           lib/features/admin/visits/presentation/screens/admin_visit_detail_screen.dart
           lib/features/admin/visits/presentation/screens/admin_visit_disputes_screen.dart
           lib/features/admin/visits/presentation/screens/admin_visit_dispute_detail_screen.dart
+          lib/features/visits/data/models/participant_visit_dispute_model.dart
+          lib/features/visits/data/sources/participant_visit_dispute_api.dart
+          lib/features/visits/presentation/providers/participant_visit_dispute_provider.dart
+          lib/features/visits/presentation/pages/participant_visit_disputes_screen.dart
+          lib/features/visits/presentation/pages/participant_visit_dispute_detail_screen.dart
+          lib/features/visits/presentation/pages/visit_detail_screen.dart
           test/features/admin/visits/admin_visit_models_test.dart
 
       - name: Test visit supervision models
