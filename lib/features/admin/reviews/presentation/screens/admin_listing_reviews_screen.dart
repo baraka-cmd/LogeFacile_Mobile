@@ -126,6 +126,7 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
   Widget _reportsTab() {
     return Consumer<AdminListingReviewProvider>(builder: (context, provider, _) {
       return Column(children: [
+        _reportStatistics(provider.reportStatistics),
         _filters(provider, reports: true),
         Expanded(child: provider.loading && provider.reports.isEmpty
             ? const Center(child: CircularProgressIndicator())
@@ -148,6 +149,19 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
                       )),
       ]);
     });
+  }
+
+  Widget _reportStatistics(Map<String, dynamic> values) {
+    int value(String key) => values[key] is num ? (values[key] as num).toInt() : 0;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 2),
+      child: Wrap(spacing: 8, runSpacing: 8, children: [
+        _stat('Nouveaux / en cours', value('open_reports')),
+        _stat('Résolus', value('resolved_reports')),
+        _stat('Rejetés', value('dismissed_reports')),
+        _stat('Escaladés', value('escalated_reports')),
+      ]),
+    );
   }
 
   Widget _statistics(Map<String, dynamic> values) {
