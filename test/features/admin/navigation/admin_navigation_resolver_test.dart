@@ -54,7 +54,7 @@ void main() {
         .expand((group) => group.items)
         .toList();
 
-    expect(items.map((item) => item.id), ['listings']);
+    expect(items.map((item) => item.id).toList(), ['listings']);
     expect(
       AdminNavigationResolver.canAccessRoute(staff, AppRoutes.adminListings),
       isTrue,
@@ -72,6 +72,39 @@ void main() {
     );
     expect(
       AdminNavigationResolver.canAccessRoute(staff, AppRoutes.adminAccess),
+      isFalse,
+    );
+  });
+
+  test('custom administrative roles are recognized through granted permissions', () {
+    const customModerator = User(
+      id: 4,
+      name: 'Modérateur',
+      email: 'moderator@example.test',
+      roles: ['property_moderator'],
+      permissions: ['admin.listings.view'],
+    );
+
+    expect(AdminNavigationResolver.isAdministrative(customModerator), isTrue);
+    expect(
+      AdminNavigationResolver.canAccessRoute(
+        customModerator,
+        AppRoutes.adminListings,
+      ),
+      isTrue,
+    );
+    expect(
+      AdminNavigationResolver.canAccessRoute(
+        customModerator,
+        AppRoutes.adminDashboard,
+      ),
+      isFalse,
+    );
+    expect(
+      AdminNavigationResolver.canAccessRoute(
+        customModerator,
+        AppRoutes.adminAccess,
+      ),
       isFalse,
     );
   });
