@@ -64,6 +64,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
   final _titleController = TextEditingController();
   final _subtitleController = TextEditingController();
   final _descriptionController = TextEditingController();
+  final _altTextController = TextEditingController();
   final _externalUrlController = TextEditingController();
   final _startDateController = TextEditingController();
   final _endDateController = TextEditingController();
@@ -103,6 +104,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
     _titleController.dispose();
     _subtitleController.dispose();
     _descriptionController.dispose();
+    _altTextController.dispose();
     _externalUrlController.dispose();
     _startDateController.dispose();
     _endDateController.dispose();
@@ -129,6 +131,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
         _titleController.text = banner.title;
         _subtitleController.text = banner.subtitle ?? '';
         _descriptionController.text = banner.description ?? '';
+        _altTextController.text = banner.altText ?? '';
         _externalUrlController.text = banner.externalUrl ?? '';
         _selectedPosition = banner.position;
         _selectedAudience = banner.audience;
@@ -231,7 +234,22 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
           _buildSectionCard(
             title: 'Image',
             icon: Icons.image_outlined,
-            children: [_buildImageUploader()],
+            children: [
+              _buildImageUploader(),
+              const SizedBox(height: 12),
+              _buildTextField(
+                controller: _altTextController,
+                label: 'Texte alternatif de l’image *',
+                hint: 'Décrivez le message essentiel de cette bannière',
+                icon: Icons.accessibility_outlined,
+                validator: (value) {
+                  if (value == null || value.trim().length < 3) {
+                    return 'Décrivez brièvement le contenu informatif de l’image';
+                  }
+                  return null;
+                },
+              ),
+            ],
           ),
 
           const SizedBox(height: 12),
@@ -1167,6 +1185,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
         'description': _descriptionController.text.trim().isEmpty
             ? null
             : _descriptionController.text.trim(),
+        'alt_text': _altTextController.text.trim(),
         'image': _selectedImage,
         'position': _selectedPosition,
         'audience': _selectedAudience,
