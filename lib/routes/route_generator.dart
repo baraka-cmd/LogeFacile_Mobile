@@ -152,6 +152,7 @@ import '../features/admin/presentation/pages/admin_settings_screen.dart';
 // IMPORTS SUPPORT & DOCUMENTS LÉGAUX
 // ============================================
 import '../features/legal/presentation/pages/about_screen.dart';
+import '../features/legal/presentation/pages/legal_documents_screen.dart';
 import '../features/legal/presentation/pages/privacy_policy_screen.dart';
 import '../features/legal/presentation/pages/terms_conditions_screen.dart';
 
@@ -696,6 +697,12 @@ class RouteGenerator {
           settings: settings,
           page: const TermsConditionsScreen(),
         );
+      case AppRoutes.legalDocuments:
+        return _buildRoute(
+          settings: settings,
+          page: const LegalDocumentsScreen(),
+        );
+
 
       case AppRoutes.privacyPolicy:
         return _buildRoute(
