@@ -528,9 +528,11 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
       _redirectScheduled = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        final nextRoute = auth.isAuthenticated && user != null
-            ? _adminStaffLandingRoute(user.permissions)
-            : AppRoutes.login;
+        final nextRoute = !auth.isAuthenticated || user == null
+            ? AppRoutes.login
+            : user.isAdminStaff && user.canAccess
+                ? _adminStaffLandingRoute(user.permissions)
+                : AppRoutes.home;
         Navigator.of(context).pushReplacementNamed(nextRoute);
       });
     }
