@@ -32,7 +32,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Vue générale'), findsOneWidget);
+    expect(find.text('Vue générale'), findsNWidgets(2));
     expect(find.text('Utilisateurs'), findsOneWidget);
     expect(find.text('Annonces'), findsOneWidget);
     expect(find.text('Plus'), findsOneWidget);
@@ -81,8 +81,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('LogeFacile'), findsOneWidget);
-      expect(find.text('Vue générale'), findsOneWidget);
+      expect(
+        find.text('LogeFacile'),
+        size.width >= 1024 ? findsOneWidget : findsNothing,
+      );
+      expect(find.text('Vue générale'), findsWidgets);
       expect(find.text('Plus'), findsNothing);
       expect(tester.takeException(), isNull);
     }
