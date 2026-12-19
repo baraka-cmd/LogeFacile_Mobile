@@ -52,6 +52,9 @@ class _AdminVisitDetailScreenState extends State<AdminVisitDetailScreen> {
 
   Widget _content(BuildContext context, AdminVisitModel visit) {
     final listing = visit.listing ?? {};
+    final verification = visit.owner?['verification'] is Map
+        ? Map<String, dynamic>.from(visit.owner!['verification'] as Map)
+        : null;
     return RefreshIndicator(
       onRefresh: () => context.read<AdminVisitProvider>().loadVisit(widget.visitId),
       child: ListView(
@@ -100,6 +103,16 @@ class _AdminVisitDetailScreenState extends State<AdminVisitDetailScreen> {
             _line('Identifiant', visit.owner?['id']?.toString() ?? '—'),
             _line('Téléphone autorisé', visit.owner?['phone']?.toString() ?? 'Non accessible avec vos permissions'),
             _line('Compte', visit.owner?['account_status']?.toString() ?? '—'),
+            _line(
+              'Vérification du propriétaire',
+              verification == null
+                  ? 'Statut indisponible (dépendance Phase 6 non intégrée)'
+                  : _verificationStatus(verification['status']?.toString()),
+            ),
+            if (verification != null) ...[
+              _line('Identité', _verificationStatus(verification['identity_status']?.toString())),
+              _line('Droit de publier', _verificationStatus(verification['authority_status']?.toString())),
+            ],
           ]),
           if ((visit.message ?? '').isNotEmpty)
             _section(context, 'Message initial', [Text(visit.message!)]),
@@ -180,6 +193,19 @@ class _AdminVisitDetailScreenState extends State<AdminVisitDetailScreen> {
     'rejected': 'Refusée', 'cancelled': 'Annulée', 'completed': 'Terminée',
     'no_show': 'Absence déclarée', 'expired': 'Expirée',
   }[value] ?? value;
+
+  String _verificationStatus(String? value) => const {
+    'not_submitted': 'Aucun dossier soumis',
+    'draft': 'Brouillon',
+    'submitted': 'Soumis',
+    'under_review': 'En cours d’examen',
+    'correction_required': 'Correction demandée',
+    'resubmitted': 'Renvoyé après correction',
+    'approved': 'Approuvé',
+    'rejected': 'Rejeté',
+    'withdrawn': 'Retiré',
+    'pending': 'En attente',
+  }[value] ?? value ?? '—';
 
   String _date(DateTime? value) {
     if (value == null) return '—';
