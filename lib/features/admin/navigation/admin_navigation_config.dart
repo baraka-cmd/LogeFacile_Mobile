@@ -176,7 +176,11 @@ abstract final class AdminNavigationConfig {
           routeName: AppRoutes.adminBanners,
           icon: Icons.image_outlined,
           group: 'Contenu de la plateforme',
-          permission: 'admin.banners.view',
+          anyPermissions: {
+            'admin.banners.view',
+            'admin.banners.manage',
+            'admin.content.view',
+          },
           order: 21,
         ),
         AdminNavigationItem(
