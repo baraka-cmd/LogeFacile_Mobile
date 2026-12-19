@@ -51,7 +51,13 @@ void main() {
 
     expect(find.byType(AdminSidebar), findsOneWidget);
     expect(find.text('LogeFacile'), findsOneWidget);
-    expect(find.text('Tableau de bord'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(AdminSidebar),
+        matching: find.text('Tableau de bord'),
+      ),
+      findsOneWidget,
+    );
     expect(find.textContaining('ShopPro'), findsNothing);
     expect(tester.takeException(), isNull);
   });
