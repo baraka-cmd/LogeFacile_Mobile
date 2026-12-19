@@ -7,6 +7,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../legal/data/repositories/app_about_repository_impl.dart';
+import '../../../legal/domain/entities/app_about.dart';
 import '../../domain/entities/listing.dart';
 import '../providers/listing_provider.dart';
 import '../state/listing_form_state.dart';
@@ -47,6 +49,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
   bool _publishing = false;
   double _uploadProgress = 0;
   String? _photoError;
+  AppRealEstateConfig _realEstateConfig = const AppRealEstateConfig();
 
   static const _steps = [
     'Informations générales',
@@ -77,6 +80,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
   void initState() {
     super.initState();
     _savedListing = widget.listing;
+    _loadPlatformConfiguration();
     if (widget.listing != null) {
       _fillForm(widget.listing!);
       _loadingListing = true;
@@ -86,6 +90,30 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
 
   void _fillForm(Listing listing) {
     _formState.fillFromListing(listing);
+  }
+
+  Future<void> _loadPlatformConfiguration() async {
+    try {
+      final about = await AppAboutRepositoryImpl().getAbout();
+      if (!mounted) return;
+      setState(() => _realEstateConfig = about.realEstate);
+      _applyPlatformConfiguration();
+    } catch (_) {
+      // Le backend reste l'autorité et appliquera toujours ses propres règles.
+    }
+  }
+
+  void _applyPlatformConfiguration() {
+    _formState.applyConfiguration(
+      maxListingImages: _realEstateConfig.maxListingImages,
+      maxImageSizeKb: _realEstateConfig.maxImageSizeKb,
+      minimumTitleLength: _realEstateConfig.minimumTitleLength,
+      minimumDescriptionLength: _realEstateConfig.minimumDescriptionLength,
+      requirePhotoForPublication: _realEstateConfig.requirePhotoForPublication,
+      allowedCurrencies: _realEstateConfig.allowedCurrencies,
+      defaultCurrency: _realEstateConfig.defaultCurrency,
+      preserveCurrentCurrency: _savedListing != null,
+    );
   }
 
   Future<void> _loadListing() async {
@@ -98,6 +126,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
       if (listing != null) {
         _savedListing = listing;
         _fillForm(listing);
+        _applyPlatformConfiguration();
       }
     });
   }
@@ -147,7 +176,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
 
   Future<void> _pickGalleryPhotos() async {
     final remaining =
-        ListingFormState.maxPhotos - _existingPhotos.length - _newPhotos.length;
+        _formState.maxPhotos - _existingPhotos.length - _newPhotos.length;
     if (remaining <= 0) {
       _showPhotoLimitMessage();
       return;
@@ -170,7 +199,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
 
   Future<void> _takePhoto() async {
     if (_existingPhotos.length + _newPhotos.length >=
-        ListingFormState.maxPhotos) {
+        _formState.maxPhotos) {
       _showPhotoLimitMessage();
       return;
     }
@@ -188,7 +217,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
 
   void _showPhotoLimitMessage() {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Vous pouvez ajouter jusqu’à 8 photos.')),
+      SnackBar(content: Text('Vous pouvez ajouter jusqu’à ${_formState.maxPhotos} photos.')),
     );
   }
 
@@ -202,6 +231,16 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
     });
     final files = List<File>.of(_newPhotos);
     for (var index = 0; index < files.length; index++) {
+      final sizeBytes = await files[index].length();
+      final maxBytes = _formState.maxImageSizeKb * 1024;
+      if (sizeBytes > maxBytes) {
+        if (!mounted) return;
+        setState(() {
+          _photoError = 'Chaque photo doit faire au maximum ${_formState.maxImageSizeKb} Ko.';
+          _uploadingPhotos = false;
+        });
+        return;
+      }
       final uploaded = await context.read<ListingProvider>().uploadPhoto(
         listing.id,
         files[index],
@@ -258,7 +297,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
     await _uploadSelectedPhotos();
     if (!mounted || _photoError != null) return;
     final current = _savedListing;
-    if (current == null || current.galleryUrls.isEmpty) {
+    if (current == null || (_formState.requirePhotoForPublication && current.galleryUrls.isEmpty)) {
       setState(() {
         _step = 4;
         _photoError = 'Ajoutez une photo principale avant la publication.';
@@ -314,7 +353,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
   }
 
   bool _validateAllFields() {
-    final titleValid = _title.text.trim().length >= 5;
+    final titleValid = _title.text.trim().length >= _formState.minimumTitleLength;
     final propertyTypeValid = _propertyType != null;
     final neighborhoodValid = _neighborhood.text.trim().length >= 2;
     final rent = double.tryParse(_rent.text.trim().replaceAll(',', '.'));
@@ -326,13 +365,13 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
         rent > 0 &&
         bedrooms != null &&
         bedrooms >= 0 &&
-        _description.text.trim().length >= 10;
+        _description.text.trim().length >= _formState.minimumDescriptionLength;
   }
 
   int _firstInvalidStep() {
-    if (_title.text.trim().length < 5 ||
+    if (_title.text.trim().length < _formState.minimumTitleLength ||
         _propertyType == null ||
-        _description.text.trim().length < 10) {
+        _description.text.trim().length < _formState.minimumDescriptionLength) {
       return 0;
     }
     if (_neighborhood.text.trim().length < 2) return 1;
@@ -694,8 +733,8 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
         'Titre de l’annonce',
         hint: 'Ex. : Maison lumineuse de 2 chambres à Himbi',
         errorText: provider.fieldErrors['title'],
-        validator: (value) => value == null || value.trim().length < 5
-            ? 'Minimum 5 caractères'
+        validator: (value) => value == null || value.trim().length < _formState.minimumTitleLength
+            ? 'Minimum ${_formState.minimumTitleLength} caractères'
             : null,
       ),
       const SizedBox(height: 14),
@@ -725,8 +764,8 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
         hint: 'Décrivez les pièces, l’état et les atouts du logement…',
         maxLines: 6,
         errorText: provider.fieldErrors['description'],
-        validator: (value) => value == null || value.trim().length < 10
-            ? 'Minimum 10 caractères'
+        validator: (value) => value == null || value.trim().length < _formState.minimumDescriptionLength
+            ? 'Minimum ${_formState.minimumDescriptionLength} caractères'
             : null,
       ),
     ],
@@ -823,10 +862,16 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
             child: DropdownButtonFormField<String>(
               initialValue: _currency,
               decoration: _formDecoration('Devise'),
-              items: const [
-                DropdownMenuItem(value: 'USD', child: Text('USD')),
-                DropdownMenuItem(value: 'CDF', child: Text('CDF')),
-              ],
+              items: _formState.currencyOptions
+                  .map((currency) => DropdownMenuItem(
+                        value: currency,
+                        child: Text(
+                          _formState.isLegacyCurrency(currency)
+                              ? '$currency (historique)'
+                              : currency,
+                        ),
+                      ))
+                  .toList(),
               onChanged: (value) {
                 if (value != null) setState(() => _currency = value);
               },
@@ -857,7 +902,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
           children: [
             Expanded(
               child: OutlinedButton.icon(
-                onPressed: totalPhotos >= ListingFormState.maxPhotos
+                onPressed: totalPhotos >= _formState.maxPhotos
                     ? null
                     : _pickGalleryPhotos,
                 icon: Icon(Icons.photo_library_outlined),
@@ -870,7 +915,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
               borderRadius: BorderRadius.circular(12),
               child: IconButton(
                 tooltip: 'Prendre une photo',
-                onPressed: totalPhotos >= ListingFormState.maxPhotos
+                onPressed: totalPhotos >= _formState.maxPhotos
                     ? null
                     : _takePhoto,
                 icon: Icon(
@@ -904,7 +949,7 @@ class _ListingFormScreenState extends State<ListingFormScreen> {
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
-                '$totalPhotos/${ListingFormState.maxPhotos} photos',
+                '$totalPhotos/${_formState.maxPhotos} photos',
                 style: TextStyle(
                   color: totalPhotos > 0
                       ? AppColors.accentPressed
