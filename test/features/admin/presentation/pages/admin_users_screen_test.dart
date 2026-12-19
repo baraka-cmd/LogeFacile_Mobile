@@ -23,8 +23,8 @@ void main() {
           updatedAt: DateTime(2026, 1, 10),
           roles: const [AdminUserRole.client],
           isVerified: true,
-          totalOrders: 3,
-          totalSpent: 25000,
+          listingsCount: 3,
+          visitsRequestedCount: 2,
         ),
       ]),
     );
