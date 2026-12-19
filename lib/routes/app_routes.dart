@@ -92,6 +92,13 @@ class AppRoutes {
   static const String paymentSuccess = '/payment/success';
 
   // ============================================
+  // 💬 MESSAGERIE LOCATAIRE / PROPRIÉTAIRE
+  // ============================================
+  static const String conversations = '/messages';
+  static const String conversationChat = '/messages/conversation';
+  static const String conversationEmail = '/messages/contact-email';
+
+  // ============================================
   // 🔔 NOTIFICATIONS
   // ============================================
   static const String notifications = '/notifications';
