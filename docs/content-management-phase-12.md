@@ -22,7 +22,7 @@ Flutter consomme les endpoints Laravel existants. Il ne décide pas de l'audienc
 
 ## Bannières
 
-- Le backoffice gère les médias, le texte alternatif, l'audience, la position, les dates, la priorité et les destinations via les endpoints administratifs. La liste comporte des filtres serveur par position, audience et statut, ainsi qu'un chargement progressif des pages.
+- Le backoffice gère les médias, le texte alternatif, l'audience, la position, les dates, la priorité et les destinations via les endpoints administratifs. La liste comporte des filtres serveur par position, audience et statut (publiée, planifiée, expirée ou brouillon/désactivée), ainsi qu'un chargement progressif des pages. Les cartes affichent également la période et la priorité.
 - Les écrans publics consomment uniquement les bannières renvoyées par l'API pour leur position et leur audience.
 - Flutter n'envoie plus d'audience choisie par le client comme autorité de filtrage.
 - Les images indisponibles et erreurs réseau disposent d'un rendu de repli.
