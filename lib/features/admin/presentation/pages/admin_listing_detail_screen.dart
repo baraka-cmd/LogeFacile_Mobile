@@ -580,6 +580,7 @@ class _AdminListingDetailScreenState extends State<AdminListingDetailScreen> {
         'start_review' => 'Examen commencé',
         'remove' => 'Annonce retirée',
         'reinstate' => 'Annonce rétablie',
+        'owner_created' => 'Annonce créée par le propriétaire',
         'owner_content_updated' => 'Informations modifiées par le propriétaire',
         'owner_photo_added' => 'Photo ajoutée par le propriétaire',
         'owner_photo_replaced' => 'Photo remplacée par le propriétaire',
