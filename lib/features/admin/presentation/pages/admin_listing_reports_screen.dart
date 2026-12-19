@@ -351,6 +351,8 @@ class _ReportCard extends StatelessWidget {
             ],
             if (report.assigneeName?.isNotEmpty == true)
               Text('Agent : ${report.assigneeName}'),
+            if (report.assignedAt?.isNotEmpty == true)
+              Text('Attribué le : ${report.assignedAt}'),
             if (report.resolution?.isNotEmpty == true)
               Text('Résolution : ${report.resolution}'),
             if (report.reviewedAt?.isNotEmpty == true)
