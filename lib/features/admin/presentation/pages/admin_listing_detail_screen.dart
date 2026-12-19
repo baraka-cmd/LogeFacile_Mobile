@@ -249,10 +249,11 @@ class _AdminListingDetailScreenState extends State<AdminListingDetailScreen> {
 
   Widget _buildModerationActions(AdminListingSummary listing) {
     final status = listing.moderationStatus;
-    final canReview = ['pending', 'normal', 'flagged', 'under_review', 'reinstated']
-        .contains(status);
-    final canRemove = status != 'removed';
-    final canReinstate = status == 'removed';
+    final isActiveLifecycle = listing.lifecycleStatus == 'active';
+    final canReview = isActiveLifecycle &&
+        ['pending', 'normal', 'flagged', 'under_review', 'reinstated'].contains(status);
+    final canRemove = isActiveLifecycle && status != 'removed';
+    final canReinstate = isActiveLifecycle && status == 'removed';
 
     return _section(
       title: 'Décision de modération',
@@ -326,6 +327,11 @@ class _AdminListingDetailScreenState extends State<AdminListingDetailScreen> {
                 ),
             ],
           ),
+          if (listing.lifecycleStatus == 'archived')
+            const Padding(
+              padding: EdgeInsets.only(top: 10),
+              child: Text('Cette annonce est archivée. Elle doit être restaurée avant toute nouvelle décision de modération.'),
+            ),
           if (_busy)
             const Padding(
               padding: EdgeInsets.only(top: 12),
