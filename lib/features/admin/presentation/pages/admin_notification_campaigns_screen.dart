@@ -1058,6 +1058,7 @@ class _AdminNotificationCampaignsScreenState
 
   Future<void> _createDraft() async {
     final formKey = GlobalKey<FormState>();
+    final nameController = TextEditingController();
     final titleController = TextEditingController();
     final bodyController = TextEditingController();
     var audience = 'all';
@@ -1073,6 +1074,14 @@ class _AdminNotificationCampaignsScreenState
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  TextFormField(
+                    controller: nameController,
+                    decoration: const InputDecoration(labelText: 'Nom interne'),
+                    maxLength: 255,
+                    validator: (value) => (value?.trim().length ?? 0) < 3
+                        ? 'Saisissez un nom interne d’au moins 3 caractères.'
+                        : null,
+                  ),
                   TextFormField(
                     controller: titleController,
                     decoration: const InputDecoration(labelText: 'Titre'),
@@ -1134,12 +1143,14 @@ class _AdminNotificationCampaignsScreenState
       ),
     );
     if (created != true) {
+      nameController.dispose();
       titleController.dispose();
       bodyController.dispose();
       return;
     }
     try {
       await _api.createDraft(
+        name: nameController.text.trim(),
         title: titleController.text.trim(),
         body: bodyController.text.trim(),
         audience: audience,
@@ -1149,6 +1160,7 @@ class _AdminNotificationCampaignsScreenState
     } catch (error) {
       _showMessage(error.toString());
     } finally {
+      nameController.dispose();
       titleController.dispose();
       bodyController.dispose();
     }
