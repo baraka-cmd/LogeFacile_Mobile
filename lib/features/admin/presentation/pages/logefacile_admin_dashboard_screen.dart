@@ -200,6 +200,7 @@ class _ListingsTabState extends State<_ListingsTab> {
   String _sort = 'created_at';
   String _direction = 'desc';
   String _currency = 'USD';
+  String _reportStatus = '';
   DateTime? _fromDate;
   DateTime? _toDate;
 
@@ -211,6 +212,7 @@ class _ListingsTabState extends State<_ListingsTab> {
     if (_propertyType.isNotEmpty) 'property_type': _propertyType,
     if (_neighborhood.isNotEmpty) 'neighborhood': _neighborhood,
     if (_ownerSearch.isNotEmpty) 'owner_search': _ownerSearch,
+    if (_reportStatus.isNotEmpty) 'report_status': _reportStatus,
     if (_fromDate != null) 'from': _dateParam(_fromDate!),
     if (_toDate != null) 'to': _dateParam(_toDate!),
     'sort': _sort,
@@ -339,6 +341,27 @@ class _ListingsTabState extends State<_ListingsTab> {
                   ],
                   onChanged: (value) {
                     _availabilityStatus = value ?? '';
+                    _applyFilters();
+                  },
+                ),
+              ),
+              SizedBox(
+                width: 190,
+                child: DropdownButtonFormField<String>(
+                  initialValue: _reportStatus,
+                  decoration: const InputDecoration(
+                    labelText: 'Signalements',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: const [
+                    DropdownMenuItem(value: '', child: Text('Tous')),
+                    DropdownMenuItem(value: 'open', child: Text('En attente')),
+                    DropdownMenuItem(value: 'in_review', child: Text('En examen')),
+                    DropdownMenuItem(value: 'resolved', child: Text('Résolus')),
+                    DropdownMenuItem(value: 'dismissed', child: Text('Classés')),
+                  ],
+                  onChanged: (value) {
+                    _reportStatus = value ?? '';
                     _applyFilters();
                   },
                 ),
