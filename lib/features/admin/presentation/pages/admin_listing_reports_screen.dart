@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../domain/entities/logefacile_admin.dart';
 import '../providers/logefacile_admin_provider.dart';
 
@@ -22,7 +23,15 @@ class _AdminListingReportsScreenState extends State<AdminListingReportsScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _load());
   }
 
+  bool _can(String permission) {
+    final auth = context.read<AuthProvider>();
+    return auth.isAdmin ||
+        auth.user?.permissions.contains(permission) == true ||
+        auth.user?.permissions.contains('admin.listings.manage') == true;
+  }
+
   Future<void> _load() {
+    if (!_can('admin.listings.reports.view')) return Future.value();
     return context.read<LogeFacileAdminProvider>().loadListingReportInbox(
       filters: {
         if (_status.isNotEmpty) 'status': _status,
@@ -33,6 +42,13 @@ class _AdminListingReportsScreenState extends State<AdminListingReportsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AuthProvider>();
+    if (!_can('admin.listings.reports.view')) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Signalements immobiliers')),
+        body: const Center(child: Text('Vous ne disposez pas du droit de consulter les signalements.')),
+      );
+    }
     return Scaffold(
       appBar: AppBar(
         title: const Text('Signalements immobiliers'),
@@ -121,6 +137,7 @@ class _AdminListingReportsScreenState extends State<AdminListingReportsScreen> {
                             return _ReportCard(
                               report: report,
                               busy: provider.actionLoading,
+                              canManage: _can('admin.listings.reports.manage'),
                               onAssign: () async {
                                 final ok = await provider.assignListingReport(report.id);
                                 if (ok && mounted) _showMessage('Signalement attribué.');
@@ -246,6 +263,7 @@ class _ReportCard extends StatelessWidget {
   const _ReportCard({
     required this.report,
     required this.busy,
+    required this.canManage,
     required this.onAssign,
     required this.onResolve,
     required this.onDismiss,
@@ -253,6 +271,7 @@ class _ReportCard extends StatelessWidget {
 
   final AdminListingReportSummary report;
   final bool busy;
+  final bool canManage;
   final VoidCallback onAssign;
   final VoidCallback onResolve;
   final VoidCallback onDismiss;
@@ -301,12 +320,12 @@ class _ReportCard extends StatelessWidget {
               spacing: 8,
               runSpacing: 4,
               children: [
-                if (report.status == 'open')
+                if (canManage && report.status == 'open')
                   OutlinedButton(
                     onPressed: busy ? null : onAssign,
                     child: const Text('M’attribuer'),
                   ),
-                if (report.status == 'open' || report.status == 'in_review') ...[
+                if (canManage && (report.status == 'open' || report.status == 'in_review')) ...[
                   FilledButton(
                     onPressed: busy ? null : onResolve,
                     child: const Text('Résoudre'),
