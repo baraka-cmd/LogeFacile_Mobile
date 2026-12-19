@@ -60,12 +60,6 @@ class AdminSidebar extends StatelessWidget {
         route: AppRoutes.adminUsers,
         permission: 'admin.users.view',
       ),
-      AdminMenuItem(
-        label: 'Vérifications',
-        icon: Icons.verified_user_outlined,
-        route: AppRoutes.adminKyc,
-        permission: 'admin.kyc.view',
-      ),
     ]),
     _AdminMenuSection('COMMUNICATION', [
       AdminMenuItem(
