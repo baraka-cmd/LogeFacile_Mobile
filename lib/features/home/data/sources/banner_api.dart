@@ -23,8 +23,9 @@ class BannerApi {
   Future<bool>? _refreshFuture;
 
   Future<List<BannerModel>> getBanners({String? position, String audience = 'all'}) async {
+    // L'audience est déterminée par Laravel à partir du jeton authentifié.
+    // Le client ne transmet jamais un rôle/audience pour obtenir un contenu privé.
     final query = <String, String>{
-      'audience': audience,
       if (position != null) 'position': position,
     };
     final uri = Uri.parse(
