@@ -440,7 +440,7 @@ class _AdminOwnerVerificationDetailScreenState extends State<AdminOwnerVerificat
       leading: const Icon(Icons.description_outlined),
       title: Text(doc['original_filename']?.toString() ?? _label(doc['document_type'])),
       subtitle: Text('${_label(doc['scan_status'])} · ${_label(doc['review_status'])}'),
-      trailing: Wrap(mainAxisSize: MainAxisSize.min, children: [
+      trailing: Wrap(children: [
         if (canAccess)
           IconButton(
             tooltip: 'Consulter le justificatif',
