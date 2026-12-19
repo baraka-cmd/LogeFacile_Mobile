@@ -308,7 +308,7 @@ class _RoleBasedNavigationState extends State<RoleBasedNavigation> {
       return UserRole.guest;
     }
     final userRoles = authProvider.user?.roles ?? [];
-    if (userRoles.contains('owner') || userRoles.contains('seller')) {
+    if (userRoles.contains('owner')) {
       return UserRole.owner;
     }
     if (userRoles.contains('tenant') || userRoles.contains('client')) {
@@ -390,7 +390,7 @@ class RoleNavigationItems {
   ];
 
   /// Ancien rôle vendeur : redirigé vers l'espace propriétaire immobilier.
-  static List<NavigationItem> get sellerItems => ownerItems;
+  static List<NavigationItem> get sellerItems => guestItems;
 
   /// Navigation du propriétaire.
   static List<NavigationItem> get ownerItems => [
