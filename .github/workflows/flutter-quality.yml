@@ -46,6 +46,8 @@ jobs:
           test/features/owner_dashboard/presentation/pages/owner_dashboard_screen_test.dart
           lib/core/network/api_client.dart
           lib/features/home/presentation/pages/home_screen.dart
+          lib/features/auth/presentation/providers/auth_provider.dart
+          lib/routes/role_route_guard.dart
           lib/features/home/presentation/widgets/home_appbar.dart
           lib/features/profile/presentation/pages/profile_screen.dart
           lib/features/listings/data/listing_api.dart
