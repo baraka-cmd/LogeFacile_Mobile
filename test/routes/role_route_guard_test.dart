@@ -14,7 +14,7 @@ void main() {
         id: 3,
         name: 'Audit staff',
         email: 'audit@example.test',
-        roles: ['custom_auditor'],
+        roles: ['admin_staff', 'custom_auditor'],
         permissions: ['admin.audit.view'],
       ),
     );
@@ -42,7 +42,7 @@ void main() {
         id: 4,
         name: 'Listing staff',
         email: 'listings@example.test',
-        roles: ['custom_moderator'],
+        roles: ['admin_staff', 'custom_moderator'],
         permissions: ['admin.listings.view'],
       ),
     );
