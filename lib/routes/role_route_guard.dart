@@ -596,7 +596,7 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
         permissions.contains('admin.reports.view')) {
       return AppRoutes.adminDashboard;
     }
-    if (permissions.contains('admin.reports.financial')) {
+    if (_hasRealEstateReportPermission(permissions)) {
       return AppRoutes.adminMarketplaceReports;
     }
     return AppRoutes.home;
