@@ -31,15 +31,25 @@ class _AdminListingDetailScreenState extends State<AdminListingDetailScreen> {
       _error = null;
     });
     final provider = context.read<LogeFacileAdminProvider>();
-    final results = await Future.wait([
-      provider.getListingDetail(widget.listingId),
-      provider.loadListingHistory(widget.listingId),
-      provider.loadListingReports(widget.listingId),
-    ]);
+    final listing = await provider.getListingDetail(widget.listingId);
+    final detailError = provider.error;
+    if (listing != null) {
+      await provider.loadListingHistory(widget.listingId);
+      final historyError = provider.error;
+      await provider.loadListingReports(widget.listingId);
+      final reportsError = provider.error;
+      if (!mounted) return;
+      setState(() {
+        _listing = listing;
+        _error = detailError ?? historyError ?? reportsError;
+        _loading = false;
+      });
+      return;
+    }
     if (!mounted) return;
     setState(() {
-      _listing = results[0] as AdminListingSummary?;
-      _error = provider.error;
+      _listing = null;
+      _error = detailError ?? 'Impossible de charger cette annonce.';
       _loading = false;
     });
   }
