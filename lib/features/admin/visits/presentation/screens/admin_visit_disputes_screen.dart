@@ -136,8 +136,8 @@ class _AdminVisitDisputesScreenState extends State<AdminVisitDisputesScreen> {
           IconButton(
             tooltip: 'Appliquer les filtres',
             onPressed: () {
-              _apply(provider, 'search', _search.text);
-              _apply(provider, 'assigned_to', _agent.text);
+              _setFilter(provider, 'search', _search.text);
+              _setFilter(provider, 'assigned_to', _agent.text);
               provider.loadDisputes();
             },
             icon: const Icon(Icons.filter_alt),
@@ -155,12 +155,16 @@ class _AdminVisitDisputesScreenState extends State<AdminVisitDisputesScreen> {
     );
   }
 
-  void _apply(AdminVisitProvider provider, String key, String value) {
+  void _setFilter(AdminVisitProvider provider, String key, String value) {
     if (value.trim().isEmpty) {
       provider.disputeFilters.remove(key);
     } else {
       provider.disputeFilters[key] = value.trim();
     }
+  }
+
+  void _apply(AdminVisitProvider provider, String key, String value) {
+    _setFilter(provider, key, value);
     provider.loadDisputes();
   }
 
