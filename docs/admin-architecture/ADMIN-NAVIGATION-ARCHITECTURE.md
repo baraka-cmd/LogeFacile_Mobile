@@ -36,7 +36,7 @@ Les seuils sont centralisés dans `AdminScaffold` et doivent être vérifiés su
 
 | Groupe | Destination | Permission minimale |
 |---|---|---|
-| Pilotage | Vue générale | `admin.reports.view` |
+| Pilotage | Vue générale | `admin.dashboard.view` ou `admin.reports.view` |
 | Pilotage | Utilisateurs | `admin.users.view` |
 | Pilotage | Annonces | `admin.listings.view` |
 | Assistance et communication | Notifications | `admin.notifications.manage` |
