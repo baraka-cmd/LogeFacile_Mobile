@@ -703,6 +703,7 @@ class AdminUserProvider extends ChangeNotifier {
         activity: user.activity,
         listingsCount: user.listingsCount,
         listingFavoritesCount: user.listingFavoritesCount,
+        listingReviewsCount: user.listingReviewsCount,
         visitsRequestedCount: user.visitsRequestedCount,
         visitsReceivedCount: user.visitsReceivedCount,
         supportTicketsCount: user.supportTicketsCount,
