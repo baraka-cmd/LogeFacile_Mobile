@@ -32,6 +32,7 @@ void main() {
     );
 
     expect(find.text('Administration LogeFacile'), findsOneWidget);
+    expect(find.text('Fuseau de la plateforme : UTC'), findsOneWidget);
     expect(find.text('Utilisateurs'), findsWidgets);
 
     final scrollable = find.byType(Scrollable).last;
