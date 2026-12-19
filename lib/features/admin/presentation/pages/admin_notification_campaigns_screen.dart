@@ -759,7 +759,7 @@ class _AdminNotificationCampaignsScreenState
   }
 
   bool get _canViewRecipients {
-    final user = context.watch<AuthProvider>().user;
+    final user = context.read<AuthProvider>().user;
     final canViewCampaigns = user?.isAdmin == true ||
         user?.permissions.contains('admin.notifications.campaigns.view') == true ||
         user?.permissions.contains('admin.notifications.campaigns.manage') == true ||
