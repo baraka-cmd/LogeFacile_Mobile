@@ -50,18 +50,24 @@ class AdminBottomNavBar extends StatelessWidget {
       permissions: {'admin.users.view', 'admin.sellers.view', 'admin.kyc.view'},
     ),
     AdminNavItem(
+      label: 'Analyses',
+      icon: Icons.query_stats_outlined,
+      activeIcon: Icons.query_stats_rounded,
+      route: AppRoutes.adminMarketplaceReports,
+      permissions: {
+        'admin.reports.view',
+        'admin.listings.view',
+        'admin.visits.view',
+        'admin.listing_reviews.view',
+        'admin.support.view',
+      },
+    ),
+    AdminNavItem(
       label: 'Alertes',
       icon: Icons.notifications_none_rounded,
       activeIcon: Icons.notifications_rounded,
       route: AppRoutes.adminNotifications,
-      permissions: {'admin.notifications.manage'},
-    ),
-    AdminNavItem(
-      label: 'Audit',
-      icon: Icons.history_rounded,
-      activeIcon: Icons.history_rounded,
-      route: AppRoutes.adminAudit,
-      permissions: {'admin.audit.view'},
+      permissions: {'admin.notifications.view', 'admin.notifications.manage'},
     ),
     AdminNavItem(
       label: 'Plus',
