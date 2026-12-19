@@ -176,16 +176,14 @@ class _AdminSupportInboxScreenState extends State<AdminSupportInboxScreen> {
                       label: const Text('Effacer les filtres'),
                       onPressed: () {
                         _searchController.clear();
-                        for (final key in provider.filters.keys.toList()) {
-                          provider.setFilter(key, null);
-                        }
+                        provider.clearFilters();
                       },
                     ),
                   ],
                 ),
                 const SizedBox(height: 12),
                 if (provider.error != null)
-                  _InlineError(message: provider.error!, onRetry: provider.loadInbox),
+                  _InlineError(message: provider.error!, onRetry: () => provider.loadInbox()),
                 if (provider.loading && provider.tickets.isEmpty)
                   const Padding(
                     padding: EdgeInsets.all(36),
@@ -657,10 +655,16 @@ class _TicketContext extends StatelessWidget {
             if (ticket.attachmentUrl != null)
               TextButton.icon(
                 onPressed: () async {
-                  // The initial attachment is opened from the detail page using the same authenticated downloader.
-                  final provider = context.read<AdminSupportProvider>();
-                  final path = await provider.downloadAttachment(ticket.attachmentUrl!);
-                  await OpenFilex.open(path);
+                  try {
+                    final provider = context.read<AdminSupportProvider>();
+                    final path = await provider.downloadAttachment(ticket.attachmentUrl!);
+                    await OpenFilex.open(path);
+                  } catch (error) {
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(error.toString())),
+                    );
+                  }
                 },
                 icon: const Icon(Icons.attach_file),
                 label: const Text('Télécharger la pièce jointe initiale'),
