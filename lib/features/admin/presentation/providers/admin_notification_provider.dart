@@ -126,6 +126,8 @@ int get archivedCount => _notifications.where((n) => n.isArchived == true).lengt
 bool? get filterIsRead => _filterIsRead;
 bool? get filterIsArchived => _filterIsArchived;
   AdminNotificationType? get filterType => _filterType;
+  int get totalCount => _totalCount;
+  int get readCount => _readCount;
 
   /// Notifications non lues
   List<AdminNotification> get unreadNotifications =>
