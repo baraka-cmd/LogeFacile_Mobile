@@ -234,7 +234,10 @@ class _AdminVisitDisputeDetailScreenState extends State<AdminVisitDisputeDetailS
         ],
       )),
     );
-    if (selected == null || body.text.trim().length < 10) return;
+    if (selected == null || body.text.trim().length < 10) {
+      body.dispose();
+      return;
+    }
     try {
       await provider.runAction(() async {
         if (evidence) {
@@ -246,22 +249,30 @@ class _AdminVisitDisputeDetailScreenState extends State<AdminVisitDisputeDetailS
       if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Demande enregistrée.')));
     } catch (error) {
       if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    } finally {
+      body.dispose();
     }
   }
 
   Future<void> _assign(BuildContext context, AdminVisitProvider provider, dynamic dispute) async {
     final controller = TextEditingController();
     final confirmed = await _textDialog(context, 'Affecter le dossier', 'Identifiant numérique du membre du personnel', controller, numeric: true);
-    if (confirmed != true) return;
+    if (confirmed != true) {
+      controller.dispose();
+      return;
+    }
     final id = int.tryParse(controller.text.trim());
     if (id == null || id <= 0) {
       if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Identifiant du personnel invalide.')));
+      controller.dispose();
       return;
     }
     try {
       await provider.runAction(() async => provider.apiAssign(dispute.id, id), disputeId: dispute.id);
     } catch (error) {
       if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    } finally {
+      controller.dispose();
     }
   }
 
@@ -299,35 +310,50 @@ class _AdminVisitDisputeDetailScreenState extends State<AdminVisitDisputeDetailS
           FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Confirmer la décision')),
         ],
       )));
-    if (ok != true || reason.text.trim().length < 20) return;
+    if (ok != true || reason.text.trim().length < 20) {
+      reason.dispose();
+      return;
+    }
     try {
       await provider.runAction(() async =>
           provider.apiResolve(dispute.id, resolution, reason.text.trim(), notifyParticipants: notifyParticipants), disputeId: dispute.id);
       if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Décision enregistrée par le serveur.')));
     } catch (error) {
       if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    } finally {
+      reason.dispose();
     }
   }
 
   Future<void> _dismiss(BuildContext context, AdminVisitProvider provider, dynamic dispute) async {
     final reason = TextEditingController();
     final ok = await _textDialog(context, 'Clôturer sans suite', 'Justification obligatoire', reason);
-    if (ok != true || reason.text.trim().length < 20) return;
+    if (ok != true || reason.text.trim().length < 20) {
+      reason.dispose();
+      return;
+    }
     try {
       await provider.runAction(() async => provider.apiDismiss(dispute.id, reason.text.trim()), disputeId: dispute.id);
     } catch (error) {
       if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    } finally {
+      reason.dispose();
     }
   }
 
   Future<void> _escalate(BuildContext context, AdminVisitProvider provider, dynamic dispute) async {
     final reason = TextEditingController();
     final ok = await _textDialog(context, 'Escalader le dossier', 'Motif de transmission', reason);
-    if (ok != true || reason.text.trim().length < 10) return;
+    if (ok != true || reason.text.trim().length < 10) {
+      reason.dispose();
+      return;
+    }
     try {
       await provider.runAction(() async => provider.apiEscalate(dispute.id, reason.text.trim()), disputeId: dispute.id);
     } catch (error) {
       if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    } finally {
+      reason.dispose();
     }
   }
 
