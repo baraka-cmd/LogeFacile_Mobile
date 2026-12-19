@@ -173,18 +173,6 @@ class AdminUser {
   // STATISTIQUES D'ACTIVITÉ
   // ============================================
 
-  /// Nombre total de commandes
-  final int totalOrders;
-
-  /// Montant total dépensé
-  final double totalSpent;
-
-  /// Nombre de favoris
-  final int favoritesCount;
-
-  /// Nombre d'avis postés
-  final int reviewsCount;
-
   /// Date de dernière connexion
   final DateTime? lastLoginAt;
 
@@ -244,10 +232,6 @@ class AdminUser {
     this.suspensionReason,
     this.bannedAt,
     this.banReason,
-    this.totalOrders = 0,
-    this.totalSpent = 0,
-    this.favoritesCount = 0,
-    this.reviewsCount = 0,
     this.lastLoginAt,
     this.lastActivityAt,
     this.newsletterSubscribed = true,
@@ -431,10 +415,6 @@ class AdminUser {
       'status': status.code,
       'is_active': isActive,
       'is_verified': isVerified,
-      'total_orders': totalOrders,
-      'total_spent': totalSpent,
-      'favorites_count': favoritesCount,
-      'reviews_count': reviewsCount,
       'last_login_at': lastLoginAt?.toIso8601String(),
       'last_activity_at': lastActivityAt?.toIso8601String(),
       'newsletter_subscribed': newsletterSubscribed,
@@ -501,10 +481,6 @@ class AdminUser {
       ),
       isActive: json['is_active'] as bool? ?? true,
       isVerified: json['is_verified'] as bool? ?? false,
-      totalOrders: (json['total_orders'] as num?)?.toInt() ?? 0,
-      totalSpent: (json['total_spent'] as num?)?.toDouble() ?? 0,
-      favoritesCount: (json['favorites_count'] as num?)?.toInt() ?? 0,
-      reviewsCount: (json['reviews_count'] as num?)?.toInt() ?? 0,
       lastLoginAt: json['last_login_at'] != null
           ? DateTime.tryParse(json['last_login_at'] as String)
           : null,
@@ -568,10 +544,6 @@ class AdminUser {
     AdminUserStatus? status,
     bool? isActive,
     bool? isVerified,
-    int? totalOrders,
-    double? totalSpent,
-    int? favoritesCount,
-    int? reviewsCount,
     DateTime? lastLoginAt,
     DateTime? lastActivityAt,
     bool? newsletterSubscribed,
@@ -614,10 +586,6 @@ class AdminUser {
       status: status ?? this.status,
       isActive: isActive ?? this.isActive,
       isVerified: isVerified ?? this.isVerified,
-      totalOrders: totalOrders ?? this.totalOrders,
-      totalSpent: totalSpent ?? this.totalSpent,
-      favoritesCount: favoritesCount ?? this.favoritesCount,
-      reviewsCount: reviewsCount ?? this.reviewsCount,
       lastLoginAt: lastLoginAt ?? this.lastLoginAt,
       lastActivityAt: lastActivityAt ?? this.lastActivityAt,
       newsletterSubscribed: newsletterSubscribed ?? this.newsletterSubscribed,
@@ -647,7 +615,7 @@ class AdminUser {
   String toString() {
     return 'AdminUser(id: $id, name: $fullName, email: $email, '
         'roles: $rolesCount, status: ${status.displayName}, '
-        'orders: $totalOrders, spent: $totalSpentFormatted)';
+        'profileType: $profileType, status: ${status.displayName})';
   }
 }
 
