@@ -48,6 +48,7 @@ class AdminSettingApi {
     DateTime? effectiveAt,
     String? reason,
     DateTime? expectedUpdatedAt,
+    int? expectedVersion,
   }) {
     return _request(
       'PUT',
@@ -56,6 +57,7 @@ class AdminSettingApi {
         'value': value,
         if (reason != null && reason.trim().isNotEmpty) 'reason': reason.trim(),
         if (expectedUpdatedAt != null) 'expected_updated_at': expectedUpdatedAt.toIso8601String(),
+        if (expectedVersion != null) 'expected_version': expectedVersion,
         if (effectiveAt != null)
           'effective_at': effectiveAt.toIso8601String(),
       },
@@ -66,6 +68,7 @@ class AdminSettingApi {
     String filePath, {
     String? reason,
     DateTime? expectedUpdatedAt,
+    int? expectedVersion,
   }) async {
     final response = await _apiClient.sendAuthenticatedMultipart(
       buildRequest: (headers) async {
@@ -79,6 +82,9 @@ class AdminSettingApi {
         }
         if (expectedUpdatedAt != null) {
           request.fields['expected_updated_at'] = expectedUpdatedAt.toIso8601String();
+        }
+        if (expectedVersion != null) {
+          request.fields['expected_version'] = expectedVersion.toString();
         }
         request.files.add(await http.MultipartFile.fromPath('logo', filePath));
         return request;
