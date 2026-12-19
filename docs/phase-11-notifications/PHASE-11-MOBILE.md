@@ -18,7 +18,8 @@ La branche conserve les écrans, API HTTP, modèles et providers d'administratio
 - Soumission à approbation pour l'audience globale.
 - Approbation distincte du créateur.
 - Envoi, programmation, annulation et reprise des seuls destinataires en échec.
-- Détail de campagne avec compteurs réels et aperçu paginé des destinataires.
+- Liste paginée et recherchable côté serveur.
+- Détail de campagne avec compteurs réels, historique administratif et aperçu paginé des destinataires.
 - Interface signale explicitement que seul le canal intégré à l'application est activé.
 
 ## Limites honnêtes
