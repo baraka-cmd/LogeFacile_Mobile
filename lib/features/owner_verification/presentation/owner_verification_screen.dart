@@ -117,7 +117,7 @@ class _OwnerVerificationScreenState extends State<OwnerVerificationScreen> {
     final documents = _list(data['documents']);
     final corrections = _list(data['corrections']);
     final canEdit = status == 'draft' || status == 'correction_required';
-    final canSubmit = status == 'draft' || status == 'resubmitted';
+    final canSubmit = status == 'draft';
 
     return RefreshIndicator(
       onRefresh: _load,
@@ -156,6 +156,15 @@ class _OwnerVerificationScreenState extends State<OwnerVerificationScreen> {
               title: Text(_label(event['event_type'])),
               subtitle: Text((event['reason'] ?? '').toString() + '\n' + (event['created_at'] ?? '').toString()),
             )).toList()),
+        if (status == 'resubmitted')
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 12),
+            child: Text('Vos corrections ont été transmises. Le service de vérification va reprendre l’examen.'),
+          ),
+        if (status == 'rejected') ...[
+          const SizedBox(height: 12),
+          _newCasePanel(),
+        ],
         if (canSubmit) ...[
           const SizedBox(height: 12),
           FilledButton(
@@ -167,6 +176,25 @@ class _OwnerVerificationScreenState extends State<OwnerVerificationScreen> {
       ]),
     );
   }
+
+  Widget _newCasePanel() => _panel('Soumettre un nouveau dossier', [
+    DropdownButtonFormField<String>(
+      value: _representation,
+      decoration: const InputDecoration(labelText: 'Votre qualité'),
+      items: const [
+        DropdownMenuItem(value: 'owner', child: Text('Propriétaire direct')),
+        DropdownMenuItem(value: 'mandatary', child: Text('Mandataire / gestionnaire autorisé')),
+      ],
+      onChanged: _busy ? null : (value) => setState(() => _representation = value ?? 'owner'),
+    ),
+    const SizedBox(height: 8),
+    FilledButton(
+      onPressed: _busy ? null : () => _run(() async {
+        await _api.createOwnerCase(_representation);
+      }),
+      child: const Text('Créer un nouveau dossier'),
+    ),
+  ]);
 
   Widget _uploadPanel() {
     final types = _availableTypes();
