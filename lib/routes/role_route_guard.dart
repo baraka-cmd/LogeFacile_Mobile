@@ -117,9 +117,9 @@ class RoleRouteGuard {
       return user?.isTenant == true || user?.isClient == true;
     }
 
-    if (user?.isAdminStaff == true) {
+    if (user != null && AdminNavigationResolver.isAdministrative(user)) {
       if (requiredRole == UserRole.admin) return true;
-      final otherRoles = user!.roles
+      final otherRoles = user.roles
           .where((role) => role != 'admin_staff')
           .toList();
       return UserRole.fromList(otherRoles).isAtLeast(requiredRole);
@@ -311,9 +311,11 @@ class RoleRouteGuard {
     final authProvider = context.read<AuthProvider>();
     final currentRole = _getCurrentRole(authProvider);
 
-    if (authProvider.user?.isAdminStaff == true) {
+    if (authProvider.user != null &&
+        AdminNavigationResolver.isAdministrative(authProvider.user!) &&
+        authProvider.user?.isAdmin != true) {
       Navigator.of(context).pushReplacementNamed(
-        _adminStaffLandingRoute(authProvider.user!.permissions),
+        _adminStaffLandingRoute(authProvider),
       );
       return;
     }
@@ -324,7 +326,7 @@ class RoleRouteGuard {
         break;
       case UserRole.adminStaff:
         Navigator.of(context).pushReplacementNamed(
-          _adminStaffLandingRoute(authProvider.user?.permissions ?? const []),
+          _adminStaffLandingRoute(authProvider),
         );
         break;
       case UserRole.seller:
