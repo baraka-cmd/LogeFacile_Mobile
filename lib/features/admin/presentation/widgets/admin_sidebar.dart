@@ -92,8 +92,54 @@ class AdminSidebar extends StatelessWidget {
           (total, section) => total + section.items.length,
         );
         final theme = Theme.of(context);
+        if (compact) {
+          final railItems = sections
+              .expand((section) => section.items)
+              .take(5)
+              .toList(growable: false);
+          final activeIndex = railItems.indexWhere(
+            (item) => _isActive(item.route),
+          );
+          return NavigationRail(
+            minWidth: 76,
+            selectedIndex: activeIndex < 0 ? 0 : activeIndex,
+            labelType: NavigationRailLabelType.none,
+            onDestinationSelected: (index) {
+              if (index >= 0 && index < railItems.length) {
+                onNavigate?.call(railItems[index].route);
+              }
+            },
+            leading: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 18),
+              child: Tooltip(
+                message: 'LogeFacile — Administration',
+                child: _brandMark(context),
+              ),
+            ),
+            trailing: IconButton(
+              onPressed: onLogout,
+              tooltip: 'Déconnexion',
+              icon: const Icon(Icons.logout_rounded),
+              color: AppColors.danger,
+            ),
+            destinations: [
+              for (final item in railItems)
+                NavigationRailDestination(
+                  icon: Tooltip(
+                    message: item.label,
+                    child: Icon(item.icon),
+                  ),
+                  selectedIcon: Tooltip(
+                    message: item.label,
+                    child: Icon(item.icon),
+                  ),
+                  label: Text(item.label),
+                ),
+            ],
+          );
+        }
         return Container(
-          width: compact ? 76 : width,
+          width: width,
           decoration: BoxDecoration(
             color: theme.colorScheme.surface,
             border: Border(
