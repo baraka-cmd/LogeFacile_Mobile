@@ -55,7 +55,7 @@ abstract final class AdminNavigationConfig {
       items: [
         AdminNavigationItem(
           id: 'dashboard',
-          label: 'Vue générale',
+          label: 'Tableau de bord',
           routeName: AppRoutes.adminDashboard,
           icon: Icons.dashboard_outlined,
           group: 'Pilotage',
@@ -68,7 +68,7 @@ abstract final class AdminNavigationConfig {
         ),
         AdminNavigationItem(
           id: 'users',
-          label: 'Utilisateurs',
+          label: 'Comptes et profils',
           routeName: AppRoutes.adminUsers,
           icon: Icons.people_outline,
           group: 'Pilotage',
@@ -83,7 +83,7 @@ abstract final class AdminNavigationConfig {
           icon: Icons.home_work_outlined,
           group: 'Pilotage',
           permission: 'admin.listings.view',
-          showInBottomNavigation: true,
+          showInBottomNavigation: false,
           order: 3,
         ),
         AdminNavigationItem(
@@ -115,11 +115,12 @@ abstract final class AdminNavigationConfig {
         ),
         AdminNavigationItem(
           id: 'property_reports',
-          label: 'Rapports immobiliers',
+          label: 'Analyses immobilières',
           routeName: AppRoutes.adminMarketplaceReports,
           icon: Icons.analytics_outlined,
           group: 'Pilotage',
           permission: 'admin.reports.view',
+          showInBottomNavigation: true,
           order: 6,
         ),
       ],
@@ -138,6 +139,7 @@ abstract final class AdminNavigationConfig {
             'admin.notifications.view',
             'admin.notifications.manage',
           },
+          showInBottomNavigation: true,
           order: 10,
         ),
         AdminNavigationItem(
