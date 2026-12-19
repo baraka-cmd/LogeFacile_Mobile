@@ -105,6 +105,7 @@ class AdminGovernanceApi {
     required String type,
     required String content,
     required String version,
+    String audience = 'all',
   }) async {
     final payload = {
       'title': title,
@@ -112,6 +113,7 @@ class AdminGovernanceApi {
       'type': type,
       'content': content,
       'version': version,
+      'audience': audience,
     };
     await _request(
       id == null ? 'POST' : 'PUT',
