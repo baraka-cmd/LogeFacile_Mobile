@@ -33,6 +33,12 @@ class LogeFacileAdminProvider extends ChangeNotifier {
   }) async {
     _loading = true;
     _error = null;
+
+    // Efface immédiatement les données précédentes : le même Provider peut
+    // survivre à une déconnexion puis à la connexion d'un compte moins privilégié.
+    _dashboard = null;
+    _users = [];
+    _listings = [];
     notifyListeners();
     final errors = <String>[];
 
