@@ -391,13 +391,13 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
         content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
           DropdownButtonFormField<String>(
             initialValue: decision, decoration: const InputDecoration(labelText: 'Décision'),
-            items: const [
-              DropdownMenuItem(value: 'start_review', child: Text('Commencer l’examen')),
+            items: [
+              const DropdownMenuItem(value: 'start_review', child: Text('Commencer l’examen')),
               if (report.reviewStatus != 'hidden' || _can('admin.listing_reviews.restore') || _can('moderate-review'))
-                DropdownMenuItem(value: 'keep', child: Text('Maintenir / publier ou rétablir')),
-              DropdownMenuItem(value: 'hide', child: Text('Masquer l’avis')),
-              DropdownMenuItem(value: 'dismiss', child: Text('Rejeter le signalement')),
-              DropdownMenuItem(value: 'escalate', child: Text('Escalader')),
+                const DropdownMenuItem(value: 'keep', child: Text('Maintenir / publier ou rétablir')),
+              const DropdownMenuItem(value: 'hide', child: Text('Masquer l’avis')),
+              const DropdownMenuItem(value: 'dismiss', child: Text('Rejeter le signalement')),
+              const DropdownMenuItem(value: 'escalate', child: Text('Escalader')),
             ],
             onChanged: (v) => setDialogState(() => decision = v ?? decision),
           ),
