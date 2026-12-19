@@ -152,7 +152,7 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
             ),
             const SizedBox(height: 4),
             Text(
-              '${document['type'] ?? ''} · version ${document['version'] ?? ''}'
+              '${document['type'] ?? ''} · ${_audienceLabel('${document['audience'] ?? 'all')}'} · version ${document['version'] ?? ''}'
               '${draft == null ? '' : ' · version de travail ${draft['version']} (${_statusLabel(draftStatus ?? 'draft')})'}',
               style: const TextStyle(
                 fontSize: 12,
@@ -247,6 +247,7 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
     );
     final formKey = GlobalKey<FormState>();
     var type = '${draft?['type'] ?? document?['type'] ?? 'terms_conditions'}';
+    var audience = '${document?['audience'] ?? 'all'}';
     final saved = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
@@ -318,6 +319,18 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
                       ],
                       onChanged: (value) {
                         if (value != null) setDialogState(() => type = value);
+                      },
+                    ),
+                    DropdownButtonFormField<String>(
+                      initialValue: audience,
+                      decoration: const InputDecoration(labelText: 'Audience du document'),
+                      items: const [
+                        DropdownMenuItem(value: 'all', child: Text('Tous les utilisateurs')),
+                        DropdownMenuItem(value: 'tenant', child: Text('Locataires')),
+                        DropdownMenuItem(value: 'owner', child: Text('Propriétaires')),
+                      ],
+                      onChanged: (value) {
+                        if (value != null) setDialogState(() => audience = value);
                       },
                     ),
                     TextFormField(
@@ -397,6 +410,7 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
           type: type,
           content: content.text.trim(),
           version: version.text.trim(),
+          audience: audience,
         );
         await _load();
         _message('Brouillon enregistré.');
