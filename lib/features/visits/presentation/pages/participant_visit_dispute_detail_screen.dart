@@ -148,14 +148,17 @@ class _ParticipantVisitDisputeDetailScreenState extends State<ParticipantVisitDi
   }
 
   Future<void> _uploadEvidence(BuildContext context, ParticipantVisitDisputeProvider provider) async {
-    final result = await FilePicker.platform.pickFiles(
+    final file = await FilePicker.pickFile(
       type: FileType.custom,
-      allowedExtensions: ['png', 'jpg', 'jpeg', 'pdf', 'txt'],
-      withData: true,
+      allowedExtensions: const ['png', 'jpg', 'jpeg', 'pdf', 'txt'],
     );
-    if (result == null || result.files.isEmpty) return;
+    if (file == null) return;
     try {
-      await provider.uploadEvidence(widget.disputeId, result.files.single);
+      final bytes = await file.readAsBytes();
+      if (bytes.lengthInBytes > 10 * 1024 * 1024) {
+        throw Exception('Le fichier dépasse la taille maximale de 10 Mo.');
+      }
+      await provider.uploadEvidence(widget.disputeId, bytes, file.name);
       if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Preuve transmise de manière sécurisée.')));
     } catch (error) {
       if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
