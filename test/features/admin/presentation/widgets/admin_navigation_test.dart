@@ -95,7 +95,7 @@ void main() {
         name: 'Agent des visites',
         email: 'visits@logefacile.test',
         roles: ['admin_staff'],
-        permissions: ['admin.visits.view'],
+        permissions: ['admin.reports.view'],
       ),
     );
 
