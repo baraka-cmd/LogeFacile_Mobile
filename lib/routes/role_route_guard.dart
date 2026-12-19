@@ -252,6 +252,13 @@ class RoleRouteGuard {
     );
   }
 
+  /// Vérifie l'accès à la messagerie pour les deux rôles immobiliers.
+  static bool canAccessMessaging(BuildContext context) {
+    final auth = context.read<AuthProvider>();
+    return auth.isAuthenticated &&
+        (auth.user?.isOwner == true || auth.user?.isTenant == true);
+  }
+
   /// Messagerie réservée aux comptes locataires et propriétaires authentifiés.
   static Route<dynamic> messagingRoute({
     required RouteSettings settings,
@@ -260,10 +267,7 @@ class RoleRouteGuard {
     return PageRouteBuilder(
       settings: settings,
       pageBuilder: (context, animation, secondaryAnimation) {
-        final auth = context.read<AuthProvider>();
-        final canAccess =
-            auth.isAuthenticated &&
-            (auth.user?.isOwner == true || auth.user?.isTenant == true);
+        final canAccess = canAccessMessaging(context);
 
         if (canAccess) return page;
 
