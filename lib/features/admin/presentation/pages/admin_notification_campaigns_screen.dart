@@ -708,8 +708,7 @@ class _AdminNotificationCampaignsScreenState
   bool get _canManageCampaigns {
     final user = context.watch<AuthProvider>().user;
     return user?.isAdmin == true ||
-        user?.permissions.contains('admin.notifications.manage') == true ||
-        user?.permissions.contains('admin.notifications.campaigns.manage') == true;
+        user?.permissions.contains('admin.notifications.manage') == true;
   }
 
   Widget _campaignCard(AdminNotificationCampaign campaign) {
