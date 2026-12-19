@@ -76,7 +76,6 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       onNotificationsTap: () {
         Navigator.of(context).pushNamed(AppRoutes.adminNotifications);
       },
-      onLogout: () {},
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: _buildContent(),
