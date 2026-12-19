@@ -192,126 +192,300 @@ class _ListingsTab extends StatefulWidget {
 class _ListingsTabState extends State<_ListingsTab> {
   String _search = '';
   String _moderationStatus = '';
+  String _publicationStatus = '';
+  String _availabilityStatus = '';
+  String _propertyType = '';
+  String _neighborhood = '';
+  String _ownerSearch = '';
+
+  Map<String, String> get _filters => {
+    if (_search.isNotEmpty) 'search': _search,
+    if (_moderationStatus.isNotEmpty) 'moderation_status': _moderationStatus,
+    if (_publicationStatus.isNotEmpty) 'publication_status': _publicationStatus,
+    if (_availabilityStatus.isNotEmpty) 'availability_status': _availabilityStatus,
+    if (_propertyType.isNotEmpty) 'property_type': _propertyType,
+    if (_neighborhood.isNotEmpty) 'neighborhood': _neighborhood,
+    if (_ownerSearch.isNotEmpty) 'owner_search': _ownerSearch,
+  };
+
+  Future<void> _applyFilters() => widget.provider.loadListings(filters: _filters);
 
   @override
   Widget build(BuildContext context) {
+    final provider = widget.provider;
+    final stats = provider.listingStatistics;
     return RefreshIndicator(
-      onRefresh: widget.provider.loadAll,
+      onRefresh: _applyFilters,
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              _ListingStat('Total', stats['total'] ?? provider.listingTotal),
+              _ListingStat('Publiées', stats['published'] ?? 0),
+              _ListingStat('En attente', stats['pending'] ?? 0),
+              _ListingStat('Ancien état', stats['legacy_unreviewed'] ?? 0),
+              _ListingStat('Signalées', stats['flagged'] ?? 0),
+              _ListingStat('En examen', stats['under_review'] ?? 0),
+              _ListingStat('Retirées', stats['removed'] ?? 0),
+              _ListingStat('Signalements ouverts', stats['open_reports'] ?? 0),
+            ],
+          ),
+          const SizedBox(height: 14),
           TextField(
             decoration: const InputDecoration(
-              labelText: 'Rechercher une annonce',
+              labelText: 'Rechercher titre, quartier ou propriétaire',
               prefixIcon: Icon(Icons.search),
+              border: OutlineInputBorder(),
             ),
             onSubmitted: (value) {
               _search = value.trim();
-              widget.provider.loadListings(
-                search: _search,
-                moderationStatus: _moderationStatus,
-              );
+              _applyFilters();
             },
           ),
-          const SizedBox(height: 12),
-          DropdownButtonFormField<String>(
-            initialValue: _moderationStatus,
-            decoration: const InputDecoration(labelText: 'Modération'),
-            items: const [
-              DropdownMenuItem(value: '', child: Text('Tous')),
-              DropdownMenuItem(value: 'normal', child: Text('Normal')),
-              DropdownMenuItem(value: 'flagged', child: Text('Signalé')),
-              DropdownMenuItem(value: 'removed', child: Text('Retiré')),
-            ],
-            onChanged: (value) {
-              _moderationStatus = value ?? '';
-              widget.provider.loadListings(
-                search: _search,
-                moderationStatus: _moderationStatus,
-              );
-            },
-          ),
-          const SizedBox(height: 12),
-          ...widget.provider.listings.map(
-            (listing) => Card(
-              child: ListTile(
-                title: Text(listing.title),
-                subtitle: Text(
-                  '${listing.neighborhood} • ${listing.monthlyRent > 0 ? '${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency}' : 'Loyer à compléter'}\n'
-                  '${listing.status} • modération: ${listing.moderationStatus}',
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              SizedBox(
+                width: 210,
+                child: DropdownButtonFormField<String>(
+                  initialValue: _moderationStatus,
+                  decoration: const InputDecoration(
+                    labelText: 'Modération',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: const [
+                    DropdownMenuItem(value: '', child: Text('Tous')),
+                    DropdownMenuItem(value: 'pending', child: Text('En attente')),
+                    DropdownMenuItem(value: 'normal', child: Text('Ancien état')),
+                    DropdownMenuItem(value: 'compliant', child: Text('Conforme')),
+                    DropdownMenuItem(value: 'flagged', child: Text('Signalé')),
+                    DropdownMenuItem(value: 'under_review', child: Text('En examen')),
+                    DropdownMenuItem(value: 'removed', child: Text('Retiré')),
+                    DropdownMenuItem(value: 'reinstated', child: Text('Rétabli')),
+                  ],
+                  onChanged: (value) {
+                    _moderationStatus = value ?? '';
+                    _applyFilters();
+                  },
                 ),
-                isThreeLine: true,
-                onTap: () => Navigator.pushNamed(
-                  context,
-                  AppRoutes.adminListingDetail,
-                  arguments: {'listingId': listing.id},
-                ),
-                trailing: listing.moderationStatus == 'removed'
-                    ? TextButton(
-                        onPressed: widget.provider.actionLoading
-                            ? null
-                            : () => widget.provider.moderateListing(
-                                listing,
-                                'normal',
-                                null,
-                              ),
-                        child: const Text('Restaurer'),
-                      )
-                    : TextButton(
-                        onPressed: widget.provider.actionLoading
-                            ? null
-                            : () => _confirmRemoval(
-                                context,
-                                widget.provider,
-                                listing,
-                              ),
-                        child: const Text('Retirer'),
-                      ),
               ),
+              SizedBox(
+                width: 190,
+                child: DropdownButtonFormField<String>(
+                  initialValue: _publicationStatus,
+                  decoration: const InputDecoration(
+                    labelText: 'Publication',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: const [
+                    DropdownMenuItem(value: '', child: Text('Toutes')),
+                    DropdownMenuItem(value: 'draft', child: Text('Brouillons')),
+                    DropdownMenuItem(value: 'published', child: Text('Publiées')),
+                  ],
+                  onChanged: (value) {
+                    _publicationStatus = value ?? '';
+                    _applyFilters();
+                  },
+                ),
+              ),
+              SizedBox(
+                width: 190,
+                child: DropdownButtonFormField<String>(
+                  initialValue: _availabilityStatus,
+                  decoration: const InputDecoration(
+                    labelText: 'Disponibilité',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: const [
+                    DropdownMenuItem(value: '', child: Text('Toutes')),
+                    DropdownMenuItem(value: 'available', child: Text('Disponibles')),
+                    DropdownMenuItem(value: 'rented', child: Text('Loués')),
+                  ],
+                  onChanged: (value) {
+                    _availabilityStatus = value ?? '';
+                    _applyFilters();
+                  },
+                ),
+              ),
+              SizedBox(
+                width: 190,
+                child: DropdownButtonFormField<String>(
+                  initialValue: _propertyType,
+                  decoration: const InputDecoration(
+                    labelText: 'Type de logement',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: const [
+                    DropdownMenuItem(value: '', child: Text('Tous les types')),
+                    DropdownMenuItem(value: 'apartment', child: Text('Appartement')),
+                    DropdownMenuItem(value: 'house', child: Text('Maison')),
+                    DropdownMenuItem(value: 'studio', child: Text('Studio')),
+                    DropdownMenuItem(value: 'villa', child: Text('Villa')),
+                  ],
+                  onChanged: (value) {
+                    _propertyType = value ?? '';
+                    _applyFilters();
+                  },
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            decoration: const InputDecoration(
+              labelText: 'Filtrer par quartier',
+              prefixIcon: Icon(Icons.location_on_outlined),
+              border: OutlineInputBorder(),
+            ),
+            onSubmitted: (value) {
+              _neighborhood = value.trim();
+              _applyFilters();
+            },
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            decoration: const InputDecoration(
+              labelText: 'Filtrer par propriétaire',
+              prefixIcon: Icon(Icons.person_search_outlined),
+              border: OutlineInputBorder(),
+            ),
+            onSubmitted: (value) {
+              _ownerSearch = value.trim();
+              _applyFilters();
+            },
+          ),
+          const SizedBox(height: 12),
+          Align(
+            alignment: Alignment.centerRight,
+            child: OutlinedButton.icon(
+              onPressed: () => Navigator.pushNamed(
+                context,
+                AppRoutes.adminListingReports,
+              ),
+              icon: const Icon(Icons.report_outlined),
+              label: const Text('Ouvrir les signalements'),
             ),
           ),
+          const SizedBox(height: 8),
+          if (provider.loading && provider.listings.isEmpty)
+            const Padding(
+              padding: EdgeInsets.all(24),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (provider.listings.isEmpty)
+            const Padding(
+              padding: EdgeInsets.all(24),
+              child: Center(child: Text('Aucune annonce pour ces critères.')),
+            )
+          else
+            ...provider.listings.map(
+              (listing) => Card(
+                margin: const EdgeInsets.only(bottom: 10),
+                child: ListTile(
+                  contentPadding: const EdgeInsets.all(10),
+                  leading: listing.photoUrl == null
+                      ? const CircleAvatar(child: Icon(Icons.home_outlined))
+                      : ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: Image.network(
+                            listing.photoUrl!,
+                            width: 58,
+                            height: 58,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => const SizedBox(
+                              width: 58,
+                              height: 58,
+                              child: Icon(Icons.broken_image_outlined),
+                            ),
+                          ),
+                        ),
+                  title: Text(listing.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  subtitle: Padding(
+                    padding: const EdgeInsets.only(top: 5),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${listing.neighborhood} • ${listing.monthlyRent.toStringAsFixed(0)} ${listing.currency}',
+                        ),
+                        Text('Propriétaire : ${listing.ownerName ?? 'Non renseigné'}'),
+                        const SizedBox(height: 5),
+                        Wrap(
+                          spacing: 5,
+                          runSpacing: 3,
+                          children: [
+                            _StatusPill('Pub. ${listing.status}'),
+                            _StatusPill('Logement ${listing.availabilityStatus}'),
+                            _StatusPill('Mod. ${listing.moderationStatus}'),
+                            if (listing.openReportsCount > 0)
+                              _StatusPill('${listing.openReportsCount} signalement(s) ouvert(s)'),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  isThreeLine: true,
+                  onTap: () => Navigator.pushNamed(
+                    context,
+                    AppRoutes.adminListingDetail,
+                    arguments: {'listingId': listing.id},
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                ),
+              ),
+            ),
+          if (provider.listingHasMore)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: OutlinedButton(
+                onPressed: provider.loading
+                    ? null
+                    : () => provider.loadMoreListings(filters: _filters),
+                child: const Text('Charger la page suivante'),
+              ),
+            ),
+          if (provider.error != null)
+            Padding(
+              padding: const EdgeInsets.all(8),
+              child: Text(
+                provider.error!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ),
         ],
       ),
     );
   }
+}
 
-  Future<void> _confirmRemoval(
-    BuildContext context,
-    LogeFacileAdminProvider provider,
-    AdminListingSummary listing,
-  ) async {
-    final controller = TextEditingController();
-    final reason = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Retirer cette annonce ?'),
-        content: TextField(
-          controller: controller,
-          maxLines: 3,
-          decoration: const InputDecoration(labelText: 'Motif obligatoire'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Annuler'),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context, controller.text.trim()),
-            child: const Text('Retirer'),
-          ),
-        ],
-      ),
+class _ListingStat extends StatelessWidget {
+  const _ListingStat(this.label, this.value);
+
+  final String label;
+  final int value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Chip(label: Text('$label : $value'));
+  }
+}
+
+class _StatusPill extends StatelessWidget {
+  const _StatusPill(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Chip(
+      visualDensity: VisualDensity.compact,
+      label: Text(label, style: const TextStyle(fontSize: 10)),
     );
-    controller.dispose();
-    if (reason != null && reason.length >= 5) {
-      await provider.moderateListing(listing, 'removed', reason);
-    } else if (reason != null && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Le motif doit contenir au moins 5 caractères.'),
-        ),
-      );
-    }
   }
 }
 
