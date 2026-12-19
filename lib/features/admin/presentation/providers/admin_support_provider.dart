@@ -20,6 +20,7 @@ class AdminSupportProvider extends ChangeNotifier {
   int _page = 1;
   int _lastPage = 1;
   int? _authenticatedUserId;
+  int _sessionGeneration = 0;
 
   AdminSupportStats? get stats => _stats;
   List<AdminSupportTicket> get tickets => List.unmodifiable(_tickets);
@@ -43,6 +44,7 @@ class AdminSupportProvider extends ChangeNotifier {
       _page = 1;
       _lastPage = 1;
       _authenticatedUserId = authenticated ? userId : null;
+      _sessionGeneration++;
       notifyListeners();
     }
   }
@@ -57,6 +59,7 @@ class AdminSupportProvider extends ChangeNotifier {
       _loadingMore = true;
     }
     _error = null;
+    final generation = _sessionGeneration;
     notifyListeners();
 
     try {
@@ -75,6 +78,7 @@ class AdminSupportProvider extends ChangeNotifier {
         dateFrom: DateTime.tryParse(_filters['date_from'] ?? ''),
         dateTo: DateTime.tryParse(_filters['date_to'] ?? ''),
       );
+      if (generation != _sessionGeneration) return;
       final raw = response['data'];
       final pageTickets = raw is List
           ? raw.whereType<Map>().map((item) => AdminSupportTicket.fromJson(
@@ -95,7 +99,7 @@ class AdminSupportProvider extends ChangeNotifier {
         _tickets = [..._tickets, ...pageTickets];
       }
     } catch (error) {
-      _error = _message(error);
+      if (generation == _sessionGeneration) _error = _message(error);
     } finally {
       _loading = false;
       _loadingMore = false;
@@ -104,22 +108,28 @@ class AdminSupportProvider extends ChangeNotifier {
   }
 
   Future<void> loadStats() async {
+    final generation = _sessionGeneration;
     try {
       final response = await _api.getStats();
+      if (generation != _sessionGeneration) return;
       final data = response['data'];
       if (data is Map) {
         _stats = AdminSupportStats.fromJson(Map<String, dynamic>.from(data));
       }
       notifyListeners();
     } catch (error) {
-      _error = _message(error);
-      notifyListeners();
+      if (generation == _sessionGeneration) {
+        _error = _message(error);
+        notifyListeners();
+      }
     }
   }
 
   Future<void> loadAgents() async {
+    final generation = _sessionGeneration;
     try {
       final response = await _api.getAgents();
+      if (generation != _sessionGeneration) return;
       final data = response['data'];
       _agents = data is List
           ? data.whereType<Map>().map((item) => AdminSupportAgent.fromJson(
@@ -128,8 +138,10 @@ class AdminSupportProvider extends ChangeNotifier {
           : [];
       notifyListeners();
     } catch (error) {
-      _error = _message(error);
-      notifyListeners();
+      if (generation == _sessionGeneration) {
+        _error = _message(error);
+        notifyListeners();
+      }
     }
   }
 
@@ -137,16 +149,18 @@ class AdminSupportProvider extends ChangeNotifier {
     _loading = true;
     _error = null;
     _selectedTicket = null;
+    final generation = _sessionGeneration;
     notifyListeners();
     try {
       final response = await _api.getTicket(ticketId);
+      if (generation != _sessionGeneration) return;
       final data = response['data'];
       if (data is! Map) throw Exception('Détail du ticket indisponible.');
       _selectedTicket = AdminSupportTicket.fromJson(
         Map<String, dynamic>.from(data),
       );
     } catch (error) {
-      _error = _message(error);
+      if (generation == _sessionGeneration) _error = _message(error);
     } finally {
       _loading = false;
       notifyListeners();
@@ -188,21 +202,21 @@ class AdminSupportProvider extends ChangeNotifier {
   }
 
   Future<bool> assignTicket(int ticketId, int? agentId) =>
-      _runAction(() async {
+      _runAction((generation) async {
         await _api.assignTicket(ticketId, agentId: agentId);
-        await _reloadAfterAction(ticketId);
+        await _reloadAfterAction(ticketId, generation);
       });
 
   Future<bool> updatePriority(int ticketId, String priority, {String? reason}) =>
-      _runAction(() async {
+      _runAction((generation) async {
         await _api.updatePriority(ticketId, priority: priority, reason: reason);
-        await _reloadAfterAction(ticketId);
+        await _reloadAfterAction(ticketId, generation);
       });
 
   Future<bool> updateStatus(int ticketId, String status, {String? note}) =>
-      _runAction(() async {
+      _runAction((generation) async {
         await _api.updateStatus(ticketId, status: status, note: note);
-        await _reloadAfterAction(ticketId);
+        await _reloadAfterAction(ticketId, generation);
       });
 
   Future<bool> reply(
@@ -210,26 +224,27 @@ class AdminSupportProvider extends ChangeNotifier {
     required String message,
     String? attachmentPath,
   }) =>
-      _runAction(() async {
+      _runAction((generation) async {
         await _api.reply(
           ticketId,
           message: message,
           attachmentPath: attachmentPath,
         );
-        await _reloadAfterAction(ticketId);
+        await _reloadAfterAction(ticketId, generation);
       });
 
   Future<String> downloadAttachment(String url) => _api.downloadAttachment(url);
 
-  Future<bool> _runAction(Future<void> Function() action) async {
+  Future<bool> _runAction(Future<void> Function(int generation) action) async {
+    final generation = _sessionGeneration;
     _actionLoading = true;
     _error = null;
     notifyListeners();
     try {
-      await action();
-      return true;
+      await action(generation);
+      return generation == _sessionGeneration;
     } catch (error) {
-      _error = _message(error);
+      if (generation == _sessionGeneration) _error = _message(error);
       return false;
     } finally {
       _actionLoading = false;
@@ -237,8 +252,9 @@ class AdminSupportProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> _reloadAfterAction(int ticketId) async {
+  Future<void> _reloadAfterAction(int ticketId, int generation) async {
     final detail = await _api.getTicket(ticketId);
+    if (generation != _sessionGeneration) return;
     final data = detail['data'];
     if (data is Map) {
       _selectedTicket = AdminSupportTicket.fromJson(
@@ -246,6 +262,7 @@ class AdminSupportProvider extends ChangeNotifier {
       );
     }
     await loadInbox();
+    if (generation != _sessionGeneration) return;
     await loadStats();
   }
 
