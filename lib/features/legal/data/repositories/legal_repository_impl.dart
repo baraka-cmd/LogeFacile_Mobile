@@ -157,6 +157,7 @@ class LegalRepositoryImpl implements LegalRepository {
     final cached = await _localDataSource.getCachedDocuments();
     return cached
         .where((document) => document.audience == 'all')
+        .map((document) => document.copyWith(isAccepted: false))
         .toList(growable: false);
   }
 
