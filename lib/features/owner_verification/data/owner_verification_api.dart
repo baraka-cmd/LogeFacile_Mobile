@@ -12,8 +12,11 @@ class OwnerVerificationApi {
   final ApiClient _client;
 
   Uri _uri(String path, [Map<String, String>? query]) {
-    final base = Uri.parse(ApiConstants.baseUrl);
-    final uri = base.resolve(path.startsWith('/') ? path.substring(1) : path);
+    final base = ApiConstants.baseUrl.endsWith('/')
+        ? ApiConstants.baseUrl
+        : ApiConstants.baseUrl + '/';
+    final relativePath = path.startsWith('/') ? path.substring(1) : path;
+    final uri = Uri.parse(base + relativePath);
     return query == null ? uri : uri.replace(queryParameters: query);
   }
 
