@@ -315,11 +315,13 @@ class AdminSettingRepositoryImpl implements AdminSettingRepository {
     String filePath, {
     String? reason,
     DateTime? expectedUpdatedAt,
+    int? expectedVersion,
   }) async {
     final response = await _api.uploadLogo(
       filePath,
       reason: reason,
       expectedUpdatedAt: expectedUpdatedAt,
+      expectedVersion: expectedVersion,
     );
     final data = response['data'];
     if (data is! Map || data['setting'] is! Map) {
@@ -339,6 +341,7 @@ class AdminSettingRepositoryImpl implements AdminSettingRepository {
     DateTime? effectiveAt,
     String? reason,
     DateTime? expectedUpdatedAt,
+    int? expectedVersion,
   }) async {
     try {
       final response = await _api.updateSetting(
@@ -347,6 +350,7 @@ class AdminSettingRepositoryImpl implements AdminSettingRepository {
         effectiveAt: effectiveAt,
         reason: reason,
         expectedUpdatedAt: expectedUpdatedAt,
+        expectedVersion: expectedVersion,
       );
       return response['success'] as bool? ?? true;
     } catch (e) {
