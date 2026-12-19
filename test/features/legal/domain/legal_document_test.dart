@@ -14,6 +14,7 @@ void main() {
         'version': '1.1',
         'audience': 'tenant',
         'requires_acceptance': true,
+        'is_accepted': true,
         'published_at': '2026-12-10T10:00:00+00:00',
         'effective_at': '2026-12-20T00:00:00+00:00',
         'is_active': true,
@@ -21,6 +22,7 @@ void main() {
 
       expect(document.audience, 'tenant');
       expect(document.requiresAcceptance, isTrue);
+      expect(document.isAccepted, isTrue);
       expect(document.effectiveAt, isNotNull);
       expect(document.typeLabel, 'Règles relatives aux visites');
       expect(document.formattedEffectiveAt, isNotEmpty);
