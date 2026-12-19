@@ -440,6 +440,8 @@ class _AdminRealEstateReportsScreenState extends State<AdminRealEstateReportsScr
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _summaryCards(summary),
+        const SizedBox(height: 12),
+        _buildComparison(_map(data['comparison'])),
         const SizedBox(height: 18),
         if (series.isNotEmpty) ...[
           const Text('Évolution sur la période', style: TextStyle(fontWeight: FontWeight.w700)),
@@ -483,6 +485,35 @@ class _AdminRealEstateReportsScreenState extends State<AdminRealEstateReportsScr
     );
   }
 
+
+
+  Widget _buildComparison(Map<String, dynamic> comparison) {
+    final metrics = _map(comparison['metrics']);
+    if (metrics.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text('Comparaison avec la période précédente', style: TextStyle(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 8),
+        ...metrics.entries.map((entry) {
+          final metric = _map(entry.value);
+          final current = metric['current'] ?? 0;
+          final previous = metric['previous'] ?? 0;
+          final change = metric['change_percent'];
+          final changeLabel = change == null
+              ? ((current as num) > 0 ? 'Nouveau' : '—')
+              : '${(change as num) > 0 ? '+' : ''}${change.toString()} %';
+          return ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            title: Text(_label(entry.key)),
+            subtitle: Text('Actuel : $current · Précédent : $previous'),
+            trailing: Text(changeLabel, style: const TextStyle(fontWeight: FontWeight.w700)),
+          );
+        }),
+      ],
+    );
+  }
 
   Widget _buildRows(Map<String, dynamic> paginator) {
     final raw = paginator['data'];
