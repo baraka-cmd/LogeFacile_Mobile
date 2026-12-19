@@ -294,6 +294,9 @@ class _AdminListingReviewDetailScreenState extends State<AdminListingReviewDetai
       review.id, action: action, reasonCode: result['reason_code']!,
       adminNote: result['admin_note']!,
     );
+    if (ok) {
+      await context.read<AdminListingReviewProvider>().loadReviews();
+    }
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(ok ? 'Décision enregistrée et historique actualisé.' :
