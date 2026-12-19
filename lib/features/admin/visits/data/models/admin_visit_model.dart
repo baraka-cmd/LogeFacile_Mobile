@@ -12,12 +12,6 @@ class AdminVisitModel {
   final String? rejectionReason;
   final String? cancellationReason;
   final String? noShowReason;
-  final DateTime? confirmedAt;
-  final DateTime? completedAt;
-  final DateTime? cancelledAt;
-  final String? rejectionReason;
-  final String? cancellationReason;
-  final String? noShowReason;
   final String? message;
   final Map<String, dynamic>? listing;
   final Map<String, dynamic>? tenant;
@@ -28,25 +22,41 @@ class AdminVisitModel {
   final bool disputesAvailable;
 
   const AdminVisitModel({
-    required this.id, required this.reference, required this.status,
-    this.createdAt, this.requestedFor, this.proposedFor, this.scheduledAt,
-    this.confirmedAt, this.completedAt, this.cancelledAt,
-    this.rejectionReason, this.cancellationReason, this.noShowReason,
-    this.confirmedAt, this.completedAt, this.cancelledAt,
-    this.rejectionReason, this.cancellationReason, this.noShowReason,
-    this.message, this.listing, this.tenant, this.owner,
-    this.history = const [], this.disputes = const [],
-    this.historyAvailable = true, this.disputesAvailable = true,
+    required this.id,
+    required this.reference,
+    required this.status,
+    this.createdAt,
+    this.requestedFor,
+    this.proposedFor,
+    this.scheduledAt,
+    this.confirmedAt,
+    this.completedAt,
+    this.cancelledAt,
+    this.rejectionReason,
+    this.cancellationReason,
+    this.noShowReason,
+    this.message,
+    this.listing,
+    this.tenant,
+    this.owner,
+    this.history = const [],
+    this.disputes = const [],
+    this.historyAvailable = true,
+    this.disputesAvailable = true,
   });
 
   factory AdminVisitModel.fromJson(Map<String, dynamic> json) {
     Map<String, dynamic>? map(dynamic value) =>
         value is Map ? Map<String, dynamic>.from(value) : null;
     List<Map<String, dynamic>> list(dynamic value) => value is List
-        ? value.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList()
+        ? value
+            .whereType<Map>()
+            .map((entry) => Map<String, dynamic>.from(entry))
+            .toList()
         : <Map<String, dynamic>>[];
     DateTime? date(dynamic value) =>
         value == null ? null : DateTime.tryParse(value.toString());
+
     return AdminVisitModel(
       id: (json['id'] as num?)?.toInt() ?? 0,
       reference: json['reference']?.toString() ?? 'VIS-${json['id'] ?? ''}',
@@ -61,25 +71,25 @@ class AdminVisitModel {
       rejectionReason: json['rejection_reason']?.toString(),
       cancellationReason: json['cancellation_reason']?.toString(),
       noShowReason: json['no_show_reason']?.toString(),
-      confirmedAt: date(json['confirmed_at']),
-      completedAt: date(json['completed_at']),
-      cancelledAt: date(json['cancelled_at']),
-      rejectionReason: json['rejection_reason']?.toString(),
-      cancellationReason: json['cancellation_reason']?.toString(),
-      noShowReason: json['no_show_reason']?.toString(),
       message: json['message']?.toString(),
-      listing: map(json['listing']), tenant: map(json['tenant']),
-      owner: map(json['owner']), history: list(json['history']),
+      listing: map(json['listing']),
+      tenant: map(json['tenant']),
+      owner: map(json['owner']),
+      history: list(json['history']),
       disputes: list(json['disputes']),
       historyAvailable: json['history_available'] != false,
       disputesAvailable: json['disputes_available'] != false,
     );
   }
 
-  String get listingTitle => listing?['title']?.toString() ?? 'Logement non disponible';
-  String get tenantName => tenant?['name']?.toString() ?? 'Locataire inconnu';
-  String get ownerName => owner?['name']?.toString() ?? 'Propriétaire inconnu';
-  String get neighborhood => listing?['neighborhood']?.toString() ?? 'Quartier non précisé';
+  String get listingTitle =>
+      listing?['title']?.toString() ?? 'Logement non disponible';
+  String get tenantName =>
+      tenant?['name']?.toString() ?? 'Locataire inconnu';
+  String get ownerName =>
+      owner?['name']?.toString() ?? 'Propriétaire inconnu';
+  String get neighborhood =>
+      listing?['neighborhood']?.toString() ?? 'Quartier non précisé';
 }
 
 class AdminVisitPage {
@@ -91,20 +101,32 @@ class AdminVisitPage {
   final int perPage;
 
   const AdminVisitPage({
-    required this.visits, required this.summary, required this.currentPage,
-    required this.lastPage, required this.total, required this.perPage,
+    required this.visits,
+    required this.summary,
+    required this.currentPage,
+    required this.lastPage,
+    required this.total,
+    required this.perPage,
   });
 
   factory AdminVisitPage.fromJson(Map<String, dynamic> json) {
-    final raw = json['data'] is Map ? (json['data']['data'] ?? []) : json['data'];
+    final raw = json['data'] is Map
+        ? (json['data']['data'] ?? [])
+        : json['data'];
     final data = raw is List ? raw : <dynamic>[];
     final pagination = json['pagination'] is Map
-        ? Map<String, dynamic>.from(json['pagination']) : <String, dynamic>{};
+        ? Map<String, dynamic>.from(json['pagination'])
+        : <String, dynamic>{};
+
     return AdminVisitPage(
-      visits: data.whereType<Map>().map((e) =>
-          AdminVisitModel.fromJson(Map<String, dynamic>.from(e))).toList(),
+      visits: data
+          .whereType<Map>()
+          .map((entry) =>
+              AdminVisitModel.fromJson(Map<String, dynamic>.from(entry)))
+          .toList(),
       summary: json['summary'] is Map
-          ? Map<String, dynamic>.from(json['summary']) : <String, dynamic>{},
+          ? Map<String, dynamic>.from(json['summary'])
+          : <String, dynamic>{},
       currentPage: (pagination['current_page'] as num?)?.toInt() ?? 1,
       lastPage: (pagination['last_page'] as num?)?.toInt() ?? 1,
       total: (pagination['total'] as num?)?.toInt() ?? data.length,
