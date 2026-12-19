@@ -17,6 +17,8 @@ class AdminRealEstateReportApi {
     String? timezone,
     String? groupBy,
     Map<String, String> filters = const {},
+    int page = 1,
+    int perPage = 25,
   }) async {
     const supported = {'overview', 'users', 'listings', 'visits', 'reviews', 'support'};
     if (!supported.contains(report)) {
@@ -25,6 +27,8 @@ class AdminRealEstateReportApi {
 
     final query = <String, String>{
       'period': period,
+      'page': page.toString(),
+      'per_page': perPage.toString(),
       if (from != null) 'from': from,
       if (to != null) 'to': to,
       if (timezone != null && timezone.isNotEmpty) 'timezone': timezone,
