@@ -243,9 +243,9 @@ class _AdminListingReviewDetailScreenState extends State<AdminListingReviewDetai
   ]);
 
   Widget _moderationActions(AdminListingReviewModel review, AdminListingReviewProvider provider) {
-    final canHide = _can('admin.listing_reviews.hide');
-    final canRestore = _can('admin.listing_reviews.restore');
     final canModerate = _can('admin.listing_reviews.moderate') || _can('moderate-review');
+    final canHide = canModerate && (_can('admin.listing_reviews.hide') || _can('moderate-review'));
+    final canRestore = canModerate && (_can('admin.listing_reviews.restore') || _can('moderate-review'));
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),
