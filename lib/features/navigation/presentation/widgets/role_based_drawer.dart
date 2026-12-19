@@ -291,7 +291,7 @@ class RoleBasedDrawer extends StatelessWidget {
       case UserRole.adminStaff:
         return _buildAdminStaffMenu(context);
       case UserRole.seller:
-        return _buildOwnerMenu(context);
+        return _buildGuestMenu(context);
       case UserRole.owner:
         return _buildOwnerMenu(context);
       case UserRole.tenant:
@@ -675,7 +675,7 @@ class RoleBasedDrawer extends StatelessWidget {
       return UserRole.guest;
     }
     final userRoles = authProvider.user?.roles ?? [];
-    if (userRoles.contains('owner') || userRoles.contains('seller')) {
+    if (userRoles.contains('owner')) {
       return UserRole.owner;
     }
     if (userRoles.contains('tenant') || userRoles.contains('client')) {
