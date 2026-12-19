@@ -68,6 +68,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
   final _externalUrlController = TextEditingController();
   final _startDateController = TextEditingController();
   final _endDateController = TextEditingController();
+  final _sortOrderController = TextEditingController(text: '0');
 
   // ============================================
   // ÉTAT
@@ -109,6 +110,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
     _externalUrlController.dispose();
     _startDateController.dispose();
     _endDateController.dispose();
+    _sortOrderController.dispose();
     super.dispose();
   }
 
@@ -156,6 +158,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
             ? banner.targetType
             : 'none';
         _selectedTargetKey = banner.targetKey ?? 'listings';
+        _sortOrderController.text = banner.sortOrder.toString();
         _isActive = banner.isActive;
         _isAnimated = banner.isAnimated;
         _imagePath = banner.imageUrl;
@@ -302,6 +305,21 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
               const SizedBox(height: 12),
               _buildAudienceSelector(),
               const SizedBox(height: 12),
+              _buildTextField(
+                controller: _sortOrderController,
+                label: 'Priorité d’affichage',
+                hint: '0 = priorité la plus élevée',
+                icon: Icons.low_priority,
+                keyboardType: TextInputType.number,
+                validator: (value) {
+                  final priority = int.tryParse((value ?? '').trim());
+                  if (priority == null || priority < 0 || priority > 9999) {
+                    return 'La priorité doit être comprise entre 0 et 9999.';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 12),
               _buildTargetTypeSelector(),
               if (_selectedTargetType == 'internal_route') ...[
                 const SizedBox(height: 12),
@@ -383,11 +401,21 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
             icon: Icons.tune,
             children: [
               _buildSwitchRow(
-                label: 'Bannière active',
+                label: 'Activer la diffusion',
                 value: _isActive,
                 onChanged: (value) => setState(() => _isActive = value),
               ),
-              const SizedBox(height: 8),
+              const Padding(
+                padding: EdgeInsets.only(left: 4, bottom: 8),
+                child: Text(
+                  'Si la date de début est future, la bannière sera planifiée. Si la diffusion est désactivée, elle reste en brouillon ou hors ligne.',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 10,
+                    color: AppColors.textTertiary,
+                  ),
+                ),
+              ),
               _buildSwitchRow(
                 label: 'Bannière animée',
                 value: _isAnimated,
@@ -1226,6 +1254,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
         'image': _selectedImage,
         'position': _selectedPosition,
         'audience': _selectedAudience,
+        'sort_order': int.tryParse(_sortOrderController.text.trim()) ?? 0,
         'target_type': _selectedTargetType,
         'target_key': _selectedTargetType == 'internal_route'
             ? _selectedTargetKey
