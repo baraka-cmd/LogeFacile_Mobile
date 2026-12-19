@@ -16,6 +16,10 @@ class LogeFacileAdminProvider extends ChangeNotifier {
   bool _loading = false;
   bool _actionLoading = false;
   String? _error;
+  String _selectedPeriod = '30d';
+  String? _customFrom;
+  String? _customTo;
+  int _dashboardRequestId = 0;
 
   LogeFacileAdminDashboard? get dashboard => _dashboard;
   List<AdminUserSummary> get users => List.unmodifiable(_users);
@@ -23,6 +27,7 @@ class LogeFacileAdminProvider extends ChangeNotifier {
   bool get loading => _loading;
   bool get actionLoading => _actionLoading;
   String? get error => _error;
+  String get selectedPeriod => _selectedPeriod;
 
   /// Charge uniquement les ressources autorisées par les capacités Laravel.
   /// Chaque appel est isolé afin qu'un 403 sur un module ne bloque pas les autres.
@@ -30,7 +35,9 @@ class LogeFacileAdminProvider extends ChangeNotifier {
     required bool canViewDashboard,
     required bool canViewUsers,
     required bool canViewListings,
+    String? period,
   }) async {
+    _selectedPeriod = period ?? _selectedPeriod;
     _loading = true;
     _error = null;
     notifyListeners();
@@ -38,7 +45,11 @@ class LogeFacileAdminProvider extends ChangeNotifier {
 
     if (canViewDashboard) {
       try {
-        _dashboard = await _repository.getDashboard();
+        _dashboard = await _repository.getDashboard(
+          period: _selectedPeriod,
+          from: _customFrom,
+          to: _customTo,
+        );
       } catch (error) {
         errors.add(error.toString());
       }
@@ -63,13 +74,75 @@ class LogeFacileAdminProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> loadDashboard({
+    String? period,
+    int activityPage = 1,
+    bool appendActivity = false,
+    String? from,
+    String? to,
+  }) async {
+    final requestId = ++_dashboardRequestId;
+    _selectedPeriod = period ?? _selectedPeriod;
+    if (_selectedPeriod == 'custom') {
+      _customFrom = from ?? _customFrom;
+      _customTo = to ?? _customTo;
+    } else {
+      _customFrom = null;
+      _customTo = null;
+    }
+    _loading = true;
+    _error = null;
+    notifyListeners();
+
+    try {
+      final loaded = await _repository.getDashboard(
+        period: _selectedPeriod,
+        from: _customFrom,
+        to: _customTo,
+        activityPage: activityPage,
+      );
+      if (requestId != _dashboardRequestId) return;
+
+      if (appendActivity && _dashboard != null) {
+        final combined = [
+          ..._dashboard!.recentActivity,
+          ...loaded.recentActivity,
+        ];
+        _dashboard = loaded.withRecentActivity(
+          combined,
+          loaded.recentActivityPagination,
+        );
+      } else {
+        _dashboard = loaded;
+      }
+    } catch (error) {
+      if (requestId == _dashboardRequestId) {
+        _error = error.toString();
+      }
+    } finally {
+      if (requestId == _dashboardRequestId) {
+        _loading = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  Future<void> loadMoreActivity() async {
+    final current = _dashboard;
+    if (current == null || !current.hasMoreActivity || _loading) return;
+    await loadDashboard(
+      activityPage: current.activityPage + 1,
+      appendActivity: true,
+    );
+  }
+
   Future<void> loadAll() async {
     _loading = true;
     _error = null;
     notifyListeners();
     try {
       final results = await Future.wait([
-        _repository.getDashboard(),
+        _repository.getDashboard(period: _selectedPeriod),
         _repository.getUsers(),
         _repository.getListings(),
       ]);
