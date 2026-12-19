@@ -361,6 +361,8 @@ class _AdminDrawerState extends State<AdminDrawer> {
       AppRoutes.adminKyc: 'admin.kyc.view',
       AppRoutes.adminUsers: 'admin.users.view',
       AppRoutes.adminStats: 'admin.reports.view',
+      AppRoutes.adminListings: 'admin.listings.view',
+      AppRoutes.adminListingReports: 'admin.listings.reports.view',
       AppRoutes.adminSalesReport: 'admin.reports.financial',
       AppRoutes.adminMarketplaceReports: 'admin.reports.financial',
       AppRoutes.adminFaq: 'admin.faq.manage',
