@@ -335,28 +335,73 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                       : 1,
                   decoration: InputDecoration(
                     labelText: setting.type.displayName,
-                    helperText: setting.description,
+                    helperText: [
+                      setting.description,
+                      if (setting.validation['min'] != null)
+                        'Minimum : ${setting.validation['min']}',
+                      if (setting.validation['max'] != null)
+                        'Maximum : ${setting.validation['max']}',
+                      if (setting.validation['options'] is List)
+                        'Choix : ${(setting.validation['options'] as List).join(', ')}',
+                    ].whereType<String>().where((item) => item.isNotEmpty).join(' · '),
                     alignLabelWithHint: true,
                   ),
                   validator: (value) {
-                    if (setting.type == AdminSettingType.integer &&
-                        int.tryParse(value ?? '') == null) {
-                      return 'Saisissez un nombre entier.';
+                    final raw = value ?? '';
+                    if (setting.type == AdminSettingType.integer) {
+                      final parsed = int.tryParse(raw);
+                      if (parsed == null) return 'Saisissez un nombre entier.';
+                      final min = setting.validation['min'] as num?;
+                      final max = setting.validation['max'] as num?;
+                      if (min != null && parsed < min) return 'La valeur minimale est $min.';
+                      if (max != null && parsed > max) return 'La valeur maximale est $max.';
                     }
                     if (setting.type == AdminSettingType.float &&
-                        double.tryParse(value ?? '') == null) {
+                        double.tryParse(raw) == null) {
                       return 'Saisissez un nombre valide.';
+                    }
+                    if (setting.type == AdminSettingType.string) {
+                      final min = setting.validation['min'] as num?;
+                      final max = setting.validation['max'] as num?;
+                      if (min != null && raw.trim().length < min) return 'Minimum : $min caractères.';
+                      if (max != null && raw.trim().length > max) return 'Maximum : $max caractères.';
                     }
                     if ((setting.type == AdminSettingType.json ||
                             setting.type == AdminSettingType.array) &&
-                        !_isValidJsonContainer(value ?? '')) {
+                        !_isValidJsonContainer(raw)) {
                       return 'Saisissez un JSON valide (objet ou tableau).';
                     }
+                    if (setting.key == 'real_estate.allowed_currencies') {
+                      try {
+                        final decoded = jsonDecode(raw);
+                        final options = setting.validation['options'];
+                        if (decoded is! List || decoded.isEmpty ||
+                            (options is List && decoded.any((item) => !options.contains(item)))) {
+                          return 'Choisissez au moins une devise autorisée.';
+                        }
+                      } on FormatException {
+                        return 'Saisissez un tableau JSON valide.';
+                      }
+                    }
                     if (setting.key == 'contact_email' &&
-                        !RegExp(
-                          r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
-                        ).hasMatch(value ?? '')) {
+                        !RegExp(r'^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$').hasMatch(raw)) {
                       return 'Saisissez une adresse e-mail valide.';
+                    }
+                    if (setting.validation['format'] == 'https_url') {
+                      final uri = Uri.tryParse(raw);
+                      if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
+                        return 'Saisissez une URL HTTPS valide.';
+                      }
+                    }
+                    if (setting.validation['format'] == 'phone') {
+                      final digits = raw.replaceAll(RegExp(r'\\D'), '');
+                      if (digits.length < 7 || digits.length > 15) {
+                        return 'Le numéro doit contenir entre 7 et 15 chiffres.';
+                      }
+                    }
+                    final allowed = setting.validation['allowed'];
+                    if (allowed is List && !allowed.contains(raw)) {
+                      return 'Choisissez une valeur autorisée.';
                     }
                     return null;
                   },
