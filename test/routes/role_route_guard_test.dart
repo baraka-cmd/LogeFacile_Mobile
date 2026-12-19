@@ -95,6 +95,15 @@ void main() {
         roles: ['seller'],
       ),
     );
+    final suspendedTenant = _FakeAuthProvider(
+      const User(
+        id: 14,
+        name: 'Compte suspendu',
+        email: 'suspended@example.test',
+        roles: ['tenant'],
+        isSuspended: true,
+      ),
+    );
 
     Future<bool> canMessage(_FakeAuthProvider auth) async {
       late BuildContext context;
@@ -115,6 +124,7 @@ void main() {
     expect(await canMessage(tenant), isTrue);
     expect(await canMessage(owner), isTrue);
     expect(await canMessage(seller), isFalse);
+    expect(await canMessage(suspendedTenant), isFalse);
   });
 
   testWidgets('owner role cannot fall through to the legacy seller workspace', (tester) async {
