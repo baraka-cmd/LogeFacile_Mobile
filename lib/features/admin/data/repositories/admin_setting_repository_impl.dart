@@ -237,18 +237,18 @@ class AdminSettingRepositoryImpl implements AdminSettingRepository {
 
   @override
   Future<String> getAppName() async {
-    return getSettingValue('app_name', defaultValue: 'ShopPro');
+    return getSettingValue('site_name', defaultValue: 'LogeFacile');
   }
 
   @override
   Future<String?> getAppLogo() async {
-    final setting = await getSettingByKey('app_logo');
+    final setting = await getSettingByKey('site_logo');
     return setting?.value;
   }
 
   @override
   Future<String> getDefaultCurrency() async {
-    return getSettingValue('default_currency', defaultValue: 'FCFA');
+    return getSettingValue('default_currency', defaultValue: 'USD');
   }
 
   @override
@@ -258,7 +258,7 @@ class AdminSettingRepositoryImpl implements AdminSettingRepository {
 
   @override
   Future<String> getDefaultCountry() async {
-    return getSettingValue('default_country', defaultValue: 'Cameroun');
+    return getSettingValue('default_country', defaultValue: 'CD');
   }
 
   @override
@@ -278,12 +278,12 @@ class AdminSettingRepositoryImpl implements AdminSettingRepository {
 
   @override
   Future<String> getContactEmail() async {
-    return getSettingValue('contact_email', defaultValue: 'contact@shoppro.com');
+    return getSettingValue('contact_email', defaultValue: '');
   }
 
   @override
   Future<String> getContactPhone() async {
-    return getSettingValue('contact_phone', defaultValue: '+237 6 00 00 00 00');
+    return getSettingValue('contact_phone', defaultValue: '');
   }
 
   @override
