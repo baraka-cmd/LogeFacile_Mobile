@@ -56,20 +56,55 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
         _api.getAccessRoles(),
       ]);
       final role = values[1] as Map<String, dynamic>;
+      final roles = values[2] as List<Map<String, dynamic>>;
+      final mergedPermissions = <String, Map<String, dynamic>>{};
+
+      for (final item in (values[0] as List).whereType<Map>()) {
+        final permission = Map<String, dynamic>.from(item);
+        final name = permission['name'] as String?;
+        if (name != null) mergedPermissions[name] = permission;
+      }
+
+      for (final source in [role, ...roles]) {
+        for (final item in (source['permissions'] as List? ?? const [])
+            .whereType<Map>()) {
+          final permission = Map<String, dynamic>.from(item);
+          final name = permission['name'] as String?;
+          if (name == null) continue;
+          mergedPermissions.putIfAbsent(name, () => {
+                ...permission,
+                'assignable': permission['assignable'] == true &&
+                    permission['is_active'] != false,
+                'known': permission['known'] == true,
+                'legacy': permission['legacy'] == true ||
+                    permission['known'] != true,
+              });
+        }
+      }
+
+      final allPermissions = mergedPermissions.values.toList()
+        ..sort((a, b) {
+          final groupOrder = (a['group'] as String? ?? '')
+              .compareTo(b['group'] as String? ?? '');
+          return groupOrder != 0
+              ? groupOrder
+              : (a['name'] as String? ?? '')
+                  .compareTo(b['name'] as String? ?? '');
+        });
       final assignedPermissions = (role['permissions'] as List? ?? const [])
           .whereType<Map>()
-          .map((item) => Map<String, dynamic>.from(item))
           .map((item) => item['name'])
           .whereType<String>()
           .toSet();
+
       if (!mounted) return;
       setState(() {
-        _permissions = values[0] as List<Map<String, dynamic>>;
+        _permissions = allPermissions;
         _selected
           ..clear()
           ..addAll(assignedPermissions);
         _assignedUsers = (role['assigned_users_count'] as num?)?.toInt() ?? 0;
-        _roles = values[2] as List<Map<String, dynamic>>;
+        _roles = roles;
         _loading = false;
       });
       await _searchStaff();
@@ -1046,7 +1081,8 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
     final isSelected = _selected.contains(name);
     final sensitivity = permission['sensitivity'] as String? ?? 'normal';
     final isLegacy = permission['legacy'] == true;
-    final isAssignable = permission['assignable'] != false;
+    final isAssignable = permission['assignable'] == true &&
+        permission['is_active'] != false;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 180),
       curve: Curves.easeOut,
@@ -1102,6 +1138,8 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
                         sensitivity == 'critical' ? 'Droit critique' : 'Droit sensible',
                         isCritical: sensitivity == 'critical',
                       ),
+                    if (permission['known'] == false)
+                      _permissionTag('Permission inconnue', isCritical: true),
                     if (isLegacy) _permissionTag('Permission héritée'),
                   ],
                 ),
@@ -1398,18 +1436,23 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
                                       'Droit critique',
                                     if (permission['sensitivity'] == 'high')
                                       'Droit sensible',
+                                    if (permission['known'] == false)
+                                      'Permission inconnue — conservée',
                                     if (permission['legacy'] == true)
                                       'Permission héritée',
                                   ].join(' · '),
                                   style: const TextStyle(fontSize: 10),
                                 ),
-                          onChanged: (value) => setDialogState(() {
-                            if (value == true) {
-                              selected.add(name);
-                            } else {
-                              selected.remove(name);
-                            }
-                          }),
+                          onChanged: permission['assignable'] == true &&
+                                  permission['is_active'] != false
+                              ? (value) => setDialogState(() {
+                                  if (value == true) {
+                                    selected.add(name);
+                                  } else {
+                                    selected.remove(name);
+                                  }
+                                })
+                              : null,
                         );
                       }).toList(),
                     ),
@@ -1428,7 +1471,13 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
                 final value = <String, dynamic>{
                   'display_name': displayNameController.text.trim(),
                   'description': descriptionController.text.trim(),
-                  'permission_names': selected.toList()..sort(),
+                  'permission_names': selected
+                      .where((name) => _permissions.any((permission) =>
+                          permission['name'] == name &&
+                          permission['assignable'] == true &&
+                          permission['is_active'] != false))
+                      .toList()
+                    ..sort(),
                 };
                 if (role == null) {
                   value['slug'] = slugController.text.trim();
@@ -1574,10 +1623,18 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
   }
 
   Future<void> _save() async {
-    if (!await _confirmSensitivePermissions(_selected)) return;
+    final selectedAssignable = _permissions
+        .where((permission) =>
+            _selected.contains(permission['name']) &&
+            permission['assignable'] == true &&
+            permission['is_active'] != false)
+        .map((permission) => permission['name'] as String)
+        .toList()
+      ..sort();
+    if (!await _confirmSensitivePermissions(selectedAssignable)) return;
     setState(() => _saving = true);
     try {
-      await _api.updateStaffPermissions(_selected.toList()..sort());
+      await _api.updateStaffPermissions(selectedAssignable);
       await _load();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
