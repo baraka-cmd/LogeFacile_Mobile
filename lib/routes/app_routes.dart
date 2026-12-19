@@ -172,6 +172,8 @@ class AppRoutes {
   static const String adminSellerDetail = '/admin/sellers/detail';
   static const String adminKyc = '/admin/kyc';
   static const String adminKycDetail = '/admin/kyc/detail';
+  static const String adminOwnerVerifications = '/admin/owners/verification';
+  static const String adminOwnerVerificationDetail = '/admin/owners/verification/detail';
 
   // ============================================
   // 👑 ROUTES ADMIN - STOCKS
@@ -206,6 +208,7 @@ class AppRoutes {
   // ============================================
   static const String sellerDashboard = '/seller/dashboard';
   static const String ownerDashboard = '/owner/dashboard';
+  static const String ownerVerification = '/owner/verification';
   static const String ownerReviews = '/owner/reviews';
   static const String ownerReviewDetail = '/owner/reviews/detail';
   static const String sellerProducts = '/seller/products';
