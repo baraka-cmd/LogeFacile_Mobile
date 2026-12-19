@@ -71,10 +71,6 @@ class AdminUserModel extends AdminUser {
     super.status,
     super.isActive,
     super.isVerified,
-    super.totalOrders,
-    super.totalSpent,
-    super.favoritesCount,
-    super.reviewsCount,
     super.lastLoginAt,
     super.lastActivityAt,
     super.newsletterSubscribed,
@@ -124,10 +120,6 @@ class AdminUserModel extends AdminUser {
       status: entity.status,
       isActive: entity.isActive,
       isVerified: entity.isVerified,
-      totalOrders: entity.totalOrders,
-      totalSpent: entity.totalSpent,
-      favoritesCount: entity.favoritesCount,
-      reviewsCount: entity.reviewsCount,
       lastLoginAt: entity.lastLoginAt,
       lastActivityAt: entity.lastActivityAt,
       newsletterSubscribed: entity.newsletterSubscribed,
@@ -152,9 +144,6 @@ class AdminUserModel extends AdminUser {
 
     // Parse des permissions
     final permissions = _parsePermissions(json['permissions']);
-
-    // Parse des statistiques
-    final stats = json['stats'] as Map<String, dynamic>? ?? {};
 
     return AdminUserModel(
       // Informations de base
@@ -219,18 +208,6 @@ class AdminUserModel extends AdminUser {
       isVerified:
           json['is_verified'] as bool? ?? (json['email_verified_at'] != null),
 
-      // Statistiques
-      totalOrders:
-          (stats['total_orders'] as num?)?.toInt() ??
-          (json['total_orders'] as num?)?.toInt() ??
-          0,
-      totalSpent:
-          (stats['total_spent'] as num?)?.toDouble() ??
-          (json['total_spent'] as num?)?.toDouble() ??
-          0,
-      favoritesCount: (json['listing_favorites_count'] as num?)?.toInt() ?? (json['favorites_count'] as num?)?.toInt() ?? 0,
-      reviewsCount: (json['listing_reviews_count'] as num?)?.toInt() ?? (json['reviews_count'] as num?)?.toInt() ?? 0,
-
       // Activité
       lastLoginAt: json['last_login_at'] != null
           ? DateTime.tryParse(json['last_login_at'] as String)
@@ -289,10 +266,6 @@ class AdminUserModel extends AdminUser {
       'status': status.code,
       'is_active': isActive,
       'is_verified': isVerified,
-      'total_orders': totalOrders,
-      'total_spent': totalSpent,
-      'favorites_count': favoritesCount,
-      'reviews_count': reviewsCount,
       'last_login_at': lastLoginAt?.toIso8601String(),
       'last_activity_at': lastActivityAt?.toIso8601String(),
       'newsletter_subscribed': newsletterSubscribed,
@@ -343,10 +316,6 @@ class AdminUserModel extends AdminUser {
       status: status,
       isActive: isActive,
       isVerified: isVerified,
-      totalOrders: totalOrders,
-      totalSpent: totalSpent,
-      favoritesCount: favoritesCount,
-      reviewsCount: reviewsCount,
       lastLoginAt: lastLoginAt,
       lastActivityAt: lastActivityAt,
       newsletterSubscribed: newsletterSubscribed,
@@ -453,10 +422,6 @@ class AdminUserModel extends AdminUser {
     AdminUserStatus? status,
     bool? isActive,
     bool? isVerified,
-    int? totalOrders,
-    double? totalSpent,
-    int? favoritesCount,
-    int? reviewsCount,
     DateTime? lastLoginAt,
     DateTime? lastActivityAt,
     bool? newsletterSubscribed,
@@ -499,10 +464,6 @@ class AdminUserModel extends AdminUser {
       status: status ?? this.status,
       isActive: isActive ?? this.isActive,
       isVerified: isVerified ?? this.isVerified,
-      totalOrders: totalOrders ?? this.totalOrders,
-      totalSpent: totalSpent ?? this.totalSpent,
-      favoritesCount: favoritesCount ?? this.favoritesCount,
-      reviewsCount: reviewsCount ?? this.reviewsCount,
       lastLoginAt: lastLoginAt ?? this.lastLoginAt,
       lastActivityAt: lastActivityAt ?? this.lastActivityAt,
       newsletterSubscribed: newsletterSubscribed ?? this.newsletterSubscribed,
