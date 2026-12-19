@@ -728,6 +728,7 @@ class _AdminNotificationCampaignsScreenState
     final canApprove = canBroadcast && campaign.status == 'review_pending' &&
         campaign.createdBy != user?.id;
     final canPreview = canManage && campaign.status == 'draft';
+    final canRetry = canBroadcast && ['failed', 'partially_sent', 'partial'].contains(campaign.status);
     final canCancel = canBroadcast &&
         ['draft', 'review_pending', 'scheduled'].contains(campaign.status);
     final progress = campaign.totalRecipients == 0
@@ -900,6 +901,12 @@ class _AdminNotificationCampaignsScreenState
                     spacing: 8,
                     runSpacing: 6,
                     children: [
+                      if (canManage)
+                        OutlinedButton.icon(
+                          onPressed: () => _showCampaignDetails(campaign.id),
+                          icon: const Icon(Icons.analytics_outlined, size: 17),
+                          label: const Text('Détails'),
+                        ),
                       if (canPreview)
                         OutlinedButton.icon(
                           onPressed: () => _preview(campaign.id),
@@ -929,6 +936,12 @@ class _AdminNotificationCampaignsScreenState
                           onPressed: () => _schedule(campaign.id),
                           icon: const Icon(Icons.schedule, size: 17),
                           label: const Text('Programmer'),
+                        ),
+                      if (canRetry)
+                        FilledButton.tonalIcon(
+                          onPressed: () => _retry(campaign.id),
+                          icon: const Icon(Icons.refresh, size: 17),
+                          label: const Text('Reprendre les échecs'),
                         ),
                       if (canCancel)
                         TextButton.icon(
@@ -1142,6 +1155,84 @@ class _AdminNotificationCampaignsScreenState
     }
   }
 
+
+
+  Future<void> _showCampaignDetails(int id) async {
+    try {
+      final detailResponse = await _api.getCampaignDetail(id);
+      final statsResponse = await _api.getStatistics(id);
+      final recipientsResponse = await _api.getRecipients(id, perPage: 10);
+      if (!mounted) return;
+      final detail = detailResponse['data'];
+      final stats = statsResponse['data'];
+      final recipientsPayload = recipientsResponse['data'];
+      final recipients = recipientsPayload is Map ? recipientsPayload['data'] : null;
+      if (detail is! Map || stats is! Map) {
+        throw const FormatException('Détails de campagne invalides.');
+      }
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(detail['title']?.toString() ?? 'Campagne'),
+          content: SizedBox(
+            width: 460,
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(detail['body']?.toString() ?? ''),
+                  const SizedBox(height: 12),
+                  _previewLine('Statut', _statusLabel(stats['status']?.toString() ?? 'draft')),
+                  _previewLine('Destinataires figés', '${stats['total_recipients'] ?? 0}'),
+                  _previewLine('Envoyées', '${stats['sent'] ?? 0}'),
+                  _previewLine('En échec', '${stats['failed'] ?? 0}'),
+                  _previewLine('Exclues', '${stats['skipped'] ?? 0}'),
+                  _previewLine('En attente', '${stats['pending'] ?? 0}'),
+                  const Divider(),
+                  const Text('Derniers destinataires traités', style: TextStyle(fontWeight: FontWeight.w700)),
+                  if (recipients is List && recipients.isNotEmpty)
+                    ...recipients.whereType<Map>().map((recipient) {
+                      final user = recipient['user'];
+                      final name = user is Map ? user['name']?.toString() ?? 'Compte indisponible' : 'Compte indisponible';
+                      return ListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(name, style: const TextStyle(fontSize: 12)),
+                        subtitle: Text(recipient['status']?.toString() ?? ''),
+                      );
+                    })
+                  else
+                    const Text('Aucun destinataire enregistré.', style: TextStyle(fontSize: 12)),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Le canal actuel est uniquement la notification intégrée. Aucune preuve de livraison push ou e-mail n’est disponible.',
+                    style: TextStyle(fontSize: 10, color: AppColors.textSecondary),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Fermer')),
+          ],
+        ),
+      );
+    } catch (error) {
+      _showMessage(error.toString());
+    }
+  }
+
+  Future<void> _retry(int id) async {
+    if (!await _confirm('Reprendre uniquement les destinataires en échec ? Les envois déjà réussis ne seront pas répétés.')) return;
+    try {
+      await _api.retry(id);
+      await _load();
+      _showMessage('Reprise de la campagne mise en file d’attente.');
+    } catch (error) {
+      _showMessage(error.toString());
+    }
+  }
 
   Future<void> _preview(int id) async {
     try {
