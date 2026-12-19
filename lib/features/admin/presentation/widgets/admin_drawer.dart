@@ -157,9 +157,9 @@ class AdminDrawer extends StatefulWidget {
           route: AppRoutes.adminSellers,
         ),
         AdminDrawerItem(
-          label: 'Vérifications KYC',
+          label: 'Vérification des propriétaires',
           icon: Icons.verified_user_outlined,
-          route: AppRoutes.adminKyc,
+          route: AppRoutes.adminOwnerVerifications,
         ),
         AdminDrawerItem(
           label: 'Commandes',
@@ -349,6 +349,8 @@ class _AdminDrawerState extends State<AdminDrawer> {
     final routePermissions = {
       AppRoutes.adminSellers: 'admin.sellers.view',
       AppRoutes.adminKyc: 'admin.kyc.view',
+      AppRoutes.adminOwnerVerifications: 'admin.owners.verification.view',
+      AppRoutes.adminOwnerVerificationDetail: 'admin.owners.verification.view',
       AppRoutes.adminUsers: 'admin.users.view',
       AppRoutes.adminStats: 'admin.reports.view',
       AppRoutes.adminSalesReport: 'admin.reports.financial',
