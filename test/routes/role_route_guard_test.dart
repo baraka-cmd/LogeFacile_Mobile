@@ -3,10 +3,73 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:logefacile/features/auth/domain/entities/user.dart';
 import 'package:logefacile/features/auth/domain/entities/user_role.dart';
 import 'package:logefacile/features/auth/presentation/providers/auth_provider.dart';
+import 'package:logefacile/routes/app_routes.dart';
 import 'package:logefacile/routes/role_route_guard.dart';
 import 'package:provider/provider.dart';
 
 void main() {
+  testWidgets('administrative direct route allows only the granted capability', (tester) async {
+    final staff = _FakeAuthProvider(
+      const User(
+        id: 3,
+        name: 'Audit staff',
+        email: 'audit@example.test',
+        roles: ['custom_auditor'],
+        permissions: ['admin.audit.view'],
+      ),
+    );
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AuthProvider>.value(
+        value: staff,
+        child: MaterialApp(
+          home: RoleRouteGuard.adminGate(
+            routeName: AppRoutes.adminAudit,
+            child: const Text('audit-authorized'),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('audit-authorized'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('administrative direct route denies a different permission', (tester) async {
+    final staff = _FakeAuthProvider(
+      const User(
+        id: 4,
+        name: 'Listing staff',
+        email: 'listings@example.test',
+        roles: ['custom_moderator'],
+        permissions: ['admin.listings.view'],
+      ),
+    );
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AuthProvider>.value(
+        value: staff,
+        child: MaterialApp(
+          home: RoleRouteGuard.adminGate(
+            routeName: AppRoutes.adminAudit,
+            child: const Text('audit-forbidden'),
+          ),
+          routes: {
+            AppRoutes.adminListings: (_) => const Scaffold(
+              body: Text('listings-authorized-landing'),
+            ),
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('audit-forbidden'), findsNothing);
+    expect(find.text('listings-authorized-landing'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('owner role cannot fall through to the legacy seller workspace', (tester) async {
     final ownerWithLegacySellerRole = _FakeAuthProvider(
       const User(
