@@ -509,7 +509,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
         (icon: Icons.public_outlined, label: 'Publiées', value: '${owner['listings_published'] ?? 0}', color: AppColors.info, bg: AppColors.infoLight),
         (icon: Icons.event_available_outlined, label: 'Visites reçues', value: '${owner['visits_received'] ?? user.visitsReceivedCount}', color: AppColors.success, bg: AppColors.successLight),
         (icon: Icons.event_outlined, label: 'Visites confirmées', value: '${owner['visits_confirmed'] ?? 0}', color: AppColors.info, bg: AppColors.infoLight),
-        (icon: Icons.star_outline, label: 'Avis publiés', value: '${owner['reviews_published'] ?? user.reviewsCount}', color: AppColors.warning, bg: AppColors.warningLight),
+        (icon: Icons.star_outline, label: 'Avis publiés', value: '${owner['reviews_published'] ?? user.listingReviewsCount}', color: AppColors.warning, bg: AppColors.warningLight),
         (icon: Icons.flag_outlined, label: 'Avis signalés', value: '${owner['reviews_reported'] ?? 0}', color: AppColors.error, bg: AppColors.errorLight),
       ]);
     } else if (user.profileType == 'tenant') {
