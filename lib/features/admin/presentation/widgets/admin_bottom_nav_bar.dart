@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_colors.dart';
-import '../../../../routes/app_routes.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../navigation/admin_navigation_resolver.dart';
 
@@ -40,7 +39,13 @@ class AdminBottomNavBar extends StatelessWidget {
     final items = AdminNavigationResolver.bottomItems(user)
         .map(
           (item) => AdminNavItem(
-            label: item.label,
+            label: switch (item.id) {
+              'dashboard' => 'Accueil',
+              'users' => 'Comptes',
+              'notifications' => 'Alertes',
+              'property_reports' => 'Analyses',
+              _ => item.label,
+            },
             icon: item.icon,
             activeIcon: item.icon,
             route: item.routeName,
