@@ -411,6 +411,14 @@ class RoleRouteGuard {
     if (permissions.contains('admin.support.view')) {
       return AppRoutes.adminSupportInbox;
     }
+    if (permissions.contains('admin.notifications.campaigns.view') ||
+        permissions.contains('admin.notifications.campaigns.manage')) {
+      return AppRoutes.adminNotificationCampaigns;
+    }
+    if (permissions.contains('admin.banners.view') ||
+        permissions.contains('admin.banners.manage')) {
+      return AppRoutes.adminBanners;
+    }
     if (permissions.contains('admin.settings.view')) {
       return AppRoutes.adminSettings;
     }
