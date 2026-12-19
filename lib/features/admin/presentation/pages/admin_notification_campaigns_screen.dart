@@ -30,6 +30,9 @@ class _AdminNotificationCampaignsScreenState
   String? _error;
   String _query = '';
   String _selectedStatus = 'all';
+  int _currentPage = 1;
+  int _lastPage = 1;
+  int _totalCampaigns = 0;
 
   @override
   void initState() {
@@ -43,16 +46,33 @@ class _AdminNotificationCampaignsScreenState
     super.dispose();
   }
 
-  Future<void> _load() async {
+  Future<void> _load({int? page}) async {
+    final requestedPage = page ?? _currentPage;
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      final campaigns = await _api.getCampaigns();
+      final response = await _api.getCampaignsPage(
+        page: requestedPage,
+        perPage: 25,
+        status: _selectedStatus,
+        search: _query,
+      );
+      final payload = response['data'];
+      final pageData = payload is Map ? payload : <String, dynamic>{};
+      final items = pageData['data'];
       if (!mounted) return;
       setState(() {
-        _campaigns = campaigns;
+        _campaigns = items is List
+            ? items.whereType<Map>().map((item) =>
+                AdminNotificationCampaignModel.fromJson(
+                  Map<String, dynamic>.from(item),
+                )).toList(growable: false)
+            : const [];
+        _currentPage = (pageData['current_page'] as num?)?.toInt() ?? requestedPage;
+        _lastPage = (pageData['last_page'] as num?)?.toInt() ?? 1;
+        _totalCampaigns = (pageData['total'] as num?)?.toInt() ?? _campaigns.length;
         _loading = false;
       });
     } catch (error) {
@@ -356,9 +376,12 @@ class _AdminNotificationCampaignsScreenState
   Widget _buildStatusChart() {
     const statuses = [
       'draft',
+      'review_pending',
       'scheduled',
       'processing',
+      'sending',
       'sent',
+      'partially_sent',
       'partial',
       'failed',
       'cancelled',
@@ -538,7 +561,7 @@ class _AdminNotificationCampaignsScreenState
               ),
             ),
             Text(
-              '${campaigns.length} résultat${campaigns.length == 1 ? '' : 's'}',
+              '$_totalCampaigns résultat${_totalCampaigns == 1 ? '' : 's'}',
               style: const TextStyle(
                 fontFamily: 'Poppins',
                 color: AppColors.textTertiary,
@@ -572,6 +595,7 @@ class _AdminNotificationCampaignsScreenState
                     onPressed: () {
                       _searchController.clear();
                       setState(() => _query = '');
+                      _load(page: 1);
                     },
                     icon: const Icon(Icons.close, size: 18),
                   ),
@@ -602,9 +626,13 @@ class _AdminNotificationCampaignsScreenState
           children: [
             _buildFilterChip('Toutes', 'all'),
             _buildFilterChip('Brouillons', 'draft'),
+            _buildFilterChip('À approuver', 'review_pending'),
             _buildFilterChip('Programmées', 'scheduled'),
+            _buildFilterChip('En cours', 'sending'),
             _buildFilterChip('Envoyées', 'sent'),
+            _buildFilterChip('Partielles', 'partially_sent'),
             _buildFilterChip('Échecs', 'failed'),
+            _buildFilterChip('Annulées', 'cancelled'),
           ],
         ),
         const SizedBox(height: 16),
@@ -623,6 +651,27 @@ class _AdminNotificationCampaignsScreenState
                 )
                 .toList(),
           ),
+        if (_lastPage > 1) ...[
+          const SizedBox(height: 18),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              OutlinedButton.icon(
+                onPressed: _currentPage > 1 ? () => _load(page: _currentPage - 1) : null,
+                icon: const Icon(Icons.chevron_left, size: 18),
+                label: const Text('Précédent'),
+              ),
+              const SizedBox(width: 14),
+              Text('Page $_currentPage / $_lastPage', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              const SizedBox(width: 14),
+              OutlinedButton.icon(
+                onPressed: _currentPage < _lastPage ? () => _load(page: _currentPage + 1) : null,
+                icon: const Icon(Icons.chevron_right, size: 18),
+                label: const Text('Suivant'),
+              ),
+            ],
+          ),
+        ],
       ],
     );
   }
@@ -693,6 +742,7 @@ class _AdminNotificationCampaignsScreenState
                   _query = '';
                   _selectedStatus = 'all';
                 });
+                _load(page: 1);
               },
               child: const Text('Effacer les filtres'),
             ),
@@ -710,6 +760,11 @@ class _AdminNotificationCampaignsScreenState
 
   Widget _campaignCard(AdminNotificationCampaign campaign) {
     final user = context.watch<AuthProvider>().user;
+    final canView =
+        user?.isAdmin == true ||
+        user?.permissions.contains('admin.notifications.campaigns.view') == true ||
+        user?.permissions.contains('admin.notifications.campaigns.manage') == true ||
+        user?.permissions.contains('admin.notifications.manage') == true;
     final canManage =
         user?.isAdmin == true ||
         user?.permissions.contains('admin.notifications.manage') == true ||
@@ -717,11 +772,18 @@ class _AdminNotificationCampaignsScreenState
     final canBroadcast =
         user?.isAdmin == true ||
         user?.permissions.contains('admin.notifications.broadcast') == true ||
-        user?.permissions.contains('admin.notifications.campaigns.manage') == true;
-    final canSend = canBroadcast && campaign.status == 'draft';
-    final canCancel =
-        canManage &&
-        (campaign.status == 'draft' || campaign.status == 'scheduled');
+        user?.permissions.contains('admin.notifications.campaigns.manage') == true ||
+        user?.permissions.contains('admin.notifications.manage') == true;
+    final canSend = canBroadcast && campaign.status == 'draft' &&
+        (!campaign.requiresApproval || campaign.approvedAt != null);
+    final canSubmitReview = canManage && campaign.status == 'draft' && campaign.requiresApproval;
+    final canApprove = canBroadcast && campaign.status == 'review_pending' &&
+        campaign.createdBy != user?.id;
+    final canPreview = canManage && campaign.status == 'draft';
+    final canRetry = canBroadcast && campaign.failedCount > 0 &&
+        ['failed', 'partially_sent', 'partial'].contains(campaign.status);
+    final canCancel = canBroadcast &&
+        ['draft', 'review_pending', 'scheduled'].contains(campaign.status);
     final progress = campaign.totalRecipients == 0
         ? 0.0
         : (campaign.sentCount / campaign.totalRecipients)
@@ -754,17 +816,34 @@ class _AdminNotificationCampaignsScreenState
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.only(top: 2),
-                  child: Text(
-                    campaign.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontFamily: 'Poppins',
-                      color: AppColors.textPrimary,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      height: 1.35,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (campaign.name.isNotEmpty)
+                        Text(
+                          campaign.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontFamily: 'Poppins',
+                            color: AppColors.textTertiary,
+                            fontSize: 9,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      Text(
+                        campaign.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: 'Poppins',
+                          color: AppColors.textPrimary,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          height: 1.35,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -892,6 +971,37 @@ class _AdminNotificationCampaignsScreenState
                     spacing: 8,
                     runSpacing: 6,
                     children: [
+                      if (canView)
+                        OutlinedButton.icon(
+                          onPressed: () => _showCampaignDetails(campaign.id),
+                          icon: const Icon(Icons.analytics_outlined, size: 17),
+                          label: const Text('Détails'),
+                        ),
+                      if (canPreview)
+                        OutlinedButton.icon(
+                          onPressed: () => _preview(campaign.id),
+                          icon: const Icon(Icons.visibility_outlined, size: 17),
+                          label: const Text('Prévisualiser'),
+                        ),
+                      if (canSubmitReview)
+                        FilledButton.tonalIcon(
+                          onPressed: () => _submitReview(campaign.id),
+                          icon: const Icon(Icons.fact_check_outlined, size: 17),
+                          label: const Text('Soumettre'),
+                        ),
+                      if (canApprove)
+                        TextButton.icon(
+                          onPressed: () => _rejectReview(campaign.id),
+                          style: TextButton.styleFrom(foregroundColor: AppColors.error),
+                          icon: const Icon(Icons.close, size: 17),
+                          label: const Text('Refuser'),
+                        ),
+                      if (canApprove)
+                        FilledButton.tonalIcon(
+                          onPressed: () => _approve(campaign.id),
+                          icon: const Icon(Icons.verified_outlined, size: 17),
+                          label: const Text('Approuver'),
+                        ),
                       if (canSend)
                         FilledButton.tonalIcon(
                           onPressed: () => _send(campaign.id),
@@ -903,6 +1013,12 @@ class _AdminNotificationCampaignsScreenState
                           onPressed: () => _schedule(campaign.id),
                           icon: const Icon(Icons.schedule, size: 17),
                           label: const Text('Programmer'),
+                        ),
+                      if (canRetry)
+                        FilledButton.tonalIcon(
+                          onPressed: () => _retry(campaign.id),
+                          icon: const Icon(Icons.refresh, size: 17),
+                          label: const Text('Reprendre les échecs'),
                         ),
                       if (canCancel)
                         TextButton.icon(
@@ -983,10 +1099,15 @@ class _AdminNotificationCampaignsScreenState
     final query = _query.trim().toLowerCase();
     return _campaigns
         .where((campaign) {
-          final matchesStatus =
-              _selectedStatus == 'all' || campaign.status == _selectedStatus;
+          final matchesStatus = _selectedStatus == 'all' ||
+              (_selectedStatus == 'sending'
+                  ? ['processing', 'sending'].contains(campaign.status)
+                  : _selectedStatus == 'partially_sent'
+                      ? ['partial', 'partially_sent'].contains(campaign.status)
+                      : campaign.status == _selectedStatus);
           final matchesQuery =
               query.isEmpty ||
+              campaign.name.toLowerCase().contains(query) ||
               campaign.title.toLowerCase().contains(query) ||
               campaign.body.toLowerCase().contains(query);
           return matchesStatus && matchesQuery;
@@ -999,14 +1120,15 @@ class _AdminNotificationCampaignsScreenState
 
   void _selectStatus(String status) {
     setState(() => _selectedStatus = status);
+    _load(page: 1);
   }
 
   Color _statusColor(String status) => switch (status) {
     'sent' => AppColors.successDark,
     'failed' => AppColors.errorDark,
-    'partial' => AppColors.warningDark,
+    'partial' || 'partially_sent' => AppColors.warningDark,
     'cancelled' => AppColors.statusInactiveText,
-    'scheduled' || 'processing' => AppColors.infoDark,
+    'scheduled' || 'processing' || 'sending' || 'review_pending' => AppColors.infoDark,
     _ => AppColors.textSecondary,
   };
 
@@ -1020,6 +1142,7 @@ class _AdminNotificationCampaignsScreenState
 
   Future<void> _createDraft() async {
     final formKey = GlobalKey<FormState>();
+    final nameController = TextEditingController();
     final titleController = TextEditingController();
     final bodyController = TextEditingController();
     var audience = 'all';
@@ -1035,6 +1158,14 @@ class _AdminNotificationCampaignsScreenState
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  TextFormField(
+                    controller: nameController,
+                    decoration: const InputDecoration(labelText: 'Nom interne'),
+                    maxLength: 255,
+                    validator: (value) => (value?.trim().length ?? 0) < 3
+                        ? 'Saisissez un nom interne d’au moins 3 caractères.'
+                        : null,
+                  ),
                   TextFormField(
                     controller: titleController,
                     decoration: const InputDecoration(labelText: 'Titre'),
@@ -1096,12 +1227,14 @@ class _AdminNotificationCampaignsScreenState
       ),
     );
     if (created != true) {
+      nameController.dispose();
       titleController.dispose();
       bodyController.dispose();
       return;
     }
     try {
       await _api.createDraft(
+        name: nameController.text.trim(),
         title: titleController.text.trim(),
         body: bodyController.text.trim(),
         audience: audience,
@@ -1111,8 +1244,234 @@ class _AdminNotificationCampaignsScreenState
     } catch (error) {
       _showMessage(error.toString());
     } finally {
+      nameController.dispose();
       titleController.dispose();
       bodyController.dispose();
+    }
+  }
+
+
+
+  Future<void> _showCampaignDetails(int id) async {
+    try {
+      final detailResponse = await _api.getCampaignDetail(id);
+      final statsResponse = await _api.getStatistics(id);
+      final recipientsResponse = await _api.getRecipients(id, perPage: 10);
+      if (!mounted) return;
+      final detail = detailResponse['data'];
+      final stats = statsResponse['data'];
+      final recipientsPayload = recipientsResponse['data'];
+      final recipients = recipientsPayload is Map ? recipientsPayload['data'] : null;
+      if (detail is! Map || stats is! Map) {
+        throw const FormatException('Détails de campagne invalides.');
+      }
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(detail['title']?.toString() ?? 'Campagne'),
+          content: SizedBox(
+            width: 460,
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(detail['body']?.toString() ?? ''),
+                  const SizedBox(height: 12),
+                  _previewLine('Statut', _statusLabel(stats['status']?.toString() ?? 'draft')),
+                  _previewLine('Destinataires figés', '${stats['total_recipients'] ?? 0}'),
+                  _previewLine('Envoyées', '${stats['sent'] ?? 0}'),
+                  _previewLine('En échec', '${stats['failed'] ?? 0}'),
+                  _previewLine('Exclues', '${stats['skipped'] ?? 0}'),
+                  _previewLine('En attente', '${stats['pending'] ?? 0}'),
+                  const Divider(),
+                  const Text('Derniers destinataires traités', style: TextStyle(fontWeight: FontWeight.w700)),
+                  if (recipients is List && recipients.isNotEmpty)
+                    ...recipients.whereType<Map>().map((recipient) {
+                      final user = recipient['user'];
+                      final name = user is Map ? user['name']?.toString() ?? 'Compte indisponible' : 'Compte indisponible';
+                      return ListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(name, style: const TextStyle(fontSize: 12)),
+                        subtitle: Text(recipient['status']?.toString() ?? ''),
+                      );
+                    })
+                  else
+                    const Text('Aucun destinataire enregistré.', style: TextStyle(fontSize: 12)),
+                  const Divider(),
+                  const Text('Historique administratif', style: TextStyle(fontWeight: FontWeight.w700)),
+                  if (detail['history'] is List && (detail['history'] as List).isNotEmpty)
+                    ...(detail['history'] as List).whereType<Map>().take(10).map((entry) => ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        entry['description']?.toString() ?? entry['action']?.toString() ?? 'Action',
+                        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+                      ),
+                      subtitle: Text(
+                        '${entry['actor'] ?? 'Agent'} · ${entry['created_at'] ?? ''}',
+                        style: const TextStyle(fontSize: 10),
+                      ),
+                    ))
+                  else
+                    const Text('Aucune action enregistrée.', style: TextStyle(fontSize: 12)),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Le canal actuel est uniquement la notification intégrée. Aucune preuve de livraison push ou e-mail n’est disponible.',
+                    style: TextStyle(fontSize: 10, color: AppColors.textSecondary),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Fermer')),
+          ],
+        ),
+      );
+    } catch (error) {
+      _showMessage(error.toString());
+    }
+  }
+
+  Future<void> _retry(int id) async {
+    if (!await _confirm('Reprendre uniquement les destinataires en échec ? Les envois déjà réussis ne seront pas répétés.')) return;
+    try {
+      await _api.retry(id);
+      await _load();
+      _showMessage('Reprise de la campagne mise en file d’attente.');
+    } catch (error) {
+      _showMessage(error.toString());
+    }
+  }
+
+  Future<void> _preview(int id) async {
+    try {
+      final response = await _api.preview(id);
+      final data = response['data'];
+      if (!mounted || data is! Map) return;
+      final audience = data['audience_count'] ?? 0;
+      final eligible = data['eligible_count'] ?? 0;
+      final excluded = data['excluded_count'] ?? 0;
+      final breakdown = data['by_account_type'];
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Prévisualisation de l’audience'),
+          content: SizedBox(
+            width: 360,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _previewLine('Comptes correspondants', '$audience'),
+                _previewLine('Destinataires admissibles', '$eligible'),
+                _previewLine('Comptes exclus', '$excluded'),
+                if (breakdown is Map) ...[
+                  const Divider(),
+                  _previewLine('Locataires', '${breakdown['tenant'] ?? 0}'),
+                  _previewLine('Propriétaires', '${breakdown['owner'] ?? 0}'),
+                ],
+                const SizedBox(height: 8),
+                const Text(
+                  'Estimation calculée par le serveur. Les préférences et l’état des comptes seront revérifiés au moment de la distribution.',
+                  style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                ),
+                if (data['requires_approval'] == true)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 8),
+                    child: Text('Cette audience nécessite une approbation distincte.'),
+                  ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Fermer'),
+            ),
+          ],
+        ),
+      );
+    } catch (error) {
+      _showMessage(error.toString());
+    }
+  }
+
+  Widget _previewLine(String label, String value) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Row(
+      children: [
+        Expanded(child: Text(label, style: const TextStyle(fontSize: 12))),
+        Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
+      ],
+    ),
+  );
+
+  Future<void> _submitReview(int id) async {
+    if (!await _confirm('Soumettre cette campagne pour approbation ?')) return;
+    try {
+      await _api.submitReview(id);
+      await _load();
+      _showMessage('Campagne soumise à vérification.');
+    } catch (error) {
+      _showMessage(error.toString());
+    }
+  }
+
+
+  Future<void> _rejectReview(int id) async {
+    final reasonController = TextEditingController();
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Refuser la campagne'),
+        content: TextField(
+          controller: reasonController,
+          minLines: 2,
+          maxLines: 4,
+          maxLength: 1000,
+          decoration: const InputDecoration(
+            labelText: 'Motif du refus',
+            hintText: 'Expliquez les corrections attendues.',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Retour'),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (reasonController.text.trim().length >= 5) {
+                Navigator.pop(dialogContext, reasonController.text.trim());
+              }
+            },
+            child: const Text('Confirmer le refus'),
+          ),
+        ],
+      ),
+    );
+    reasonController.dispose();
+    if (reason == null) return;
+    try {
+      await _api.rejectReview(id, reason);
+      await _load();
+      _showMessage('Campagne refusée. Le motif est conservé dans son historique.');
+    } catch (error) {
+      _showMessage(error.toString());
+    }
+  }
+
+  Future<void> _approve(int id) async {
+    if (!await _confirm('Approuver cette campagne ? Le créateur ne peut pas approuver sa propre campagne.')) return;
+    try {
+      await _api.approve(id);
+      await _load();
+      _showMessage('Campagne approuvée. Elle peut maintenant être planifiée ou envoyée.');
+    } catch (error) {
+      _showMessage(error.toString());
     }
   }
 
@@ -1210,10 +1569,11 @@ class _AdminNotificationCampaignsScreenState
   };
 
   String _statusLabel(String status) => switch (status) {
+    'review_pending' => 'À approuver',
     'scheduled' => 'Programmée',
-    'processing' => 'En cours',
+    'processing' || 'sending' => 'En cours',
     'sent' => 'Envoyée',
-    'partial' => 'Partielle',
+    'partially_sent' || 'partial' => 'Partiellement envoyée',
     'failed' => 'Échec',
     'cancelled' => 'Annulée',
     _ => 'Brouillon',
