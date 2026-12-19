@@ -70,7 +70,11 @@ class Listing {
   });
 
   bool get isDraft => status == 'draft';
-  bool get isPublished => status == 'published';
+  bool get isModerationApproved =>
+      ['normal', 'compliant', 'reinstated'].contains(moderationStatus);
+  bool get canPublish =>
+      ['compliant', 'reinstated'].contains(moderationStatus);
+  bool get isPublished => status == 'published' && isModerationApproved;
   bool get isRented => availabilityStatus == 'rented';
   bool get isAvailable => availabilityStatus == 'available';
   bool get isArchived => archivedAt != null;
