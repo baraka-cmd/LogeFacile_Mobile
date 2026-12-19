@@ -78,10 +78,21 @@ void main() {
       dashboard: dashboard,
     );
 
+    final scrollable = find.byType(Scrollable).last;
+    await tester.scrollUntilVisible(
+      find.text('Activité des visites'),
+      240,
+      scrollable: scrollable,
+    );
     expect(find.text('Activité des visites'), findsOneWidget);
     expect(find.text('Comptes et communauté'), findsNothing);
     expect(find.text('Parc immobilier'), findsNothing);
     expect(find.text('Qualité et assistance'), findsNothing);
+    await tester.scrollUntilVisible(
+      find.text('Indicateurs non disponibles'),
+      240,
+      scrollable: scrollable,
+    );
     expect(find.text('Indicateurs non disponibles'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
