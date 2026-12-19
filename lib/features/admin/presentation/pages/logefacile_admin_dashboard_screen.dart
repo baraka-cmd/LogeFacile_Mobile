@@ -220,11 +220,14 @@ class _OverviewTab extends StatelessWidget {
                       DropdownMenuItem(value: '30d', child: Text('30 jours')),
                       DropdownMenuItem(value: '90d', child: Text('90 jours')),
                       DropdownMenuItem(value: '12m', child: Text('12 mois')),
+                      DropdownMenuItem(value: 'custom', child: Text('Personnalisée')),
                     ],
                     onChanged: provider.loading
                         ? null
                         : (value) {
-                            if (value != null) {
+                            if (value == 'custom') {
+                              _chooseCustomPeriod(context);
+                            } else if (value != null) {
                               provider.loadDashboard(period: value);
                             }
                           },
@@ -375,6 +378,32 @@ class _OverviewTab extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _chooseCustomPeriod(BuildContext context) async {
+    final today = DateTime.now();
+    final range = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2020),
+      lastDate: today,
+      initialDateRange: DateTimeRange(
+        start: today.subtract(const Duration(days: 29)),
+        end: today,
+      ),
+    );
+    if (range == null) return;
+    await provider.loadDashboard(
+      period: 'custom',
+      from: _dateKey(range.start),
+      to: _dateKey(range.end),
+    );
+  }
+
+  String _dateKey(DateTime value) {
+    final year = value.year.toString().padLeft(4, '0');
+    final month = value.month.toString().padLeft(2, '0');
+    final day = value.day.toString().padLeft(2, '0');
+    return year + '-' + month + '-' + day;
   }
 
   static int _mapInt(dynamic value) {
@@ -588,7 +617,7 @@ class _DashboardDistributionCard extends StatelessWidget {
                   value: maximum == 0
                       ? 0
                       : ((row['count'] as num? ?? 0).toDouble() / maximum)
-                          .clamp(0.0, 1.0),
+                          .clamp(0.0, 1.0).toDouble(),
                 ),
                 const SizedBox(height: 12),
               ],
