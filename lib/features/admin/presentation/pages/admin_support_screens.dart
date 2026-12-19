@@ -425,16 +425,34 @@ class _AdminSupportDetailScreenState extends State<AdminSupportDetailScreen> {
   }
 
   Future<void> _pickAttachment() async {
-    final result = await FilePicker.platform.pickFiles(
-      type: FileType.image,
-      allowMultiple: false,
-      withData: false,
-    );
-    if (result == null || result.files.isEmpty || result.files.single.path == null) return;
-    setState(() {
-      _attachmentPath = result.files.single.path;
-      _attachmentName = result.files.single.name;
-    });
+    try {
+      final file = await FilePicker.pickFile(
+        type: FileType.custom,
+        allowedExtensions: const ['jpg', 'jpeg', 'png', 'webp'],
+      );
+      if (!mounted || file == null) return;
+
+      final fileSize = await file.length();
+      if (!mounted) return;
+      if (fileSize > 2 * 1024 * 1024 || file.path == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('La pièce jointe doit être une image et ne pas dépasser 2 Mo.'),
+          ),
+        );
+        return;
+      }
+
+      setState(() {
+        _attachmentPath = file.path;
+        _attachmentName = file.name;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Impossible de sélectionner cette pièce jointe.')),
+      );
+    }
   }
 
   Future<void> _sendReply(AdminSupportProvider provider, int ticketId) async {
