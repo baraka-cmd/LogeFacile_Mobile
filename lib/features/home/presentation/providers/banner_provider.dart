@@ -201,7 +201,6 @@ class BannerProvider extends ChangeNotifier {
       final response = await _bannerApi.createBanner(data);
       final created = response['data'];
       if (created is Map) {
-        final banner = BannerModel.fromJson(Map<String, dynamic>.from(created));
         await loadAdminBanners(
           position: _adminPositionFilter,
           audience: _adminAudienceFilter,
@@ -222,7 +221,6 @@ class BannerProvider extends ChangeNotifier {
       final response = await _bannerApi.updateBanner(id, data);
       final updated = response['data'];
       if (updated is Map) {
-        final banner = BannerModel.fromJson(Map<String, dynamic>.from(updated));
         await loadAdminBanners(
           position: _adminPositionFilter,
           audience: _adminAudienceFilter,
@@ -243,7 +241,7 @@ class BannerProvider extends ChangeNotifier {
       await _bannerApi.deleteBanner(id);
       _adminBanners.removeWhere((b) => b.id == id);
       _banners = _adminBanners;
-      _adminTotal = (_adminTotal - 1).clamp(0, 1 << 31);
+      _adminTotal = _adminTotal > 0 ? _adminTotal - 1 : 0;
       notifyListeners();
       return true;
     } catch (e) {
