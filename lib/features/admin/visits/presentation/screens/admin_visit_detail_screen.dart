@@ -65,6 +65,12 @@ class _AdminVisitDetailScreenState extends State<AdminVisitDetailScreen> {
             _line('Demandée pour', _date(visit.requestedFor)),
             _line('Proposition', _date(visit.proposedFor)),
             _line('Créneau confirmé', _date(visit.scheduledAt)),
+            _line('Confirmation enregistrée', _date(visit.confirmedAt)),
+            _line('Fin déclarée', _date(visit.completedAt)),
+            _line('Annulation enregistrée', _date(visit.cancelledAt)),
+            if (visit.rejectionReason != null) _line('Motif de refus', visit.rejectionReason!),
+            if (visit.cancellationReason != null) _line('Motif d’annulation', visit.cancellationReason!),
+            if (visit.noShowReason != null) _line('Motif d’absence', visit.noShowReason!),
           ]),
           _section(context, 'Logement', [
             _line('Annonce', listing['title']?.toString() ?? 'Non disponible'),
@@ -72,8 +78,17 @@ class _AdminVisitDetailScreenState extends State<AdminVisitDetailScreen> {
             _line('Quartier', listing['neighborhood']?.toString() ?? '—'),
             _line('Loyer', listing['monthly_rent'] == null ? '—' : '${listing['monthly_rent']} ${listing['currency'] ?? ''}'),
             _line('Chambres', listing['bedrooms']?.toString() ?? '—'),
+            _line('Localité', [listing['commune'], listing['territory'], listing['city'], listing['province']].where((v) => v != null && v.toString().isNotEmpty).join(', ')),
             _line('Disponibilité', listing['availability_status']?.toString() ?? '—'),
-            _line('Publication', listing['moderation_status']?.toString() ?? '—'),
+            _line('Publication', listing['publication_status']?.toString() ?? '—'),
+            _line('Modération', listing['moderation_status']?.toString() ?? '—'),
+            if (listing['id'] != null)
+              OutlinedButton.icon(
+                onPressed: () => Navigator.pushNamed(context, AppRoutes.adminListingDetail,
+                    arguments: {'listingId': (listing['id'] as num).toInt()}),
+                icon: const Icon(Icons.open_in_new),
+                label: const Text('Consulter la fiche administrative du logement'),
+              ),
           ]),
           _section(context, 'Locataire', [
             _line('Nom', visit.tenant?['name']?.toString() ?? '—'),
