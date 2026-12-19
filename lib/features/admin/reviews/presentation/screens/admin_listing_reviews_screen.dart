@@ -258,7 +258,7 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
   int providerPage(BuildContext context) => context.read<AdminListingReviewProvider>().page;
 
   Widget _reportCard(AdminListingReviewReportModel report) {
-    final canModerate = _can('admin.listing_reviews.moderate');
+    final canModerate = _can('admin.listing_reviews.moderate') || _can('moderate-review');
     return Card(
       margin: const EdgeInsets.only(bottom: 9),
       child: Padding(
@@ -290,7 +290,7 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
   }
 
   Future<void> _resolveReport(AdminListingReviewReportModel report) async {
-    final decision = await _decisionDialog();
+    final decision = await _decisionDialog(report);
     if (decision == null || !mounted) return;
     final ok = await context.read<AdminListingReviewProvider>().resolveReport(
       report.id, decision: decision['decision']!, reasonCode: decision['reason_code']!,
@@ -302,7 +302,7 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
     ));
   }
 
-  Future<Map<String, String>?> _decisionDialog() async {
+  Future<Map<String, String>?> _decisionDialog(AdminListingReviewReportModel report) async {
     String decision = 'start_review';
     String reason = 'other';
     final note = TextEditingController();
@@ -315,7 +315,8 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
             initialValue: decision, decoration: const InputDecoration(labelText: 'Décision'),
             items: const [
               DropdownMenuItem(value: 'start_review', child: Text('Commencer l’examen')),
-              DropdownMenuItem(value: 'keep', child: Text('Maintenir / publier')),
+              if (report.reviewStatus != 'hidden' || _can('admin.listing_reviews.restore') || _can('moderate-review'))
+                DropdownMenuItem(value: 'keep', child: Text('Maintenir / publier ou rétablir')),
               DropdownMenuItem(value: 'hide', child: Text('Masquer l’avis')),
               DropdownMenuItem(value: 'dismiss', child: Text('Rejeter le signalement')),
               DropdownMenuItem(value: 'escalate', child: Text('Escalader')),
