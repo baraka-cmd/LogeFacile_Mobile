@@ -348,7 +348,7 @@ class RoleRouteGuard {
     }
 
     final userRoles = authProvider.user?.roles ?? [];
-    if (userRoles.contains('owner') || userRoles.contains('seller')) {
+    if (userRoles.contains('owner')) {
       return UserRole.owner;
     }
     if (userRoles.contains('tenant') || userRoles.contains('client')) {
@@ -371,7 +371,7 @@ class RoleRouteGuard {
   /// Vérifier si l'utilisateur est vendeur
   static bool isSeller(BuildContext context) {
     final role = getCurrentRole(context);
-    return role == UserRole.seller || role == UserRole.owner;
+    return role == UserRole.seller;
   }
 
   /// Vérifier si l'utilisateur est client
