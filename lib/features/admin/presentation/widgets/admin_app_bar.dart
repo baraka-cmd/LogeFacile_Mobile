@@ -166,7 +166,7 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 
   String _initials(String value) {
-    final parts = value.trim().split(RegExp(r'\\s+')).where((p) => p.isNotEmpty);
+    final parts = value.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
     if (parts.isEmpty) return 'LF';
     return parts.take(2).map((p) => p[0].toUpperCase()).join();
   }
