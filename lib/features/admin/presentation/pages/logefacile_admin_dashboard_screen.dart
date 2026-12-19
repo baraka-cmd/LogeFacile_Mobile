@@ -197,6 +197,11 @@ class _ListingsTabState extends State<_ListingsTab> {
   String _propertyType = '';
   String _neighborhood = '';
   String _ownerSearch = '';
+  String _sort = 'created_at';
+  String _direction = 'desc';
+  String _currency = 'USD';
+  DateTime? _fromDate;
+  DateTime? _toDate;
 
   Map<String, String> get _filters => {
     if (_search.isNotEmpty) 'search': _search,
@@ -206,9 +211,35 @@ class _ListingsTabState extends State<_ListingsTab> {
     if (_propertyType.isNotEmpty) 'property_type': _propertyType,
     if (_neighborhood.isNotEmpty) 'neighborhood': _neighborhood,
     if (_ownerSearch.isNotEmpty) 'owner_search': _ownerSearch,
+    if (_fromDate != null) 'from': _dateParam(_fromDate!),
+    if (_toDate != null) 'to': _dateParam(_toDate!),
+    'sort': _sort,
+    'direction': _direction,
+    if (_sort == 'monthly_rent') 'currency': _currency,
   };
 
   Future<void> _applyFilters() => widget.provider.loadListings(filters: _filters);
+
+  Future<void> _pickDate({required bool isFrom}) async {
+    final selected = await showDatePicker(
+      context: context,
+      initialDate: (isFrom ? _fromDate : _toDate) ?? DateTime.now(),
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now().add(const Duration(days: 365)),
+    );
+    if (selected == null) return;
+    setState(() {
+      if (isFrom) {
+        _fromDate = selected;
+      } else {
+        _toDate = selected;
+      }
+    });
+    _applyFilters();
+  }
+
+  String _dateParam(DateTime date) =>
+      '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 
   @override
   Widget build(BuildContext context) {
@@ -333,6 +364,89 @@ class _ListingsTabState extends State<_ListingsTab> {
                   },
                 ),
               ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              SizedBox(
+                width: 190,
+                child: DropdownButtonFormField<String>(
+                  initialValue: _sort,
+                  decoration: const InputDecoration(
+                    labelText: 'Trier par',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: const [
+                    DropdownMenuItem(value: 'created_at', child: Text('Date de création')),
+                    DropdownMenuItem(value: 'published_at', child: Text('Date de publication')),
+                    DropdownMenuItem(value: 'monthly_rent', child: Text('Loyer mensuel')),
+                    DropdownMenuItem(value: 'moderation_status', child: Text('Modération')),
+                  ],
+                  onChanged: (value) {
+                    _sort = value ?? 'created_at';
+                    _applyFilters();
+                  },
+                ),
+              ),
+              SizedBox(
+                width: 150,
+                child: DropdownButtonFormField<String>(
+                  initialValue: _direction,
+                  decoration: const InputDecoration(
+                    labelText: 'Ordre',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: const [
+                    DropdownMenuItem(value: 'desc', child: Text('Décroissant')),
+                    DropdownMenuItem(value: 'asc', child: Text('Croissant')),
+                  ],
+                  onChanged: (value) {
+                    _direction = value ?? 'desc';
+                    _applyFilters();
+                  },
+                ),
+              ),
+              if (_sort == 'monthly_rent')
+                SizedBox(
+                  width: 130,
+                  child: DropdownButtonFormField<String>(
+                    initialValue: _currency,
+                    decoration: const InputDecoration(
+                      labelText: 'Devise',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: const [
+                      DropdownMenuItem(value: 'USD', child: Text('USD')),
+                      DropdownMenuItem(value: 'CDF', child: Text('CDF')),
+                    ],
+                    onChanged: (value) {
+                      _currency = value ?? 'USD';
+                      _applyFilters();
+                    },
+                  ),
+                ),
+              OutlinedButton.icon(
+                onPressed: () => _pickDate(isFrom: true),
+                icon: const Icon(Icons.calendar_today_outlined),
+                label: Text(_fromDate == null ? 'Depuis' : 'Depuis ${_dateParam(_fromDate!)}'),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => _pickDate(isFrom: false),
+                icon: const Icon(Icons.event_outlined),
+                label: Text(_toDate == null ? 'Jusqu’au' : 'Jusqu’au ${_dateParam(_toDate!)}'),
+              ),
+              if (_fromDate != null || _toDate != null)
+                TextButton(
+                  onPressed: () {
+                    _fromDate = null;
+                    _toDate = null;
+                    _applyFilters();
+                  },
+                  child: const Text('Effacer les dates'),
+                ),
             ],
           ),
           const SizedBox(height: 10),
