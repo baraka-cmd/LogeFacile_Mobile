@@ -131,8 +131,7 @@ void main() {
       expect(state.isLegacyCurrency('CDF'), isTrue);
     });
 
-  });
-  test('accepts supported currency codes supplied by the server', () {
+    test('accepts supported currency codes supplied by the server', () {
     final state = ListingFormState();
     addTearDown(state.dispose);
 
@@ -147,7 +146,7 @@ void main() {
     );
 
     expect(state.allowedCurrencies, ['EUR', 'GBP', 'USD']);
-    expect(state.currency, 'EUR');
+      expect(state.currency, 'EUR');
+    });
   });
-
 }
