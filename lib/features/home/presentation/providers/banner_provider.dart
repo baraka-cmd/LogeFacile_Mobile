@@ -84,7 +84,6 @@ class BannerProvider extends ChangeNotifier {
   /// Charger les bannières du haut
   Future<void> loadHomeTopBanners({String audience = 'all'}) async {
     final revision = ++_requestRevision;
-    _loadedAudience = audience;
     _clearPublicBanners();
     _setStatus(BannerStatus.loading);
 
