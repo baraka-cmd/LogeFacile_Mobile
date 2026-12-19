@@ -361,6 +361,10 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
           if ((report.reviewExcerpt ?? '').isNotEmpty) Text('Avis : ' + report.reviewExcerpt!, maxLines: 2, overflow: TextOverflow.ellipsis),
           Text('Locataire : ' + (report.tenantName ?? '—') + ' • Propriétaire : ' + (report.ownerName ?? '—')),
           Text('Signalé par ' + (report.reporterName ?? 'Utilisateur')),
+          if (report.decisionAction != null)
+            Text('Décision : ${report.decisionAction} • Agent : ${report.agentName ?? '—'}'),
+          if (report.resolutionNote?.isNotEmpty == true)
+            Text('Note de résolution : ${report.resolutionNote}'),
           const SizedBox(height: 8),
           Wrap(spacing: 8, children: [
             TextButton(
