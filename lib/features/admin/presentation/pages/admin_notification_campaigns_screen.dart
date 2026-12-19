@@ -1099,10 +1099,15 @@ class _AdminNotificationCampaignsScreenState
     final query = _query.trim().toLowerCase();
     return _campaigns
         .where((campaign) {
-          final matchesStatus =
-              _selectedStatus == 'all' || campaign.status == _selectedStatus;
+          final matchesStatus = _selectedStatus == 'all' ||
+              (_selectedStatus == 'sending'
+                  ? ['processing', 'sending'].contains(campaign.status)
+                  : _selectedStatus == 'partially_sent'
+                      ? ['partial', 'partially_sent'].contains(campaign.status)
+                      : campaign.status == _selectedStatus);
           final matchesQuery =
               query.isEmpty ||
+              campaign.name.toLowerCase().contains(query) ||
               campaign.title.toLowerCase().contains(query) ||
               campaign.body.toLowerCase().contains(query);
           return matchesStatus && matchesQuery;
