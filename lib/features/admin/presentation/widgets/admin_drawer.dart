@@ -491,9 +491,9 @@ class _AdminDrawerState extends State<AdminDrawer> {
                       color: Colors.white.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(9),
                     ),
-                    child: const Text(
-                      'ADMIN',
-                      style: TextStyle(
+                    child: Text(
+                      roleLabel,
+                      style: const TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 8,
                         fontWeight: FontWeight.w700,
