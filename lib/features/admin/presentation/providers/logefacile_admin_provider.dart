@@ -16,6 +16,10 @@ class LogeFacileAdminProvider extends ChangeNotifier {
   List<AdminListingModerationEventSummary> _listingHistory = [];
   List<AdminListingReportSummary> _listingReports = [];
   List<AdminListingReportSummary> _listingReportInbox = [];
+  int _listingReportTotal = 0;
+  int _listingReportCurrentPage = 1;
+  int _listingReportLastPage = 1;
+  bool _listingReportHasMore = false;
   Map<String, int> _listingStatistics = {};
   int _listingTotal = 0;
   int _listingCurrentPage = 1;
@@ -36,6 +40,10 @@ class LogeFacileAdminProvider extends ChangeNotifier {
       List.unmodifiable(_listingReports);
   List<AdminListingReportSummary> get listingReportInbox =>
       List.unmodifiable(_listingReportInbox);
+  int get listingReportTotal => _listingReportTotal;
+  int get listingReportCurrentPage => _listingReportCurrentPage;
+  int get listingReportLastPage => _listingReportLastPage;
+  bool get listingReportHasMore => _listingReportHasMore;
   Map<String, int> get listingStatistics => Map.unmodifiable(_listingStatistics);
   int get listingTotal => _listingTotal;
   int get listingCurrentPage => _listingCurrentPage;
@@ -153,9 +161,40 @@ class LogeFacileAdminProvider extends ChangeNotifier {
     _error = null;
     notifyListeners();
     try {
-      _listingReportInbox = await _repository.getListingReportInbox(
-        filters: filters,
+      final page = await _repository.getListingReportInbox(filters: filters);
+      _listingReportInbox = page.items;
+      _listingReportTotal = page.total;
+      _listingReportCurrentPage = page.currentPage;
+      _listingReportLastPage = page.lastPage;
+      _listingReportHasMore = page.hasMore;
+    } catch (error) {
+      _error = error.toString();
+    } finally {
+      _loading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> loadMoreListingReports({
+    Map<String, String> filters = const {},
+  }) async {
+    if (_loading || !_listingReportHasMore) return;
+    _listingReportFilters = Map<String, String>.from(filters);
+    _loading = true;
+    _error = null;
+    notifyListeners();
+    try {
+      final page = await _repository.getListingReportInbox(
+        filters: {
+          ...filters,
+          'page': (_listingReportCurrentPage + 1).toString(),
+        },
       );
+      _listingReportInbox = [..._listingReportInbox, ...page.items];
+      _listingReportTotal = page.total;
+      _listingReportCurrentPage = page.currentPage;
+      _listingReportLastPage = page.lastPage;
+      _listingReportHasMore = page.hasMore;
     } catch (error) {
       _error = error.toString();
     } finally {
