@@ -58,7 +58,7 @@ void main() {
     expect(find.text('Accueil'), findsOneWidget);
     expect(find.text('Comptes'), findsOneWidget);
     expect(find.text('Alertes'), findsOneWidget);
-    expect(find.text('Audit'), findsOneWidget);
+    expect(find.text('Analyses'), findsOneWidget);
     expect(find.text('Plus'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
