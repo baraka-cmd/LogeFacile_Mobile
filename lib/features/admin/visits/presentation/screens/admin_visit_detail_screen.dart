@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../data/models/admin_visit_model.dart';
 import '../providers/admin_visit_provider.dart';
 import '../../../../../routes/app_routes.dart';
+import '../../../../auth/presentation/providers/auth_provider.dart';
 import '../../../presentation/widgets/admin_scaffold.dart';
 
 class AdminVisitDetailScreen extends StatefulWidget {
@@ -52,6 +53,9 @@ class _AdminVisitDetailScreenState extends State<AdminVisitDetailScreen> {
 
   Widget _content(BuildContext context, AdminVisitModel visit) {
     final listing = visit.listing ?? {};
+    final auth = context.watch<AuthProvider>();
+    final canOpenDispute = auth.isAdmin ||
+        auth.user?.permissions.contains('admin.visit_disputes.open') == true;
     final verification = visit.owner?['verification'] is Map
         ? Map<String, dynamic>.from(visit.owner!['verification'] as Map)
         : null;
@@ -146,10 +150,127 @@ class _AdminVisitDetailScreenState extends State<AdminVisitDetailScreen> {
                 icon: const Icon(Icons.folder_open),
                 label: const Text('Ouvrir le centre des contestations'),
               ),
+            if (canOpenDispute)
+              OutlinedButton.icon(
+                onPressed: context.watch<AdminVisitProvider>().isActionRunning
+                    ? null
+                    : () => _openDispute(context, visit),
+                icon: const Icon(Icons.add_alert_outlined),
+                label: const Text('Ouvrir une contestation administrative'),
+              ),
           ]),
         ],
       ),
     );
+  }
+
+  Future<void> _openDispute(BuildContext context, AdminVisitModel visit) async {
+    final description = TextEditingController();
+    const categories = <String, String>{
+      'completion_contested': 'Fin de visite contestée',
+      'no_show_contested': 'Absence contestée',
+      'cancellation_contested': 'Annulation contestée',
+      'reschedule_contested': 'Changement de créneau contesté',
+      'abusive_behavior': 'Comportement abusif',
+      'other': 'Autre incident',
+    };
+    var category = 'other';
+    String? validationError;
+
+    final payload = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: const Text('Ouvrir une contestation'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DropdownButtonFormField<String>(
+                  value: category,
+                  isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'Catégorie'),
+                  items: categories.entries
+                      .map((entry) => DropdownMenuItem(
+                            value: entry.key,
+                            child: Text(entry.value),
+                          ))
+                      .toList(),
+                  onChanged: (value) {
+                    if (value != null) {
+                      setDialogState(() => category = value);
+                    }
+                  },
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: description,
+                  minLines: 3,
+                  maxLines: 6,
+                  maxLength: 3000,
+                  decoration: InputDecoration(
+                    labelText: 'Description des faits',
+                    hintText: 'Décrivez les faits observés et leur contexte.',
+                    border: const OutlineInputBorder(),
+                    errorText: validationError,
+                  ),
+                ),
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text('La description doit contenir au moins 20 caractères.'),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Annuler'),
+            ),
+            FilledButton(
+              onPressed: () {
+                final value = description.text.trim();
+                if (value.length < 20) {
+                  setDialogState(() => validationError = 'Veuillez fournir au moins 20 caractères.');
+                  return;
+                }
+                Navigator.pop(dialogContext, {
+                  'category': category,
+                  'description': value,
+                });
+              },
+              child: const Text('Créer le dossier'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (payload == null) {
+      description.dispose();
+      return;
+    }
+
+    try {
+      await context.read<AdminVisitProvider>().openDispute(
+            visit.id,
+            payload['category']!,
+            payload['description']!,
+          );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('La contestation a été enregistrée.')),
+        );
+      }
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.toString())),
+        );
+      }
+    } finally {
+      description.dispose();
+    }
   }
 
   Widget _historyTile(BuildContext context, Map<String, dynamic> event) {
