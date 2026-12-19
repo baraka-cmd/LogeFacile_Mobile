@@ -223,8 +223,10 @@ class _AdminBannersScreenState extends State<AdminBannersScreen> {
                       ),
                       items: const [
                         DropdownMenuItem(value: 'any', child: Text('Tous')),
-                        DropdownMenuItem(value: 'active', child: Text('Actives')),
-                        DropdownMenuItem(value: 'inactive', child: Text('Inactives')),
+                        DropdownMenuItem(value: 'active', child: Text('Publiées')),
+                        DropdownMenuItem(value: 'scheduled', child: Text('Planifiées')),
+                        DropdownMenuItem(value: 'expired', child: Text('Expirées')),
+                        DropdownMenuItem(value: 'inactive', child: Text('Désactivées')),
                       ],
                       onChanged: (value) {
                         if (value == null) return;
@@ -354,7 +356,7 @@ class _AdminBannersScreenState extends State<AdminBannersScreen> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    _buildStatusBadge(banner.isActive),
+                    _buildStatusBadge(banner),
                   ],
                 ),
 
@@ -540,22 +542,50 @@ class _AdminBannersScreenState extends State<AdminBannersScreen> {
   }
 
   /// Badge de statut.
-  Widget _buildStatusBadge(bool? isActive) {
-    final active = isActive ?? true;
+  Widget _buildStatusBadge(dynamic banner) {
+    final today = DateTime.now();
+    final todayDate = DateTime(today.year, today.month, today.day);
+    final start = banner.startDate as DateTime?;
+    final end = banner.endDate as DateTime?;
+    final startDate = start == null
+        ? null
+        : DateTime(start.year, start.month, start.day);
+    final endDate = end == null ? null : DateTime(end.year, end.month, end.day);
+
+    final String label;
+    final Color background;
+    final Color foreground;
+    if (banner.isActive != true) {
+      label = 'Désactivée';
+      background = AppColors.statusInactiveBg;
+      foreground = AppColors.statusInactiveText;
+    } else if (startDate != null && todayDate.isBefore(startDate)) {
+      label = 'Planifiée';
+      background = AppColors.infoLight;
+      foreground = AppColors.infoDark;
+    } else if (endDate != null && todayDate.isAfter(endDate)) {
+      label = 'Expirée';
+      background = AppColors.warningLight;
+      foreground = AppColors.warningDark;
+    } else {
+      label = 'Publiée';
+      background = AppColors.successLight;
+      foreground = AppColors.successDark;
+    }
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: active ? AppColors.successLight : AppColors.statusInactiveBg,
+        color: background,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
-        active ? 'Active' : 'Inactive',
+        label,
         style: TextStyle(
           fontFamily: 'Poppins',
           fontSize: 10,
           fontWeight: FontWeight.w600,
-          color: active ? AppColors.successDark : AppColors.statusInactiveText,
+          color: foreground,
         ),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
