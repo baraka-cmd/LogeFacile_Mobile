@@ -78,7 +78,9 @@ class _AdminVisitDisputeDetailScreenState extends State<AdminVisitDisputeDetailS
                   )),
                 ]),
                 _panel(context, 'Preuves', [
-                  if (dispute.evidences.isEmpty) const Text('Aucune pièce justificative transmise.')
+                  if (!dispute.evidenceAccess)
+                    const Text('Votre rôle ne dispose pas de la permission de consulter les preuves.')
+                  else if (dispute.evidences.isEmpty) const Text('Aucune pièce justificative transmise.')
                   else ...dispute.evidences.map((evidence) => ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.attach_file),
