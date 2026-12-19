@@ -98,7 +98,10 @@ abstract final class AdminNavigationConfig {
           routeName: AppRoutes.adminNotifications,
           icon: Icons.notifications_outlined,
           group: 'Assistance et communication',
-          permission: 'admin.notifications.manage',
+          anyPermissions: {
+            'admin.notifications.view',
+            'admin.notifications.manage',
+          },
           order: 10,
         ),
         AdminNavigationItem(
@@ -107,7 +110,11 @@ abstract final class AdminNavigationConfig {
           routeName: AppRoutes.adminNotificationCampaigns,
           icon: Icons.campaign_outlined,
           group: 'Assistance et communication',
-          permission: 'admin.notifications.manage',
+          anyPermissions: {
+            'admin.notifications.campaigns.view',
+            'admin.notifications.campaigns.manage',
+            'admin.notifications.manage',
+          },
           order: 11,
         ),
       ],
@@ -122,7 +129,10 @@ abstract final class AdminNavigationConfig {
           routeName: AppRoutes.adminFaq,
           icon: Icons.help_outline,
           group: 'Contenu de la plateforme',
-          permission: 'admin.faq.manage',
+          anyPermissions: {
+            'admin.content.view',
+            'admin.faq.manage',
+          },
           order: 20,
         ),
         AdminNavigationItem(
@@ -141,6 +151,7 @@ abstract final class AdminNavigationConfig {
           icon: Icons.gavel_outlined,
           group: 'Contenu de la plateforme',
           anyPermissions: {
+            'admin.content.view',
             'admin.legal.manage',
             'admin.legal.approve',
             'admin.legal.publish',
