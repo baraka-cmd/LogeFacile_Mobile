@@ -299,7 +299,12 @@ class AdminSettingRepositoryImpl implements AdminSettingRepository {
   Future<AdminSetting> updateSetting(AdminSetting setting) async {
     try {
       final model = AdminSettingModel.fromEntity(setting);
-      final response = await _api.updateSetting(setting.key, model.value);
+      final response = await _api.updateSetting(
+        setting.key,
+        model.value,
+        expectedUpdatedAt: setting.updatedAt,
+        expectedVersion: setting.version,
+      );
       final data = response['data'];
       final updated = AdminSettingModel.fromJson(Map<String, dynamic>.from(data as Map));
       await _cacheSettings([updated]);
