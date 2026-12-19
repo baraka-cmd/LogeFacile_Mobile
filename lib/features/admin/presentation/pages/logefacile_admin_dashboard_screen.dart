@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../../routes/app_routes.dart';
 import '../../domain/entities/logefacile_admin.dart';
 import '../providers/logefacile_admin_provider.dart';
+import '../../listing_reviews/presentation/admin_listing_reviews_screen.dart';
 
 class LogeFacileAdminDashboardScreen extends StatefulWidget {
   const LogeFacileAdminDashboardScreen({super.key, this.initialTab = 0});
@@ -24,9 +25,9 @@ class _LogeFacileAdminDashboardScreenState
   void initState() {
     super.initState();
     _tabs = TabController(
-      length: 3,
+      length: 4,
       vsync: this,
-      initialIndex: widget.initialTab.clamp(0, 2).toInt(),
+      initialIndex: widget.initialTab.clamp(0, 3).toInt(),
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<LogeFacileAdminProvider>().loadAll();
@@ -50,6 +51,7 @@ class _LogeFacileAdminDashboardScreenState
             Tab(text: 'Vue globale'),
             Tab(text: 'Utilisateurs'),
             Tab(text: 'Annonces'),
+            Tab(text: 'Avis logements'),
           ],
         ),
       ),
@@ -70,6 +72,7 @@ class _LogeFacileAdminDashboardScreenState
               _OverviewTab(provider: provider),
               _UsersTab(provider: provider),
               _ListingsTab(provider: provider),
+              const AdminListingReviewsScreen(embedded: true),
             ],
           );
         },
