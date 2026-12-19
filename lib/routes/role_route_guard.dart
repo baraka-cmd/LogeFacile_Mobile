@@ -394,6 +394,9 @@ class RoleRouteGuard {
     if (permissions.contains('admin.faq.manage')) {
       return AppRoutes.adminFaq;
     }
+    if (permissions.contains('admin.owners.verification.view')) {
+      return AppRoutes.adminOwnerVerifications;
+    }
     if (permissions.contains('admin.users.view') ||
         permissions.contains('admin.sellers.view') ||
         permissions.contains('admin.kyc.view')) {
@@ -537,6 +540,7 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
       AppRoutes.adminSellers ||
       AppRoutes.adminSellerDetail => 'admin.sellers.view',
       AppRoutes.adminKyc || AppRoutes.adminKycDetail => 'admin.kyc.view',
+      AppRoutes.adminOwnerVerifications || AppRoutes.adminOwnerVerificationDetail => 'admin.owners.verification.view',
       AppRoutes.adminUsers || AppRoutes.adminUserDetail => 'admin.users.view',
       AppRoutes.adminUserCreate => 'admin.users.create',
       _ => null,
