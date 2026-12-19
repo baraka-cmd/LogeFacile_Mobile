@@ -12,7 +12,10 @@
 // ============================================
 // IMPORTS
 // ============================================
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'dart:io';
 import '../../../../routes/app_routes.dart';
 import '../../domain/entities/user.dart';
@@ -361,6 +364,31 @@ class AuthProvider extends ChangeNotifier {
     } catch (_) {
       // Keep the cached profile available when the network is temporarily down.
       debugPrint('Impossible d’actualiser le profil utilisateur.');
+    }
+  }
+
+  /// Actualise les rôles et permissions lorsque l'application revient au premier plan.
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && isAuthenticated) {
+      unawaited(refreshProfile());
+    }
+  }
+
+  /// Invalide immédiatement la session locale après un refus de jeton.
+  void handleSessionExpired() {
+    _user = null;
+    _status = AuthStatus.unauthenticated;
+    _errorMessage = null;
+    _isLoading = false;
+    notifyListeners();
+    unawaited(_clearExpiredSession());
+  }
+
+  Future<void> _clearExpiredSession() async {
+    try {
+      await _authRepository.logout();
+    } catch (_) {
+      // L'état local reste fermé même si le serveur est indisponible.
     }
   }
 
