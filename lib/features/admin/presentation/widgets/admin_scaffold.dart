@@ -116,6 +116,10 @@ class AdminScaffold extends StatelessWidget {
                 adminName: effectiveName,
                 adminAvatar: effectiveAvatar,
                 showMenuButton: isPhone,
+                showNotificationsButton: AdminNavigationResolver.canAccessRoute(
+                  user,
+                  AppRoutes.adminNotifications,
+                ),
                 onMenuTap: isPhone ? _openDrawer : null,
                 onNotificationsTap: onNotificationsTap ??
                     (AdminNavigationResolver.canAccessRoute(
