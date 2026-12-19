@@ -645,7 +645,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
         children: [
           _buildInfoRow('ID', '${user.id}'),
           _buildInfoRow('Nom complet', user.fullName),
-          _buildInfoRow('Email', user.email),
+          if (user.email.isNotEmpty) _buildInfoRow('Email', user.email),
           if (user.suspensionReason?.isNotEmpty == true)
             _buildInfoRow('Motif de suspension', user.suspensionReason!),
           if (user.suspensionEndsAt != null)
