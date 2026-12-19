@@ -16,6 +16,7 @@ import 'package:provider/provider.dart';
 // Core
 import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 
 // Providers (autres features - bannière existante)
 import '../../../home/presentation/providers/banner_provider.dart';
@@ -66,6 +67,9 @@ class _AdminBannersScreenState extends State<AdminBannersScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final user = context.watch<AuthProvider>().user;
+    final canManage = user?.isAdmin == true ||
+        user?.permissions.contains('admin.banners.manage') == true;
     return AdminScaffold(
       title: 'Bannières',
       subtitle: 'Gérez vos bannières',
@@ -78,12 +82,14 @@ class _AdminBannersScreenState extends State<AdminBannersScreen> {
       onNotificationsTap: () {
         Navigator.of(context).pushNamed(AppRoutes.adminNotifications);
       },
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _navigateToCreate(),
-        backgroundColor: AppColors.warning,
-        child: const Icon(Icons.add, color: Colors.white),
-      ),
-      child: _buildContent(),
+      floatingActionButton: canManage
+          ? FloatingActionButton(
+              onPressed: () => _navigateToCreate(),
+              backgroundColor: AppColors.warning,
+              child: const Icon(Icons.add, color: Colors.white),
+            )
+          : null,
+      child: _buildContent(canManage),
     );
   }
 
@@ -91,7 +97,7 @@ class _AdminBannersScreenState extends State<AdminBannersScreen> {
   // CONTENU PRINCIPAL
   // ============================================
 
-  Widget _buildContent() {
+  Widget _buildContent(bool canManage) {
     return Consumer<BannerProvider>(
       builder: (context, provider, child) {
         if (provider.isLoading) {
@@ -151,15 +157,15 @@ class _AdminBannersScreenState extends State<AdminBannersScreen> {
                       icon: Icons.image_outlined,
                       title: 'Aucune bannière',
                       message: 'Ajoutez votre première bannière.',
-                      actionLabel: 'Nouvelle bannière',
-                      onAction: () => _navigateToCreate(),
+                      actionLabel: canManage ? 'Nouvelle bannière' : null,
+                      onAction: canManage ? () => _navigateToCreate() : null,
                     )
                   : ListView.builder(
                       padding: const EdgeInsets.all(16),
                       itemCount: provider.banners.length,
                       itemBuilder: (context, index) {
                         final banner = provider.banners[index];
-                        return _buildBannerCard(banner);
+                        return _buildBannerCard(banner, canManage);
                       },
                     ),
             ),
@@ -173,7 +179,7 @@ class _AdminBannersScreenState extends State<AdminBannersScreen> {
   // CARTE BANNIÈRE (PLEINE LARGEUR)
   // ============================================
 
-  Widget _buildBannerCard(dynamic banner) {
+  Widget _buildBannerCard(dynamic banner, bool canManage) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
@@ -242,16 +248,17 @@ class _AdminBannersScreenState extends State<AdminBannersScreen> {
                   children: [
                     _buildPositionBadge(banner.position),
                     const Spacer(),
-                    IconButton(
-                      onPressed: () => _navigateToEdit(banner),
-                      icon: const Icon(
-                        Icons.edit_outlined,
-                        size: 16,
-                        color: AppColors.info,
+                    if (canManage)
+                      IconButton(
+                        onPressed: () => _navigateToEdit(banner),
+                        icon: const Icon(
+                          Icons.edit_outlined,
+                          size: 16,
+                          color: AppColors.info,
+                        ),
+                        tooltip: 'Modifier',
+                        visualDensity: VisualDensity.compact,
                       ),
-                      tooltip: 'Modifier',
-                      visualDensity: VisualDensity.compact,
-                    ),
                   ],
                 ),
 
@@ -265,17 +272,18 @@ class _AdminBannersScreenState extends State<AdminBannersScreen> {
                 // ============================================
                 // LIGNE 3 : Actions
                 // ============================================
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    _buildActionButton(
-                      label: 'Supprimer',
-                      icon: Icons.delete_outline,
-                      color: AppColors.error,
-                      onTap: () => _confirmDelete(banner),
-                    ),
-                  ],
-                ),
+                if (canManage)
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      _buildActionButton(
+                        label: 'Supprimer',
+                        icon: Icons.delete_outline,
+                        color: AppColors.error,
+                        onTap: () => _confirmDelete(banner),
+                      ),
+                    ],
+                  ),
               ],
             ),
           ),
