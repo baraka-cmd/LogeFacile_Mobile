@@ -10,6 +10,7 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.adminName = 'Administration LogeFacile',
     this.adminAvatar,
     this.onMenuTap,
+    this.leading,
     this.onNotificationsTap,
     this.onProfileTap,
     this.actions,
@@ -25,6 +26,7 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String adminName;
   final String? adminAvatar;
   final VoidCallback? onMenuTap;
+  final Widget? leading;
   final VoidCallback? onNotificationsTap;
   final VoidCallback? onProfileTap;
   final List<Widget>? actions;
@@ -50,7 +52,10 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
         ),
         child: Row(
           children: [
-            if (showMenuButton) ...[
+            if (leading != null) ...[
+              leading!,
+              const SizedBox(width: 8),
+            ] else if (showMenuButton) ...[
               IconButton(
                 onPressed: onMenuTap,
                 tooltip: 'Ouvrir la navigation',
