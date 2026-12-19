@@ -15,8 +15,6 @@ Flutter lit ces informations dans `UserModel.fromJson` et les conserve dans l'en
 |---|---|
 | `/admin/dashboard` | `admin.reports.view` |
 | `/admin/users` | `admin.users.view` |
-| `/admin/users/detail` | `admin.users.view` |
-| `/admin/users/create` | `admin.users.create` |
 | `/admin/listings` | `admin.listings.view` |
 | `/admin/listings/detail` | `admin.listings.view` |
 | `/admin/notifications` | `admin.notifications.manage` |
@@ -27,6 +25,8 @@ Flutter lit ces informations dans `UserModel.fromJson` et les conserve dans l'en
 | `/admin/audit` | `admin.audit.view` |
 | `/admin/settings` | `admin.settings.view` |
 | `/admin/access` | administrateur principal uniquement |
+
+Les routes historiques `/admin/users/detail` et `/admin/users/create` restent désactivées par `RouteGenerator` dans cette phase ; elles ne sont pas des destinations actives.
 
 ## 3. Permissions d'action
 
