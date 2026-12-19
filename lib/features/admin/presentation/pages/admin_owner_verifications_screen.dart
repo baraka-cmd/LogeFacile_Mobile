@@ -79,7 +79,7 @@ class _AdminOwnerVerificationsScreenState extends State<AdminOwnerVerificationsS
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        if (loadMore) _page = (_page - 1).clamp(1, _lastPage);
+        if (loadMore) _page = (_page - 1).clamp(1, _lastPage).toInt();
         if (!loadMore || _cases.isEmpty) _error = error.toString();
         _loading = false;
         _loadingMore = false;
