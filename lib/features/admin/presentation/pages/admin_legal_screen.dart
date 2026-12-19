@@ -575,6 +575,12 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
     return '$major.${(int.tryParse(parts.length > 1 ? parts[1] : '') ?? 0) + 1}';
   }
 
+  String _audienceLabel(String audience) => switch (audience) {
+    'tenant' => 'Locataires',
+    'owner' => 'Propriétaires',
+    _ => 'Tous',
+  };
+
   String _statusLabel(String status) => switch (status) {
     'published' => 'Publié',
     'scheduled' => 'Programmé',
