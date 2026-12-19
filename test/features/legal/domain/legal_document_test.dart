@@ -13,12 +13,14 @@ void main() {
         'content': 'Contenu légal',
         'version': '1.1',
         'audience': 'tenant',
+        'requires_acceptance': true,
         'published_at': '2026-12-10T10:00:00+00:00',
         'effective_at': '2026-12-20T00:00:00+00:00',
         'is_active': true,
       });
 
       expect(document.audience, 'tenant');
+      expect(document.requiresAcceptance, isTrue);
       expect(document.effectiveAt, isNotNull);
       expect(document.typeLabel, 'Règles relatives aux visites');
       expect(document.formattedEffectiveAt, isNotEmpty);
