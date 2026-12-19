@@ -2,9 +2,6 @@ name: Flutter quality checks
 
 on:
   pull_request:
-  push:
-    branches:
-      - feature/admin-access-phase-3-final
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
