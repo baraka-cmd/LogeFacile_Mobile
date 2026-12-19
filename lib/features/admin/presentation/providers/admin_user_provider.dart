@@ -525,7 +525,7 @@ class AdminUserProvider extends ChangeNotifier {
 
   Future<bool> suspendUser(
     int id, {
-    Duration duration = const Duration(days: 7),
+    Duration? duration = const Duration(days: 7),
     required String reason,
   }) async {
     _status = AdminUserStatus2.updating;
