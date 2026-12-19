@@ -228,8 +228,8 @@ class AdminUserModel extends AdminUser {
           (stats['total_spent'] as num?)?.toDouble() ??
           (json['total_spent'] as num?)?.toDouble() ??
           0,
-      favoritesCount: (json['favorites_count'] as num?)?.toInt() ?? 0,
-      reviewsCount: (json['reviews_count'] as num?)?.toInt() ?? 0,
+      favoritesCount: (json['listing_favorites_count'] as num?)?.toInt() ?? (json['favorites_count'] as num?)?.toInt() ?? 0,
+      reviewsCount: (json['listing_reviews_count'] as num?)?.toInt() ?? (json['reviews_count'] as num?)?.toInt() ?? 0,
 
       // Activité
       lastLoginAt: json['last_login_at'] != null
