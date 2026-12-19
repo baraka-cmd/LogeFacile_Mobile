@@ -5,8 +5,15 @@ import 'admin_navigation_config.dart';
 /// Filtre les destinations à partir des capacités reçues de Laravel.
 /// Ce résolveur améliore l'interface ; Laravel reste l'autorité d'autorisation.
 abstract final class AdminNavigationResolver {
+  /// Laravel autorise un compte dès qu'un rôle actif lui attribue une permission.
+  /// Cela couvre aussi les rôles administratifs personnalisés.
+  static bool isAdministrative(User user) =>
+      user.isAdmin ||
+      user.isAdminStaff ||
+      user.permissions.any((permission) => permission.startsWith('admin.'));
+
   static List<AdminNavigationGroup> resolve(User? user) {
-    if (user == null || !user.canAccess || (!user.isAdmin && !user.isAdminStaff)) {
+    if (user == null || !user.canAccess || !isAdministrative(user)) {
       return const [];
     }
 
@@ -31,7 +38,7 @@ abstract final class AdminNavigationResolver {
   }
 
   static bool canAccessItem(User user, AdminNavigationItem item) {
-    if (!user.canAccess || (!user.isAdmin && !user.isAdminStaff)) return false;
+    if (!user.canAccess || !isAdministrative(user)) return false;
     if (user.isAdmin) return true;
     if (item.requiresAdministrator) return false;
 
@@ -43,7 +50,7 @@ abstract final class AdminNavigationResolver {
   }
 
   static bool canAccessRoute(User? user, String routeName) {
-    if (user == null || !user.canAccess || (!user.isAdmin && !user.isAdminStaff)) {
+    if (user == null || !user.canAccess || !isAdministrative(user)) {
       return false;
     }
     if (user.isAdmin) return true;
