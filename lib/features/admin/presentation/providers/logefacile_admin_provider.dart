@@ -17,6 +17,8 @@ class LogeFacileAdminProvider extends ChangeNotifier {
   bool _actionLoading = false;
   String? _error;
   String _selectedPeriod = '30d';
+  String? _customFrom;
+  String? _customTo;
   int _dashboardRequestId = 0;
 
   LogeFacileAdminDashboard? get dashboard => _dashboard;
@@ -43,7 +45,11 @@ class LogeFacileAdminProvider extends ChangeNotifier {
 
     if (canViewDashboard) {
       try {
-        _dashboard = await _repository.getDashboard(period: _selectedPeriod);
+        _dashboard = await _repository.getDashboard(
+          period: _selectedPeriod,
+          from: _customFrom,
+          to: _customTo,
+        );
       } catch (error) {
         errors.add(error.toString());
       }
@@ -72,9 +78,18 @@ class LogeFacileAdminProvider extends ChangeNotifier {
     String? period,
     int activityPage = 1,
     bool appendActivity = false,
+    String? from,
+    String? to,
   }) async {
     final requestId = ++_dashboardRequestId;
     _selectedPeriod = period ?? _selectedPeriod;
+    if (_selectedPeriod == 'custom') {
+      _customFrom = from ?? _customFrom;
+      _customTo = to ?? _customTo;
+    } else {
+      _customFrom = null;
+      _customTo = null;
+    }
     _loading = true;
     _error = null;
     notifyListeners();
@@ -82,6 +97,8 @@ class LogeFacileAdminProvider extends ChangeNotifier {
     try {
       final loaded = await _repository.getDashboard(
         period: _selectedPeriod,
+        from: _customFrom,
+        to: _customTo,
         activityPage: activityPage,
       );
       if (requestId != _dashboardRequestId) return;
