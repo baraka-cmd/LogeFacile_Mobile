@@ -36,7 +36,10 @@ class _LogeFacileAdminDashboardScreenState
     _canViewDashboard = isAdministrator ||
         permissions.contains('admin.dashboard.view') ||
         permissions.contains('admin.reports.view');
-    _canViewUsers = isAdministrator || permissions.contains('admin.users.view');
+    _canViewUsers = isAdministrator ||
+        permissions.contains('admin.users.view') ||
+        permissions.contains('admin.sellers.view') ||
+        permissions.contains('admin.kyc.view');
     _canViewListings =
         isAdministrator || permissions.contains('admin.listings.view');
 
