@@ -19,6 +19,10 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabs;
   final _searchController = TextEditingController();
+  final _listingIdController = TextEditingController();
+  final _ownerIdController = TextEditingController();
+  String _period = '';
+  DateTimeRange? _dateRange;
   String _publication = '';
   String _reported = '';
   String _ratingBucket = '';
@@ -46,6 +50,8 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
   void dispose() {
     _tabs.dispose();
     _searchController.dispose();
+    _listingIdController.dispose();
+    _ownerIdController.dispose();
     super.dispose();
   }
 
@@ -134,6 +140,50 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
                     },
                   ),
                   _filter<String>(
+                    label: 'Période',
+                    value: _period,
+                    values: const {
+                      '': 'Toutes les périodes',
+                      'today': 'Aujourd’hui',
+                      'week': 'Cette semaine',
+                      'month': 'Ce mois',
+                    },
+                    onChanged: (value) {
+                      _period = value;
+                      _dateRange = null;
+                      _loadReviews(provider, page: 1);
+                    },
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: () async {
+                      final now = DateTime.now();
+                      final selected = await showDateRangePicker(
+                        context: context,
+                        firstDate: DateTime(2020),
+                        lastDate: DateTime(now.year + 1),
+                        initialDateRange: _dateRange,
+                      );
+                      if (selected != null) {
+                        _dateRange = selected;
+                        _period = 'custom';
+                        _loadReviews(provider, page: 1);
+                      }
+                    },
+                    icon: const Icon(Icons.date_range),
+                    label: Text(_dateRange == null
+                        ? 'Dates personnalisées'
+                        : '${_dateRange!.start.toIso8601String().substring(0, 10)} → ${_dateRange!.end.toIso8601String().substring(0, 10)}'),
+                  ),
+                  if (_dateRange != null)
+                    TextButton(
+                      onPressed: () {
+                        _dateRange = null;
+                        _period = '';
+                        _loadReviews(provider, page: 1);
+                      },
+                      child: const Text('Effacer les dates'),
+                    ),
+                  _filter<String>(
                     label: 'Note',
                     value: _ratingBucket,
                     values: const {
@@ -149,8 +199,41 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
                   ),
                 ],
               ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _listingIdController,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'ID logement',
+                        isDense: true,
+                      ),
+                      onSubmitted: (_) => _loadReviews(provider, page: 1),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: TextField(
+                      controller: _ownerIdController,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'ID propriétaire',
+                        isDense: true,
+                      ),
+                      onSubmitted: (_) => _loadReviews(provider, page: 1),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Appliquer les identifiants',
+                    onPressed: () => _loadReviews(provider, page: 1),
+                    icon: const Icon(Icons.filter_alt),
+                  ),
+                ],
+              ),
               const SizedBox(height: 12),
-              if (provider.loading)
+
                 const LinearProgressIndicator()
               else if (provider.error != null)
                 _error(provider.error!, () => _loadReviews(provider, page: 1))
@@ -463,6 +546,11 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
         publicationStatus: _publication,
         reported: _reported,
         ratingBucket: _ratingBucket,
+        listingId: int.tryParse(_listingIdController.text.trim()),
+        ownerId: int.tryParse(_ownerIdController.text.trim()),
+        period: _period,
+        dateFrom: _dateRange?.start.toIso8601String().substring(0, 10) ?? '',
+        dateTo: _dateRange?.end.toIso8601String().substring(0, 10) ?? '',
         page: page,
       );
 }
