@@ -806,7 +806,7 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
                 ),
                 if (targetType.isNotEmpty || targetId.isNotEmpty)
                   Text(
-                    'Cible : ${targetType.split('\\\\').last} #$targetId',
+                    'Cible : $targetType #$targetId',
                     style: const TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 9,
@@ -1333,6 +1333,20 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
                             permission['display_name'] as String? ?? name,
                             style: const TextStyle(fontSize: 13),
                           ),
+                          subtitle: (permission['sensitivity'] == 'normal' &&
+                                  permission['legacy'] != true)
+                              ? null
+                              : Text(
+                                  [
+                                    if (permission['sensitivity'] == 'critical')
+                                      'Droit critique',
+                                    if (permission['sensitivity'] == 'high')
+                                      'Droit sensible',
+                                    if (permission['legacy'] == true)
+                                      'Permission héritée',
+                                  ].join(' · '),
+                                  style: const TextStyle(fontSize: 10),
+                                ),
                           onChanged: (value) => setDialogState(() {
                             if (value == true) {
                               selected.add(name);
