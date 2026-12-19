@@ -889,7 +889,7 @@ class _AdminSellerDetailScreenState extends State<AdminSellerDetailScreen> {
       onNavigate: (route) {
         if (route.isNotEmpty) Navigator.of(context).pushNamed(route);
       },
-      onLogout: () {},
+      onLogout: null,
       child: ColoredBox(
         color: AppColors.cream,
         child: _loading
