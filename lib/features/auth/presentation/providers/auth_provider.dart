@@ -60,7 +60,7 @@ class AuthProvider extends ChangeNotifier {
   bool get isSeller => _user?.isSeller ?? false;
   bool get isClient => _user?.isClient ?? false;
   bool get isOwner => _user?.isOwner ?? false;
-  bool get isTenant => _user?.isTenant ?? false;
+  bool get isTenant => (_user?.isTenant ?? false) || (_user?.isClient ?? false);
   bool get isRealEstateTenant => _user?.isRealEstateTenant ?? false;
   bool get isDeliveryDriver => _user?.isDeliveryDriver ?? false;
 
@@ -81,7 +81,7 @@ class AuthProvider extends ChangeNotifier {
   bool canAccessAdmin() => isAdmin || (_user?.isAdminStaff ?? false);
 
   /// Peut accéder aux espaces de gestion propriétaire ?
-  bool canAccessOwner() => isOwner || isAdmin;
+  bool canAccessOwner() => isOwner || isSeller || isAdmin;
 
   /// Peut accéder aux routes client ?
   bool canAccessClient() => isAuthenticated;
@@ -94,10 +94,8 @@ class AuthProvider extends ChangeNotifier {
   String get roleName {
     if (_user?.isAdmin ?? false) return 'Administrateur';
     if (_user?.isAdminStaff ?? false) return 'Personnel administratif';
-    if (isOwner) return 'Propriétaire';
-    if (isClient) return 'Client';
-    if (isTenant) return 'Locataire';
-    if (isSeller) return 'Vendeur';
+    if (isOwner || isSeller) return 'Propriétaire';
+    if (isTenant || isClient) return 'Locataire';
     if (isDeliveryDriver) return 'Livreur';
     return 'Invité';
   }
