@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:logefacile/features/admin/presentation/widgets/admin_bottom_nav_bar.dart';
 import 'package:logefacile/features/admin/presentation/widgets/admin_scaffold.dart';
 import 'package:logefacile/features/admin/presentation/widgets/admin_sidebar.dart';
+import 'package:logefacile/features/auth/domain/entities/user.dart';
 import 'package:logefacile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:logefacile/features/auth/presentation/providers/auth_provider.dart';
 
@@ -19,9 +20,20 @@ void main() {
       tester.view.resetPhysicalSize();
       tester.view.resetDevicePixelRatio();
     });
+    final authProvider = AuthProvider(
+      authRepository: _AuthRepositoryFake(
+        const User(
+          id: 1,
+          name: 'Administrateur LogeFacile',
+          email: 'admin@logefacile.test',
+          roles: ['admin'],
+        ),
+      ),
+    );
+    await authProvider.login(email: 'admin@logefacile.test', password: 'test');
     await tester.pumpWidget(
-      ChangeNotifierProvider<AuthProvider>(
-        create: (_) => AuthProvider(authRepository: _AuthRepositoryFake()),
+      ChangeNotifierProvider<AuthProvider>.value(
+        value: authProvider,
         child: MaterialApp(
           home: AdminScaffold(
             title: 'Tableau de bord',
@@ -44,6 +56,10 @@ void main() {
     expect(find.byType(AdminBottomNavBar), findsOneWidget);
     expect(find.byIcon(Icons.menu_rounded), findsOneWidget);
     expect(find.text('Accueil'), findsOneWidget);
+    expect(find.text('Comptes'), findsOneWidget);
+    expect(find.text('Alertes'), findsOneWidget);
+    expect(find.text('Audit'), findsOneWidget);
+    expect(find.text('Plus'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     await tester.tap(find.byTooltip('Ouvrir la navigation'));
@@ -89,6 +105,17 @@ void main() {
 }
 
 class _AuthRepositoryFake implements AuthRepository {
+  _AuthRepositoryFake(this.user);
+
+  final User user;
+
+  @override
+  Future<User> login({
+    required String email,
+    required String password,
+    bool rememberMe = false,
+  }) async => user;
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
