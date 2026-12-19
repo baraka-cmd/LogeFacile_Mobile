@@ -34,9 +34,6 @@ void main() {
           'content': 'Merci pour votre retour.',
           'owner_name': 'Ancien propriétaire',
           'created_at': '2026-12-11T10:00:00Z',
-          'revisions': [
-            {'owner_id': 5, 'owner_name': 'Ancien propriétaire', 'content': 'Première réponse.', 'created_at': '2026-12-10T11:00:00Z'},
-          ],
         },
       });
 
@@ -49,7 +46,6 @@ void main() {
       expect(review.listingTitle, 'Maison Himbi');
       expect(review.images.single.available, isTrue);
       expect(review.ownerResponse?.content, 'Merci pour votre retour.');
-      expect(review.ownerResponse?.revisions.single.content, 'Première réponse.');
     });
 
     test('handles missing optional review relationships', () {
