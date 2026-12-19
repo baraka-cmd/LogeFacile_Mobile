@@ -4,8 +4,8 @@
 // Écran de création d'un utilisateur.
 // - Formulaire complet avec validation
 // - Upload de photo de profil (image_picker)
-// - Sélection de rôle (Client / Vendeur / Personnel / Admin)
-// - Toggle actif/inactif
+// - Sélection du profil métier (Locataire / Propriétaire)
+// - Définition sécurisée du mot de passe par lien de réinitialisation
 // - Design mobile-first avec sections
 // ============================================
 
@@ -17,13 +17,11 @@ import 'package:provider/provider.dart';
 
 // Core
 import '../../../../core/constants/app_colors.dart';
-import '../../../auth/presentation/providers/auth_provider.dart';
 
 // Providers
 import '../providers/admin_user_provider.dart';
 
 // Entities
-import '../../domain/entities/admin_user.dart';
 
 class AdminUserCreateScreen extends StatefulWidget {
   const AdminUserCreateScreen({super.key});
@@ -44,18 +42,13 @@ class _AdminUserCreateScreenState extends State<AdminUserCreateScreen> {
   // Controllers
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
-  final _passwordController = TextEditingController();
-  final _passwordConfirmController = TextEditingController();
   final _phoneController = TextEditingController();
   final _countryController = TextEditingController(text: 'RDC');
   final _cityController = TextEditingController();
   final _addressController = TextEditingController();
 
   // Sélections
-  String _selectedRole = 'client';
-  bool _isActive = true;
-  bool _isPasswordVisible = false;
-  bool _isPasswordConfirmVisible = false;
+  String _selectedRole = 'tenant';
 
   // Photo
   File? _avatarFile;
@@ -65,8 +58,6 @@ class _AdminUserCreateScreenState extends State<AdminUserCreateScreen> {
     _scrollController.dispose();
     _nameController.dispose();
     _emailController.dispose();
-    _passwordController.dispose();
-    _passwordConfirmController.dispose();
     _phoneController.dispose();
     _countryController.dispose();
     _cityController.dispose();
@@ -153,72 +144,39 @@ class _AdminUserCreateScreenState extends State<AdminUserCreateScreen> {
             ),
             const SizedBox(height: 16),
             _buildSection(
-              title: 'Rôle et permissions',
-              icon: Icons.admin_panel_settings_outlined,
-              children: [
-                _buildRoleSelector(),
-                const SizedBox(height: 16),
-                _buildActiveToggle(),
-              ],
+              title: 'Profil métier',
+              icon: Icons.home_work_outlined,
+              children: [_buildRoleSelector()],
             ),
             const SizedBox(height: 16),
             _buildSection(
-              title: 'Sécurité',
+              title: 'Sécurité du compte',
               icon: Icons.lock_outline,
               children: [
-                _buildTextField(
-                  controller: _passwordController,
-                  label: 'Mot de passe',
-                  hint: 'Min. 6 caractères',
-                  icon: Icons.lock_outline,
-                  required: true,
-                  obscureText: !_isPasswordVisible,
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      _isPasswordVisible
-                          ? Icons.visibility_off
-                          : Icons.visibility,
-                      size: 20,
-                      color: AppColors.textTertiary,
-                    ),
-                    onPressed: () {
-                      setState(() {
-                        _isPasswordVisible = !_isPasswordVisible;
-                      });
-                    },
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: AppColors.infoLight,
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                ),
-                const SizedBox(height: 16),
-                _buildTextField(
-                  controller: _passwordConfirmController,
-                  label: 'Confirmer le mot de passe',
-                  hint: 'Retapez le mot de passe',
-                  icon: Icons.lock_outline,
-                  required: true,
-                  obscureText: !_isPasswordConfirmVisible,
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      _isPasswordConfirmVisible
-                          ? Icons.visibility_off
-                          : Icons.visibility,
-                      size: 20,
-                      color: AppColors.textTertiary,
-                    ),
-                    onPressed: () {
-                      setState(() {
-                        _isPasswordConfirmVisible = !_isPasswordConfirmVisible;
-                      });
-                    },
+                  child: const Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.mark_email_read_outlined, color: AppColors.info),
+                      SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'Aucun mot de passe permanent ne sera choisi par l’administration. Après la création, LogeFacile envoie au nouvel utilisateur un lien sécurisé pour définir son propre mot de passe.',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 11,
+                            height: 1.5,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Veuillez confirmer le mot de passe';
-                    }
-                    if (value != _passwordController.text) {
-                      return 'Les mots de passe ne correspondent pas';
-                    }
-                    return null;
-                  },
                 ),
               ],
             ),
@@ -639,9 +597,6 @@ class _AdminUserCreateScreenState extends State<AdminUserCreateScreen> {
           return 'Adresse email invalide';
         }
       }
-      if (fieldName == 'Mot de passe' && value.length < 6) {
-        return 'Min. 6 caractères';
-      }
       return null;
     };
   }
@@ -651,47 +606,28 @@ class _AdminUserCreateScreenState extends State<AdminUserCreateScreen> {
   // ============================================
 
   Widget _buildRoleSelector() {
-    final canAssignAdmin = context.watch<AuthProvider>().user?.isAdmin == true;
     final roles = [
       {
-        'value': 'client',
-        'label': 'Client',
-        'icon': Icons.person_outline,
+        'value': 'tenant',
+        'label': 'Locataire',
+        'description': 'Recherche et visite des logements',
+        'icon': Icons.person_search_outlined,
         'color': AppColors.success,
       },
       {
-        'value': 'seller',
-        'label': 'Vendeur',
-        'icon': Icons.storefront_outlined,
+        'value': 'owner',
+        'label': 'Propriétaire',
+        'description': 'Publie et gère ses annonces',
+        'icon': Icons.home_work_outlined,
         'color': AppColors.warning,
       },
-      {
-        'value': 'delivery_driver',
-        'label': 'Livreur',
-        'icon': Icons.delivery_dining_outlined,
-        'color': AppColors.primary,
-      },
-      if (canAssignAdmin)
-        {
-          'value': 'admin',
-          'label': 'Admin',
-          'icon': Icons.admin_panel_settings_outlined,
-          'color': const Color(0xFF8B5CF6),
-        },
-      if (canAssignAdmin)
-        {
-          'value': 'admin_staff',
-          'label': 'Personnel admin',
-          'icon': Icons.support_agent_outlined,
-          'color': AppColors.info,
-        },
     ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'Rôle',
+          'Type de profil',
           style: TextStyle(
             fontFamily: 'Poppins',
             fontSize: 12,
@@ -700,130 +636,61 @@ class _AdminUserCreateScreenState extends State<AdminUserCreateScreen> {
           ),
         ),
         const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: roles.map((role) {
-            final isSelected = _selectedRole == role['value'];
-            final color = role['color'] as Color;
-
-            return SizedBox(
-              width: (MediaQuery.sizeOf(context).width - 72) / 2,
-              child: GestureDetector(
-                onTap: () {
-                  setState(() {
-                    _selectedRole = role['value'] as String;
-                  });
-                },
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 14,
+        ...roles.map((role) {
+          final selected = _selectedRole == role['value'];
+          final color = role['color'] as Color;
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: () => setState(() => _selectedRole = role['value'] as String),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: selected ? color.withValues(alpha: 0.10) : AppColors.surfaceAlt,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: selected ? color : AppColors.borderColor,
+                    width: selected ? 1.5 : 1,
                   ),
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? color.withValues(alpha: 0.12)
-                        : AppColors.surfaceAlt,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: isSelected ? color : Colors.transparent,
-                      width: 1.5,
+                ),
+                child: Row(
+                  children: [
+                    Icon(role['icon'] as IconData, color: color, size: 24),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            role['label'] as String,
+                            style: const TextStyle(
+                              fontFamily: 'Poppins',
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          Text(
+                            role['description'] as String,
+                            style: const TextStyle(
+                              fontFamily: 'Poppins',
+                              fontSize: 10,
+                              color: AppColors.textTertiary,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  child: Column(
-                    children: [
-                      Icon(
-                        role['icon'] as IconData,
-                        size: 22,
-                        color: isSelected ? color : AppColors.textTertiary,
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        role['label'] as String,
-                        style: TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: isSelected ? color : AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
+                    if (selected) Icon(Icons.check_circle, color: color),
+                  ],
                 ),
               ),
-            );
-          }).toList(),
-        ),
+            ),
+          );
+        }),
       ],
-    );
-  }
-
-  // ============================================
-  // TOGGLE ACTIF
-  // ============================================
-
-  Widget _buildActiveToggle() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceAlt,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: (_isActive ? AppColors.success : AppColors.textTertiary)
-                  .withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(
-              _isActive
-                  ? Icons.check_circle_outline
-                  : Icons.do_not_disturb_on_outlined,
-              size: 18,
-              color: _isActive ? AppColors.success : AppColors.textTertiary,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Compte actif',
-                  style: TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                Text(
-                  _isActive
-                      ? 'L\'utilisateur peut se connecter'
-                      : 'L\'utilisateur ne peut pas se connecter',
-                  style: const TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 11,
-                    color: AppColors.textTertiary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Switch.adaptive(
-            value: _isActive,
-            activeColor: AppColors.success,
-            onChanged: (value) {
-              setState(() => _isActive = value);
-            },
-          ),
-        ],
-      ),
     );
   }
 
@@ -938,8 +805,6 @@ class _AdminUserCreateScreenState extends State<AdminUserCreateScreen> {
     final created = await provider.createUserSimple(
       name: _nameController.text.trim(),
       email: _emailController.text.trim(),
-      password: _passwordController.text,
-      passwordConfirmation: _passwordConfirmController.text,
       role: _selectedRole,
       phone: _phoneController.text.trim().isEmpty
           ? null
@@ -953,7 +818,6 @@ class _AdminUserCreateScreenState extends State<AdminUserCreateScreen> {
       address: _addressController.text.trim().isEmpty
           ? null
           : _addressController.text.trim(),
-      isActive: _isActive,
       avatarFile: _avatarFile,
     );
 
@@ -969,13 +833,17 @@ class _AdminUserCreateScreenState extends State<AdminUserCreateScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Utilisateur "${created.name}" créé avec succès',
+                  created.credentialSetup == 'reset_link_sent'
+                      ? 'Compte créé. Le lien sécurisé a été envoyé à ${created.email}.'
+                      : 'Compte créé, mais le lien de définition du mot de passe n’a pas été envoyé.',
                   style: const TextStyle(fontFamily: 'Poppins', fontSize: 13),
                 ),
               ),
             ],
           ),
-          backgroundColor: AppColors.success,
+          backgroundColor: created.credentialSetup == 'reset_link_sent'
+              ? AppColors.success
+              : AppColors.warning,
           behavior: SnackBarBehavior.floating,
           margin: const EdgeInsets.all(20),
           duration: const Duration(seconds: 2),
