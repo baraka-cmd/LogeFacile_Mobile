@@ -184,6 +184,8 @@ class _OverviewTab extends StatelessWidget {
                   LayoutBuilder(
                     builder: (context, constraints) {
                       final periodSelector = DropdownButton<String>(
+                        isExpanded: true,
+                        padding: EdgeInsets.zero,
                         value: provider.selectedPeriod,
                         underline: const SizedBox.shrink(),
                         items: const [
