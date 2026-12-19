@@ -140,6 +140,8 @@ class AppRoutes {
   static const String adminAudit = '/admin/audit';
   static const String adminLegal = '/admin/legal';
   static const String adminFaq = '/admin/faq';
+  static const String adminSupportInbox = '/admin/support';
+  static const String adminSupportDetail = '/admin/support/ticket';
 
   // ============================================
   // 👑 ROUTES ADMIN - PRODUITS
