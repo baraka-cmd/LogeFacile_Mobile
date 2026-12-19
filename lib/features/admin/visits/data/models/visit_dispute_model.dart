@@ -43,6 +43,10 @@ class VisitDisputeModel {
         ? Map<String, dynamic>.from(json['visit']) : null;
     final listing = visit?['listing'] is Map
         ? Map<String, dynamic>.from(visit!['listing']) : null;
+    final tenant = visit?['tenant'] is Map
+        ? Map<String, dynamic>.from(visit!['tenant']) : null;
+    final owner = visit?['owner'] is Map
+        ? Map<String, dynamic>.from(visit!['owner']) : null;
     return VisitDisputeModel(
       id: (json['id'] as num?)?.toInt() ?? 0,
       visitId: (json['visit_id'] as num?)?.toInt() ??
@@ -55,10 +59,8 @@ class VisitDisputeModel {
       openerName: json['opener_name']?.toString(),
       assigneeName: json['assignee_name']?.toString() ??
           (json['assignee'] is Map ? json['assignee']['name']?.toString() : null),
-      tenantName: json['tenant_name']?.toString() ??
-          (visit?['tenant'] is Map ? visit?['tenant']['name']?.toString() : null),
-      ownerName: json['owner_name']?.toString() ??
-          (visit?['owner'] is Map ? visit?['owner']['name']?.toString() : null),
+      tenantName: json['tenant_name']?.toString() ?? tenant?['name']?.toString(),
+      ownerName: json['owner_name']?.toString() ?? owner?['name']?.toString(),
       createdAt: date(json['created_at']),
       responseDueAt: date(json['response_due_at']),
       isOverdue: json['is_overdue'] == true,
