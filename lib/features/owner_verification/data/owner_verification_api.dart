@@ -77,6 +77,19 @@ class OwnerVerificationApi {
   Future<Map<String, dynamic>> getAdminStats() async =>
       _json('GET', '/admin/owner-verifications/stats');
 
+  Future<List<Map<String, dynamic>>> getAgents() async {
+    final response = await _json('GET', '/admin/owner-verifications/agents');
+    final data = response['data'];
+    return data is List
+        ? data.whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList()
+        : <Map<String, dynamic>>[];
+  }
+
+  Future<Map<String, dynamic>> assignAgent(int caseId, int? agentId) async =>
+      _json('POST', '/admin/owner-verifications/cases/$caseId/assign', body: {
+        'assigned_to': agentId,
+      });
+
   Future<Map<String, dynamic>> getAdminCase(int id) async =>
       _json('GET', '/admin/owner-verifications/cases/$id');
 
