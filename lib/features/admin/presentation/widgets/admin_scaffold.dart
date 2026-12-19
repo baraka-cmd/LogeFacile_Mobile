@@ -132,7 +132,7 @@ class AdminScaffold extends StatelessWidget {
                     )
                         ? () => _navigate(context, AppRoutes.adminNotifications)
                         : null),
-                onProfileTap: null,
+                onProfileTap: () => Navigator.of(context).pushNamed(AppRoutes.profile),
                 actions: appBarActions,
               ),
             ),
