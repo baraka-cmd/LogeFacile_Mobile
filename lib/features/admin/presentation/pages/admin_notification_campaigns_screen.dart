@@ -320,30 +320,32 @@ class _AdminNotificationCampaignsScreenState
                   ],
                 ),
               ),
-              const SizedBox(height: 14),
-              FilledButton.icon(
-                onPressed: _createDraft,
-                style: FilledButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: AppColors.primaryDark,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 11,
+              if (_canManageCampaigns) ...[
+                const SizedBox(height: 14),
+                FilledButton.icon(
+                  onPressed: _createDraft,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: AppColors.primaryDark,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 11,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                  icon: const Icon(Icons.add, size: 18),
+                  label: const Text(
+                    'Nouveau brouillon',
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-                icon: const Icon(Icons.add, size: 18),
-                label: const Text(
-                  'Nouveau brouillon',
-                  style: TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
+              ],
             ],
           ),
         ],
@@ -699,14 +701,27 @@ class _AdminNotificationCampaignsScreenState
     );
   }
 
+  bool get _canManageCampaigns {
+    final user = context.watch<AuthProvider>().user;
+    return user?.isAdmin == true ||
+        user?.permissions.contains('admin.notifications.manage') == true ||
+        user?.permissions.contains('admin.notifications.campaigns.manage') == true;
+  }
+
   Widget _campaignCard(AdminNotificationCampaign campaign) {
     final user = context.watch<AuthProvider>().user;
+    final canManage =
+        user?.isAdmin == true ||
+        user?.permissions.contains('admin.notifications.manage') == true ||
+        user?.permissions.contains('admin.notifications.campaigns.manage') == true;
     final canBroadcast =
         user?.isAdmin == true ||
-        user?.permissions.contains('admin.notifications.broadcast') == true;
+        user?.permissions.contains('admin.notifications.broadcast') == true ||
+        user?.permissions.contains('admin.notifications.campaigns.manage') == true;
     final canSend = canBroadcast && campaign.status == 'draft';
     final canCancel =
-        campaign.status == 'draft' || campaign.status == 'scheduled';
+        canManage &&
+        (campaign.status == 'draft' || campaign.status == 'scheduled');
     final progress = campaign.totalRecipients == 0
         ? 0.0
         : (campaign.sentCount / campaign.totalRecipients)
