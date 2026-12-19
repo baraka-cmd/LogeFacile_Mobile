@@ -86,17 +86,17 @@ class AppRoutes {
   static const String visitDetail = '/visits/detail';
 
   // ============================================
-  // 💬 MESSAGERIE
-  // ============================================
-  static const String conversations = '/messages';
-  static const String conversationChat = '/messages/conversation';
-  static const String conversationEmail = '/messages/email';
-
-  // ============================================
   // 💳 PAIEMENT
   // ============================================
   static const String payment = '/payment';
   static const String paymentSuccess = '/payment/success';
+
+  // ============================================
+  // 💬 MESSAGERIE LOCATAIRE / PROPRIÉTAIRE
+  // ============================================
+  static const String conversations = '/messages';
+  static const String conversationChat = '/messages/conversation';
+  static const String conversationEmail = '/messages/contact-email';
 
   // ============================================
   // 🔔 NOTIFICATIONS
@@ -169,6 +169,7 @@ class AppRoutes {
   // 👑 ROUTES ADMIN - UTILISATEURS
   // ============================================
   static const String adminUsers = '/admin/users';
+  static const String adminListings = '/admin/listings';
   static const String adminUserDetail = '/admin/users/detail';
   static const String adminAccess = '/admin/access';
 

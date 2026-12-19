@@ -161,6 +161,19 @@ bool? get filterIsArchived => _filterIsArchived;
   _status = AdminNotificationStatus2.loading;
   _errorMessage = null;
   _currentPage = 1;
+
+  // Le Provider est partagé entre les écrans et peut survivre à une session.
+  // Ne jamais laisser les notifications d'un ancien compte visibles pendant
+  // ou après le chargement du compte courant.
+  _notifications = [];
+  _selectedIds.clear();
+  _totalCount = 0;
+  _unreadCount = 0;
+  _readCount = 0;
+  _archivedCount = 0;
+  _typeCounts = {};
+  _priorityCounts = {};
+  _hasMore = true;
   notifyListeners();
 
   try {

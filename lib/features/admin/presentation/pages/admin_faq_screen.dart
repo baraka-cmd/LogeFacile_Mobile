@@ -116,7 +116,6 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
     onNotificationsTap: () {
       Navigator.of(context).pushNamed(AppRoutes.adminNotifications);
     },
-    onLogout: () {},
     child: _body(),
   );
 
@@ -547,25 +546,26 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
             ),
             const SizedBox(height: 8),
           ],
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              onPressed: _activeCategories.isEmpty ? null : _createFaq,
-              icon: const Icon(Icons.add_rounded, size: 18),
-              label: const Text('Nouvelle FAQ'),
-              style: FilledButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 11),
-                textStyle: const TextStyle(
-                  fontFamily: 'Poppins',
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+          if (_canManage)
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: _activeCategories.isEmpty ? null : _createFaq,
+                icon: const Icon(Icons.add_rounded, size: 18),
+                label: const Text('Nouvelle FAQ'),
+                style: FilledButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 11),
+                  textStyle: const TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
               ),
             ),
-          ),
         ],
       ),
     );
@@ -609,14 +609,18 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
             : 'Ajoutez une première réponse pour aider vos utilisateurs.',
         actionLabel: hasFilter
             ? 'Effacer les filtres'
-            : (_activeCategories.isNotEmpty ? 'Nouvelle FAQ' : null),
+            : (_canManage && _activeCategories.isNotEmpty
+                  ? 'Nouvelle FAQ'
+                  : null),
         onAction: hasFilter
             ? () => setState(() {
                 _searchController.clear();
                 _selectedFaqCategoryId = null;
                 _faqStatusFilter = _FaqStatusFilter.all;
               })
-            : (_activeCategories.isNotEmpty ? _createFaq : null),
+            : (_canManage && _activeCategories.isNotEmpty
+                  ? _createFaq
+                  : null),
       ),
     );
   }
@@ -628,12 +632,13 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
     final canPublish =
         user?.isAdmin == true ||
         user?.permissions.contains('admin.faq.publish') == true;
+    final canManage = _canManage;
     final category = faq['category'];
     final categoryName = category is Map
         ? '${category['name'] ?? 'Sans catégorie'}'
         : 'Sans catégorie';
     final menuItems = <PopupMenuEntry<String>>[];
-    if (!published && _activeCategories.isNotEmpty) {
+    if (canManage && !published && _activeCategories.isNotEmpty) {
       menuItems.add(
         const PopupMenuItem(
           value: 'edit',
@@ -662,7 +667,7 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
         ),
       );
     }
-    if (!published) {
+    if (canManage && !published) {
       menuItems.add(
         const PopupMenuItem(
           value: 'archive',
@@ -804,6 +809,7 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
 
   Widget _categoryList() {
     final canPublish = _canPublish;
+    final canManage = _canManage;
     return RefreshIndicator(
       onRefresh: _load,
       color: AppColors.primary,
@@ -820,8 +826,8 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
                 icon: Icons.grid_view_rounded,
                 title: 'Aucune catégorie',
                 message: 'Créez des rubriques pour classer les réponses.',
-                actionLabel: 'Nouvelle catégorie',
-                onAction: _createCategory,
+                actionLabel: canManage ? 'Nouvelle catégorie' : null,
+                onAction: canManage ? _createCategory : null,
               ),
             );
           }
@@ -832,15 +838,16 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
           final active = category['is_active'] == true;
           final name = '${category['name'] ?? 'Catégorie'}';
           final menuItems = <PopupMenuEntry<String>>[
-            const PopupMenuItem(
-              value: 'edit',
-              child: ListTile(
-                dense: true,
-                leading: Icon(Icons.edit_outlined, size: 18),
-                title: Text('Modifier'),
+            if (canManage)
+              const PopupMenuItem(
+                value: 'edit',
+                child: ListTile(
+                  dense: true,
+                  leading: Icon(Icons.edit_outlined, size: 18),
+                  title: Text('Modifier'),
+                ),
               ),
-            ),
-            if (categoryIndex > 0)
+            if (canManage && categoryIndex > 0)
               const PopupMenuItem(
                 value: 'up',
                 child: ListTile(
@@ -849,7 +856,7 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
                   title: Text('Monter'),
                 ),
               ),
-            if (categoryIndex < _categories.length - 1)
+            if (canManage && categoryIndex < _categories.length - 1)
               const PopupMenuItem(
                 value: 'down',
                 child: ListTile(
@@ -872,7 +879,7 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
                   title: Text(active ? 'Désactiver' : 'Activer'),
                 ),
               ),
-            if (!active)
+            if (canManage && !active)
               const PopupMenuItem(
                 value: 'archive',
                 child: ListTile(
@@ -1002,11 +1009,12 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
               ],
             ),
           ),
-          IconButton.filledTonal(
-            tooltip: 'Nouvelle catégorie',
-            onPressed: _createCategory,
-            icon: const Icon(Icons.add_rounded),
-          ),
+          if (_canManage)
+            IconButton.filledTonal(
+              tooltip: 'Nouvelle catégorie',
+              onPressed: _createCategory,
+              icon: const Icon(Icons.add_rounded),
+            ),
         ],
       ),
     );
@@ -1471,6 +1479,12 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
         ),
       ) ??
       false;
+
+  bool get _canManage {
+    final user = context.watch<AuthProvider>().user;
+    return user?.isAdmin == true ||
+        user?.permissions.contains('admin.faq.manage') == true;
+  }
 
   bool get _canPublish {
     final user = context.watch<AuthProvider>().user;

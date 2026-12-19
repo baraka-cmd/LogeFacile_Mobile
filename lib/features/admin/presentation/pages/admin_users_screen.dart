@@ -76,7 +76,6 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       onNotificationsTap: () {
         Navigator.of(context).pushNamed(AppRoutes.adminNotifications);
       },
-      onLogout: () {},
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: _buildContent(),
@@ -147,130 +146,133 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
           );
         }
 
-        return Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-              child: TextField(
-                controller: _searchController,
-                textInputAction: TextInputAction.search,
-                onSubmitted: provider.search,
-                style: const TextStyle(
-                  fontFamily: 'Poppins',
-                  fontSize: 13,
-                  color: AppColors.textPrimary,
-                ),
-                cursorColor: AppColors.primary,
-                decoration: InputDecoration(
-                  hintText: 'Rechercher nom, email ou téléphone',
-                  hintStyle: const TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 12,
-                    color: AppColors.textTertiary,
-                  ),
-                  prefixIcon: const Icon(
-                    Icons.search_rounded,
-                    color: AppColors.primary,
-                  ),
-                  suffixIcon: IconButton(
-                    onPressed: () => provider.search(_searchController.text),
-                    tooltip: 'Rechercher',
-                    icon: const Icon(
-                      Icons.arrow_forward_rounded,
-                      color: AppColors.primary,
+        return RefreshIndicator(
+          onRefresh: _loadUsers,
+          color: AppColors.primary,
+          child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+                  child: TextField(
+                    controller: _searchController,
+                    textInputAction: TextInputAction.search,
+                    onSubmitted: provider.search,
+                    style: const TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 13,
+                      color: AppColors.textPrimary,
                     ),
-                  ),
-                  filled: true,
-                  fillColor: Colors.white,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 16),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    borderSide: const BorderSide(color: AppColors.borderColor),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    borderSide: const BorderSide(color: AppColors.borderColor),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    borderSide: const BorderSide(
-                      color: AppColors.primary,
-                      width: 1.4,
+                    cursorColor: AppColors.primary,
+                    decoration: InputDecoration(
+                      hintText: 'Rechercher nom, email ou téléphone',
+                      hintStyle: const TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 12,
+                        color: AppColors.textTertiary,
+                      ),
+                      prefixIcon: const Icon(
+                        Icons.search_rounded,
+                        color: AppColors.primary,
+                      ),
+                      suffixIcon: IconButton(
+                        onPressed: () => provider.search(_searchController.text),
+                        tooltip: 'Rechercher',
+                        icon: const Icon(
+                          Icons.arrow_forward_rounded,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                      filled: true,
+                      fillColor: Colors.white,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 16),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: const BorderSide(color: AppColors.borderColor),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: const BorderSide(color: AppColors.borderColor),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: const BorderSide(
+                          color: AppColors.primary,
+                          width: 1.4,
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-
-            // Vue d'ensemble et répartition des rôles.
-            _buildCompactStats(provider),
-
-            Padding(
-              padding: const EdgeInsets.only(top: 2, bottom: 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 20),
-                    child: Text(
-                      'Rôle',
-                      style: TextStyle(
-                        fontFamily: 'Poppins',
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textSecondary,
+              SliverToBoxAdapter(child: _buildCompactStats(provider)),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 2, bottom: 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 20),
+                        child: Text(
+                          'Rôle',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  _buildRoleFilters(provider),
-                  const SizedBox(height: 8),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 20),
-                    child: Text(
-                      'Statut du compte',
-                      style: TextStyle(
-                        fontFamily: 'Poppins',
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textSecondary,
+                      const SizedBox(height: 6),
+                      _buildRoleFilters(provider),
+                      const SizedBox(height: 8),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 20),
+                        child: Text(
+                          'Statut du compte',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
                       ),
-                    ),
+                      const SizedBox(height: 6),
+                      _buildStatusFilters(provider),
+                    ],
                   ),
-                  const SizedBox(height: 6),
-                  _buildStatusFilters(provider),
-                ],
+                ),
               ),
-            ),
-
-            // Liste des utilisateurs
-            Expanded(
-              child: provider.isEmpty
-                  ? AdminEmptyState(
-                      icon: Icons.people_outline,
-                      title: 'Aucun utilisateur',
-                      message: 'Cliquez sur "Ajouter" pour créer le premier.',
-                    )
-                  : RefreshIndicator(
-                      onRefresh: _loadUsers,
-                      color: AppColors.primary,
-                      child: ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 104),
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        itemCount:
-                            provider.users.length + (provider.hasMore ? 1 : 0),
-                        itemBuilder: (context, index) {
-                          // Loader en bas si hasMore
-                          if (index == provider.users.length) {
-                            return _buildLoadMoreIndicator(provider);
-                          }
-                          final user = provider.users[index];
-                          return _buildUserCard(user, provider);
-                        },
-                      ),
+              if (provider.isEmpty)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: AdminEmptyState(
+                    icon: Icons.people_outline,
+                    title: 'Aucun utilisateur',
+                    message: 'Cliquez sur "Ajouter" pour créer le premier.',
+                  ),
+                )
+              else
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 104),
+                  sliver: SliverList(
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) {
+                        if (index == provider.users.length) {
+                          return _buildLoadMoreIndicator(provider);
+                        }
+                        return _buildUserCard(provider.users[index], provider);
+                      },
+                      childCount:
+                          provider.users.length + (provider.hasMore ? 1 : 0),
                     ),
-            ),
-          ],
+                  ),
+                ),
+            ],
+          ),
         );
       },
     );

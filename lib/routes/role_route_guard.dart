@@ -6,22 +6,9 @@ import 'package:provider/provider.dart';
 import '../features/auth/domain/entities/user_role.dart';
 import '../features/auth/presentation/providers/auth_provider.dart';
 import 'app_routes.dart';
+import '../features/admin/navigation/admin_navigation_resolver.dart';
 
 class RoleRouteGuard {
-  static Route<dynamic> messagingRoute({
-    required RouteSettings settings,
-    required Widget page,
-  }) {
-    return PageRouteBuilder(
-      settings: settings,
-      pageBuilder: (context, animation, secondaryAnimation) =>
-          _MessagingRouteGate(page: page),
-      transitionsBuilder: (context, animation, secondaryAnimation, child) =>
-          FadeTransition(opacity: animation, child: child),
-      transitionDuration: const Duration(milliseconds: 300),
-    );
-  }
-
   static Route<dynamic> deliveryDriverRoute({
     required RouteSettings settings,
     required Widget page,
@@ -130,9 +117,9 @@ class RoleRouteGuard {
       return user?.isTenant == true || user?.isClient == true;
     }
 
-    if (user?.isAdminStaff == true) {
+    if (user != null && AdminNavigationResolver.isAdministrative(user)) {
       if (requiredRole == UserRole.admin) return true;
-      final otherRoles = user!.roles
+      final otherRoles = user.roles
           .where((role) => role != 'admin_staff')
           .toList();
       return UserRole.fromList(otherRoles).isAtLeast(requiredRole);
@@ -210,11 +197,16 @@ class RoleRouteGuard {
     required RouteSettings settings,
     required Widget page,
   }) {
-    return protectedRoute(
+    return PageRouteBuilder(
       settings: settings,
-      page: page,
-      requiredRole: UserRole.admin,
-      redirectRoute: AppRoutes.home,
+      pageBuilder: (context, animation, secondaryAnimation) =>
+          _AdminPermissionGate(
+            routeName: settings.name ?? '',
+            child: page,
+          ),
+      transitionsBuilder: (context, animation, secondaryAnimation, child) =>
+          FadeTransition(opacity: animation, child: child),
+      transitionDuration: const Duration(milliseconds: 300),
     );
   }
 
@@ -260,6 +252,42 @@ class RoleRouteGuard {
     );
   }
 
+  /// Vérifie l'accès à la messagerie pour les deux rôles immobiliers.
+  static bool canAccessMessaging(BuildContext context) {
+    final auth = context.read<AuthProvider>();
+    final user = auth.user;
+    if (!auth.isAuthenticated || user == null || !user.canAccess) {
+      return false;
+    }
+    return user.isOwner || user.isTenant;
+  }
+
+  /// Messagerie réservée aux comptes locataires et propriétaires authentifiés.
+  static Route<dynamic> messagingRoute({
+    required RouteSettings settings,
+    required Widget page,
+  }) {
+    return PageRouteBuilder(
+      settings: settings,
+      pageBuilder: (context, animation, secondaryAnimation) {
+        final canAccess = canAccessMessaging(context);
+
+        if (canAccess) return page;
+
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (context.mounted) {
+            Navigator.of(context).pushReplacementNamed(AppRoutes.login);
+          }
+        });
+
+        return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      },
+      transitionsBuilder: (context, animation, secondaryAnimation, child) =>
+          FadeTransition(opacity: animation, child: child),
+      transitionDuration: const Duration(milliseconds: 300),
+    );
+  }
+
   // ============================================
   // REDIRECTION SELON LE RÔLE
   // ============================================
@@ -275,9 +303,11 @@ class RoleRouteGuard {
 
     final currentRole = _getCurrentRole(authProvider);
 
-    if (authProvider.user?.isAdminStaff == true) {
+    if (authProvider.user != null &&
+        AdminNavigationResolver.isAdministrative(authProvider.user!) &&
+        authProvider.user?.isAdmin != true) {
       Navigator.of(context).pushReplacementNamed(
-        _adminStaffLandingRoute(authProvider.user!.permissions),
+        _adminStaffLandingRoute(authProvider),
       );
       return;
     }
@@ -288,7 +318,7 @@ class RoleRouteGuard {
         break;
       case UserRole.adminStaff:
         Navigator.of(context).pushReplacementNamed(
-          _adminStaffLandingRoute(authProvider.user?.permissions ?? const []),
+          _adminStaffLandingRoute(authProvider),
         );
         break;
       case UserRole.seller:
@@ -317,9 +347,11 @@ class RoleRouteGuard {
     final authProvider = context.read<AuthProvider>();
     final currentRole = _getCurrentRole(authProvider);
 
-    if (authProvider.user?.isAdminStaff == true) {
+    if (authProvider.user != null &&
+        AdminNavigationResolver.isAdministrative(authProvider.user!) &&
+        authProvider.user?.isAdmin != true) {
       Navigator.of(context).pushReplacementNamed(
-        _adminStaffLandingRoute(authProvider.user!.permissions),
+        _adminStaffLandingRoute(authProvider),
       );
       return;
     }
@@ -330,7 +362,7 @@ class RoleRouteGuard {
         break;
       case UserRole.adminStaff:
         Navigator.of(context).pushReplacementNamed(
-          _adminStaffLandingRoute(authProvider.user?.permissions ?? const []),
+          _adminStaffLandingRoute(authProvider),
         );
         break;
       case UserRole.seller:
@@ -390,34 +422,9 @@ class RoleRouteGuard {
         role == UserRole.admin;
   }
 
-  static String _adminStaffLandingRoute(List<String> permissions) {
-    if (permissions.contains('admin.notifications.manage')) {
-      return AppRoutes.adminNotifications;
-    }
-    if (permissions.contains('admin.settings.view')) {
-      return AppRoutes.adminSettings;
-    }
-    if (permissions.contains('admin.audit.view')) {
-      return AppRoutes.adminAudit;
-    }
-    if (permissions.contains('admin.legal.manage') ||
-        permissions.contains('admin.legal.approve') ||
-        permissions.contains('admin.legal.publish')) {
-      return AppRoutes.adminLegal;
-    }
-    if (permissions.contains('admin.faq.manage')) {
-      return AppRoutes.adminFaq;
-    }
-    if (permissions.contains('admin.users.view') ||
-        permissions.contains('admin.sellers.view') ||
-        permissions.contains('admin.kyc.view')) {
-      return AppRoutes.adminUsers;
-    }
-    if (permissions.contains('admin.reports.financial') ||
-        permissions.contains('admin.reports.view')) {
-      return AppRoutes.adminDashboard;
-    }
-    return AppRoutes.home;
+  static String _adminStaffLandingRoute(AuthProvider authProvider) {
+    return AdminNavigationResolver.firstAvailableRoute(authProvider.user) ??
+        AppRoutes.home;
   }
 
   /// Afficher un message d'accès refusé
@@ -440,43 +447,6 @@ class RoleRouteGuard {
   static void _redirectToHome(BuildContext context) {
     showAccessDenied(context);
     Navigator.of(context).pushReplacementNamed(AppRoutes.home);
-  }
-}
-
-class _MessagingRouteGate extends StatefulWidget {
-  const _MessagingRouteGate({required this.page});
-
-  final Widget page;
-
-  @override
-  State<_MessagingRouteGate> createState() => _MessagingRouteGateState();
-}
-
-class _MessagingRouteGateState extends State<_MessagingRouteGate> {
-  bool _redirectScheduled = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final auth = context.watch<AuthProvider>();
-    final user = auth.user;
-    if (auth.isAuthenticated &&
-        user != null &&
-        user.canAccess &&
-        (user.isOwner || user.isTenant || user.isClient)) {
-      return widget.page;
-    }
-
-    if (!_redirectScheduled) {
-      _redirectScheduled = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          Navigator.of(context).pushReplacementNamed(
-            auth.isAuthenticated ? AppRoutes.home : AppRoutes.login,
-          );
-        }
-      });
-    }
-    return const Scaffold(body: Center(child: CircularProgressIndicator()));
   }
 }
 
@@ -538,7 +508,7 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
     final user = auth.user;
     if (auth.isAuthenticated && user != null && user.canAccess) {
       if (user.isAdmin ||
-          _hasRoutePermission(user.permissions, widget.routeName)) {
+          _hasRoutePermission(widget.routeName)) {
         return widget.child;
       }
     }
@@ -548,7 +518,7 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         final nextRoute = auth.isAuthenticated && user != null
-            ? _adminStaffLandingRoute(user.permissions)
+            ? _adminStaffLandingRoute()
             : AppRoutes.login;
         Navigator.of(context).pushReplacementNamed(nextRoute);
       });
@@ -557,71 +527,14 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
     return const Scaffold(body: Center(child: CircularProgressIndicator()));
   }
 
-  bool _hasRoutePermission(List<String> permissions, String route) {
-    if (route == AppRoutes.adminDashboard) {
-      return permissions.any((permission) => permission.startsWith('admin.'));
-    }
-    if (route == AppRoutes.adminUsers || route == AppRoutes.adminUserDetail) {
-      return permissions.contains('admin.users.view') ||
-          permissions.contains('admin.sellers.view') ||
-          permissions.contains('admin.kyc.view');
-    }
-    if (route == AppRoutes.adminMarketplaceReports) {
-      return permissions.contains('admin.reports.financial') ||
-          permissions.contains('admin.reports.view');
-    }
-    if (route == AppRoutes.adminLegal) {
-      return permissions.contains('admin.legal.manage') ||
-          permissions.contains('admin.legal.approve') ||
-          permissions.contains('admin.legal.publish');
-    }
-
-    final permission = switch (route) {
-      AppRoutes.adminNotificationCampaigns => 'admin.notifications.manage',
-      AppRoutes.adminNotifications => 'admin.notifications.manage',
-      AppRoutes.adminSettings => 'admin.settings.view',
-      AppRoutes.adminAudit => 'admin.audit.view',
-      AppRoutes.adminLegal => 'admin.legal.manage',
-      AppRoutes.adminFaq => 'admin.faq.manage',
-      AppRoutes.adminStats => 'admin.reports.view',
-      AppRoutes.adminSalesReport => 'admin.reports.financial',
-      AppRoutes.adminSellers ||
-      AppRoutes.adminSellerDetail => 'admin.sellers.view',
-      AppRoutes.adminKyc || AppRoutes.adminKycDetail => 'admin.kyc.view',
-      AppRoutes.adminUsers || AppRoutes.adminUserDetail => 'admin.users.view',
-      AppRoutes.adminUserCreate => 'admin.users.create',
-      _ => null,
-    };
-    return permission != null && permissions.contains(permission);
+  bool _hasRoutePermission(String route) {
+    final user = context.read<AuthProvider>().user;
+    return AdminNavigationResolver.canAccessRoute(user, route);
   }
 
-  String _adminStaffLandingRoute(List<String> permissions) {
-    if (permissions.contains('admin.notifications.manage')) {
-      return AppRoutes.adminNotifications;
-    }
-    if (permissions.contains('admin.settings.view')) {
-      return AppRoutes.adminSettings;
-    }
-    if (permissions.contains('admin.audit.view')) {
-      return AppRoutes.adminAudit;
-    }
-    if (permissions.contains('admin.legal.manage') ||
-        permissions.contains('admin.legal.approve') ||
-        permissions.contains('admin.legal.publish')) {
-      return AppRoutes.adminLegal;
-    }
-    if (permissions.contains('admin.faq.manage')) {
-      return AppRoutes.adminFaq;
-    }
-    if (permissions.contains('admin.users.view') ||
-        permissions.contains('admin.sellers.view') ||
-        permissions.contains('admin.kyc.view')) {
-      return AppRoutes.adminUsers;
-    }
-    if (permissions.contains('admin.reports.financial') ||
-        permissions.contains('admin.reports.view')) {
-      return AppRoutes.adminDashboard;
-    }
-    return AppRoutes.adminDashboard;
+  String _adminStaffLandingRoute() {
+    final user = context.read<AuthProvider>().user;
+    return AdminNavigationResolver.firstAvailableRoute(user) ??
+        AppRoutes.home;
   }
 }

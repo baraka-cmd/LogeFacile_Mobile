@@ -3,10 +3,130 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:logefacile/features/auth/domain/entities/user.dart';
 import 'package:logefacile/features/auth/domain/entities/user_role.dart';
 import 'package:logefacile/features/auth/presentation/providers/auth_provider.dart';
+import 'package:logefacile/routes/app_routes.dart';
 import 'package:logefacile/routes/role_route_guard.dart';
 import 'package:provider/provider.dart';
 
 void main() {
+  testWidgets('administrative direct route allows only the granted capability', (tester) async {
+    final staff = _FakeAuthProvider(
+      const User(
+        id: 3,
+        name: 'Audit staff',
+        email: 'audit@example.test',
+        roles: ['admin_staff', 'custom_auditor'],
+        permissions: ['admin.audit.view'],
+      ),
+    );
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AuthProvider>.value(
+        value: staff,
+        child: MaterialApp(
+          home: RoleRouteGuard.adminGate(
+            routeName: AppRoutes.adminAudit,
+            child: const Text('audit-authorized'),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('audit-authorized'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('administrative direct route denies a different permission', (tester) async {
+    final staff = _FakeAuthProvider(
+      const User(
+        id: 4,
+        name: 'Listing staff',
+        email: 'listings@example.test',
+        roles: ['admin_staff', 'custom_moderator'],
+        permissions: ['admin.listings.view'],
+      ),
+    );
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AuthProvider>.value(
+        value: staff,
+        child: MaterialApp(
+          home: RoleRouteGuard.adminGate(
+            routeName: AppRoutes.adminAudit,
+            child: const Text('audit-forbidden'),
+          ),
+          routes: {
+            AppRoutes.adminListings: (_) => const Scaffold(
+              body: Text('listings-authorized-landing'),
+            ),
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('audit-forbidden'), findsNothing);
+    expect(find.text('listings-authorized-landing'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('messaging access is limited to authenticated rental roles', (tester) async {
+    final tenant = _FakeAuthProvider(
+      const User(
+        id: 11,
+        name: 'Tenant',
+        email: 'tenant@example.test',
+        roles: ['tenant'],
+      ),
+    );
+    final owner = _FakeAuthProvider(
+      const User(
+        id: 12,
+        name: 'Owner',
+        email: 'owner@example.test',
+        roles: ['owner'],
+      ),
+    );
+    final seller = _FakeAuthProvider(
+      const User(
+        id: 13,
+        name: 'Seller',
+        email: 'seller@example.test',
+        roles: ['seller'],
+      ),
+    );
+    final suspendedTenant = _FakeAuthProvider(
+      const User(
+        id: 14,
+        name: 'Compte suspendu',
+        email: 'suspended@example.test',
+        roles: ['tenant'],
+        isSuspended: true,
+      ),
+    );
+
+    Future<bool> canMessage(_FakeAuthProvider auth) async {
+      late BuildContext context;
+      await tester.pumpWidget(
+        ChangeNotifierProvider<AuthProvider>.value(
+          value: auth,
+          child: Builder(
+            builder: (value) {
+              context = value;
+              return const MaterialApp(home: SizedBox.shrink());
+            },
+          ),
+        ),
+      );
+      return RoleRouteGuard.canAccessMessaging(context);
+    }
+
+    expect(await canMessage(tenant), isTrue);
+    expect(await canMessage(owner), isTrue);
+    expect(await canMessage(seller), isFalse);
+    expect(await canMessage(suspendedTenant), isFalse);
+  });
+
   testWidgets('owner role cannot fall through to the legacy seller workspace', (tester) async {
     final ownerWithLegacySellerRole = _FakeAuthProvider(
       const User(

@@ -3,9 +3,11 @@ name: LogeFacile Mobile complete integration
 on:
   push:
     branches:
+      - main
       - integration/logefacile-mobile-release-2026-12-17
   pull_request:
     branches:
+      - main
       - logefacile-phase-1
 
 permissions:

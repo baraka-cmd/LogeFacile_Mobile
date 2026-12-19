@@ -16,6 +16,7 @@ import 'package:provider/provider.dart';
 // Core
 import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 
 // Providers (même feature admin)
 import '../providers/admin_notification_provider.dart';
@@ -76,8 +77,6 @@ class _AdminNotificationsScreenState extends State<AdminNotificationsScreen> {
           Navigator.of(context).pushNamed(route);
         }
       },
-      onNotificationsTap: () {},
-      onLogout: () {},
       child: _buildContent(),
     );
   }
@@ -86,7 +85,23 @@ class _AdminNotificationsScreenState extends State<AdminNotificationsScreen> {
   // CONTENU PRINCIPAL
   // ============================================
 
+  bool get _canManageNotifications {
+    final user = context.watch<AuthProvider>().user;
+    return user?.isAdmin == true ||
+        user?.permissions.contains('admin.notifications.manage') == true;
+  }
+
+  bool get _canViewCampaigns {
+    final user = context.watch<AuthProvider>().user;
+    return user?.isAdmin == true ||
+        user?.permissions.contains('admin.notifications.manage') == true ||
+        user?.permissions.contains('admin.notifications.campaigns.view') == true ||
+        user?.permissions.contains('admin.notifications.campaigns.manage') == true;
+  }
+
   Widget _buildContent() {
+    final canManage = _canManageNotifications;
+    final canViewCampaigns = _canViewCampaigns;
     return Consumer<AdminNotificationProvider>(
       builder: (context, provider, child) {
         if (provider.isLoading) {
@@ -111,18 +126,19 @@ class _AdminNotificationsScreenState extends State<AdminNotificationsScreen> {
 
         return Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
-              child: SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: () => Navigator.of(context)
-                      .pushNamed(AppRoutes.adminNotificationCampaigns),
-                  icon: const Icon(Icons.campaign_outlined, size: 18),
-                  label: const Text('Gérer les campagnes'),
+            if (canViewCampaigns)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () => Navigator.of(context)
+                        .pushNamed(AppRoutes.adminNotificationCampaigns),
+                    icon: const Icon(Icons.campaign_outlined, size: 18),
+                    label: const Text('Gérer les campagnes'),
+                  ),
                 ),
               ),
-            ),
             // ============================================
             // STATISTIQUES + ACTIONS
             // ============================================
@@ -146,7 +162,7 @@ class _AdminNotificationsScreenState extends State<AdminNotificationsScreen> {
                     value: provider.readCount,
                     color: AppColors.success,
                   ),
-                  if (provider.hasUnread)
+                  if (provider.hasUnread && canManage)
                     InkWell(
                       onTap: () => provider.markAllAsRead(),
                       borderRadius: BorderRadius.circular(20),
@@ -202,7 +218,7 @@ class _AdminNotificationsScreenState extends State<AdminNotificationsScreen> {
                       itemCount: provider.notifications.length,
                       itemBuilder: (context, index) {
                         final notification = provider.notifications[index];
-                        return _buildNotificationCard(notification, provider);
+                        return _buildNotificationCard(notification, provider, canManage);
                       },
                     ),
             ),
@@ -335,7 +351,11 @@ class _AdminNotificationsScreenState extends State<AdminNotificationsScreen> {
   // CARTE NOTIFICATION
   // ============================================
 
-  Widget _buildNotificationCard(dynamic notification, AdminNotificationProvider provider) {
+  Widget _buildNotificationCard(
+    dynamic notification,
+    AdminNotificationProvider provider,
+    bool canManage,
+  ) {
     final isUnread = notification.isRead == false;
 
     return Container(
@@ -435,37 +455,39 @@ class _AdminNotificationsScreenState extends State<AdminNotificationsScreen> {
 
           const SizedBox(height: 6),
 
-          // ============================================
-          // LIGNE 3 : Actions compactes
-          // ============================================
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              if (isUnread)
-                _buildSmallAction(
-                  label: 'Lu',
-                  icon: Icons.done,
-                  color: AppColors.success,
-                  onTap: () => provider.markAsRead(notification.id),
-                ),
-              if (notification.isArchived == false) ...[
+          // Les mutations de notifications restent réservées à manage.
+          if (canManage) ...[
+            Container(height: 1, color: AppColors.borderColor),
+            const SizedBox(height: 6),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                if (isUnread)
+                  _buildSmallAction(
+                    label: 'Lu',
+                    icon: Icons.done,
+                    color: AppColors.success,
+                    onTap: () => provider.markAsRead(notification.id),
+                  ),
+                if (notification.isArchived == false) ...[
+                  const SizedBox(width: 6),
+                  _buildSmallAction(
+                    label: 'Archiver',
+                    icon: Icons.archive_outlined,
+                    color: AppColors.textTertiary,
+                    onTap: () => provider.archiveNotification(notification.id),
+                  ),
+                ],
                 const SizedBox(width: 6),
                 _buildSmallAction(
-                  label: 'Archiver',
-                  icon: Icons.archive_outlined,
-                  color: AppColors.textTertiary,
-                  onTap: () => provider.archiveNotification(notification.id),
+                  label: '',
+                  icon: Icons.delete_outline,
+                  color: AppColors.error,
+                  onTap: () => provider.deleteNotification(notification.id),
                 ),
               ],
-              const SizedBox(width: 6),
-              _buildSmallAction(
-                label: '',
-                icon: Icons.delete_outline,
-                color: AppColors.error,
-                onTap: () => provider.deleteNotification(notification.id),
-              ),
-            ],
-          ),
+            ),
+          ],
         ],
       ),
     );

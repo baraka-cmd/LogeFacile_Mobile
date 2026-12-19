@@ -84,7 +84,6 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
       onNotificationsTap: () {
         Navigator.of(context).pushNamed(AppRoutes.adminNotifications);
       },
-      onLogout: () {},
       child: _buildContent(),
     );
   }

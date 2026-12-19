@@ -98,7 +98,6 @@ class _AdminAuditScreenState extends State<AdminAuditScreen> {
       onNotificationsTap: () {
         Navigator.of(context).pushNamed(AppRoutes.adminNotifications);
       },
-      onLogout: () {},
       child: _content(canExport),
     );
   }

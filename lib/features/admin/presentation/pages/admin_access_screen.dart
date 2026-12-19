@@ -92,7 +92,6 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
       onNavigate: (route) {
         if (route.isNotEmpty) Navigator.of(context).pushNamed(route);
       },
-      onLogout: () {},
       child: DefaultTabController(
         length: 3,
         child: ColoredBox(

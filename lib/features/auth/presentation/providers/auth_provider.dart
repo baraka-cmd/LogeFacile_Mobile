@@ -15,6 +15,7 @@
 import 'package:flutter/foundation.dart';
 import 'dart:io';
 import '../../../../routes/app_routes.dart';
+import '../../../admin/navigation/admin_navigation_resolver.dart';
 import '../../domain/entities/user.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../data/repositories/auth_repository_impl.dart';
@@ -75,7 +76,10 @@ class AuthProvider extends ChangeNotifier {
   bool get isSuspended => _user?.isSuspended ?? false;
 
   /// Peut accéder aux routes admin ?
-  bool canAccessAdmin() => isAdmin || (_user?.isAdminStaff ?? false);
+  bool canAccessAdmin() =>
+      _user != null &&
+      _user!.canAccess &&
+      AdminNavigationResolver.isAdministrative(_user!);
 
   /// Peut accéder aux espaces de gestion propriétaire ?
   bool canAccessOwner() => isOwner || isAdmin;
@@ -90,7 +94,9 @@ class AuthProvider extends ChangeNotifier {
   /// Nom lisible du rôle principal pour l'affichage.
   String get roleName {
     if (_user?.isAdmin ?? false) return 'Administrateur';
-    if (_user?.isAdminStaff ?? false) return 'Personnel administratif';
+    if (_user != null && AdminNavigationResolver.isAdministrative(_user!)) {
+      return 'Personnel administratif';
+    }
     if (isOwner) return 'Propriétaire';
     if (isClient) return 'Client';
     if (isTenant) return 'Locataire';
@@ -132,22 +138,14 @@ class AuthProvider extends ChangeNotifier {
     }
 
     // 3. Redirection selon le rôle
-    if (_user?.isAdminStaff == true) {
-      if (_user!.permissions.contains('admin.users.view') ||
-          _user!.permissions.contains('admin.sellers.view') ||
-          _user!.permissions.contains('admin.kyc.view')) {
-        return AppRoutes.adminUsers;
-      }
-      if (_user!.permissions.contains('admin.reports.view') ||
-          _user!.permissions.contains('admin.reports.financial')) {
-        return AppRoutes.adminDashboard;
-      }
-      return AppRoutes.home;
-    }
-
     if (isAdmin) {
       debugPrint('🟣 AuthProvider: Admin → /admin/dashboard');
       return AppRoutes.adminDashboard;
+    }
+
+    if (_user != null && AdminNavigationResolver.isAdministrative(_user!)) {
+      return AdminNavigationResolver.firstAvailableRoute(_user!) ??
+          AppRoutes.home;
     }
 
     if (isOwner) {

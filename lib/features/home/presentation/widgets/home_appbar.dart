@@ -4,7 +4,7 @@
 // Barre supérieure de l'accueil avec :
 // - Salutation personnalisée "Bonjour 👋"
 // - Barre de recherche proéminente
-// - Badge panier avec compteur
+// - Accès aux favoris des logements
 // - Badge notifications
 // - Design épuré et moderne
 // ============================================
@@ -15,12 +15,10 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../../../core/constants/app_colors.dart';
-import '../../../../routes/app_routes.dart';
-import '../../../../shared/widgets/navigation/logefacile_profile_menu.dart';
-import '../../../listings/presentation/providers/listing_favorite_provider.dart';
 import '../../../notifications/presentation/providers/notification_provider.dart';
-import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../listings/presentation/providers/listing_favorite_provider.dart';
+import '../../../../routes/app_routes.dart';
+import '../../../../core/constants/app_colors.dart';
 
 // ============================================
 // WIDGET PRINCIPAL
@@ -80,14 +78,6 @@ class HomeAppBar extends StatelessWidget {
           // ============================================
           Row(
             children: [
-              Builder(
-                builder: (drawerContext) => IconButton(
-                  tooltip: 'Ouvrir le menu',
-                  visualDensity: VisualDensity.compact,
-                  onPressed: () => Scaffold.of(drawerContext).openDrawer(),
-                  icon: const Icon(Icons.menu_rounded, color: AppColors.textPrimary),
-                ),
-              ),
               // Salutation
               Expanded(
                 child: Column(
@@ -238,9 +228,7 @@ class HomeAppBar extends StatelessWidget {
             size: 22,
             color: Theme.of(context).colorScheme.onSurface,
           ),
-          tooltip: isAuthenticated
-              ? 'Mes favoris'
-              : 'Connectez-vous pour voir vos favoris',
+          tooltip: 'Mes favoris',
           visualDensity: VisualDensity.compact,
         ),
         if (count > 0)

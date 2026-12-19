@@ -56,7 +56,6 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
       onNotificationsTap: () {
         Navigator.of(context).pushNamed(AppRoutes.adminNotifications);
       },
-      onLogout: () {},
       child: Consumer<AdminSettingProvider>(
         builder: (context, provider, child) {
           if (provider.isLoading) {

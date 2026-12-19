@@ -156,9 +156,6 @@ class _AdminBrandFormScreenState extends State<AdminBrandFormScreen> {
   onNotificationsTap: () {
     Navigator.of(context).pushNamed(AppRoutes.adminNotifications);
   },
-  onLogout: () {
-    // Déconnexion
-  },
   child: SingleChildScrollView(
     padding: const EdgeInsets.all(16),
     child: _buildForm(),

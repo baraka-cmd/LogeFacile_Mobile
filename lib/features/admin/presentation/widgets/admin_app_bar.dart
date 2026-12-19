@@ -66,6 +66,10 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// Actions supplémentaires
   final List<Widget>? actions;
 
+  /// Masquer le hamburger lorsque la navigation latérale est permanente.
+  final bool showMenuButton;
+  final bool showNotificationsButton;
+
   // ============================================
   // CONSTRUCTEUR
   // ============================================
@@ -81,6 +85,8 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.onNotificationsTap,
     this.onProfileTap,
     this.actions,
+    this.showMenuButton = true,
+    this.showNotificationsButton = true,
   });
 
   // ============================================
@@ -110,21 +116,22 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
           // ============================================
           // BOUTON HAMBURGER
           // ============================================
-          IconButton(
-            onPressed: onMenuTap ?? () => Scaffold.of(context).openDrawer(),
-            style: IconButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
-              foregroundColor: Theme.of(context).colorScheme.onSurface,
-              fixedSize: const Size(42, 42),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
+          if (showMenuButton) ...[
+            IconButton(
+              onPressed: onMenuTap ?? () => Scaffold.of(context).openDrawer(),
+              style: IconButton.styleFrom(
+                backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+                foregroundColor: Theme.of(context).colorScheme.onSurface,
+                fixedSize: const Size(42, 42),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
               ),
+              icon: const Icon(Icons.menu_rounded, size: 22),
+              tooltip: 'Menu',
             ),
-            icon: const Icon(Icons.menu_rounded, size: 22),
-            tooltip: 'Menu',
-          ),
-
-          const SizedBox(width: 12),
+            const SizedBox(width: 12),
+          ],
 
           // ============================================
           // TITRE
@@ -171,9 +178,10 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
           // ============================================
           // NOTIFICATIONS
           // ============================================
-          _buildNotificationButton(context),
-
-          const SizedBox(width: 8),
+          if (showNotificationsButton) ...[
+            _buildNotificationButton(context),
+            const SizedBox(width: 8),
+          ],
 
           // ============================================
           // AVATAR ADMIN

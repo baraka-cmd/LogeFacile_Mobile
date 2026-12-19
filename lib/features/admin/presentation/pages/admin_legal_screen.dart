@@ -58,7 +58,6 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
     onNotificationsTap: () {
       Navigator.of(context).pushNamed(AppRoutes.adminNotifications);
     },
-    onLogout: () {},
     child: _body(),
   );
 
@@ -75,20 +74,26 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
         ),
       );
     }
+    final user = context.watch<AuthProvider>().user;
+    final canManage =
+        user?.isAdmin == true ||
+        user?.permissions.contains('admin.legal.manage') == true;
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView(
         padding: const EdgeInsets.all(14),
         children: [
-          Align(
-            alignment: Alignment.centerRight,
-            child: FilledButton.icon(
-              onPressed: () => _editDocument(),
-              icon: const Icon(Icons.add),
-              label: const Text('Nouveau document'),
+          if (canManage) ...[
+            Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton.icon(
+                onPressed: () => _editDocument(),
+                icon: const Icon(Icons.add),
+                label: const Text('Nouveau document'),
+              ),
             ),
-          ),
-          const SizedBox(height: 10),
+            const SizedBox(height: 10),
+          ],
           if (_documents.isEmpty)
             const Padding(
               padding: EdgeInsets.all(32),
@@ -210,7 +215,7 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
                     icon: const Icon(Icons.history, size: 18),
                     label: const Text('Versions'),
                   ),
-                if (document['is_active'] != true && id != null)
+                if (document['is_active'] != true && id != null && canManage)
                   TextButton.icon(
                     onPressed: () => _archive(id),
                     icon: const Icon(Icons.archive_outlined, size: 18),
