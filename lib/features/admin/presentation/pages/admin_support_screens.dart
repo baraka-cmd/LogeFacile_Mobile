@@ -579,6 +579,12 @@ class _TicketActions extends StatelessWidget {
                       decoration: const InputDecoration(labelText: 'Agent responsable', border: OutlineInputBorder()),
                       items: [
                         const DropdownMenuItem<int?>(value: null, child: Text('Non affecté')),
+                        if (ticket.assignedAgent != null &&
+                            !agents.any((agent) => agent.id == (ticket.assignedAgent?['id'] as num?)?.toInt()))
+                          DropdownMenuItem<int?>(
+                            value: (ticket.assignedAgent?['id'] as num?)?.toInt(),
+                            child: Text('${ticket.assignedAgentName} (à vérifier)', overflow: TextOverflow.ellipsis),
+                          ),
                         for (final agent in agents)
                           DropdownMenuItem<int?>(value: agent.id, child: Text(agent.name, overflow: TextOverflow.ellipsis)),
                       ],
