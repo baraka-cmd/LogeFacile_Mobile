@@ -167,11 +167,16 @@ class AdminSupportApi {
       throw Exception('Téléchargement de la pièce jointe impossible.');
     }
     final directory = await getTemporaryDirectory();
-    final remoteName = Uri.parse(url).pathSegments.isNotEmpty
-        ? Uri.parse(url).pathSegments.last
-        : 'preuve';
-    final safeName = remoteName.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
-    final file = File('${directory.path}/support-${DateTime.now().microsecondsSinceEpoch}-$safeName');
+    final contentType = response.headers['content-type']?.split(';').first.trim().toLowerCase();
+    final extension = switch (contentType) {
+      'image/jpeg' => 'jpg',
+      'image/png' => 'png',
+      'image/webp' => 'webp',
+      _ => 'bin',
+    };
+    final file = File(
+      '${directory.path}/support-${DateTime.now().microsecondsSinceEpoch}.$extension',
+    );
     await file.writeAsBytes(response.bodyBytes, flush: true);
     return file.path;
   }
