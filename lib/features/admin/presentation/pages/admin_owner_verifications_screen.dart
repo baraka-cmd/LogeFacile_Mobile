@@ -319,7 +319,12 @@ class _AdminOwnerVerificationDetailScreenState extends State<AdminOwnerVerificat
     final generation = ++_loadGeneration;
     setState(() { _loading = true; _error = null; });
     try {
-      final values = await Future.wait([_api.getAdminCase(widget.caseId), _api.getAdminHistory(widget.caseId)]);
+      final values = await Future.wait([
+        _api.getAdminCase(widget.caseId),
+        _can('admin.owners.verification.history.view')
+            ? _api.getAdminHistory(widget.caseId)
+            : Future.value(<String, dynamic>{'data': <dynamic>[]}),
+      ]);
       if (!mounted || generation != _loadGeneration) return;
       final events = values[1]['data'];
       setState(() {
@@ -402,48 +407,21 @@ class _AdminOwnerVerificationDetailScreenState extends State<AdminOwnerVerificat
         isThreeLine: true,
       )).toList()),
       const SizedBox(height: 12),
-      _panel('Historique append-only', _events.isEmpty ? [const Text('Aucun événement.')] : _events.map((event) => ListTile(
-        contentPadding: EdgeInsets.zero, dense: true,
-        title: Text(_label(event['event_type'])),
-        subtitle: Text((_map(event['actor'])['name'] ?? 'Système').toString() + ' · ' +
-          (event['from_status'] ?? '—').toString() + ' → ' + (event['to_status'] ?? '—').toString() +
-          '\n' + (event['reason'] ?? '').toString() + '\n' + (event['created_at'] ?? '').toString()),
-        isThreeLine: true,
-      )).toList()),
-      const SizedBox(height: 16),
-      if (_busy) const Center(child: CircularProgressIndicator()) else _actions(data),
-    ]);
-  }
-
-  Widget _document(Map<String, dynamic> doc) {
-    final clean = doc['scan_status'] == 'clean';
-    return Card(
-      color: Colors.white, margin: const EdgeInsets.only(bottom: 8),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(doc['original_filename']?.toString() ?? 'Justificatif', style: const TextStyle(fontWeight: FontWeight.w600)),
-          Text((doc['document_type'] ?? '').toString() + ' · Examen : ' + _label(doc['review_status'])),
-          Text('Analyse de sécurité : ' + _label(doc['scan_status'])),
-          if (doc['review_reason'] != null) Text('Motif : ' + doc['review_reason'].toString()),
-          Wrap(spacing: 8, children: [
-            OutlinedButton.icon(
-              onPressed: clean ? () => _openDocument(doc) : null,
-              icon: const Icon(Icons.visibility_outlined), label: const Text('Consulter'),
-            ),
-            if (clean && _can('admin.owners.verification.review'))
-              PopupMenuButton<String>(
-                onSelected: (value) => _reviewDocument(doc, value),
-                itemBuilder: (_) => const [
-                  PopupMenuItem(value: 'accepted', child: Text('Accepter')),
-                  PopupMenuItem(value: 'insufficient', child: Text('Insuffisant')),
-                  PopupMenuItem(value: 'replacement_required', child: Text('Remplacement requis')),
-                ],
-                child: const Chip(label: Text('Examiner')),
-              ),
-          ]),
-        ]),
-      ),
+      _panel(
+        'Historique append-only',
+        !_can('admin.owners.verification.history.view')
+            ? [const Text('Votre rôle ne permet pas de consulter l’historique détaillé.')]
+            : (_events.isEmpty
+                ? [const Text('Aucun événement.')]
+                : _events.map((event) => ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
+                    title: Text(_label(event['event_type'])),
+                    subtitle: Text((_map(event['actor'])['name'] ?? 'Système').toString() + ' · ' +
+                      (event['from_status'] ?? '—').toString() + ' → ' + (event['to_status'] ?? '—').toString() +
+                      '\n' + (event['reason'] ?? '').toString() + '\n' + (event['created_at'] ?? '').toString()),
+                  )).toList()),
+      ),,
     );
   }
 
