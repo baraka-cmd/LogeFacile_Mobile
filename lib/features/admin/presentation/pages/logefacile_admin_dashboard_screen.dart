@@ -170,7 +170,11 @@ class _OverviewTab extends StatelessWidget {
     final dashboard = provider.dashboard;
     if (dashboard == null) return const SizedBox.shrink();
     return RefreshIndicator(
-      onRefresh: provider.loadAll,
+      onRefresh: () => provider.loadAvailable(
+        canViewDashboard: true,
+        canViewUsers: false,
+        canViewListings: false,
+      ),
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -210,7 +214,7 @@ class _UsersTabState extends State<_UsersTab> {
   @override
   Widget build(BuildContext context) {
     return RefreshIndicator(
-      onRefresh: widget.provider.loadAll,
+      onRefresh: widget.provider.loadUsers,
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -278,7 +282,7 @@ class _ListingsTabState extends State<_ListingsTab> {
   @override
   Widget build(BuildContext context) {
     return RefreshIndicator(
-      onRefresh: widget.provider.loadAll,
+      onRefresh: widget.provider.loadListings,
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
