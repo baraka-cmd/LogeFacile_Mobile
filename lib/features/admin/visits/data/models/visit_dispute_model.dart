@@ -20,6 +20,7 @@ class VisitDisputeModel {
   final List<Map<String, dynamic>> messages;
   final List<Map<String, dynamic>> evidences;
   final List<Map<String, dynamic>> events;
+  final List<int> contestedEventIds;
   final Map<String, dynamic>? visit;
 
   const VisitDisputeModel({
@@ -69,7 +70,14 @@ class VisitDisputeModel {
       resolutionReason: json['resolution_reason']?.toString(),
       resolvedAt: date(json['resolved_at']),
       messages: list(json['messages']), evidences: list(json['evidences']),
-      events: list(json['events']), visit: visit,
+      events: list(json['events']),
+      contestedEventIds: json['contested_event_ids'] is List
+          ? (json['contested_event_ids'] as List)
+              .whereType<num>()
+              .map((value) => value.toInt())
+              .toList()
+          : const [],
+      visit: visit,
     );
   }
 }
