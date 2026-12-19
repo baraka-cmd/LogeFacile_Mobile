@@ -41,6 +41,9 @@ class AdminListingReviewProvider extends ChangeNotifier {
     String reportStatus = '',
     int? listingId,
     int? ownerId,
+    String period = '',
+    String dateFrom = '',
+    String dateTo = '',
     int page = 1,
   }) async {
     _loading = true;
@@ -56,6 +59,9 @@ class AdminListingReviewProvider extends ChangeNotifier {
       if (reportStatus.isNotEmpty) 'report_status': reportStatus,
       if (listingId != null) 'listing_id': '$listingId',
       if (ownerId != null) 'owner_id': '$ownerId',
+      if (period.isNotEmpty) 'period': period,
+      if (dateFrom.isNotEmpty) 'date_from': dateFrom,
+      if (dateTo.isNotEmpty) 'date_to': dateTo,
     };
     try {
       final response = await _repository.getReviews(filters);
