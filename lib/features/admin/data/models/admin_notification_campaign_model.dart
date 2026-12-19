@@ -12,6 +12,12 @@ class AdminNotificationCampaignModel extends AdminNotificationCampaign {
     required super.failedCount,
     required super.channels,
     super.scheduledAt,
+    super.createdBy,
+    super.approvedBy,
+    super.approvedAt,
+    super.requiresApproval,
+    super.skippedCount,
+    super.processedCount,
   });
 
   factory AdminNotificationCampaignModel.fromJson(Map<String, dynamic> json) {
@@ -29,6 +35,12 @@ class AdminNotificationCampaignModel extends AdminNotificationCampaign {
           ? channels.whereType<String>().toList(growable: false)
           : const ['in_app'],
       scheduledAt: DateTime.tryParse(json['scheduled_at'] as String? ?? ''),
+      createdBy: (json['created_by'] as num?)?.toInt(),
+      approvedBy: (json['approved_by'] as num?)?.toInt(),
+      approvedAt: DateTime.tryParse(json['approved_at'] as String? ?? ''),
+      requiresApproval: json['requires_approval'] == true,
+      skippedCount: (json['skipped_count'] as num?)?.toInt() ?? 0,
+      processedCount: (json['processed_count'] as num?)?.toInt() ?? 0,
     );
   }
 }
