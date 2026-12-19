@@ -159,15 +159,6 @@ class AdminFilterBar extends StatelessWidget {
                       style: Theme.of(context).textTheme.labelLarge,
                     ),
                     const Spacer(),
-                    if (hasActiveFilters) ...[
-                      Text(
-                        'Actifs',
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: Theme.of(context).colorScheme.primary,
-                            ),
-                      ),
-                      const SizedBox(width: 4),
-                    ],
                     if (hasActiveFilters && onClearAll != null) clearButton,
                   ],
                 ),
