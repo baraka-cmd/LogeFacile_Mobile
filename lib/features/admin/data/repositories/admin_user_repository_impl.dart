@@ -601,7 +601,7 @@ class AdminUserRepositoryImpl implements AdminUserRepository {
     try {
       final response = await _api.suspendUser(
         id,
-        days: duration.inDays,
+        days: duration?.inDays,
         reason: reason,
       );
       return response['success'] as bool? ?? true;
