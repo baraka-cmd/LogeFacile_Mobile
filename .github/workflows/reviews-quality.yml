@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [logefacile-phase-1]
   push:
-    branches: [feature/listing-reviews-hardening, feature/owner-dashboard-consolidation, feature/owner-dashboard-visits-trend, feature/owner-reviews-complete]
+    branches: [feature/listing-reviews-hardening, feature/owner-dashboard-consolidation, feature/owner-dashboard-visits-trend, feature/owner-reviews-complete, feat/phase-9-listing-review-moderation-release]
 
 permissions:
   contents: read
@@ -39,6 +39,12 @@ jobs:
           lib/main.dart
           test/features/reviews/presentation/providers/listing_reviews_provider_test.dart
           test/features/reviews/presentation/providers/owner_reviews_provider_test.dart
+          lib/features/admin/reviews/data/models/admin_listing_review_model.dart
+          lib/features/admin/reviews/data/sources/admin_listing_review_api.dart
+          lib/features/admin/reviews/presentation/providers/admin_listing_review_provider.dart
+          lib/features/admin/reviews/presentation/screens/admin_listing_reviews_screen.dart
+          lib/features/admin/reviews/presentation/screens/admin_listing_review_detail_screen.dart
+          test/features/admin/reviews/admin_listing_review_provider_test.dart
 
       - name: Analyze owner dashboard data and state layer
         run: >
