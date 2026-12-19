@@ -76,6 +76,7 @@ jobs:
           test/features/admin/domain/entities/logefacile_admin_dashboard_test.dart
           test/features/admin/presentation/pages/logefacile_admin_dashboard_screen_test.dart
           test/features/admin/presentation/providers/logefacile_admin_provider_test.dart
+          test/routes/admin_dashboard_route_guard_test.dart
           lib/main.dart
           test/features/home/presentation/widgets/home_appbar_test.dart
           test/features/listings/data/listing_api_favorites_test.dart
