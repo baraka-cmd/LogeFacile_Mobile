@@ -40,6 +40,8 @@ jobs:
           lib/features/admin/presentation/widgets/admin_filter_bar.dart
           lib/features/admin/presentation/widgets/admin_pagination.dart
           lib/features/admin/presentation/widgets/admin_loading_state.dart
+          lib/features/admin/presentation/widgets/admin_search_bar.dart
+          lib/features/admin/presentation/pages/admin_listing_detail_screen.dart
           lib/features/admin/presentation/pages/logefacile_admin_dashboard_screen.dart
           test/features/admin/presentation/widgets/admin_navigation_test.dart
 
