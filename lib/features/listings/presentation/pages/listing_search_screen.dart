@@ -20,11 +20,13 @@ class ListingSearchScreen extends StatefulWidget {
     this.initialPropertyType,
     this.initialSort = 'recent',
     this.sectionTitle,
+    this.initialQuery,
   });
 
   final String? initialPropertyType;
   final String initialSort;
   final String? sectionTitle;
+  final String? initialQuery;
 
   @override
   State<ListingSearchScreen> createState() => _ListingSearchScreenState();
@@ -52,9 +54,11 @@ class _ListingSearchScreenState extends State<ListingSearchScreen> {
   void initState() {
     super.initState();
     _selectedPropertyType = widget.initialPropertyType;
+    _searchQuery.text = widget.initialQuery ?? '';
     _scrollController.addListener(_onScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<PublicListingProvider>().search(
+        query: _searchQuery.text,
         propertyType: _selectedPropertyType,
         sort: widget.initialSort,
       );
