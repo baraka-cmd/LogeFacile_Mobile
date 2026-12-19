@@ -146,10 +146,8 @@ class AuthProvider extends ChangeNotifier with WidgetsBindingObserver {
           permissions.contains('admin.notifications.campaigns.manage')) {
         return AppRoutes.adminNotificationCampaigns;
       }
-      if (permissions.contains('admin.reports.view')) {
-        return AppRoutes.adminMarketplaceReports;
-      }
-      if (permissions.contains('admin.dashboard.view')) {
+      if (permissions.contains('admin.dashboard.view') ||
+          permissions.contains('admin.reports.view')) {
         return AppRoutes.adminDashboard;
       }
       if (permissions.contains('admin.users.view')) {
