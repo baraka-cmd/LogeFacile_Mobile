@@ -262,20 +262,19 @@ class RouteGenerator {
   /// la branche API consolidée. Ne pas exposer des écrans qui retourneraient
   /// systématiquement 404 ou des données simulées.
   static const Set<String> _awaitingApiIntegrationRoutes = {
-    // Le workflow propriétaire n'est pas encore livré dans la branche API
-    // consolidée : le contrôleur référencé par routes/api.php y est absent.
+    // Les endpoints de vérification propriétaire sont référencés dans
+    // routes/api.php, mais leur contrôleur n'existe pas encore dans l'API.
     AppRoutes.adminOwnerVerifications,
     AppRoutes.adminOwnerVerificationDetail,
     AppRoutes.ownerVerification,
 
-    // Les litiges de visite ne disposent pas encore de routes API consolidées.
+    // Les litiges de visite n'ont pas encore de routes dans l'API consolidée.
     AppRoutes.adminVisitDisputes,
     AppRoutes.adminVisitDisputeDetail,
     AppRoutes.visitDisputes,
     AppRoutes.visitDisputeDetail,
 
-    // La modération des signalements d'annonces n'est pas encore exposée
-    // par le contrôleur AdminListingController de l'API consolidée.
+    // Les signalements d'annonces (distincts des avis) ne sont pas exposés.
     AppRoutes.adminListingReports,
   };
 
