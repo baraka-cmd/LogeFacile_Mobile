@@ -1246,7 +1246,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
       );
     }
 
-    if (canDelete && !targetIsAdministrative && user.id != actor.id) {
+    if (canDelete && user.id != actor.id) {
       actions.add(
         _buildActionButton(
           label: 'Supprimer',
