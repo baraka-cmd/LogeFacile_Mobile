@@ -484,6 +484,28 @@ class AdminUserProvider extends ChangeNotifier {
     }
   }
 
+  Future<bool> restoreUser(int id) async {
+    _status = AdminUserStatus2.updating;
+    notifyListeners();
+
+    try {
+      final success = await _repository.restoreUser(id);
+      if (success) {
+        _userActivityPages.removeWhere((key, _) => key.startsWith('$id:'));
+        _userActivityErrors.removeWhere((key, _) => key.startsWith('$id:'));
+        await _reloadUserOrList(id, AdminUserStatus.inactive);
+      }
+      _status = AdminUserStatus2.loaded;
+      notifyListeners();
+      return success;
+    } catch (e) {
+      _errorMessage = e.toString();
+      _status = AdminUserStatus2.error;
+      notifyListeners();
+      return false;
+    }
+  }
+
   // ============================================
   // GESTION DES RÔLES
   // ============================================
