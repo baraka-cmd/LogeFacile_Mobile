@@ -342,18 +342,79 @@ class _AdminVisitDisputeDetailScreenState extends State<AdminVisitDisputeDetailS
   }
 
   Future<void> _escalate(BuildContext context, AdminVisitProvider provider, dynamic dispute) async {
-    final reason = TextEditingController();
-    final ok = await _textDialog(context, 'Escalader le dossier', 'Motif de transmission', reason);
-    if (ok != true || reason.text.trim().length < 10) {
-      reason.dispose();
+    final recipientController = TextEditingController();
+    final reasonController = TextEditingController();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Escalader le dossier'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: recipientController,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: 'Identifiant du responsable destinataire',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: reasonController,
+              minLines: 3,
+              maxLines: 5,
+              maxLength: 2000,
+              decoration: const InputDecoration(
+                labelText: 'Motif de transmission',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Transmettre'),
+          ),
+        ],
+      ),
+    );
+
+    final recipientId = int.tryParse(recipientController.text.trim());
+    final reason = reasonController.text.trim();
+    if (confirmed != true || recipientId == null || recipientId <= 0 || reason.length < 10) {
+      if (confirmed == true && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Renseignez un identifiant valide et un motif d’au moins 10 caractères.')),
+        );
+      }
+      recipientController.dispose();
+      reasonController.dispose();
       return;
     }
+
     try {
-      await provider.runAction(() async => provider.apiEscalate(dispute.id, reason.text.trim()), disputeId: dispute.id);
+      await provider.runAction(
+        () async => provider.apiEscalate(dispute.id, reason, recipientId),
+        disputeId: dispute.id,
+      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Dossier transmis au responsable désigné.')),
+        );
+      }
     } catch (error) {
-      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+      }
     } finally {
-      reason.dispose();
+      recipientController.dispose();
+      reasonController.dispose();
     }
   }
 
