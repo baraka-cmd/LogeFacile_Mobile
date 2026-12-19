@@ -16,7 +16,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 // Core
-import '../../../../core/constants/app_colors.dart';
 
 // ============================================
 // WIDGET PRINCIPAL
