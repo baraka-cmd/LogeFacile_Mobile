@@ -1,71 +1,19 @@
-// ============================================
-// WIDGET : AdminHeader
-// ============================================
-// Header du backoffice admin.
-// Design moderne avec fond blanc et ombre subtile.
-//
-// Structure :
-// - Titre de la page à gauche
-// - Barre de recherche au centre
-// - Notifications et avatar à droite
-// ============================================
-
-// ============================================
-// IMPORTS
-// ============================================
-
-// Flutter
 import 'package:flutter/material.dart';
 
-// Core
 import '../../../../core/constants/app_colors.dart';
 
-// ============================================
-// WIDGET PRINCIPAL
-// ============================================
-
-/// Header de l'administration.
-///
-/// Affiche :
-/// - Le titre de la page actuelle
-/// - Une barre de recherche
-/// - Les notifications avec badge
-/// - L'avatar de l'administrateur
+/// En-tête administratif historique conservé pour les écrans qui l'utilisent.
+/// Les couleurs, la typographie et les états proviennent du thème LogeFacile.
 class AdminHeader extends StatelessWidget {
-  // ============================================
-  // PROPRIÉTÉS
-  // ============================================
-
-  /// Titre de la page
   final String title;
-
-  /// Sous-titre optionnel
   final String? subtitle;
-
-  /// Nombre de notifications non lues
   final int notificationCount;
-
-  /// Nom de l'administrateur
   final String adminName;
-
-  /// Avatar de l'administrateur (URL ou initiales)
   final String? adminAvatar;
-
-  /// Callback quand on clique sur les notifications
   final VoidCallback? onNotificationsTap;
-
-  /// Callback quand on clique sur le profil
   final VoidCallback? onProfileTap;
-
-  /// Callback pour la recherche
   final ValueChanged<String>? onSearch;
-
-  /// Placeholder de la recherche
   final String searchPlaceholder;
-
-  // ============================================
-  // CONSTRUCTEUR
-  // ============================================
 
   const AdminHeader({
     super.key,
@@ -80,166 +28,124 @@ class AdminHeader extends StatelessWidget {
     this.searchPlaceholder = 'Rechercher...',
   });
 
-  // ============================================
-  // BUILD
-  // ============================================
-
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border(
-          bottom: BorderSide(
-            color: const Color(0xFFE2E8F0),
-            width: 1,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxWidth < 760;
+        final colors = Theme.of(context).colorScheme;
+        return Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 16 : 24,
+            vertical: compact ? 12 : 16,
           ),
-        ),
-      ),
-      child: Row(
-        children: [
-          // ============================================
-          // TITRE
-          // ============================================
-          Expanded(
-            flex: 2,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF0F172A),
-                  ),
-                ),
-                if (subtitle != null) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle!,
-                    style: const TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 13,
-                      fontWeight: FontWeight.w400,
-                      color: Color(0xFF64748B),
-                    ),
-                  ),
-                ],
-              ],
+          decoration: BoxDecoration(
+            color: colors.surface,
+            border: Border(
+              bottom: BorderSide(color: colors.outlineVariant),
             ),
           ),
-
-          const SizedBox(width: 16),
-
-          // ============================================
-          // BARRE DE RECHERCHE
-          // ============================================
-          Expanded(
-            flex: 2,
-            child: _buildSearchBar(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                        ),
+                        if (subtitle != null) ...[
+                          const SizedBox(height: 3),
+                          Text(
+                            subtitle!,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                  color: colors.onSurfaceVariant,
+                                ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  _buildNotificationButton(context),
+                  const SizedBox(width: 8),
+                  _buildAdminProfile(context),
+                ],
+              ),
+              if (onSearch != null) ...[
+                SizedBox(height: compact ? 12 : 14),
+                _buildSearchBar(context),
+              ],
+            ],
           ),
+        );
+      },
+    );
+  }
 
-          const SizedBox(width: 16),
-
-          // ============================================
-          // NOTIFICATIONS
-          // ============================================
-          _buildNotificationButton(),
-
-          const SizedBox(width: 8),
-
-          // ============================================
-          // AVATAR ADMIN
-          // ============================================
-          _buildAdminProfile(),
-        ],
+  Widget _buildSearchBar(BuildContext context) {
+    return TextField(
+      onChanged: onSearch,
+      textInputAction: TextInputAction.search,
+      style: Theme.of(context).textTheme.bodyMedium,
+      decoration: InputDecoration(
+        hintText: searchPlaceholder,
+        prefixIcon: const Icon(Icons.search_rounded),
+        isDense: true,
+        filled: true,
+        fillColor: Theme.of(context).colorScheme.surfaceContainerLow,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+        ),
       ),
     );
   }
 
-  // ============================================
-  // WIDGETS INTERNES
-  // ============================================
-
-  /// Construit la barre de recherche.
-  Widget _buildSearchBar() {
-    return Container(
-      height: 40,
-      decoration: BoxDecoration(
-        color: const Color(0xFFF1F5F9),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: const Color(0xFFE2E8F0),
-        ),
-      ),
-      child: TextField(
-        onChanged: onSearch,
-        style: const TextStyle(
-          fontFamily: 'Poppins',
-          fontSize: 13,
-          color: Color(0xFF0F172A),
-        ),
-        decoration: InputDecoration(
-          hintText: searchPlaceholder,
-          hintStyle: const TextStyle(
-            fontFamily: 'Poppins',
-            fontSize: 13,
-            color: Color(0xFF94A3B8),
-          ),
-          prefixIcon: const Icon(
-            Icons.search,
-            size: 18,
-            color: Color(0xFF64748B),
-          ),
-          border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(vertical: 10),
-        ),
-      ),
-    );
-  }
-
-  /// Construit le bouton de notifications.
-  Widget _buildNotificationButton() {
+  Widget _buildNotificationButton(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Stack(
+      clipBehavior: Clip.none,
       children: [
         IconButton(
           onPressed: onNotificationsTap,
-          icon: const Icon(
-            Icons.notifications_outlined,
-            size: 22,
-            color: Color(0xFF64748B),
-          ),
           tooltip: 'Notifications',
+          icon: Icon(Icons.notifications_outlined, color: colors.onSurface),
         ),
         if (notificationCount > 0)
           Positioned(
-            top: 6,
-            right: 6,
+            top: 3,
+            right: 3,
             child: Container(
-              padding: const EdgeInsets.all(4),
+              constraints: const BoxConstraints(minWidth: 17, minHeight: 17),
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
               decoration: BoxDecoration(
-                color: AppColors.adminAccent,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: Colors.white,
-                  width: 2,
-                ),
-              ),
-              constraints: const BoxConstraints(
-                minWidth: 18,
-                minHeight: 18,
+                color: AppColors.danger,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: colors.surface, width: 1.5),
               ),
               child: Text(
                 notificationCount > 99 ? '99+' : '$notificationCount',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontFamily: 'Poppins',
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
+                  fontSize: 9,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.white,
                 ),
               ),
             ),
@@ -248,72 +154,48 @@ class AdminHeader extends StatelessWidget {
     );
   }
 
-  /// Construit le profil admin.
-  Widget _buildAdminProfile() {
+  Widget _buildAdminProfile(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return InkWell(
       onTap: onProfileTap,
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        child: Row(
-          children: [
-            // Avatar
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: AppColors.adminSidebarBackground,
-                shape: BoxShape.circle,
-              ),
-              child: Center(
-                child: adminAvatar != null && adminAvatar!.isNotEmpty
-                    ? ClipOval(
-                        child: Image.network(
-                          adminAvatar!,
-                          width: 36,
-                          height: 36,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) {
-                            return _buildInitials();
-                          },
-                        ),
-                      )
-                    : _buildInitials(),
-              ),
-            ),
-            const SizedBox(width: 8),
-            // Nom
-            const Icon(
-              Icons.keyboard_arrow_down,
-              size: 18,
-              color: Color(0xFF64748B),
-            ),
-          ],
+      borderRadius: BorderRadius.circular(24),
+      child: CircleAvatar(
+        radius: 18,
+        backgroundColor: colors.primaryContainer,
+        foregroundColor: colors.onPrimaryContainer,
+        child: ClipOval(
+          child: adminAvatar != null && adminAvatar!.trim().isNotEmpty
+              ? Image.network(
+                  adminAvatar!,
+                  width: 36,
+                  height: 36,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) =>
+                      _buildInitials(context),
+                )
+              : _buildInitials(context),
         ),
       ),
     );
   }
 
-  /// Construit les initiales pour l'avatar.
-  Widget _buildInitials() {
-    final initials = _getInitials(adminName);
-    return Text(
-      initials,
-      style: const TextStyle(
-        fontFamily: 'Poppins',
-        fontSize: 14,
-        fontWeight: FontWeight.w600,
-        color: Colors.white,
+  Widget _buildInitials(BuildContext context) {
+    return Center(
+      child: Text(
+        _getInitials(adminName),
+        style: TextStyle(
+          fontFamily: 'Poppins',
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          color: Theme.of(context).colorScheme.onPrimaryContainer,
+        ),
       ),
     );
   }
 
-  /// Extrait les initiales du nom.
   String _getInitials(String name) {
-    final parts = name.trim().split(' ');
-    if (parts.length >= 2) {
-      return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
-    }
-    return name.isNotEmpty ? name[0].toUpperCase() : 'A';
+    final parts = name.trim().split(RegExp(r'\\s+')).where((part) => part.isNotEmpty);
+    final values = parts.take(2).map((part) => part.characters.first.toUpperCase()).toList();
+    return values.isEmpty ? 'A' : values.join();
   }
 }

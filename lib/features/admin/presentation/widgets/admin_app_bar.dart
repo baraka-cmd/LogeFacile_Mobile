@@ -285,10 +285,11 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   /// Extrait les initiales du nom.
   String _getInitials(String name) {
-    final parts = name.trim().split(' ');
-    if (parts.length >= 2) {
-      return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
-    }
-    return parts.first.isNotEmpty ? parts.first[0].toUpperCase() : 'A';
+    final parts = name.trim().split(' ').where((part) => part.isNotEmpty);
+    final initials = parts
+        .take(2)
+        .map((part) => part.characters.first.toUpperCase())
+        .toList();
+    return initials.isEmpty ? 'A' : initials.join();
   }
 }
