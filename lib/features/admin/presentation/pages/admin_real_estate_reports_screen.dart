@@ -211,11 +211,9 @@ class _AdminRealEstateReportsScreenState extends State<AdminRealEstateReportsScr
           )).toList(),
         ),
         const SizedBox(height: 10),
-        Row(
-          children: [
-            const Text('Granularité', style: TextStyle(fontSize: 12)),
-            const SizedBox(width: 10),
-            DropdownButton<String>(
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final granularity = DropdownButton<String>(
               value: _groupBy,
               items: const [
                 DropdownMenuItem(value: 'day', child: Text('Jour')),
@@ -230,20 +228,41 @@ class _AdminRealEstateReportsScreenState extends State<AdminRealEstateReportsScr
                 });
                 _load();
               },
-            ),
-            const Spacer(),
-            if (_selected != _ReportTab.overview)
-              PopupMenuButton<String>(
-                tooltip: 'Exporter le rapport',
-                icon: const Icon(Icons.download_outlined),
-                onSelected: _export,
-                itemBuilder: (_) => const [
-                  PopupMenuItem(value: 'csv', child: Text('Exporter en CSV')),
-                  PopupMenuItem(value: 'xlsx', child: Text('Exporter en Excel')),
-                  PopupMenuItem(value: 'pdf', child: Text('Exporter en PDF')),
+            );
+            final exportAction = _selected != _ReportTab.overview
+                ? PopupMenuButton<String>(
+                    tooltip: 'Exporter le rapport',
+                    icon: const Icon(Icons.download_outlined),
+                    onSelected: _export,
+                    itemBuilder: (_) => const [
+                      PopupMenuItem(value: 'csv', child: Text('Exporter en CSV')),
+                      PopupMenuItem(value: 'xlsx', child: Text('Exporter en Excel')),
+                      PopupMenuItem(value: 'pdf', child: Text('Exporter en PDF')),
+                    ],
+                  )
+                : const SizedBox.shrink();
+            if (constraints.maxWidth < 420) {
+              return Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  const Text('Granularité', style: TextStyle(fontSize: 12)),
+                  granularity,
+                  exportAction,
                 ],
-              ),
-          ],
+              );
+            }
+            return Row(
+              children: [
+                const Text('Granularité', style: TextStyle(fontSize: 12)),
+                const SizedBox(width: 10),
+                granularity,
+                const Spacer(),
+                exportAction,
+              ],
+            );
+          },
         ),
       ],
     );
@@ -577,7 +596,7 @@ class _AdminRealEstateReportsScreenState extends State<AdminRealEstateReportsScr
         crossAxisCount: 2,
         crossAxisSpacing: 10,
         mainAxisSpacing: 10,
-        childAspectRatio: 1.75,
+        childAspectRatio: 1.45,
       ),
       itemBuilder: (context, index) {
         final entry = entries[index];
