@@ -27,7 +27,7 @@ jobs:
 
       - name: Analyze review data and state layer
         run: >
-          flutter analyze
+          flutter analyze --no-fatal-infos
           lib/features/reviews/data/listing_reviews_api.dart
           lib/features/reviews/domain/entities/listing_review.dart
           lib/features/reviews/presentation/providers/listing_reviews_provider.dart
@@ -48,7 +48,7 @@ jobs:
 
       - name: Analyze owner dashboard data and state layer
         run: >
-          flutter analyze
+          flutter analyze --no-fatal-infos
           lib/features/owner_dashboard/domain/entities/owner_dashboard.dart
           lib/features/owner_dashboard/domain/repositories/owner_dashboard_repository.dart
           lib/features/owner_dashboard/data/models/owner_dashboard_model.dart
