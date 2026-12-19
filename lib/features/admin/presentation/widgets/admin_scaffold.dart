@@ -1,90 +1,34 @@
-// ============================================
-// WIDGET : AdminScaffold
-// ============================================
-// Wrapper principal du backoffice admin mobile.
-// Combine AppBar + Drawer + BottomNavBar + Contenu.
-// Respecte la SafeArea (barre de statut du téléphone).
-// Utilise GlobalKey<ScaffoldState> pour ouvrir le Drawer.
-// ============================================
-
-// ============================================
-// IMPORTS
-// ============================================
-
-// Flutter
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-// Core
-
-// Widgets (même feature admin)
+import '../../../../routes/app_routes.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../navigation/admin_navigation_resolver.dart';
 import 'admin_app_bar.dart';
-import 'admin_drawer.dart';
 import 'admin_bottom_nav_bar.dart';
+import 'admin_drawer.dart';
+import 'admin_sidebar.dart';
 
-// ============================================
-// WIDGET PRINCIPAL
-// ============================================
-
-/// Scaffold admin mobile avec navigation complète.
-///
-/// Combine :
-/// - [AdminAppBar] : barre supérieure avec hamburger (dans SafeArea)
-/// - [AdminDrawer] : menu latéral complet
-/// - [AdminBottomNavBar] : barre inférieure 5 onglets (dans SafeArea)
-/// - Contenu de la page
+/// Scaffold commun de l'administration avec navigation adaptative.
+/// Téléphone : Drawer + barre inférieure.
+/// Tablette : Sidebar compacte.
+/// Ordinateur : Sidebar développée.
 class AdminScaffold extends StatelessWidget {
-  // ============================================
-  // CLÉ SCAFFOLD (pour ouvrir le Drawer)
-  // ============================================
-
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
-  // ============================================
-  // PROPRIÉTÉS
-  // ============================================
-
-  /// Titre de la page
   final String title;
-
-  /// Sous-titre optionnel
   final String? subtitle;
-
-  /// Route actuellement active
   final String currentRoute;
-
-  /// Contenu de la page
   final Widget child;
-
-  /// Nom de l'administrateur
   final String adminName;
-
-  /// Email de l'administrateur
   final String adminEmail;
-
-  /// Avatar de l'administrateur
   final String? adminAvatar;
-
-  /// Nombre de notifications
   final int notificationCount;
-
-  /// Callback pour la navigation
   final ValueChanged<String>? onNavigate;
-
-  /// Callback pour les notifications
   final VoidCallback? onNotificationsTap;
-
-  /// Callback pour la déconnexion
   final VoidCallback? onLogout;
-
-  /// Actions supplémentaires dans l'AppBar
   final List<Widget>? appBarActions;
-
-  /// Flottant action button
   final FloatingActionButton? floatingActionButton;
-
-  // ============================================
-  // CONSTRUCTEUR
-  // ============================================
 
   AdminScaffold({
     super.key,
@@ -92,8 +36,8 @@ class AdminScaffold extends StatelessWidget {
     this.subtitle,
     required this.currentRoute,
     required this.child,
-    this.adminName = 'Admin',
-    this.adminEmail = 'admin@shoppro.com',
+    this.adminName = 'Administration',
+    this.adminEmail = 'admin@logefacile.cd',
     this.adminAvatar,
     this.notificationCount = 0,
     this.onNavigate,
@@ -103,94 +47,131 @@ class AdminScaffold extends StatelessWidget {
     this.floatingActionButton,
   });
 
-  // ============================================
-  // MÉTHODE POUR OUVRIR LE DRAWER
-  // ============================================
+  void _openDrawer() => _scaffoldKey.currentState?.openDrawer();
 
-  void _openDrawer() {
-    _scaffoldKey.currentState?.openDrawer();
+  void _navigate(BuildContext context, String route) {
+    if (route.isEmpty) {
+      _openDrawer();
+      return;
+    }
+    onNavigate?.call(route);
   }
 
-  // ============================================
-  // BUILD
-  // ============================================
+  void _confirmLogout(BuildContext context) {
+    showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Déconnexion'),
+        content: const Text('Voulez-vous vraiment quitter votre session administrative ?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Déconnexion'),
+          ),
+        ],
+      ),
+    ).then((confirmed) async {
+      if (confirmed != true || !context.mounted) return;
+      await context.read<AuthProvider>().logout();
+      if (!context.mounted) return;
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        AppRoutes.login,
+        (route) => false,
+      );
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      key: _scaffoldKey,
-      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
+    final auth = context.watch<AuthProvider>();
+    final user = auth.user;
+    final effectiveName = user?.fullName ?? adminName;
+    final effectiveEmail = user?.email ?? adminEmail;
+    final effectiveAvatar = user?.avatar ?? adminAvatar;
+    final logout = onLogout ?? () => _confirmLogout(context);
 
-      // ============================================
-      // APP BAR (dans SafeArea pour respecter la barre de statut)
-      // ============================================
-      appBar: PreferredSize(
-        preferredSize: Size.fromHeight(
-          MediaQuery.paddingOf(context).top + AdminAppBar.toolbarHeight,
-        ),
-        child: SafeArea(
-          bottom: false,
-          child: AdminAppBar(
-            title: title,
-            subtitle: subtitle,
-            notificationCount: notificationCount,
-            adminName: adminName,
-            adminAvatar: adminAvatar,
-            onMenuTap: _openDrawer,
-            onNotificationsTap: onNotificationsTap,
-            onProfileTap: () {
-              onNavigate?.call('/admin/profile');
-            },
-            actions: appBarActions,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final isPhone = width < 600;
+        final isCompactSidebar = width < 1024;
+
+        return Scaffold(
+          key: _scaffoldKey,
+          backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
+          appBar: PreferredSize(
+            preferredSize: Size.fromHeight(
+              MediaQuery.paddingOf(context).top + AdminAppBar.toolbarHeight,
+            ),
+            child: SafeArea(
+              bottom: false,
+              child: AdminAppBar(
+                title: title,
+                subtitle: subtitle,
+                notificationCount: notificationCount,
+                adminName: effectiveName,
+                adminAvatar: effectiveAvatar,
+                showMenuButton: isPhone,
+                onMenuTap: isPhone ? _openDrawer : null,
+                onNotificationsTap: onNotificationsTap ??
+                    (AdminNavigationResolver.canAccessRoute(
+                      user,
+                      AppRoutes.adminNotifications,
+                    )
+                        ? () => _navigate(context, AppRoutes.adminNotifications)
+                        : null),
+                onProfileTap: null,
+                actions: appBarActions,
+              ),
+            ),
           ),
-        ),
-      ),
-
-      // ============================================
-      // DRAWER
-      // ============================================
-      drawer: AdminDrawer(
-        currentRoute: currentRoute,
-        adminName: adminName,
-        adminEmail: adminEmail,
-        adminAvatar: adminAvatar,
-        onNavigate: (route) {
-          // Fermer le drawer
-          Navigator.of(context).pop();
-          // Naviguer
-          onNavigate?.call(route);
-        },
-        onLogout: onLogout,
-      ),
-
-      // ============================================
-      // CONTENU
-      // ============================================
-      body: SafeArea(top: false, bottom: false, child: child),
-
-      // ============================================
-      // FAB (optionnel)
-      // ============================================
-      floatingActionButton: floatingActionButton,
-
-      // ============================================
-      // BOTTOM NAVIGATION BAR (dans SafeArea)
-      // ============================================
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: AdminBottomNavBar(
-          currentRoute: currentRoute,
-          notificationCount: notificationCount,
-          onNavigate: (route) {
-            if (route.isEmpty) {
-              // Ouvrir le drawer pour "Plus"
-              _openDrawer();
-            } else {
-              onNavigate?.call(route);
-            }
-          },
-        ),
-      ),
+          drawer: isPhone
+              ? AdminDrawer(
+                  currentRoute: currentRoute,
+                  adminName: effectiveName,
+                  adminEmail: effectiveEmail,
+                  adminAvatar: effectiveAvatar,
+                  onNavigate: (route) {
+                    Navigator.of(context).pop();
+                    _navigate(context, route);
+                  },
+                  onLogout: logout,
+                )
+              : null,
+          body: SafeArea(
+            top: false,
+            bottom: false,
+            child: Row(
+              children: [
+                if (!isPhone)
+                  AdminSidebar(
+                    currentRoute: currentRoute,
+                    width: isCompactSidebar ? 76 : 264,
+                    isCompact: isCompactSidebar,
+                    onNavigate: (route) => _navigate(context, route),
+                    onLogout: logout,
+                  ),
+                Expanded(child: child),
+              ],
+            ),
+          ),
+          floatingActionButton: floatingActionButton,
+          bottomNavigationBar: isPhone
+              ? SafeArea(
+                  top: false,
+                  child: AdminBottomNavBar(
+                    currentRoute: currentRoute,
+                    notificationCount: notificationCount,
+                    onNavigate: (route) => _navigate(context, route),
+                  ),
+                )
+              : null,
+        );
+      },
     );
   }
 }
