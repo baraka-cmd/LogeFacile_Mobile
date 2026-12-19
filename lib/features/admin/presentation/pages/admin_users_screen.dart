@@ -873,11 +873,15 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       label = user.isAdmin ? 'Administrateur' : 'Personnel administratif';
       color = const Color(0xFF6B21A8);
       bgColor = const Color(0xFFF3E8FF);
-    } else if (user.profileType == 'owner') {
+    } else if (user.isOwner && user.isTenant) {
+      label = 'Profil mixte';
+      color = AppColors.infoDark;
+      bgColor = AppColors.infoLight;
+    } else if (user.isOwner) {
       label = 'Propriétaire';
       color = AppColors.warningDark;
       bgColor = AppColors.warningLight;
-    } else if (user.profileType == 'tenant') {
+    } else if (user.isTenant) {
       label = 'Locataire';
       color = AppColors.successDark;
       bgColor = AppColors.successLight;
