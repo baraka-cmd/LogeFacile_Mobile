@@ -101,6 +101,8 @@ import '../features/admin/visits/presentation/screens/admin_visits_screen.dart';
 import '../features/admin/visits/presentation/screens/admin_visit_detail_screen.dart';
 import '../features/admin/visits/presentation/screens/admin_visit_disputes_screen.dart';
 import '../features/admin/visits/presentation/screens/admin_visit_dispute_detail_screen.dart';
+import '../features/admin/reviews/presentation/screens/admin_listing_reviews_screen.dart';
+import '../features/admin/reviews/presentation/screens/admin_listing_review_detail_screen.dart';
 import '../features/visits/presentation/providers/participant_visit_dispute_provider.dart';
 import '../features/visits/presentation/pages/participant_visit_disputes_screen.dart';
 import '../features/visits/presentation/pages/participant_visit_dispute_detail_screen.dart';
@@ -662,6 +664,31 @@ class RouteGenerator {
         return ownerMode
             ? RoleRouteGuard.ownerRoute(settings: settings, page: disputeDetailPage)
             : RoleRouteGuard.clientRoute(settings: settings, page: disputeDetailPage);
+
+      case AppRoutes.adminListingReviews:
+        return RoleRouteGuard.adminRoute(
+          settings: settings,
+          page: const AdminListingReviewsScreen(initialTab: 0),
+        );
+
+      case AppRoutes.adminListingReviewReports:
+        return RoleRouteGuard.adminRoute(
+          settings: settings,
+          page: const AdminListingReviewsScreen(initialTab: 1),
+        );
+
+      case AppRoutes.adminListingReviewDetail:
+        final reviewId = arguments?['review_id'] as int?;
+        if (reviewId == null || reviewId < 1) {
+          return _buildRoute(
+            settings: settings,
+            page: const Scaffold(body: Center(child: Text('Avis invalide'))),
+          );
+        }
+        return RoleRouteGuard.adminRoute(
+          settings: settings,
+          page: AdminListingReviewDetailScreen(reviewId: reviewId),
+        );
 
       case AppRoutes.adminVisits:
         return RoleRouteGuard.adminRoute(
