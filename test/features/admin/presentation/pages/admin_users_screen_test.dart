@@ -12,6 +12,9 @@ void main() {
   testWidgets('user directory remains readable on a compact mobile viewport', (
     tester,
   ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 780));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
     final provider = AdminUserProvider(
       repository: _AdminUserRepositoryFake([
         AdminUser(
