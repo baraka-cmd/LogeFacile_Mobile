@@ -60,6 +60,9 @@ class AdminUserProvider extends ChangeNotifier {
   // Détail
   AdminUser? _currentUser;
   Map<String, dynamic>? _currentUserJson;
+  final Map<String, Map<String, dynamic>> _userActivityPages = {};
+  final Set<String> _loadingUserActivity = {};
+  final Map<String, String> _userActivityErrors = {};
 
   // Filtres
   String? _searchQuery;
@@ -108,6 +111,9 @@ class AdminUserProvider extends ChangeNotifier {
   AdminUser? get currentUser => _currentUser;
   Map<String, dynamic>? get currentUserJson => _currentUserJson;
   bool get hasCurrentUser => _currentUser != null;
+  Map<String, Map<String, dynamic>> get userActivityPages => Map.unmodifiable(_userActivityPages);
+  bool isLoadingUserActivity(int userId, String section) => _loadingUserActivity.contains('$userId:$section');
+  String? userActivityError(int userId, String section) => _userActivityErrors['$userId:$section'];
 
   // ============================================
   // CHARGEMENT
@@ -259,6 +265,69 @@ class AdminUserProvider extends ChangeNotifier {
   void clearCurrentUser() {
     _currentUser = null;
     _currentUserJson = null;
+    notifyListeners();
+  }
+
+  // ============================================
+  // ACTIVITÉ MÉTIER PAGINÉE
+  // ============================================
+
+  Future<void> loadUserActivity(
+    int userId,
+    String section, {
+    bool loadMore = false,
+  }) async {
+    final key = '$userId:$section';
+    final current = _userActivityPages[key];
+    if (_loadingUserActivity.contains(key)) return;
+    if (!loadMore && current != null) return;
+
+    final currentPagination = current?['pagination'] as Map<String, dynamic>?;
+    final page = loadMore
+        ? ((currentPagination?['current_page'] as num?)?.toInt() ?? 1) + 1
+        : 1;
+
+    _loadingUserActivity.add(key);
+    _userActivityErrors.remove(key);
+    notifyListeners();
+
+    try {
+      final response = await _repository.getUserActivity(
+        userId,
+        section: section,
+        page: page,
+        perPage: _perPage,
+      );
+
+      final rawItems = response['data'];
+      final items = rawItems is List
+          ? rawItems.map((item) => Map<String, dynamic>.from(item as Map)).toList()
+          : <Map<String, dynamic>>[];
+      final pagination = response['pagination'] is Map
+          ? Map<String, dynamic>.from(response['pagination'] as Map)
+          : <String, dynamic>{};
+
+      final previousItems = loadMore && current?['data'] is List
+          ? (current!['data'] as List)
+              .map((item) => Map<String, dynamic>.from(item as Map))
+              .toList()
+          : <Map<String, dynamic>>[];
+
+      _userActivityPages[key] = {
+        'data': [...previousItems, ...items],
+        'pagination': pagination,
+      };
+    } catch (e) {
+      _userActivityErrors[key] = e.toString().replaceFirst('Exception: ', '');
+    } finally {
+      _loadingUserActivity.remove(key);
+      notifyListeners();
+    }
+  }
+
+  void clearUserActivity(int userId) {
+    _userActivityPages.removeWhere((key, _) => key.startsWith('$userId:'));
+    _userActivityErrors.removeWhere((key, _) => key.startsWith('$userId:'));
     notifyListeners();
   }
 
