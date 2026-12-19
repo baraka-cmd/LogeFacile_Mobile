@@ -42,7 +42,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Documents légaux'), findsOneWidget);
-    expect(find.text('Journaux d’audit'), findsOneWidget);
+    final auditItem = find.text('Journaux d’audit');
+    if (auditItem.evaluate().isEmpty) {
+      await tester.drag(find.byType(Drawer), const Offset(0, -420));
+      await tester.pumpAndSettle();
+    }
+    expect(auditItem, findsOneWidget);
     expect(find.text('Stocks'), findsNothing);
     expect(find.text('Produits'), findsNothing);
     expect(tester.takeException(), isNull);
