@@ -608,7 +608,7 @@ class RouteGenerator {
       // 👑 ROUTE ADMIN - DASHBOARD
       // ============================================
       case AppRoutes.adminDashboard:
-        return RoleRouteGuard.adminRoute(
+        return _buildRoute(
           settings: settings,
           page: const LogeFacileAdminDashboardScreen(),
         );
@@ -621,7 +621,7 @@ class RouteGenerator {
             page: const Scaffold(body: Center(child: Text('Annonce invalide'))),
           );
         }
-        return RoleRouteGuard.adminRoute(
+        return _buildRoute(
           settings: settings,
           page: AdminListingDetailScreen(listingId: listingId),
         );
@@ -750,6 +750,12 @@ class RouteGenerator {
         return _buildRoute(
           settings: settings,
           page: const LogeFacileAdminDashboardScreen(initialTab: 1),
+        );
+
+      case AppRoutes.adminListings:
+        return _buildRoute(
+          settings: settings,
+          page: const LogeFacileAdminDashboardScreen(initialTab: 2),
         );
 
       case AppRoutes.adminSellers:
