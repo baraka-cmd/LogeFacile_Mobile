@@ -47,7 +47,8 @@ enum AdminUserStatus {
   active('active', 'Actif'),
   inactive('inactive', 'Inactif'),
   banned('banned', 'Banni'),
-  suspended('suspended', 'Suspendu');
+  suspended('suspended', 'Suspendu'),
+  deleted('deleted', 'Supprimé');
 
   final String code;
   final String displayName;
