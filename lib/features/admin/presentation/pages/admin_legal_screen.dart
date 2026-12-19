@@ -114,8 +114,8 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
     final draftStatus = draft?['status'] as String?;
     final status = draftStatus ?? document['status'] as String? ?? 'draft';
     final audienceLabel = _audienceLabel('${document['audience'] ?? 'all'}');
-    final publicationDate = _dateLabel(document['published_at']);
-    final effectiveDate = _dateLabel(document['effective_at']);
+    final publicationDate = _dateLabel(draft?['published_at'] ?? document['published_at']);
+    final effectiveDate = _dateLabel(draft?['effective_at'] ?? document['effective_at']);
     final user = context.watch<AuthProvider>().user;
     final canManage =
         user?.isAdmin == true ||
