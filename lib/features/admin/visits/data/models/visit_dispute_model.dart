@@ -8,6 +8,8 @@ class VisitDisputeModel {
   final String? listingTitle;
   final String? openerName;
   final String? assigneeName;
+  final String? tenantName;
+  final String? ownerName;
   final DateTime? createdAt;
   final DateTime? responseDueAt;
   final bool isOverdue;
@@ -19,7 +21,8 @@ class VisitDisputeModel {
   const VisitDisputeModel({
     required this.id, required this.visitId, required this.category,
     required this.status, required this.description, this.visitReference,
-    this.listingTitle, this.openerName, this.assigneeName, this.createdAt,
+    this.listingTitle, this.openerName, this.assigneeName, this.tenantName,
+    this.ownerName, this.createdAt,
     this.responseDueAt, this.isOverdue = false,
     this.messages = const [], this.evidences = const [], this.events = const [],
     this.visit,
@@ -47,6 +50,8 @@ class VisitDisputeModel {
       openerName: json['opener_name']?.toString(),
       assigneeName: json['assignee_name']?.toString() ??
           (json['assignee'] is Map ? json['assignee']['name']?.toString() : null),
+      tenantName: json['tenant_name']?.toString(),
+      ownerName: json['owner_name']?.toString(),
       createdAt: date(json['created_at']),
       responseDueAt: date(json['response_due_at']),
       isOverdue: json['is_overdue'] == true,
