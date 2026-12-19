@@ -308,9 +308,11 @@ class _RoleBasedNavigationState extends State<RoleBasedNavigation> {
       return UserRole.guest;
     }
     final userRoles = authProvider.user?.roles ?? [];
-    if (widget.roleItems.containsKey(UserRole.owner) &&
-        userRoles.contains('owner')) {
+    if (userRoles.contains('owner') || userRoles.contains('seller')) {
       return UserRole.owner;
+    }
+    if (userRoles.contains('tenant') || userRoles.contains('client')) {
+      return UserRole.tenant;
     }
     return UserRole.fromList(userRoles);
   }
