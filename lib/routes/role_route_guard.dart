@@ -403,6 +403,14 @@ class RoleRouteGuard {
         permissions.contains('admin.reports.view')) {
       return AppRoutes.adminDashboard;
     }
+    if (permissions.contains('admin.listings.reports.view') ||
+        permissions.contains('admin.listings.manage')) {
+      return AppRoutes.adminListingReports;
+    }
+    if (permissions.contains('admin.listings.view') ||
+        permissions.contains('admin.listings.manage')) {
+      return AppRoutes.adminListings;
+    }
     return AppRoutes.home;
   }
 
@@ -533,6 +541,9 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
       AppRoutes.adminLegal => 'admin.legal.manage',
       AppRoutes.adminFaq => 'admin.faq.manage',
       AppRoutes.adminStats => 'admin.reports.view',
+      AppRoutes.adminListings => 'admin.listings.view',
+      AppRoutes.adminListingReports => 'admin.listings.reports.view',
+      AppRoutes.adminListingDetail => 'admin.listings.view_details',
       AppRoutes.adminSalesReport => 'admin.reports.financial',
       AppRoutes.adminSellers ||
       AppRoutes.adminSellerDetail => 'admin.sellers.view',
@@ -541,7 +552,9 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
       AppRoutes.adminUserCreate => 'admin.users.create',
       _ => null,
     };
-    return permission != null && permissions.contains(permission);
+    return permission != null &&
+        (permissions.contains(permission) ||
+            permissions.contains('admin.listings.manage'));
   }
 
   String _adminStaffLandingRoute(List<String> permissions) {
@@ -570,6 +583,14 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
     if (permissions.contains('admin.reports.financial') ||
         permissions.contains('admin.reports.view')) {
       return AppRoutes.adminDashboard;
+    }
+    if (permissions.contains('admin.listings.reports.view') ||
+        permissions.contains('admin.listings.manage')) {
+      return AppRoutes.adminListingReports;
+    }
+    if (permissions.contains('admin.listings.view') ||
+        permissions.contains('admin.listings.manage')) {
+      return AppRoutes.adminListings;
     }
     return AppRoutes.adminDashboard;
   }
