@@ -120,17 +120,35 @@ class AdminSettingApi {
   Future<Map<String, dynamic>> deleteSetting(String key) =>
       _request('DELETE', '/admin/settings/${Uri.encodeComponent(key)}');
 
-  Future<Map<String, dynamic>> activateSetting(String key) =>
-      _request(
-        'POST',
-        '/admin/settings/${Uri.encodeComponent(key)}/activate',
-      );
+  Future<Map<String, dynamic>> activateSetting(
+    String key, {
+    required int expectedVersion,
+    required String expectedUpdatedAt,
+    String? reason,
+  }) => _request(
+    'POST',
+    '/admin/settings/${Uri.encodeComponent(key)}/activate',
+    body: {
+      'expected_version': expectedVersion,
+      'expected_updated_at': expectedUpdatedAt,
+      if (reason != null) 'reason': reason,
+    },
+  );
 
-  Future<Map<String, dynamic>> deactivateSetting(String key) =>
-      _request(
-        'POST',
-        '/admin/settings/${Uri.encodeComponent(key)}/deactivate',
-      );
+  Future<Map<String, dynamic>> deactivateSetting(
+    String key, {
+    required int expectedVersion,
+    required String expectedUpdatedAt,
+    String? reason,
+  }) => _request(
+    'POST',
+    '/admin/settings/${Uri.encodeComponent(key)}/deactivate',
+    body: {
+      'expected_version': expectedVersion,
+      'expected_updated_at': expectedUpdatedAt,
+      if (reason != null) 'reason': reason,
+    },
+  );
 
   Future<Map<String, dynamic>> keyExists(String key) =>
       _request(
