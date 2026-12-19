@@ -287,15 +287,16 @@ class _AdminAuditScreenState extends State<AdminAuditScreen> {
           const SizedBox(height: 9),
           if (_section == 'logs')
             DropdownButtonFormField<String?>(
+              isExpanded: true,
               initialValue: _module,
               decoration: _dropdownDecoration('Module'),
               items: const [
-                DropdownMenuItem(value: null, child: Text('Tous les modules')),
+                DropdownMenuItem(value: null, child: Text('Tous les modules', maxLines: 1, overflow: TextOverflow.ellipsis)),
                 DropdownMenuItem(value: 'users', child: Text('Utilisateurs')),
                 DropdownMenuItem(value: 'owners', child: Text('Propriétaires')),
                 DropdownMenuItem(value: 'listings', child: Text('Annonces')),
                 DropdownMenuItem(value: 'visits', child: Text('Visites')),
-                DropdownMenuItem(value: 'listing_reviews', child: Text('Avis sur les logements')),
+                DropdownMenuItem(value: 'listing_reviews', child: Text('Avis sur les logements', maxLines: 1, overflow: TextOverflow.ellipsis)),
                 DropdownMenuItem(value: 'kyc', child: Text('Vérifications')),
                 DropdownMenuItem(value: 'settings', child: Text('Paramètres')),
                 DropdownMenuItem(value: 'notifications', child: Text('Notifications')),
@@ -306,10 +307,11 @@ class _AdminAuditScreenState extends State<AdminAuditScreen> {
             )
           else
             DropdownButtonFormField<String?>(
+              isExpanded: true,
               initialValue: _severity,
               decoration: _dropdownDecoration('Niveau de gravité'),
               items: const [
-                DropdownMenuItem(value: null, child: Text('Tous les niveaux')),
+                DropdownMenuItem(value: null, child: Text('Tous les niveaux', maxLines: 1, overflow: TextOverflow.ellipsis)),
                 DropdownMenuItem(value: 'info', child: Text('Information')),
                 DropdownMenuItem(value: 'warning', child: Text('Alerte')),
                 DropdownMenuItem(value: 'critical', child: Text('Critique')),
@@ -319,10 +321,11 @@ class _AdminAuditScreenState extends State<AdminAuditScreen> {
           if (_section == 'logs') ...[
             const SizedBox(height: 8),
             DropdownButtonFormField<String?>(
+              isExpanded: true,
               initialValue: _result,
               decoration: _dropdownDecoration('Résultat'),
               items: const [
-                DropdownMenuItem(value: null, child: Text('Tous les résultats')),
+                DropdownMenuItem(value: null, child: Text('Tous les résultats', maxLines: 1, overflow: TextOverflow.ellipsis)),
                 DropdownMenuItem(value: 'success', child: Text('Réussi')),
                 DropdownMenuItem(value: 'failed', child: Text('Échoué')),
               ],
