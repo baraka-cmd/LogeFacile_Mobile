@@ -163,19 +163,32 @@ class AdminHeader extends StatelessWidget {
         radius: 18,
         backgroundColor: colors.primaryContainer,
         foregroundColor: colors.onPrimaryContainer,
-        backgroundImage: adminAvatar != null && adminAvatar!.trim().isNotEmpty
-            ? NetworkImage(adminAvatar!)
-            : null,
-        child: adminAvatar == null || adminAvatar!.trim().isEmpty
-            ? Text(
-                _getInitials(adminName),
-                style: const TextStyle(
-                  fontFamily: 'Poppins',
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                ),
-              )
-            : null,
+        child: ClipOval(
+          child: adminAvatar != null && adminAvatar!.trim().isNotEmpty
+              ? Image.network(
+                  adminAvatar!,
+                  width: 36,
+                  height: 36,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) =>
+                      _buildInitials(context),
+                )
+              : _buildInitials(context),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInitials(BuildContext context) {
+    return Center(
+      child: Text(
+        _getInitials(adminName),
+        style: TextStyle(
+          fontFamily: 'Poppins',
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          color: Theme.of(context).colorScheme.onPrimaryContainer,
+        ),
       ),
     );
   }
