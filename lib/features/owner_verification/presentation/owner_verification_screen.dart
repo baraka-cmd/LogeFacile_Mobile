@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
-import '../../data/owner_verification_api.dart';
+import '../data/owner_verification_api.dart';
 
 class OwnerVerificationScreen extends StatefulWidget {
   const OwnerVerificationScreen({super.key});
@@ -223,13 +223,12 @@ class _OwnerVerificationScreenState extends State<OwnerVerificationScreen> {
   Future<void> _pickAndUpload({int? replacesDocumentId, String? documentType}) async {
     final type = documentType ?? _selectedType;
     if (type == null || _caseData == null) return;
-    final result = await FilePicker.platform.pickFiles(
+    final pickedFile = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: const ['jpg', 'jpeg', 'png', 'pdf'],
-      withData: false,
     );
-    if (result == null || result.files.isEmpty) return;
-    final path = result.files.single.path;
+    if (pickedFile == null) return;
+    final path = pickedFile.path;
     if (path == null || path.isEmpty) { _toast('Impossible de lire ce fichier sur cet appareil.'); return; }
 
     await _run(() async {
