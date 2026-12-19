@@ -376,6 +376,17 @@ class RoleRouteGuard {
         role == UserRole.admin;
   }
 
+  static bool _hasRealEstateReportPermission(List<String> permissions) {
+    return [
+      'admin.dashboard.view',
+      'admin.users.view',
+      'admin.listings.view',
+      'admin.visits.view',
+      'admin.listing_reviews.view',
+      'admin.support.view',
+    ].any(permissions.contains);
+  }
+
   static String _adminStaffLandingRoute(List<String> permissions) {
     if (permissions.contains('admin.notifications.manage')) {
       return AppRoutes.adminNotifications;
