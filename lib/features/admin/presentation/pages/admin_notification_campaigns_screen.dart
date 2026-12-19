@@ -1268,85 +1268,245 @@ class _AdminNotificationCampaignsScreenState
 
 
   Future<void> _showCampaignDetails(int id) async {
+    final canViewRecipients = _canViewRecipients;
+    final recipientSearchController = TextEditingController();
     try {
       final detailResponse = await _api.getCampaignDetail(id);
       final statsResponse = await _api.getStatistics(id);
-      final recipientsResponse = await _api.getRecipients(id, perPage: 10);
+      final recipientsResponse = canViewRecipients
+          ? await _api.getRecipients(id, perPage: 10)
+          : null;
       if (!mounted) return;
+
       final detail = detailResponse['data'];
       final stats = statsResponse['data'];
-      final recipientsPayload = recipientsResponse['data'];
-      final recipients = recipientsPayload is Map ? recipientsPayload['data'] : null;
       if (detail is! Map || stats is! Map) {
         throw const FormatException('Détails de campagne invalides.');
       }
+
+      final initialPayload = recipientsResponse?['data'];
+      final initialPage = initialPayload is Map
+          ? initialPayload
+          : <String, dynamic>{};
+      final initialItems = initialPage['data'];
+      var recipientItems = initialItems is List
+          ? initialItems.whereType<Map>().map((item) =>
+              Map<String, dynamic>.from(item)).toList()
+          : <Map<String, dynamic>>[];
+      var recipientCurrentPage =
+          (initialPage['current_page'] as num?)?.toInt() ?? 1;
+      var recipientLastPage =
+          (initialPage['last_page'] as num?)?.toInt() ?? 1;
+      var recipientTotal =
+          (initialPage['total'] as num?)?.toInt() ?? recipientItems.length;
+      var recipientLoading = false;
+      var recipientStatus = 'all';
+      var recipientChannel = 'all';
+
       await showDialog<void>(
         context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: Text(detail['title']?.toString() ?? 'Campagne'),
-          content: SizedBox(
-            width: 460,
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(detail['body']?.toString() ?? ''),
-                  const SizedBox(height: 12),
-                  _previewLine('Statut', _statusLabel(stats['status']?.toString() ?? 'draft')),
-                  _previewLine('Destinataires figés', '${stats['total_recipients'] ?? 0}'),
-                  _previewLine('Envoyées', '${stats['sent'] ?? 0}'),
-                  _previewLine('En échec', '${stats['failed'] ?? 0}'),
-                  _previewLine('Exclues', '${stats['skipped'] ?? 0}'),
-                  _previewLine('En attente', '${stats['pending'] ?? 0}'),
-                  const Divider(),
-                  const Text('Derniers destinataires traités', style: TextStyle(fontWeight: FontWeight.w700)),
-                  if (recipients is List && recipients.isNotEmpty)
-                    ...recipients.whereType<Map>().map((recipient) {
-                      final user = recipient['user'];
-                      final name = user is Map ? user['name']?.toString() ?? 'Compte indisponible' : 'Compte indisponible';
-                      return ListTile(
-                        dense: true,
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(name, style: const TextStyle(fontSize: 12)),
-                        subtitle: Text(recipient['status']?.toString() ?? ''),
-                      );
-                    })
-                  else
-                    const Text('Aucun destinataire enregistré.', style: TextStyle(fontSize: 12)),
-                  const Divider(),
-                  const Text('Historique administratif', style: TextStyle(fontWeight: FontWeight.w700)),
-                  if (detail['history'] is List && (detail['history'] as List).isNotEmpty)
-                    ...(detail['history'] as List).whereType<Map>().take(10).map((entry) => ListTile(
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(
-                        entry['description']?.toString() ?? entry['action']?.toString() ?? 'Action',
-                        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (dialogContext, setDialogState) {
+            Future<void> loadRecipients({int page = 1}) async {
+              setDialogState(() => recipientLoading = true);
+              try {
+                final response = await _api.getRecipients(
+                  id,
+                  page: page,
+                  perPage: 10,
+                  status: recipientStatus,
+                  channel: recipientChannel,
+                  search: recipientSearchController.text,
+                );
+                final payload = response['data'];
+                final pageData = payload is Map
+                    ? payload
+                    : <String, dynamic>{};
+                final items = pageData['data'];
+                setDialogState(() {
+                  recipientItems = items is List
+                      ? items.whereType<Map>().map((item) =>
+                          Map<String, dynamic>.from(item)).toList()
+                      : <Map<String, dynamic>>[];
+                  recipientCurrentPage =
+                      (pageData['current_page'] as num?)?.toInt() ?? page;
+                  recipientLastPage =
+                      (pageData['last_page'] as num?)?.toInt() ?? 1;
+                  recipientTotal =
+                      (pageData['total'] as num?)?.toInt() ?? recipientItems.length;
+                });
+              } catch (error) {
+                _showMessage(error.toString());
+              } finally {
+                setDialogState(() => recipientLoading = false);
+              }
+            }
+
+            return AlertDialog(
+              title: Text(detail['title']?.toString() ?? 'Campagne'),
+              content: SizedBox(
+                width: 560,
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(detail['body']?.toString() ?? ''),
+                      const SizedBox(height: 12),
+                      _previewLine('Statut', _statusLabel(stats['status']?.toString() ?? 'draft')),
+                      _previewLine('Destinataires figés', '${stats['total_recipients'] ?? 0}'),
+                      _previewLine('Envoyées', '${stats['sent'] ?? 0}'),
+                      _previewLine('En échec', '${stats['failed'] ?? 0}'),
+                      _previewLine('Exclues', '${stats['skipped'] ?? 0}'),
+                      _previewLine('En attente', '${stats['pending'] ?? 0}'),
+                      const Divider(),
+                      const Text('Destinataires', style: TextStyle(fontWeight: FontWeight.w700)),
+                      if (!canViewRecipients)
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 10),
+                          child: Text(
+                            'Votre permission ne permet pas de consulter les données des destinataires.',
+                            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                          ),
+                        )
+                      else ...[
+                        Text('$recipientTotal destinataire(s)', style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                        const SizedBox(height: 8),
+                        TextField(
+                          controller: recipientSearchController,
+                          decoration: const InputDecoration(
+                            labelText: 'Rechercher un destinataire',
+                            prefixIcon: Icon(Icons.search),
+                            isDense: true,
+                          ),
+                          onSubmitted: (_) => loadRecipients(page: 1),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: DropdownButtonFormField<String>(
+                                initialValue: recipientStatus,
+                                decoration: const InputDecoration(labelText: 'Statut', isDense: true),
+                                items: const [
+                                  DropdownMenuItem(value: 'all', child: Text('Tous')),
+                                  DropdownMenuItem(value: 'pending', child: Text('En attente')),
+                                  DropdownMenuItem(value: 'processing', child: Text('En cours')),
+                                  DropdownMenuItem(value: 'sent', child: Text('Envoyés')),
+                                  DropdownMenuItem(value: 'failed', child: Text('Échecs')),
+                                  DropdownMenuItem(value: 'skipped', child: Text('Exclus')),
+                                ],
+                                onChanged: (value) {
+                                  if (value == null) return;
+                                  recipientStatus = value;
+                                  loadRecipients(page: 1);
+                                },
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: DropdownButtonFormField<String>(
+                                initialValue: recipientChannel,
+                                decoration: const InputDecoration(labelText: 'Canal', isDense: true),
+                                items: const [
+                                  DropdownMenuItem(value: 'all', child: Text('Tous')),
+                                  DropdownMenuItem(value: 'in_app', child: Text('In-app')),
+                                ],
+                                onChanged: (value) {
+                                  if (value == null) return;
+                                  recipientChannel = value;
+                                  loadRecipients(page: 1);
+                                },
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        if (recipientLoading)
+                          const Center(child: Padding(
+                            padding: EdgeInsets.all(12),
+                            child: CircularProgressIndicator(),
+                          ))
+                        else if (recipientItems.isEmpty)
+                          const Text('Aucun destinataire correspondant.', style: TextStyle(fontSize: 12))
+                        else
+                          ...recipientItems.map((recipient) {
+                            final user = recipient['user'];
+                            final name = user is Map
+                                ? user['name']?.toString() ?? 'Compte indisponible'
+                                : 'Compte indisponible';
+                            final status = recipient['status']?.toString() ?? '';
+                            final channel = recipient['channel']?.toString() ?? 'in_app';
+                            final errorCode = recipient['error_code']?.toString();
+                            return ListTile(
+                              dense: true,
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(name, style: const TextStyle(fontSize: 12)),
+                              subtitle: Text(
+                                '$channel · $status${errorCode == null ? '' : ' · $errorCode'}',
+                                style: const TextStyle(fontSize: 10),
+                              ),
+                            );
+                          }),
+                        if (recipientLastPage > 1)
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              IconButton(
+                                tooltip: 'Page précédente',
+                                onPressed: recipientCurrentPage > 1
+                                    ? () => loadRecipients(page: recipientCurrentPage - 1)
+                                    : null,
+                                icon: const Icon(Icons.chevron_left),
+                              ),
+                              Text('Page $recipientCurrentPage / $recipientLastPage', style: const TextStyle(fontSize: 11)),
+                              IconButton(
+                                tooltip: 'Page suivante',
+                                onPressed: recipientCurrentPage < recipientLastPage
+                                    ? () => loadRecipients(page: recipientCurrentPage + 1)
+                                    : null,
+                                icon: const Icon(Icons.chevron_right),
+                              ),
+                            ],
+                          ),
+                      ],
+                      const Divider(),
+                      const Text('Historique administratif', style: TextStyle(fontWeight: FontWeight.w700)),
+                      if (detail['history'] is List && (detail['history'] as List).isNotEmpty)
+                        ...(detail['history'] as List).whereType<Map>().take(10).map((entry) => ListTile(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(
+                            entry['description']?.toString() ?? entry['action']?.toString() ?? 'Action',
+                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+                          ),
+                          subtitle: Text(
+                            '${entry['actor'] ?? 'Agent'} · ${entry['created_at'] ?? ''}',
+                            style: const TextStyle(fontSize: 10),
+                          ),
+                        ))
+                      else
+                        const Text('Aucune action enregistrée.', style: TextStyle(fontSize: 12)),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'Le canal actuel est uniquement la notification intégrée. Aucune preuve de livraison push ou e-mail n’est disponible.',
+                        style: TextStyle(fontSize: 10, color: AppColors.textSecondary),
                       ),
-                      subtitle: Text(
-                        '${entry['actor'] ?? 'Agent'} · ${entry['created_at'] ?? ''}',
-                        style: const TextStyle(fontSize: 10),
-                      ),
-                    ))
-                  else
-                    const Text('Aucune action enregistrée.', style: TextStyle(fontSize: 12)),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Le canal actuel est uniquement la notification intégrée. Aucune preuve de livraison push ou e-mail n’est disponible.',
-                    style: TextStyle(fontSize: 10, color: AppColors.textSecondary),
+                    ],
                   ),
-                ],
+                ),
               ),
-            ),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Fermer')),
-          ],
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Fermer')),
+              ],
+            );
+          },
         ),
       );
     } catch (error) {
       _showMessage(error.toString());
+    } finally {
+      recipientSearchController.dispose();
     }
   }
 
