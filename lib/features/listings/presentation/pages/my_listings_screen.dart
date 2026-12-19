@@ -778,9 +778,7 @@ class _OwnerListingCard extends StatelessWidget {
       ),
       child: InkWell(
         onTap:
-            listing.isArchived ||
-                !listing.isPublished ||
-                listing.moderationStatus != 'normal'
+            listing.isArchived || !listing.isPublished
             ? null
             : onTap,
         child: Column(
@@ -865,7 +863,7 @@ class _OwnerListingCard extends StatelessWidget {
                           ],
                         ),
                       ),
-                      if (listing.moderationStatus == 'flagged')
+                      if (['pending', 'flagged', 'under_review'].contains(listing.moderationStatus))
                         const Tooltip(
                           message: 'Cette annonce nécessite une vérification.',
                           child: Icon(
@@ -937,8 +935,7 @@ class _OwnerListingCard extends StatelessWidget {
                     const SizedBox(height: 14),
                     Row(
                       children: [
-                        if (listing.isPublished &&
-                            listing.moderationStatus == 'normal')
+                        if (listing.isPublished)
                           Expanded(
                             child: OutlinedButton.icon(
                               onPressed: onPreview,
@@ -1003,9 +1000,7 @@ class _OwnerListingCard extends StatelessWidget {
             title: Text('Restaurer'),
           ),
         ),
-      if (!listing.isArchived &&
-          listing.isPublished &&
-          listing.moderationStatus == 'normal')
+      if (!listing.isArchived && listing.isPublished)
         const PopupMenuItem(
           value: 'preview',
           child: ListTile(
@@ -1023,9 +1018,7 @@ class _OwnerListingCard extends StatelessWidget {
             title: Text('Modifier'),
           ),
         ),
-      if (!listing.isArchived &&
-          listing.isDraft &&
-          listing.moderationStatus == 'normal')
+      if (!listing.isArchived && listing.isDraft && listing.canPublish)
         const PopupMenuItem(
           value: 'publish',
           child: ListTile(
@@ -1181,12 +1174,15 @@ class _PublicationPill extends StatelessWidget {
     final (label, color) = listing.isArchived
         ? ('Archivée', AppColors.textSecondary)
         : switch (listing.moderationStatus) {
-            'flagged' => ('À vérifier', AppColors.warningDark),
+            'pending' => ('En attente de modération', AppColors.warningDark),
+            'flagged' => ('Signalée', AppColors.warningDark),
+            'under_review' => ('En examen', AppColors.warningDark),
             'removed' => ('Retirée par modération', AppColors.error),
-            _ =>
-              listing.isPublished
-                  ? ('Publiée', AppColors.successDark)
-                  : ('Brouillon', AppColors.textSecondary),
+            _ => listing.isPublished
+                ? ('Publiée', AppColors.successDark)
+                : listing.canPublish
+                    ? ('Prête à publier', AppColors.successDark)
+                    : ('Brouillon', AppColors.textSecondary),
           };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
