@@ -247,7 +247,7 @@ class _AdminRealEstateReportsScreenState extends State<AdminRealEstateReportsScr
       _ReportTab.listings => <String, List<String>>{
           'property_type': ['apartment', 'house', 'studio', 'villa'],
           'availability_status': ['available', 'rented'],
-          'moderation_status': ['normal', 'pending', 'flagged', 'suspended', 'removed'],
+          'moderation_status': ['normal', 'pending', 'flagged', 'removed'],
         },
       _ReportTab.visits => <String, List<String>>{
           'status': ['pending', 'awaiting_tenant_confirmation', 'reschedule_pending', 'confirmed', 'rejected', 'cancelled', 'completed', 'no_show', 'expired'],
