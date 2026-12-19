@@ -159,38 +159,48 @@ class _OverviewTab extends StatelessWidget {
           Card(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Expanded(
-                    child: Text(
-                      'Période d’analyse',
-                      style: TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                  DropdownButton<String>(
-                    value: provider.selectedPeriod,
-                    underline: const SizedBox.shrink(),
-                    items: const [
-                      DropdownMenuItem(value: '7d', child: Text('7 jours')),
-                      DropdownMenuItem(value: '30d', child: Text('30 jours')),
-                      DropdownMenuItem(value: '90d', child: Text('90 jours')),
-                      DropdownMenuItem(value: '12m', child: Text('12 mois')),
-                      DropdownMenuItem(value: 'custom', child: Text('Personnalisée')),
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          'Période d’analyse',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                      DropdownButton<String>(
+                        value: provider.selectedPeriod,
+                        underline: const SizedBox.shrink(),
+                        items: const [
+                          DropdownMenuItem(value: '7d', child: Text('7 jours')),
+                          DropdownMenuItem(value: '30d', child: Text('30 jours')),
+                          DropdownMenuItem(value: '90d', child: Text('90 jours')),
+                          DropdownMenuItem(value: '12m', child: Text('12 mois')),
+                          DropdownMenuItem(value: 'custom', child: Text('Personnalisée')),
+                        ],
+                        onChanged: provider.loading
+                            ? null
+                            : (value) {
+                                if (value == 'custom') {
+                                  _chooseCustomPeriod(context);
+                                } else if (value != null) {
+                                  provider.loadDashboard(period: value);
+                                }
+                              },
+                      ),
                     ],
-                    onChanged: provider.loading
-                        ? null
-                        : (value) {
-                            if (value == 'custom') {
-                              _chooseCustomPeriod(context);
-                            } else if (value != null) {
-                              provider.loadDashboard(period: value);
-                            }
-                          },
+                  ),
+                  Text(
+                    'Fuseau de la plateforme : \${dashboard.timezone}',
+                    style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],
               ),
             ),
           ),
+
           if (provider.error != null) ...[
             const SizedBox(height: 8),
             Material(
@@ -381,7 +391,7 @@ class _OverviewTab extends StatelessWidget {
   }
 
   Future<void> _chooseCustomPeriod(BuildContext context) async {
-    final today = DateTime.now();
+    final today = _platformToday(provider.dashboard?.periodTo);
     final range = await showDateRangePicker(
       context: context,
       firstDate: DateTime(2020),
@@ -397,6 +407,11 @@ class _OverviewTab extends StatelessWidget {
       from: _dateKey(range.start),
       to: _dateKey(range.end),
     );
+  }
+
+  DateTime _platformToday(String? periodTo) {
+    final dateOnly = periodTo?.split('T').first;
+    return DateTime.tryParse(dateOnly ?? '') ?? DateTime.now();
   }
 
   String _dateKey(DateTime value) {
