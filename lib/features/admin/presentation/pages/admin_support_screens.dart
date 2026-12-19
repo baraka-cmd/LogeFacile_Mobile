@@ -382,8 +382,13 @@ class _AdminSupportDetailScreenState extends State<AdminSupportDetailScreen> {
                                 ListTile(
                                   leading: const Icon(Icons.history),
                                   title: Text(event.description.isEmpty ? event.action : event.description),
-                                  subtitle: Text('${event.actor} • ${_date(event.createdAt)}'),
-                                  isThreeLine: false,
+                                  subtitle: Text(
+                                    [
+                                      '${event.actor} • ${_date(event.createdAt)}',
+                                      _eventChangeSummary(event),
+                                    ].where((value) => value.isNotEmpty).join('\\n'),
+                                  ),
+                                  isThreeLine: true,
                                 ),
                             ],
                           ),
@@ -995,6 +1000,31 @@ class _EmptySupportState extends StatelessWidget {
       ),
     );
   }
+}
+
+String _eventChangeSummary(AdminSupportEvent event) {
+  final oldData = event.oldData ?? const <String, dynamic>{};
+  final newData = event.newData ?? const <String, dynamic>{};
+  final changes = <String>[];
+
+  for (final key in ['status', 'priority', 'assigned_to']) {
+    if (oldData.containsKey(key) || newData.containsKey(key)) {
+      final oldValue = oldData[key]?.toString() ?? '—';
+      final newValue = newData[key]?.toString() ?? '—';
+      if (oldValue != newValue) {
+        final label = switch (key) {
+          'status' => 'Statut',
+          'priority' => 'Priorité',
+          _ => 'Agent',
+        };
+        changes.add('$label : $oldValue → $newValue');
+      }
+    }
+  }
+
+  final reason = newData['reason']?.toString();
+  if (reason != null && reason.isNotEmpty) changes.add('Motif : $reason');
+  return changes.join(' • ');
 }
 
 String _date(DateTime? value) =>
