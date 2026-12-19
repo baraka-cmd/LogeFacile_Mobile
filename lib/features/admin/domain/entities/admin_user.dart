@@ -280,12 +280,6 @@ class AdminUser {
   /// Nombre de permissions
   int get permissionsCount => permissions.length;
 
-  /// Vrai si l'utilisateur a des commandes
-  bool get hasOrders => totalOrders > 0;
-
-  /// Vrai si l'utilisateur a dépensé de l'argent
-  bool get hasSpent => totalSpent > 0;
-
   /// Vrai si le compte est banni
   bool get isBanned => status == AdminUserStatus.banned;
 
@@ -313,7 +307,7 @@ class AdminUser {
 
   /// Formatage de la date de dernière activité
   String get lastActivityFormatted {
-    if (lastActivityAt == null) return 'Jamais';
+    if (lastActivityAt == null) return 'Non disponible';
     return _formatDate(lastActivityAt!);
   }
 
@@ -324,34 +318,9 @@ class AdminUser {
     return difference.inDays <= 7;
   }
 
-  /// Vrai si l'utilisateur n'a jamais commandé
-  bool get isNewUser => totalOrders == 0;
-
-  /// Vrai si l'utilisateur est un client fidèle (plus de 5 commandes)
-  bool get isLoyalCustomer => totalOrders >= 5;
-
-  /// Vrai si l'utilisateur est un gros dépensier (plus de 500 000 FCFA)
-  bool get isHighSpender => totalSpent >= 500000;
-
   // ============================================
   // HELPERS PRIVÉS
   // ============================================
-
-  /// Formate un montant en FCFA avec séparateurs de milliers
-  String _formatCurrency(double amount) {
-    final buffer = StringBuffer();
-    final amountStr = amount.round().toString();
-
-    for (int i = 0; i < amountStr.length; i++) {
-      buffer.write(amountStr[i]);
-      final remaining = amountStr.length - i - 1;
-      if (remaining > 0 && remaining % 3 == 0) {
-        buffer.write(' ');
-      }
-    }
-
-    return '$buffer FCFA';
-  }
 
   /// Formate une date en format lisible
   String _formatDate(DateTime? date) {
