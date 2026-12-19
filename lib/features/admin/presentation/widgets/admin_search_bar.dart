@@ -43,7 +43,7 @@ class AdminSearchBar extends StatefulWidget {
     this.debounceDuration = const Duration(milliseconds: 500),
     this.isLoading = false,
     this.initialValue,
-    this.height = 40,
+    this.height = 48,
     this.width,
   });
 
