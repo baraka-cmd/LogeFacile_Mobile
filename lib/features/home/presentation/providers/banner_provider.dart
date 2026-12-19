@@ -20,8 +20,14 @@ class BannerProvider extends ChangeNotifier {
   List<BannerModel> _homeBottomBanners = [];
   List<BannerModel> _adminBanners = [];
   String? _errorMessage;
-  String _loadedAudience = 'all';
   int _requestRevision = 0;
+  int _adminCurrentPage = 1;
+  int _adminLastPage = 1;
+  int _adminTotal = 0;
+  bool _isLoadingMoreAdminBanners = false;
+  String? _adminPositionFilter;
+  String? _adminAudienceFilter;
+  String? _adminStatusFilter;
 
   // Getters
   BannerStatus get status => _status;
@@ -30,6 +36,9 @@ class BannerProvider extends ChangeNotifier {
   List<BannerModel> get homeMiddleBanners => _homeMiddleBanners;
   List<BannerModel> get homeBottomBanners => _homeBottomBanners;
   List<BannerModel> get adminBanners => _adminBanners;
+  int get adminTotal => _adminTotal;
+  bool get hasMoreAdminBanners => _adminCurrentPage < _adminLastPage;
+  bool get isLoadingMoreAdminBanners => _isLoadingMoreAdminBanners;
   String? get errorMessage => _errorMessage;
   bool get isLoading => _status == BannerStatus.loading;
   bool get hasError => _status == BannerStatus.error;
@@ -41,13 +50,7 @@ class BannerProvider extends ChangeNotifier {
     String? position = 'home',
   }) async {
     final revision = ++_requestRevision;
-    if (audience != _loadedAudience) {
-      _loadedAudience = audience;
-      _banners = [];
-      _homeTopBanners = [];
-      _homeMiddleBanners = [];
-      _homeBottomBanners = [];
-    }
+    _clearPublicBanners();
     _setStatus(BannerStatus.loading);
     _clearError();
 
@@ -91,13 +94,7 @@ class BannerProvider extends ChangeNotifier {
   /// Charger les bannières du haut
   Future<void> loadHomeTopBanners({String audience = 'all'}) async {
     final revision = ++_requestRevision;
-    if (audience != _loadedAudience) {
-      _loadedAudience = audience;
-      _banners = [];
-      _homeTopBanners = [];
-      _homeMiddleBanners = [];
-      _homeBottomBanners = [];
-    }
+    _clearPublicBanners();
     _setStatus(BannerStatus.loading);
 
     try {
@@ -118,14 +115,30 @@ class BannerProvider extends ChangeNotifier {
     if (revision == _requestRevision) notifyListeners();
   }
 
-  Future<void> loadAdminBanners() async {
+  Future<void> loadAdminBanners({
+    String? position,
+    String? audience,
+    String? status,
+  }) async {
     final revision = ++_requestRevision;
+    _adminPositionFilter = position;
+    _adminAudienceFilter = audience;
+    _adminStatusFilter = status;
     _setStatus(BannerStatus.loading);
     _clearError();
     try {
-      final result = await _bannerApi.getAdminBanners();
+      final page = await _bannerApi.getAdminBannersPage(
+        page: 1,
+        perPage: 15,
+        position: position,
+        audience: audience,
+        status: status,
+      );
       if (revision != _requestRevision) return;
-      _adminBanners = result;
+      _adminBanners = page['items'] as List<BannerModel>;
+      _adminCurrentPage = page['current_page'] as int;
+      _adminLastPage = page['last_page'] as int;
+      _adminTotal = page['total'] as int;
       _banners = _adminBanners;
       _setStatus(BannerStatus.loaded);
     } catch (e) {
@@ -135,6 +148,36 @@ class BannerProvider extends ChangeNotifier {
       }
     }
     if (revision == _requestRevision) notifyListeners();
+  }
+
+  Future<void> loadMoreAdminBanners() async {
+    if (_isLoadingMoreAdminBanners || !hasMoreAdminBanners) return;
+    final revision = _requestRevision;
+    _isLoadingMoreAdminBanners = true;
+    notifyListeners();
+    try {
+      final page = await _bannerApi.getAdminBannersPage(
+        page: _adminCurrentPage + 1,
+        perPage: 15,
+        position: _adminPositionFilter,
+        audience: _adminAudienceFilter,
+        status: _adminStatusFilter,
+      );
+      if (revision != _requestRevision) return;
+      _adminBanners = [
+        ..._adminBanners,
+        ...(page['items'] as List<BannerModel>),
+      ];
+      _adminCurrentPage = page['current_page'] as int;
+      _adminLastPage = page['last_page'] as int;
+      _adminTotal = page['total'] as int;
+      _banners = _adminBanners;
+    } catch (e) {
+      if (revision == _requestRevision) _setError(e.toString());
+    } finally {
+      _isLoadingMoreAdminBanners = false;
+      if (revision == _requestRevision) notifyListeners();
+    }
   }
 
   /// Rafraîchir les bannières
@@ -158,11 +201,11 @@ class BannerProvider extends ChangeNotifier {
       final response = await _bannerApi.createBanner(data);
       final created = response['data'];
       if (created is Map) {
-        final banner = BannerModel.fromJson(Map<String, dynamic>.from(created));
-        _adminBanners = [banner, ..._adminBanners];
-        _banners = _adminBanners;
-        _status = BannerStatus.loaded;
-        notifyListeners();
+        await loadAdminBanners(
+          position: _adminPositionFilter,
+          audience: _adminAudienceFilter,
+          status: _adminStatusFilter,
+        );
       }
       return true;
     } catch (e) {
@@ -178,11 +221,11 @@ class BannerProvider extends ChangeNotifier {
       final response = await _bannerApi.updateBanner(id, data);
       final updated = response['data'];
       if (updated is Map) {
-        final banner = BannerModel.fromJson(Map<String, dynamic>.from(updated));
-        final index = _adminBanners.indexWhere((item) => item.id == id);
-        if (index >= 0) _adminBanners[index] = banner;
-        _banners = _adminBanners;
-        notifyListeners();
+        await loadAdminBanners(
+          position: _adminPositionFilter,
+          audience: _adminAudienceFilter,
+          status: _adminStatusFilter,
+        );
       }
       return true;
     } catch (e) {
@@ -197,7 +240,8 @@ class BannerProvider extends ChangeNotifier {
     try {
       await _bannerApi.deleteBanner(id);
       _adminBanners.removeWhere((b) => b.id == id);
-      _banners.removeWhere((b) => b.id == id);
+      _banners = _adminBanners;
+      _adminTotal = _adminTotal > 0 ? _adminTotal - 1 : 0;
       notifyListeners();
       return true;
     } catch (e) {
@@ -208,6 +252,13 @@ class BannerProvider extends ChangeNotifier {
   }
 
   // Méthodes privées
+  void _clearPublicBanners() {
+    _banners = [];
+    _homeTopBanners = [];
+    _homeMiddleBanners = [];
+    _homeBottomBanners = [];
+  }
+
   void _setStatus(BannerStatus newStatus) {
     _status = newStatus;
   }

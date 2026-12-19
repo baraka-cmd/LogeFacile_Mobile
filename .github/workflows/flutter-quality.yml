@@ -26,7 +26,7 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Analyze changed favorites code
+      - name: Analyze changed LogeFacile code
         run: >
           flutter analyze --no-fatal-infos
           lib/core/constants/app_colors.dart
@@ -67,6 +67,19 @@ jobs:
           test/features/visits/data/models/visit_model_test.dart
           test/features/visits/presentation/pages/visit_list_screen_test.dart
           test/features/visits/presentation/providers/visit_provider_test.dart
+          lib/features/admin/domain/entities/admin_setting.dart
+          lib/features/admin/data/models/admin_setting_model.dart
+          lib/features/admin/domain/repositories/admin_setting_repository.dart
+          lib/features/admin/data/repositories/admin_setting_repository_impl.dart
+          lib/features/admin/data/sources/admin_setting_api.dart
+          lib/features/admin/presentation/providers/admin_setting_provider.dart
+          lib/features/admin/presentation/pages/admin_settings_screen.dart
+          lib/features/legal/domain/entities/app_about.dart
+          lib/features/legal/presentation/pages/about_screen.dart
+          lib/features/listings/presentation/pages/listing_form_screen.dart
+          lib/features/listings/presentation/state/listing_form_state.dart
+          test/features/listings/presentation/state/listing_form_state_test.dart
+          test/features/admin/data/models/admin_setting_model_test.dart
           lib/main.dart
           test/features/home/presentation/widgets/home_appbar_test.dart
           test/features/listings/data/listing_api_favorites_test.dart

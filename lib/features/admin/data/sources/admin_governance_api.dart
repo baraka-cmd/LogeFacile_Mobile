@@ -105,6 +105,8 @@ class AdminGovernanceApi {
     required String type,
     required String content,
     required String version,
+    String audience = 'all',
+    bool requiresAcceptance = false,
   }) async {
     final payload = {
       'title': title,
@@ -112,6 +114,8 @@ class AdminGovernanceApi {
       'type': type,
       'content': content,
       'version': version,
+      'audience': audience,
+      'requires_acceptance': requiresAcceptance,
     };
     await _request(
       id == null ? 'POST' : 'PUT',
@@ -138,6 +142,17 @@ class AdminGovernanceApi {
     await _request('POST', '/admin/legal-documents/$id/approve');
   }
 
+  Future<void> requestLegalDocumentChanges(
+    int id, {
+    required String reason,
+  }) async {
+    await _request(
+      'POST',
+      '/admin/legal-documents/$id/request-changes',
+      body: {'reason': reason},
+    );
+  }
+
   Future<void> unpublishLegalDocument(int id) async {
     await _request('POST', '/admin/legal-documents/$id/unpublish');
   }
@@ -147,13 +162,40 @@ class AdminGovernanceApi {
   }
 
   Future<List<Map<String, dynamic>>> getFaqs() async =>
-      _listData(await _request('GET', '/admin/faqs'));
+      _listData(await _request('GET', '/admin/faqs', query: {'per_page': '100'}));
+
+  Future<Map<String, dynamic>> getFaqsPage({
+    int page = 1,
+    int perPage = 100,
+  }) async {
+    final root = _envelope(
+      await _request(
+        'GET',
+        '/admin/faqs',
+        query: {'page': '$page', 'per_page': '$perPage'},
+      ),
+    );
+    final data = root['data'];
+    if (data is! Map) {
+      throw const FormatException('Métadonnées de pagination FAQ invalides.');
+    }
+    return {
+      'items': _list(data['data']),
+      'current_page': (data['current_page'] as num?)?.toInt() ?? page,
+      'last_page': (data['last_page'] as num?)?.toInt() ?? page,
+      'total': (data['total'] as num?)?.toInt() ?? 0,
+    };
+  }
 
   Future<List<Map<String, dynamic>>> getFaqCategories() async =>
       _listData(await _request('GET', '/admin/faq-categories'));
 
   Future<Map<String, dynamic>> getFaqStats() async =>
       _mapData(await _request('GET', '/admin/faqs/stats'));
+
+  Future<void> reorderFaqs(List<Map<String, dynamic>> items) async {
+    await _request('PUT', '/admin/faqs/reorder', body: {'items': items});
+  }
 
   Future<void> reorderFaqCategories(List<Map<String, dynamic>> items) async {
     await _request(

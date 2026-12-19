@@ -124,6 +124,7 @@ class AppRoutes {
   static const String privacyPolicy = '/privacy-policy';
   static const String refundPolicy = '/refund-policy';
   static const String shippingPolicy = '/shipping-policy';
+  static const String legalDocuments = '/legal/documents';
   static const String about = '/about';
 
   // ============================================

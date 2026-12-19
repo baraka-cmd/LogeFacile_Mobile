@@ -64,9 +64,11 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
   final _titleController = TextEditingController();
   final _subtitleController = TextEditingController();
   final _descriptionController = TextEditingController();
+  final _altTextController = TextEditingController();
   final _externalUrlController = TextEditingController();
   final _startDateController = TextEditingController();
   final _endDateController = TextEditingController();
+  final _sortOrderController = TextEditingController(text: '0');
 
   // ============================================
   // ÉTAT
@@ -82,6 +84,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
   String _selectedAudience = 'all';
   String _selectedTargetType = 'none';
   String _selectedTargetKey = 'listings';
+  bool _legacyValuesDetected = false;
   DateTime? _startDate;
   DateTime? _endDate;
 
@@ -103,9 +106,11 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
     _titleController.dispose();
     _subtitleController.dispose();
     _descriptionController.dispose();
+    _altTextController.dispose();
     _externalUrlController.dispose();
     _startDateController.dispose();
     _endDateController.dispose();
+    _sortOrderController.dispose();
     super.dispose();
   }
 
@@ -129,11 +134,31 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
         _titleController.text = banner.title;
         _subtitleController.text = banner.subtitle ?? '';
         _descriptionController.text = banner.description ?? '';
+        _altTextController.text = banner.altText ?? '';
         _externalUrlController.text = banner.externalUrl ?? '';
-        _selectedPosition = banner.position;
-        _selectedAudience = banner.audience;
-        _selectedTargetType = banner.targetType;
+        const supportedPositions = {'home_top', 'home_middle', 'home_bottom'};
+        const supportedAudiences = {'all', 'tenant', 'owner'};
+        const supportedTargets = {'none', 'internal_route', 'external_url'};
+        final mappedAudience = switch (banner.audience) {
+          'client' => 'tenant',
+          'seller' => 'owner',
+          _ => banner.audience,
+        };
+        _legacyValuesDetected =
+            !supportedPositions.contains(banner.position) ||
+            !supportedAudiences.contains(mappedAudience) ||
+            !supportedTargets.contains(banner.targetType);
+        _selectedPosition = supportedPositions.contains(banner.position)
+            ? banner.position
+            : 'home_top';
+        _selectedAudience = supportedAudiences.contains(mappedAudience)
+            ? mappedAudience
+            : 'all';
+        _selectedTargetType = supportedTargets.contains(banner.targetType)
+            ? banner.targetType
+            : 'none';
         _selectedTargetKey = banner.targetKey ?? 'listings';
+        _sortOrderController.text = banner.sortOrder.toString();
         _isActive = banner.isActive;
         _isAnimated = banner.isAnimated;
         _imagePath = banner.imageUrl;
@@ -188,6 +213,24 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (_legacyValuesDetected)
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.warningLight,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Text(
+                'Cette bannière contient des paramètres hérités. Les valeurs incompatibles ont été remplacées par des choix LogeFacile ; vérifiez l’audience, la position et la destination avant d’enregistrer.',
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 11,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ),
           // ============================================
           // SECTION : INFORMATIONS
           // ============================================
@@ -198,7 +241,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
               _buildTextField(
                 controller: _titleController,
                 label: 'Titre *',
-                hint: 'Ex: Soldes d\'été -50%',
+                hint: 'Ex : Conseils pour organiser une visite',
                 icon: Icons.title,
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
@@ -211,14 +254,14 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
               _buildTextField(
                 controller: _subtitleController,
                 label: 'Sous-titre',
-                hint: 'Offre limitée',
+                hint: 'Information destinée aux locataires ou propriétaires',
                 icon: Icons.subtitles_outlined,
               ),
               const SizedBox(height: 12),
               _buildTextArea(
                 controller: _descriptionController,
                 label: 'Description',
-                hint: 'Description de la bannière...',
+                hint: 'Expliquez clairement l’information à communiquer...',
               ),
             ],
           ),
@@ -231,7 +274,22 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
           _buildSectionCard(
             title: 'Image',
             icon: Icons.image_outlined,
-            children: [_buildImageUploader()],
+            children: [
+              _buildImageUploader(),
+              const SizedBox(height: 12),
+              _buildTextField(
+                controller: _altTextController,
+                label: 'Texte alternatif de l’image *',
+                hint: 'Décrivez le message essentiel de cette bannière',
+                icon: Icons.accessibility_outlined,
+                validator: (value) {
+                  if (value == null || value.trim().length < 3) {
+                    return 'Décrivez brièvement le contenu informatif de l’image';
+                  }
+                  return null;
+                },
+              ),
+            ],
           ),
 
           const SizedBox(height: 12),
@@ -246,6 +304,21 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
               _buildPositionSelector(),
               const SizedBox(height: 12),
               _buildAudienceSelector(),
+              const SizedBox(height: 12),
+              _buildTextField(
+                controller: _sortOrderController,
+                label: 'Priorité d’affichage',
+                hint: '0 = priorité la plus élevée',
+                icon: Icons.sort,
+                keyboardType: TextInputType.number,
+                validator: (value) {
+                  final priority = int.tryParse((value ?? '').trim());
+                  if (priority == null || priority < 0 || priority > 9999) {
+                    return 'La priorité doit être comprise entre 0 et 9999.';
+                  }
+                  return null;
+                },
+              ),
               const SizedBox(height: 12),
               _buildTargetTypeSelector(),
               if (_selectedTargetType == 'internal_route') ...[
@@ -328,11 +401,21 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
             icon: Icons.tune,
             children: [
               _buildSwitchRow(
-                label: 'Bannière active',
+                label: 'Activer la diffusion',
                 value: _isActive,
                 onChanged: (value) => setState(() => _isActive = value),
               ),
-              const SizedBox(height: 8),
+              const Padding(
+                padding: EdgeInsets.only(left: 4, bottom: 8),
+                child: Text(
+                  'Si la date de début est future, la bannière sera planifiée. Si la diffusion est désactivée, elle reste en brouillon ou hors ligne.',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 10,
+                    color: AppColors.textTertiary,
+                  ),
+                ),
+              ),
               _buildSwitchRow(
                 label: 'Bannière animée',
                 value: _isAnimated,
@@ -1167,9 +1250,11 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
         'description': _descriptionController.text.trim().isEmpty
             ? null
             : _descriptionController.text.trim(),
+        'alt_text': _altTextController.text.trim(),
         'image': _selectedImage,
         'position': _selectedPosition,
         'audience': _selectedAudience,
+        'sort_order': int.tryParse(_sortOrderController.text.trim()) ?? 0,
         'target_type': _selectedTargetType,
         'target_key': _selectedTargetType == 'internal_route'
             ? _selectedTargetKey

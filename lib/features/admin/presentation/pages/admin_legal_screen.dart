@@ -113,6 +113,12 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
         : null;
     final draftStatus = draft?['status'] as String?;
     final status = draftStatus ?? document['status'] as String? ?? 'draft';
+    final audienceLabel = _audienceLabel('${document['audience'] ?? 'all'}');
+    final acceptanceLabel = (draft?['requires_acceptance'] ?? document['requires_acceptance']) == true
+        ? ' · Acceptation requise'
+        : '';
+    final publicationDate = _dateLabel(draft?['published_at'] ?? document['published_at']);
+    final effectiveDate = _dateLabel(draft?['effective_at'] ?? document['effective_at']);
     final user = context.watch<AuthProvider>().user;
     final canManage =
         user?.isAdmin == true ||
@@ -152,13 +158,49 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
             ),
             const SizedBox(height: 4),
             Text(
-              '${document['type'] ?? ''} · version ${document['version'] ?? ''}'
+              '${document['type'] ?? ''} · $audienceLabel$acceptanceLabel · version ${document['version'] ?? ''}'
               '${draft == null ? '' : ' · version de travail ${draft['version']} (${_statusLabel(draftStatus ?? 'draft')})'}',
               style: const TextStyle(
                 fontSize: 12,
                 color: AppColors.textSecondary,
               ),
             ),
+            if (document['published_at'] != null ||
+                document['effective_at'] != null ||
+                draft?['effective_at'] != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  draftStatus == 'scheduled'
+                      ? document['published_at'] != null
+                          ? 'Version actuelle publiée le $publicationDate · Nouvelle version prévue pour le $effectiveDate'
+                          : 'Publication programmée pour le $effectiveDate'
+                      : 'Publication : $publicationDate · Entrée en vigueur : $effectiveDate',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+            if ((draft?['review_note'] as String?)?.trim().isNotEmpty == true)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: AppColors.warningLight,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    'Corrections demandées : ${draft!['review_note']}',
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+              ),
             Wrap(
               children: [
                 TextButton.icon(
@@ -177,6 +219,12 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
                     onPressed: () => _submitForReview(id),
                     icon: const Icon(Icons.rate_review_outlined, size: 18),
                     label: const Text('Soumettre à validation'),
+                  ),
+                if (draftStatus == 'in_review' && canApprove && id != null)
+                  TextButton.icon(
+                    onPressed: () => _requestChanges(id),
+                    icon: const Icon(Icons.edit_note_outlined, size: 18),
+                    label: const Text('Demander des corrections'),
                   ),
                 if (draftStatus == 'in_review' && canApprove && id != null)
                   TextButton.icon(
@@ -247,6 +295,11 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
     );
     final formKey = GlobalKey<FormState>();
     var type = '${draft?['type'] ?? document?['type'] ?? 'terms_conditions'}';
+    var audience = '${document?['audience'] ?? 'all'}';
+    var requiresAcceptance =
+        draft?['requires_acceptance'] as bool? ??
+        document?['requires_acceptance'] as bool? ??
+        false;
     final saved = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
@@ -291,6 +344,26 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
                           child: Text('Livraison'),
                         ),
                         DropdownMenuItem(
+                          value: 'listing_rules',
+                          child: Text('Règles de publication des annonces'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'visit_rules',
+                          child: Text('Règles relatives aux visites'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'review_rules',
+                          child: Text('Règles relatives aux avis'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'moderation_policy',
+                          child: Text('Politique de modération'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'owner_verification_policy',
+                          child: Text('Vérification des propriétaires'),
+                        ),
+                        DropdownMenuItem(
                           value: 'about',
                           child: Text('À propos'),
                         ),
@@ -299,6 +372,36 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
                       onChanged: (value) {
                         if (value != null) setDialogState(() => type = value);
                       },
+                    ),
+                    DropdownButtonFormField<String>(
+                      initialValue: audience,
+                      decoration: const InputDecoration(labelText: 'Audience du document'),
+                      items: const [
+                        DropdownMenuItem(value: 'all', child: Text('Tous les utilisateurs')),
+                        DropdownMenuItem(value: 'tenant', child: Text('Locataires')),
+                        DropdownMenuItem(value: 'owner', child: Text('Propriétaires')),
+                      ],
+                      onChanged: document?['is_active'] == true
+                          ? null
+                          : (value) {
+                              if (value != null) setDialogState(() => audience = value);
+                            },
+                    ),
+                    CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      value: requiresAcceptance,
+                      title: const Text('Exiger une acceptation explicite'),
+                      subtitle: const Text(
+                        'L’acceptation est exigée pour les versions de ce document.',
+                      ),
+                      controlAffinity: ListTileControlAffinity.leading,
+                      onChanged: document?['is_active'] == true
+                          ? null
+                          : (value) {
+                              if (value != null) {
+                                setDialogState(() => requiresAcceptance = value);
+                              }
+                            },
                     ),
                     TextFormField(
                       controller: version,
@@ -377,6 +480,8 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
           type: type,
           content: content.text.trim(),
           version: version.text.trim(),
+          audience: audience,
+          requiresAcceptance: requiresAcceptance,
         );
         await _load();
         _message('Brouillon enregistré.');
@@ -406,6 +511,63 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
       await _api.submitLegalDocumentForReview(id);
       await _load();
       _message('Version soumise à validation.');
+    } catch (error) {
+      _message(error.toString());
+    }
+  }
+
+  Future<void> _requestChanges(int id) async {
+    final reason = TextEditingController();
+    final formKey = GlobalKey<FormState>();
+    final submitted = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Demander des corrections'),
+        content: Form(
+          key: formKey,
+          child: TextFormField(
+            controller: reason,
+            autofocus: true,
+            minLines: 3,
+            maxLines: 6,
+            maxLength: 2000,
+            decoration: const InputDecoration(
+              labelText: 'Motif des corrections',
+              hintText: 'Précisez les éléments à corriger...',
+              border: OutlineInputBorder(),
+            ),
+            validator: (value) {
+              if ((value ?? '').trim().length < 5) {
+                return 'Indiquez un motif d’au moins 5 caractères.';
+              }
+              return null;
+            },
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (formKey.currentState?.validate() ?? false) {
+                Navigator.pop(dialogContext, true);
+              }
+            },
+            child: const Text('Envoyer'),
+          ),
+        ],
+      ),
+    );
+    final message = reason.text.trim();
+    reason.dispose();
+    if (submitted != true || message.isEmpty) return;
+
+    try {
+      await _api.requestLegalDocumentChanges(id, reason: message);
+      await _load();
+      _message('Corrections demandées. La version est revenue en brouillon.');
     } catch (error) {
       _message(error.toString());
     }
@@ -490,9 +652,21 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
                               'Version ${version['version']} · ${_statusLabel('${version['status']}')}',
                             ),
                             subtitle: Text(
-                              '${version['created_at'] ?? ''}'
-                              '${version['changed_by'] == null ? '' : ' · Modifiée par ${version['changed_by']}'}'
-                              '${version['reviewed_by'] == null ? '' : ' · Validée par ${version['reviewed_by']}'}',
+                              [
+                                if (version['created_at'] != null)
+                                  'Créée le ${_dateLabel(version['created_at'])}',
+                                if (version['changed_by'] != null)
+                                  'Préparée par ${version['changed_by']}',
+                                if (version['reviewed_by'] != null)
+                                  'Révisée par ${version['reviewed_by']}'
+                                  '${version['reviewed_at'] == null ? '' : ' le ${_dateLabel(version['reviewed_at'])}'}',
+                                if (version['published_at'] != null)
+                                  'Publiée le ${_dateLabel(version['published_at'])}',
+                                if (version['effective_at'] != null)
+                                  'Applicable dès le ${_dateLabel(version['effective_at'])}',
+                                if ((version['review_note'] as String?)?.trim().isNotEmpty == true)
+                                  'Corrections : ${version['review_note']}',
+                              ].join(' · '),
                             ),
                           ),
                         )
@@ -540,6 +714,21 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
     final major = int.tryParse(parts.first) ?? 1;
     return '$major.${(int.tryParse(parts.length > 1 ? parts[1] : '') ?? 0) + 1}';
   }
+
+  String _dateLabel(dynamic value) {
+    final date = DateTime.tryParse(value?.toString() ?? '');
+    if (date == null) return '—';
+    final local = date.toLocal();
+    final day = local.day.toString().padLeft(2, '0');
+    final month = local.month.toString().padLeft(2, '0');
+    return '$day/$month/${local.year}';
+  }
+
+  String _audienceLabel(String audience) => switch (audience) {
+    'tenant' => 'Locataires',
+    'owner' => 'Propriétaires',
+    _ => 'Tous',
+  };
 
   String _statusLabel(String status) => switch (status) {
     'published' => 'Publié',

@@ -143,6 +143,7 @@ import '../features/admin/presentation/pages/admin_settings_screen.dart';
 import '../features/legal/presentation/pages/about_screen.dart';
 import '../features/legal/presentation/pages/privacy_policy_screen.dart';
 import '../features/legal/presentation/pages/terms_conditions_screen.dart';
+import '../features/legal/presentation/pages/legal_documents_library_screen.dart';
 
 import '../features/support/presentation/pages/support_screen.dart';
 import '../features/support/presentation/pages/faq_screen.dart';
@@ -655,6 +656,12 @@ class RouteGenerator {
         return _buildRoute(
           settings: settings,
           page: const PrivacyPolicyScreen(),
+        );
+
+      case AppRoutes.legalDocuments:
+        return _buildRoute(
+          settings: settings,
+          page: const LegalDocumentsLibraryScreen(),
         );
 
       case AppRoutes.about:
