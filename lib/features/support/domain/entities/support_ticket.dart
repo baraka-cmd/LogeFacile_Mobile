@@ -72,6 +72,18 @@ class SupportTicket {
         return 'Favoris';
       case 'technical_problem':
         return 'Technique';
+      case 'order':
+        return 'Ancienne demande commerciale · commande';
+      case 'payment':
+        return 'Ancienne demande commerciale · paiement';
+      case 'delivery':
+        return 'Ancienne demande commerciale · livraison';
+      case 'product':
+        return 'Ancienne demande commerciale · produit';
+      case 'account':
+        return 'Ancienne catégorie · compte';
+      case 'technical':
+        return 'Ancienne catégorie · technique';
       case 'other':
         return 'Autre';
       default:
