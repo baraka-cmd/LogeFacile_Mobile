@@ -41,9 +41,9 @@ class _AdminOwnerVerificationsScreenState extends State<AdminOwnerVerificationsS
   void dispose() { _search.dispose(); super.dispose(); }
 
   Future<void> _load({bool loadMore = false}) async {
+    if (loadMore && (_page >= _lastPage || _loadingMore)) return;
     final generation = ++_loadGeneration;
     if (loadMore) {
-      if (_page >= _lastPage || _loadingMore) return;
       setState(() { _page++; _loadingMore = true; });
     } else {
       setState(() { _page = 1; _loading = true; _loadingMore = false; _error = null; });
