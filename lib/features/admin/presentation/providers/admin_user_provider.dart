@@ -121,7 +121,7 @@ class AdminUserProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final users = await _repository.getUsers(
+      final page = await _repository.getUsersPage(
         page: _currentPage,
         perPage: _perPage,
         searchQuery: _searchQuery,
@@ -134,17 +134,11 @@ class AdminUserProvider extends ChangeNotifier {
       );
 
       if (requestId != _loadGeneration) return;
-      _users = users.map(_normalizeUser).toList();
-
-      final stats = await Future.wait<dynamic>([
-        _repository.getTotalUsersCount(),
-        _repository.getUsersCountByRole(),
-      ]);
-      if (requestId != _loadGeneration) return;
-
-      _totalUsers = stats[0] as int;
-      _roleCounts = stats[1] as Map<String, int>;
-      _hasMore = users.length >= _perPage;
+      _users = page.users.map(_normalizeUser).toList();
+      _totalUsers = page.total;
+      _currentPage = page.currentPage;
+      _hasMore = page.hasMore;
+      _roleCounts = await _repository.getUsersCountByRole();
       _status = AdminUserStatus2.loaded;
     } catch (e) {
       if (requestId != _loadGeneration) return;
@@ -164,9 +158,8 @@ class AdminUserProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final nextPage = _currentPage + 1;
-      final users = await _repository.getUsers(
-        page: nextPage,
+      final page = await _repository.getUsersPage(
+        page: _currentPage + 1,
         perPage: _perPage,
         searchQuery: _searchQuery,
         role: _filterRole,
@@ -178,14 +171,10 @@ class AdminUserProvider extends ChangeNotifier {
       );
 
       if (requestId != _loadGeneration) return;
-      if (users.isEmpty) {
-        _hasMore = false;
-      } else {
-        _users = [..._users, ...users.map(_normalizeUser)];
-        _currentPage = nextPage;
-        _hasMore = users.length >= _perPage;
-      }
-
+      _users = [..._users, ...page.users.map(_normalizeUser)];
+      _currentPage = page.currentPage;
+      _totalUsers = page.total;
+      _hasMore = page.hasMore;
       _status = AdminUserStatus2.loaded;
     } catch (e) {
       if (requestId != _loadGeneration) return;
@@ -200,7 +189,7 @@ class AdminUserProvider extends ChangeNotifier {
   Future<void> refreshUsers() async {
     final requestId = ++_loadGeneration;
     try {
-      final users = await _repository.getUsers(
+      final page = await _repository.getUsersPage(
         page: 1,
         perPage: _perPage,
         searchQuery: _searchQuery,
@@ -213,9 +202,10 @@ class AdminUserProvider extends ChangeNotifier {
       );
 
       if (requestId != _loadGeneration) return;
-      _users = users.map(_normalizeUser).toList();
-      _currentPage = 1;
-      _hasMore = users.length >= _perPage;
+      _users = page.users.map(_normalizeUser).toList();
+      _currentPage = page.currentPage;
+      _totalUsers = page.total;
+      _hasMore = page.hasMore;
       _status = AdminUserStatus2.loaded;
     } catch (e) {
       if (requestId != _loadGeneration) return;
