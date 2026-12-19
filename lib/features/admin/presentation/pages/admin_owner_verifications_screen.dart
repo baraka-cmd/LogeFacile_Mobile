@@ -421,7 +421,7 @@ class _AdminOwnerVerificationDetailScreenState extends State<AdminOwnerVerificat
                       (event['from_status'] ?? '—').toString() + ' → ' + (event['to_status'] ?? '—').toString() +
                       '\n' + (event['reason'] ?? '').toString() + '\n' + (event['created_at'] ?? '').toString()),
                   )).toList()),
-      ),,
+      ),
     );
   }
 
