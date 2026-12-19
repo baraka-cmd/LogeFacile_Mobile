@@ -15,7 +15,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart' show AppLifecycleState;
+import 'package:flutter/widgets.dart';
 import 'dart:io';
 import '../../../../routes/app_routes.dart';
 import '../../domain/entities/user.dart';
@@ -137,23 +137,63 @@ class AuthProvider extends ChangeNotifier with WidgetsBindingObserver {
 
     // 3. Redirection selon le rôle
     if (_user?.isAdminStaff == true) {
-      if (_user!.permissions.contains('admin.users.view') ||
-          _user!.permissions.contains('admin.sellers.view') ||
-          _user!.permissions.contains('admin.kyc.view')) {
-        return AppRoutes.adminUsers;
+      final permissions = _user!.permissions;
+      if (permissions.contains('admin.notifications.view') ||
+          permissions.contains('admin.notifications.manage')) {
+        return AppRoutes.adminNotifications;
       }
-      if (_user!.permissions.contains('admin.dashboard.view') ||
-          _user!.permissions.contains('admin.reports.view')) {
+      if (permissions.contains('admin.notifications.broadcast')) {
+        return AppRoutes.adminNotificationCampaigns;
+      }
+      if (permissions.contains('admin.reports.view')) {
+        return AppRoutes.adminMarketplaceReports;
+      }
+      if (permissions.contains('admin.dashboard.view')) {
         return AppRoutes.adminDashboard;
       }
-      if (_user!.permissions.any((permission) => [
-        'admin.users.view',
-        'admin.listings.view',
-        'admin.visits.view',
-        'admin.listing_reviews.view',
-        'admin.support.view',
-      ].contains(permission))) {
-        return AppRoutes.adminMarketplaceReports;
+      if (permissions.contains('admin.users.view')) {
+        return AppRoutes.adminUsers;
+      }
+      if (permissions.contains('admin.listings.view')) {
+        return AppRoutes.adminListings;
+      }
+      if (permissions.contains('admin.owners.verification.view')) {
+        return AppRoutes.adminOwnerVerifications;
+      }
+      if (permissions.contains('admin.listings.reports.view') ||
+          permissions.contains('admin.listings.manage')) {
+        return AppRoutes.adminListingReports;
+      }
+      if (permissions.contains('admin.visit_disputes.view')) {
+        return AppRoutes.adminVisitDisputes;
+      }
+      if (permissions.contains('admin.visits.view')) {
+        return AppRoutes.adminVisits;
+      }
+      if (permissions.contains('admin.listing_reviews.view')) {
+        return AppRoutes.adminListingReviews;
+      }
+      if (permissions.contains('admin.support.view')) {
+        return AppRoutes.adminSupportInbox;
+      }
+      if (permissions.contains('admin.banners.view') ||
+          permissions.contains('admin.banners.manage')) {
+        return AppRoutes.adminBanners;
+      }
+      if (permissions.contains('admin.content.view') ||
+          permissions.contains('admin.faq.manage')) {
+        return AppRoutes.adminFaq;
+      }
+      if (permissions.contains('admin.legal.manage') ||
+          permissions.contains('admin.legal.approve') ||
+          permissions.contains('admin.legal.publish')) {
+        return AppRoutes.adminLegal;
+      }
+      if (permissions.contains('admin.settings.view')) {
+        return AppRoutes.adminSettings;
+      }
+      if (permissions.contains('admin.audit.view')) {
+        return AppRoutes.adminAudit;
       }
       return AppRoutes.home;
     }
