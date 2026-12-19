@@ -609,14 +609,18 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
             : 'Ajoutez une première réponse pour aider vos utilisateurs.',
         actionLabel: hasFilter
             ? 'Effacer les filtres'
-            : (_canManage && _activeCategories.isNotEmpty ? 'Nouvelle FAQ' : null),
+            : (_canManage && _activeCategories.isNotEmpty
+                  ? 'Nouvelle FAQ'
+                  : null),
         onAction: hasFilter
             ? () => setState(() {
                 _searchController.clear();
                 _selectedFaqCategoryId = null;
                 _faqStatusFilter = _FaqStatusFilter.all;
               })
-            : (_canManage && _activeCategories.isNotEmpty ? _createFaq : null),
+            : (_canManage && _activeCategories.isNotEmpty
+                  ? _createFaq
+                  : null),
       ),
     );
   }
@@ -836,13 +840,13 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
           final menuItems = <PopupMenuEntry<String>>[
             if (canManage)
               const PopupMenuItem(
-              value: 'edit',
-              child: ListTile(
-                dense: true,
-                leading: Icon(Icons.edit_outlined, size: 18),
-                title: Text('Modifier'),
+                value: 'edit',
+                child: ListTile(
+                  dense: true,
+                  leading: Icon(Icons.edit_outlined, size: 18),
+                  title: Text('Modifier'),
+                ),
               ),
-            ),
             if (canManage && categoryIndex > 0)
               const PopupMenuItem(
                 value: 'up',
