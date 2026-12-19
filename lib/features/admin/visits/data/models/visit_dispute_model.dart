@@ -55,8 +55,10 @@ class VisitDisputeModel {
       openerName: json['opener_name']?.toString(),
       assigneeName: json['assignee_name']?.toString() ??
           (json['assignee'] is Map ? json['assignee']['name']?.toString() : null),
-      tenantName: json['tenant_name']?.toString(),
-      ownerName: json['owner_name']?.toString(),
+      tenantName: json['tenant_name']?.toString() ??
+          (visit?['tenant'] is Map ? visit?['tenant']['name']?.toString() : null),
+      ownerName: json['owner_name']?.toString() ??
+          (visit?['owner'] is Map ? visit?['owner']['name']?.toString() : null),
       createdAt: date(json['created_at']),
       responseDueAt: date(json['response_due_at']),
       isOverdue: json['is_overdue'] == true,
