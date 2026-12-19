@@ -26,6 +26,9 @@ class _LogeFacileAdminDashboardScreenState
   late final bool _canViewDashboard;
   late final bool _canViewUsers;
   late final bool _canViewListings;
+  late final bool _canSuspendUsers;
+  late final bool _canActivateUsers;
+  late final bool _canModerateListings;
 
   @override
   void initState() {
@@ -40,6 +43,12 @@ class _LogeFacileAdminDashboardScreenState
         isAdministrator || permissions.contains('admin.users.view');
     _canViewListings =
         isAdministrator || permissions.contains('admin.listings.view');
+    _canSuspendUsers =
+        isAdministrator || permissions.contains('admin.users.suspend');
+    _canActivateUsers =
+        isAdministrator || permissions.contains('admin.users.update');
+    _canModerateListings =
+        isAdministrator || permissions.contains('admin.listings.manage');
 
     _availableTabs = [
       if (_canViewDashboard)
@@ -138,8 +147,15 @@ class _LogeFacileAdminDashboardScreenState
                     for (final tab in _availableTabs)
                       switch (tab.key) {
                         'overview' => _OverviewTab(provider: provider),
-                        'users' => _UsersTab(provider: provider),
-                        'listings' => _ListingsTab(provider: provider),
+                        'users' => _UsersTab(
+                          provider: provider,
+                          canSuspendUsers: _canSuspendUsers,
+                          canActivateUsers: _canActivateUsers,
+                        ),
+                        'listings' => _ListingsTab(
+                          provider: provider,
+                          canModerate: _canModerateListings,
+                        ),
                         _ => const SizedBox.shrink(),
                       },
                   ],
@@ -200,8 +216,14 @@ class _OverviewTab extends StatelessWidget {
 
 class _UsersTab extends StatefulWidget {
   final LogeFacileAdminProvider provider;
+  final bool canSuspendUsers;
+  final bool canActivateUsers;
 
-  const _UsersTab({required this.provider});
+  const _UsersTab({
+    required this.provider,
+    required this.canSuspendUsers,
+    required this.canActivateUsers,
+  });
 
   @override
   State<_UsersTab> createState() => _UsersTabState();
@@ -251,12 +273,16 @@ class _UsersTabState extends State<_UsersTab> {
                   '${user.email}\n${user.roles.join(", ")} • ${user.accountStatus}',
                 ),
                 isThreeLine: true,
-                trailing: ElevatedButton(
-                  onPressed: widget.provider.actionLoading
-                      ? null
-                      : () => widget.provider.toggleUser(user),
-                  child: Text(user.isActive ? 'Désactiver' : 'Réactiver'),
-                ),
+                trailing: (user.isActive
+                        ? widget.canSuspendUsers
+                        : widget.canActivateUsers)
+                    ? ElevatedButton(
+                        onPressed: widget.provider.actionLoading
+                            ? null
+                            : () => widget.provider.toggleUser(user),
+                        child: Text(user.isActive ? 'Désactiver' : 'Réactiver'),
+                      )
+                    : null,
               ),
             ),
           ),
@@ -268,8 +294,9 @@ class _UsersTabState extends State<_UsersTab> {
 
 class _ListingsTab extends StatefulWidget {
   final LogeFacileAdminProvider provider;
+  final bool canModerate;
 
-  const _ListingsTab({required this.provider});
+  const _ListingsTab({required this.provider, required this.canModerate});
 
   @override
   State<_ListingsTab> createState() => _ListingsTabState();
@@ -332,7 +359,9 @@ class _ListingsTabState extends State<_ListingsTab> {
                   AppRoutes.adminListingDetail,
                   arguments: {'listingId': listing.id},
                 ),
-                trailing: listing.moderationStatus == 'removed'
+                trailing: !widget.canModerate
+                    ? null
+                    : listing.moderationStatus == 'removed'
                     ? TextButton(
                         onPressed: widget.provider.actionLoading
                             ? null
