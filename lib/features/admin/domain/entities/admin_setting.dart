@@ -121,6 +121,9 @@ class AdminSetting {
   /// Date de dernière mise à jour
   final DateTime updatedAt;
 
+  /// Version optimiste utilisée pour empêcher les écrasements concurrents.
+  final int version;
+
   // ============================================
   // CONSTRUCTEUR
   // ============================================
@@ -141,6 +144,7 @@ class AdminSetting {
     this.isActive = true,
     required this.createdAt,
     required this.updatedAt,
+    this.version = 1,
   });
 
   // ============================================
@@ -342,6 +346,7 @@ class AdminSetting {
       'is_active': isActive,
       'created_at': createdAt.toIso8601String(),
       'updated_at': updatedAt.toIso8601String(),
+      'version': version,
     };
   }
 
@@ -363,6 +368,7 @@ class AdminSetting {
       isActive: json['is_active'] as bool? ?? true,
       createdAt: DateTime.tryParse(json['created_at'] as String? ?? '') ?? DateTime.now(),
       updatedAt: DateTime.tryParse(json['updated_at'] as String? ?? '') ?? DateTime.now(),
+      version: (json['version'] as num?)?.toInt() ?? 1,
     );
   }
 
@@ -387,6 +393,7 @@ class AdminSetting {
     bool? isActive,
     DateTime? createdAt,
     DateTime? updatedAt,
+    int? version,
   }) {
     return AdminSetting(
       id: id ?? this.id,
@@ -404,6 +411,7 @@ class AdminSetting {
       isActive: isActive ?? this.isActive,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      version: version ?? this.version,
     );
   }
 
