@@ -137,50 +137,103 @@ class AdminSidebar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final sections = _visibleSections(context);
-    return Container(
-      width: compact ? 76 : width,
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        border: Border(
-          right: BorderSide(color: theme.colorScheme.outlineVariant),
-        ),
-      ),
-      child: Column(
-        children: [
-          _buildBrand(context),
-          Divider(height: 1, color: theme.colorScheme.outlineVariant),
-          Expanded(
-            child: ListView(
-              padding: EdgeInsets.symmetric(
-                horizontal: compact ? 10 : 14,
-                vertical: 16,
+    var searchQuery = '';
+    return StatefulBuilder(
+      builder: (context, setLocalState) {
+        final sections = _visibleSections(context)
+            .map(
+              (section) => _AdminMenuSection(
+                section.title,
+                section.items
+                    .where(
+                      (item) => item.label
+                          .toLowerCase()
+                          .contains(searchQuery.trim().toLowerCase()),
+                    )
+                    .toList(),
               ),
-              children: [
-                for (final section in sections) ...[
-                  if (!compact)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(10, 12, 8, 8),
-                      child: Text(
-                        section.title,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.9,
-                        ),
-                      ),
-                    ),
-                  for (final item in section.items)
-                    _buildItem(context, item),
-                ],
-              ],
+            )
+            .where((section) => section.items.isNotEmpty)
+            .toList();
+        final itemCount = sections.fold<int>(
+          0,
+          (total, section) => total + section.items.length,
+        );
+        final theme = Theme.of(context);
+        return Container(
+          width: compact ? 76 : width,
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surface,
+            border: Border(
+              right: BorderSide(color: theme.colorScheme.outlineVariant),
             ),
           ),
-          Divider(height: 1, color: theme.colorScheme.outlineVariant),
-          _buildAccountFooter(context),
-        ],
-      ),
+          child: Column(
+            children: [
+              _buildBrand(context),
+              if (!compact) ...[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                  child: TextField(
+                    onChanged: (value) =>
+                        setLocalState(() => searchQuery = value),
+                    textInputAction: TextInputAction.search,
+                    decoration: InputDecoration(
+                      hintText: 'Rechercher un espace',
+                      prefixIcon: const Icon(Icons.search_rounded, size: 19),
+                      suffixText: searchQuery.isEmpty ? null : '$itemCount',
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                  ),
+                ),
+              ],
+              Divider(height: 1, color: theme.colorScheme.outlineVariant),
+              Expanded(
+                child: sections.isEmpty
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(20),
+                          child: Text(
+                            'Aucun résultat',
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      )
+                    : ListView(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: compact ? 10 : 14,
+                          vertical: 16,
+                        ),
+                        children: [
+                          for (final section in sections) ...[
+                            if (!compact)
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(10, 12, 8, 8),
+                                child: Text(
+                                  section.title,
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 0.9,
+                                  ),
+                                ),
+                              ),
+                            for (final item in section.items)
+                              _buildItem(context, item),
+                          ],
+                        ],
+                      ),
+              ),
+              Divider(height: 1, color: theme.colorScheme.outlineVariant),
+              _buildAccountFooter(context),
+            ],
+          ),
+        );
+      },
     );
   }
 
