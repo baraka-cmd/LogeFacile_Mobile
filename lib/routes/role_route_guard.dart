@@ -255,8 +255,10 @@ class RoleRouteGuard {
   /// Vérifie l'accès à la messagerie pour les deux rôles immobiliers.
   static bool canAccessMessaging(BuildContext context) {
     final auth = context.read<AuthProvider>();
+    final user = auth.user;
     return auth.isAuthenticated &&
-        (auth.user?.isOwner == true || auth.user?.isTenant == true);
+        user?.canAccess == true &&
+        (user.isOwner || user.isTenant);
   }
 
   /// Messagerie réservée aux comptes locataires et propriétaires authentifiés.
