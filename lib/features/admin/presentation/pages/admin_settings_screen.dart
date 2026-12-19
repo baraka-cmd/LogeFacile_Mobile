@@ -214,6 +214,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
     final success = await provider.uploadLogo(
       path,
       expectedUpdatedAt: setting.updatedAt,
+      expectedVersion: setting.version,
       reason: 'Mise à jour du logo officiel',
     );
     if (!mounted) return;
@@ -410,6 +411,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
       value,
       reason: reason,
       expectedUpdatedAt: setting.updatedAt,
+      expectedVersion: setting.version,
     );
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
