@@ -293,7 +293,7 @@ class AdminUserRepositoryImpl implements AdminUserRepository {
   Future<List<Map<String, dynamic>>> getNewUsersByDay({int days = 30}) async {
     try {
       final users = await getUsers(
-        perPage: 100,
+        perPage: 50,
         sortBy: 'created_at',
         sortDirection: 'desc',
       );
@@ -387,14 +387,10 @@ class AdminUserRepositoryImpl implements AdminUserRepository {
     required int id,
     String? name,
     String? email,
-    String? password,
-    String? passwordConfirmation,
-    String? role,
     String? phone,
     String? country,
     String? city,
     String? address,
-    bool? isActive,
     File? avatarFile,
     bool removeAvatar = false,
   }) async {
@@ -406,20 +402,10 @@ class AdminUserRepositoryImpl implements AdminUserRepository {
 
       if (name != null) formData.fields.add(MapEntry('name', name));
       if (email != null) formData.fields.add(MapEntry('email', email));
-      if (password != null && password.isNotEmpty) {
-        formData.fields.add(MapEntry('password', password));
-        formData.fields.add(
-          MapEntry('password_confirmation', passwordConfirmation ?? password),
-        );
-      }
-      if (role != null) formData.fields.add(MapEntry('role', role));
       if (phone != null) formData.fields.add(MapEntry('phone', phone));
       if (country != null) formData.fields.add(MapEntry('country', country));
       if (city != null) formData.fields.add(MapEntry('city', city));
       if (address != null) formData.fields.add(MapEntry('address', address));
-      if (isActive != null) {
-        formData.fields.add(MapEntry('is_active', isActive ? '1' : '0'));
-      }
       if (removeAvatar) {
         formData.fields.add(const MapEntry('remove_avatar', '1'));
       }
