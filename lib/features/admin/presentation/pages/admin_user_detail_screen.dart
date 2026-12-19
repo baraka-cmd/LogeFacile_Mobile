@@ -1110,15 +1110,15 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
     final targetIsAdministrative = user.isAdmin || user.isAdminStaff;
     final canManageTarget = actor != null && (actor.isAdmin || !targetIsAdministrative);
     final canActivate = canManageTarget &&
-        (actor!.isAdmin || actor.permissions.contains('admin.users.activate'));
+        (actor.isAdmin || actor.permissions.contains('admin.users.activate'));
     final canDeactivate = canManageTarget &&
-        (actor!.isAdmin || actor.permissions.contains('admin.users.deactivate'));
+        (actor.isAdmin || actor.permissions.contains('admin.users.deactivate'));
     final canSuspend = canManageTarget &&
-        (actor!.isAdmin || actor.permissions.contains('admin.users.suspend'));
+        (actor.isAdmin || actor.permissions.contains('admin.users.suspend'));
     final canBan = canManageTarget &&
-        (actor!.isAdmin || actor.permissions.contains('admin.users.ban'));
+        (actor.isAdmin || actor.permissions.contains('admin.users.ban'));
 
-    // Activer (si inactif ou suspendu)
+    // Activer uniquement un compte désactivé
     if (!user.isBanned && !user.isSuspended && !user.isActive && canActivate) {
       actions.add(
         _buildActionButton(
@@ -1133,7 +1133,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
     }
 
     // Désactiver (si actif)
-    if (user.isActive && !user.isBanned && canDeactivate && user.id != actor?.id) {
+    if (user.isActive && !user.isBanned && canDeactivate && user.id != actor.id) {
       actions.add(
         _buildActionButton(
           label: 'Désactiver',
@@ -1147,7 +1147,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
     }
 
     // Suspendre (si actif et non suspendu)
-    if (user.isActive && !user.isSuspended && !user.isBanned && canSuspend && user.id != actor?.id) {
+    if (user.isActive && !user.isSuspended && !user.isBanned && canSuspend && user.id != actor.id) {
       actions.add(
         _buildActionButton(
           label: 'Suspendre',
@@ -1204,7 +1204,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
     }
 
     // Bannir (si pas déjà banni)
-    if (!user.isBanned && canBan && user.id != actor?.id) {
+    if (!user.isBanned && canBan && user.id != actor.id) {
       actions.add(
         _buildActionButton(
           label: 'Bannir',
