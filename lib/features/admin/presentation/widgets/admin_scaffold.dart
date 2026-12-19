@@ -54,7 +54,11 @@ class AdminScaffold extends StatelessWidget {
       _openDrawer();
       return;
     }
-    onNavigate?.call(route);
+    if (onNavigate != null) {
+      onNavigate!.call(route);
+    } else {
+      Navigator.of(context).pushReplacementNamed(route);
+    }
   }
 
   void _confirmLogout(BuildContext context) {
