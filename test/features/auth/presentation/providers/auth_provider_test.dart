@@ -81,6 +81,7 @@ Future<AuthProvider> _providerFor(List<String> roles) async {
       User(id: 1, name: 'Test', email: 'test@example.com', roles: roles),
     ),
   );
+  addTearDown(provider.dispose);
   await provider.login(email: 'test@example.com', password: 'password');
   return provider;
 }
