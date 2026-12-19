@@ -353,13 +353,16 @@ class AdminUserApi {
 
   Future<Map<String, dynamic>> suspendUser(
     int id, {
-    required int days,
+    int? days,
     required String reason,
   }) async {
     try {
       final response = await _dio.post(
         '/admin/users/$id/suspend',
-        data: {'duration_days': days, 'reason': reason},
+        data: {
+          if (days != null) 'duration_days': days,
+          'reason': reason,
+        },
       );
       return _parseResponse(response);
     } on DioException catch (e) {
