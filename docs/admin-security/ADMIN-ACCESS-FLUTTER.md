@@ -22,7 +22,9 @@ L'écran utilise le client API existant `AdminMarketplaceApi` pour lire le catal
 - L'historique réutilise `AdminGovernanceApi.getAuditLogs('logs')` et filtre les actions de création/modification/suppression de rôles et de modification des permissions du personnel.
 - L'historique est en lecture seule ; les actions restent exécutées par l'API.
 - Les changements de navigation Phase 2 récents sont préservés.
-- Le catalogue de navigation Phase 2 est conservé. L'accès à l'écran de gestion reste réservé à l'administrateur principal.
+- Le catalogue de navigation Phase 2 est conservé et utilise les permissions canoniques dashboard/contenu/notifications, avec fallback dashboard historique.
+- `AdminNavigationResolver` exige désormais le rôle actif `admin` ou `admin_staff` ; une permission `admin.*` isolée ne transforme pas un locataire/propriétaire en personnel.
+- L'accès à l'écran de gestion reste réservé à l'administrateur principal.
 
 ## Limites de validation
 
