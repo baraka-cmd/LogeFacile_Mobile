@@ -466,19 +466,22 @@ class AdminUserProvider extends ChangeNotifier {
   }
 
   Future<bool> deleteUser(int id) async {
+    _status = AdminUserStatus2.updating;
+    notifyListeners();
+
     try {
       final success = await _repository.deleteUser(id);
       if (success) {
-        _users.removeWhere((u) => u.id == id);
-        _selectedUserIds.remove(id);
-        if (_currentUser?.id == id) {
-          _currentUser = null;
-        }
-        notifyListeners();
+        _userActivityPages.removeWhere((key, _) => key.startsWith('$id:'));
+        _userActivityErrors.removeWhere((key, _) => key.startsWith('$id:'));
+        await _reloadUserOrList(id, AdminUserStatus.deleted);
       }
+      _status = AdminUserStatus2.loaded;
+      notifyListeners();
       return success;
     } catch (e) {
       _errorMessage = e.toString();
+      _status = AdminUserStatus2.error;
       notifyListeners();
       return false;
     }
