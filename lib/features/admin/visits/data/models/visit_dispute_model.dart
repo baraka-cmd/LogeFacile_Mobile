@@ -9,6 +9,8 @@ class VisitDisputeModel {
   final String? openerName;
   final String? assigneeName;
   final DateTime? createdAt;
+  final DateTime? responseDueAt;
+  final bool isOverdue;
   final List<Map<String, dynamic>> messages;
   final List<Map<String, dynamic>> evidences;
   final List<Map<String, dynamic>> events;
@@ -18,6 +20,7 @@ class VisitDisputeModel {
     required this.id, required this.visitId, required this.category,
     required this.status, required this.description, this.visitReference,
     this.listingTitle, this.openerName, this.assigneeName, this.createdAt,
+    this.responseDueAt, this.isOverdue = false,
     this.messages = const [], this.evidences = const [], this.events = const [],
     this.visit,
   });
@@ -44,6 +47,8 @@ class VisitDisputeModel {
       openerName: json['opener_name']?.toString(),
       assigneeName: json['assignee_name']?.toString(),
       createdAt: date(json['created_at']),
+      responseDueAt: date(json['response_due_at']),
+      isOverdue: json['is_overdue'] == true,
       messages: list(json['messages']), evidences: list(json['evidences']),
       events: list(json['events']), visit: visit,
     );
