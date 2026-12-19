@@ -182,6 +182,8 @@ class _AdminVisitDisputesScreenState extends State<AdminVisitDisputesScreen> {
         child: Text([
           dispute.listingTitle ?? 'Logement non précisé',
           dispute.visitReference ?? 'Visite #${dispute.visitId}',
+          if (dispute.tenantName != null) 'Locataire : ${dispute.tenantName}',
+          if (dispute.ownerName != null) 'Propriétaire : ${dispute.ownerName}',
           'Statut : ${dispute.status}',
           if (dispute.assigneeName != null) 'Agent : ${dispute.assigneeName}',
           if (dispute.responseDueAt != null) 'Réponse attendue : ${_date(dispute.responseDueAt)}',
