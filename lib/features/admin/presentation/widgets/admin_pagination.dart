@@ -162,8 +162,8 @@ class AdminPagination extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(8),
           child: Container(
-            width: 32,
-            height: 32,
+            width: 40,
+            height: 40,
             decoration: BoxDecoration(
               color: onTap != null ? AppColors.surfaceAlt : Colors.transparent,
               borderRadius: BorderRadius.circular(8),
@@ -196,8 +196,8 @@ class AdminPagination extends StatelessWidget {
         // Ellipsis
         widgets.add(
           Container(
-            width: 32,
-            height: 32,
+            width: 40,
+            height: 40,
             alignment: Alignment.center,
             child: const Text(
               '...',
@@ -229,8 +229,8 @@ class AdminPagination extends StatelessWidget {
         onTap: isCurrent ? null : () => onPageChanged(page),
         borderRadius: BorderRadius.circular(8),
         child: Container(
-          width: 32,
-          height: 32,
+          width: 40,
+          height: 40,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: isCurrent
