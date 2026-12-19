@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:logefacile/features/legal/domain/entities/legal_document.dart';
+import 'package:logefacile/features/legal/data/models/legal_document_model.dart';
 
 void main() {
   group('LegalDocument LogeFacile audiences and effective dates', () {
@@ -21,6 +22,19 @@ void main() {
       expect(document.effectiveAt, isNotNull);
       expect(document.typeLabel, 'Règles relatives aux visites');
       expect(document.formattedEffectiveAt, isNotEmpty);
+    });
+
+    test('fails closed for cached documents without audience metadata', () {
+      final legacyCache = LegalDocumentModel.fromJson({
+        'id': 14,
+        'title': 'Document historique',
+        'slug': 'document-historique',
+        'type': 'other',
+        'content': 'Contenu',
+        'is_active': true,
+      });
+
+      expect(legacyCache.audience, 'unknown');
     });
 
     test('does not consider a future-effective publication applicable yet', () {
