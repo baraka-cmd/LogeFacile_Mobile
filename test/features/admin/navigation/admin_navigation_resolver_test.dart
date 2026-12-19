@@ -108,6 +108,66 @@ void main() {
     );
   });
 
+  test('read-only permissions expose only their matching nested destinations', () {
+    const notificationReader = User(
+      id: 22,
+      name: 'Lecteur notifications',
+      email: 'notifications@example.test',
+      roles: ['admin_staff'],
+      permissions: ['admin.notifications.view'],
+    );
+    const campaignReader = User(
+      id: 23,
+      name: 'Lecteur campagnes',
+      email: 'campaigns@example.test',
+      roles: ['admin_staff'],
+      permissions: ['admin.notifications.campaigns.view'],
+    );
+    const contentReader = User(
+      id: 24,
+      name: 'Lecteur contenus',
+      email: 'content-reader@example.test',
+      roles: ['admin_staff'],
+      permissions: ['admin.content.view'],
+    );
+
+    expect(
+      AdminNavigationResolver.canAccessRoute(
+        notificationReader,
+        AppRoutes.adminNotifications,
+      ),
+      isTrue,
+    );
+    expect(
+      AdminNavigationResolver.canAccessRoute(
+        notificationReader,
+        AppRoutes.adminNotificationCampaigns,
+      ),
+      isFalse,
+    );
+    expect(
+      AdminNavigationResolver.canAccessRoute(
+        campaignReader,
+        AppRoutes.adminNotificationCampaigns,
+      ),
+      isTrue,
+    );
+    expect(
+      AdminNavigationResolver.canAccessRoute(
+        contentReader,
+        AppRoutes.adminFaq,
+      ),
+      isTrue,
+    );
+    expect(
+      AdminNavigationResolver.canAccessRoute(
+        contentReader,
+        AppRoutes.adminLegal,
+      ),
+      isTrue,
+    );
+  });
+
   test('custom administrative roles are recognized through granted permissions', () {
     const customModerator = User(
       id: 4,
