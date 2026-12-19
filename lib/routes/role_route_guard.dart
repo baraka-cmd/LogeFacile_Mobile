@@ -197,11 +197,16 @@ class RoleRouteGuard {
     required RouteSettings settings,
     required Widget page,
   }) {
-    return protectedRoute(
+    return PageRouteBuilder(
       settings: settings,
-      page: page,
-      requiredRole: UserRole.admin,
-      redirectRoute: AppRoutes.home,
+      pageBuilder: (context, animation, secondaryAnimation) =>
+          _AdminPermissionGate(
+            routeName: settings.name ?? '',
+            child: page,
+          ),
+      transitionsBuilder: (context, animation, secondaryAnimation, child) =>
+          FadeTransition(opacity: animation, child: child),
+      transitionDuration: const Duration(milliseconds: 300),
     );
   }
 
