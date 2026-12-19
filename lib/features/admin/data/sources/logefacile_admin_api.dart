@@ -8,8 +8,25 @@ import '../../../../core/services/token_service.dart';
 class LogeFacileAdminApi {
   final TokenService _tokens = TokenService();
 
-  Future<Map<String, dynamic>> dashboard() async {
-    return _request(Uri.parse('${ApiConstants.baseUrl}/admin/dashboard'));
+  Future<Map<String, dynamic>> dashboard({
+    String period = '30d',
+    String? from,
+    String? to,
+    String? timezone,
+    int activityPage = 1,
+    int activityPerPage = 10,
+  }) async {
+    final query = <String, String>{
+      'period': period,
+      'activity_page': activityPage.toString(),
+      'activity_per_page': activityPerPage.toString(),
+      if (from != null) 'from': from,
+      if (to != null) 'to': to,
+      if (timezone != null && timezone.isNotEmpty) 'timezone': timezone,
+    };
+    final uri = Uri.parse('${ApiConstants.baseUrl}/admin/dashboard')
+        .replace(queryParameters: query);
+    return _request(uri);
   }
 
   Future<Map<String, dynamic>> users({String? search, String? status}) async {
