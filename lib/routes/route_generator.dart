@@ -153,6 +153,8 @@ import '../features/products/presentation/pages/all_reviews_screen.dart';
 import '../features/admin/presentation/pages/admin_user_create_screen.dart';
 import '../features/admin/presentation/pages/admin_sellers_screen.dart';
 import '../features/admin/presentation/pages/admin_kyc_screen.dart';
+import '../features/admin/presentation/pages/admin_owner_verifications_screen.dart';
+import '../features/owner_verification/presentation/owner_verification_screen.dart';
 import '../features/admin/presentation/pages/admin_access_screen.dart';
 import '../features/admin/presentation/pages/admin_review_detail_screen.dart';
 
@@ -775,6 +777,26 @@ class RouteGenerator {
           page: AdminKycDetailScreen(
             submissionId: arguments?['submission_id'] as int? ?? 0,
           ),
+        );
+
+      case AppRoutes.adminOwnerVerifications:
+        return _buildRoute(
+          settings: settings,
+          page: const AdminOwnerVerificationsScreen(),
+        );
+
+      case AppRoutes.adminOwnerVerificationDetail:
+        return _buildRoute(
+          settings: settings,
+          page: AdminOwnerVerificationDetailScreen(
+            caseId: arguments?['case_id'] as int? ?? 0,
+          ),
+        );
+
+      case AppRoutes.ownerVerification:
+        return RoleRouteGuard.ownerRoute(
+          settings: settings,
+          page: const OwnerVerificationScreen(),
         );
 
       case AppRoutes.adminAccess:
