@@ -47,14 +47,14 @@ class AdminBottomNavBar extends StatelessWidget {
       icon: Icons.people_alt_outlined,
       activeIcon: Icons.people_alt_rounded,
       route: AppRoutes.adminUsers,
-      permissions: {'admin.users.view'},
+      permissions: {'admin.users.view', 'admin.sellers.view', 'admin.kyc.view'},
     ),
     AdminNavItem(
       label: 'Alertes',
       icon: Icons.notifications_none_rounded,
       activeIcon: Icons.notifications_rounded,
       route: AppRoutes.adminNotifications,
-      permissions: {'admin.notifications.view'},
+      permissions: {'admin.notifications.manage'},
     ),
     AdminNavItem(
       label: 'Audit',
