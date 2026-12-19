@@ -33,7 +33,9 @@ class AdminUserApi {
     int perPage = 20,
     String? searchQuery,
     String? role,
+    String? profileType,
     String? status,
+    bool needsAttention = false,
     String? sortBy,
     String? sortDirection,
   }) async {
@@ -46,7 +48,9 @@ class AdminUserApi {
           if (searchQuery != null && searchQuery.isNotEmpty)
             'search': searchQuery,
           if (role != null && role.isNotEmpty) 'role': role,
+          if (profileType != null && profileType.isNotEmpty) 'profile_type': profileType,
           if (status != null && status.isNotEmpty) 'status': status,
+          if (needsAttention) 'needs_attention': true,
           if (sortBy != null) 'sort_by': sortBy,
           if (sortDirection != null) 'sort_direction': sortDirection,
         },
