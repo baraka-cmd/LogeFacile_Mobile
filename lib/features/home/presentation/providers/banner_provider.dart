@@ -21,6 +21,13 @@ class BannerProvider extends ChangeNotifier {
   List<BannerModel> _adminBanners = [];
   String? _errorMessage;
   int _requestRevision = 0;
+  int _adminCurrentPage = 1;
+  int _adminLastPage = 1;
+  int _adminTotal = 0;
+  bool _isLoadingMoreAdminBanners = false;
+  String? _adminPositionFilter;
+  String? _adminAudienceFilter;
+  String? _adminStatusFilter;
 
   // Getters
   BannerStatus get status => _status;
@@ -29,6 +36,9 @@ class BannerProvider extends ChangeNotifier {
   List<BannerModel> get homeMiddleBanners => _homeMiddleBanners;
   List<BannerModel> get homeBottomBanners => _homeBottomBanners;
   List<BannerModel> get adminBanners => _adminBanners;
+  int get adminTotal => _adminTotal;
+  bool get hasMoreAdminBanners => _adminCurrentPage < _adminLastPage;
+  bool get isLoadingMoreAdminBanners => _isLoadingMoreAdminBanners;
   String? get errorMessage => _errorMessage;
   bool get isLoading => _status == BannerStatus.loading;
   bool get hasError => _status == BannerStatus.error;
@@ -105,14 +115,30 @@ class BannerProvider extends ChangeNotifier {
     if (revision == _requestRevision) notifyListeners();
   }
 
-  Future<void> loadAdminBanners() async {
+  Future<void> loadAdminBanners({
+    String? position,
+    String? audience,
+    String? status,
+  }) async {
     final revision = ++_requestRevision;
+    _adminPositionFilter = position;
+    _adminAudienceFilter = audience;
+    _adminStatusFilter = status;
     _setStatus(BannerStatus.loading);
     _clearError();
     try {
-      final result = await _bannerApi.getAdminBanners();
+      final page = await _bannerApi.getAdminBannersPage(
+        page: 1,
+        perPage: 15,
+        position: position,
+        audience: audience,
+        status: status,
+      );
       if (revision != _requestRevision) return;
-      _adminBanners = result;
+      _adminBanners = page['items'] as List<BannerModel>;
+      _adminCurrentPage = page['current_page'] as int;
+      _adminLastPage = page['last_page'] as int;
+      _adminTotal = page['total'] as int;
       _banners = _adminBanners;
       _setStatus(BannerStatus.loaded);
     } catch (e) {
@@ -122,6 +148,34 @@ class BannerProvider extends ChangeNotifier {
       }
     }
     if (revision == _requestRevision) notifyListeners();
+  }
+
+  Future<void> loadMoreAdminBanners() async {
+    if (_isLoadingMoreAdminBanners || !hasMoreAdminBanners) return;
+    _isLoadingMoreAdminBanners = true;
+    notifyListeners();
+    try {
+      final page = await _bannerApi.getAdminBannersPage(
+        page: _adminCurrentPage + 1,
+        perPage: 15,
+        position: _adminPositionFilter,
+        audience: _adminAudienceFilter,
+        status: _adminStatusFilter,
+      );
+      _adminBanners = [
+        ..._adminBanners,
+        ...(page['items'] as List<BannerModel>),
+      ];
+      _adminCurrentPage = page['current_page'] as int;
+      _adminLastPage = page['last_page'] as int;
+      _adminTotal = page['total'] as int;
+      _banners = _adminBanners;
+    } catch (e) {
+      _setError(e.toString());
+    } finally {
+      _isLoadingMoreAdminBanners = false;
+      notifyListeners();
+    }
   }
 
   /// Rafraîchir les bannières
