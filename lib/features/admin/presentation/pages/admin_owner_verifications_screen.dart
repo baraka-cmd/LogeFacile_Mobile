@@ -1,0 +1,504 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:open_filex/open_filex.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:provider/provider.dart';
+
+import '../../../../core/constants/app_colors.dart';
+import '../../../../routes/app_routes.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../data/owner_verification_api.dart';
+import '../widgets/admin_scaffold.dart';
+
+class AdminOwnerVerificationsScreen extends StatefulWidget {
+  const AdminOwnerVerificationsScreen({super.key});
+  @override
+  State<AdminOwnerVerificationsScreen> createState() => _AdminOwnerVerificationsScreenState();
+}
+
+class _AdminOwnerVerificationsScreenState extends State<AdminOwnerVerificationsScreen> {
+  final _api = OwnerVerificationApi();
+  final _search = TextEditingController();
+  List<Map<String, dynamic>> _cases = [];
+  Map<String, dynamic> _stats = {};
+  String? _status;
+  String? _error;
+  bool _loading = true;
+
+  @override
+  void initState() { super.initState(); _load(); }
+  @override
+  void dispose() { _search.dispose(); super.dispose(); }
+
+  Future<void> _load() async {
+    setState(() { _loading = true; _error = null; });
+    try {
+      final values = await Future.wait([
+        _api.getAdminCases(search: _search.text, status: _status),
+        _api.getAdminStats(),
+      ]);
+      if (!mounted) return;
+      final rows = values[0]['data'];
+      setState(() {
+        _cases = rows is List ? rows.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList() : [];
+        _stats = values[1]['data'] is Map ? Map<String, dynamic>.from(values[1]['data'] as Map) : {};
+        _loading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() { _error = error.toString(); _loading = false; });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AdminScaffold(
+    title: 'Vérification des propriétaires',
+    subtitle: 'Dossiers immobiliers et justificatifs',
+    currentRoute: AppRoutes.adminOwnerVerifications,
+    onNavigate: (route) { if (route.isNotEmpty) Navigator.of(context).pushNamed(route); },
+    onLogout: () {},
+    child: ColoredBox(
+      color: AppColors.cream,
+      child: Column(children: [
+        _statsBar(),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+          child: TextField(
+            controller: _search,
+            textInputAction: TextInputAction.search,
+            onSubmitted: (_) => _load(),
+            decoration: InputDecoration(
+              hintText: 'Nom, email ou référence',
+              prefixIcon: const Icon(Icons.search),
+              suffixIcon: IconButton(onPressed: _load, icon: const Icon(Icons.search)),
+              filled: true, fillColor: Colors.white,
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+            ),
+          ),
+        ),
+        SizedBox(height: 44, child: ListView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          children: [
+            _filter('Tous', null), _filter('Soumis', 'submitted'),
+            _filter('En examen', 'under_review'), _filter('Correction', 'correction_required'),
+            _filter('À reprendre', 'resubmitted'), _filter('Approuvés', 'approved'),
+            _filter('Rejetés', 'rejected'),
+          ],
+        )),
+        Expanded(child: _list()),
+      ]),
+    ),
+  );
+
+  Widget _statsBar() {
+    const items = [('total', 'Total'), ('submitted', 'Soumis'), ('under_review', 'En examen'), ('correction_required', 'Corrections')];
+    return Container(
+      color: Colors.white,
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      child: Row(children: items.map((item) => Expanded(child: Column(children: [
+        Text((_stats[item.$1] ?? '—').toString(), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.primary)),
+        Text(item.$2, style: const TextStyle(fontSize: 10, color: AppColors.textSecondary)),
+      ]))).toList()),
+    );
+  }
+
+  Widget _filter(String label, String? value) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
+    child: ChoiceChip(label: Text(label), selected: _status == value, onSelected: (_) { setState(() => _status = value); _load(); }),
+  );
+
+  Widget _list() {
+    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_error != null) return _Message(_error!, onRetry: _load);
+    if (_cases.isEmpty) return const _Message('Aucun dossier pour ces filtres.');
+    return RefreshIndicator(
+      onRefresh: _load,
+      child: ListView.separated(
+        padding: const EdgeInsets.all(16),
+        itemCount: _cases.length,
+        separatorBuilder: (_, __) => const SizedBox(height: 8),
+        itemBuilder: (context, index) {
+          final item = _cases[index];
+          final owner = _map(item['owner']);
+          final agent = _map(item['assigned_agent']);
+          final subtitle = (item['reference'] ?? '').toString() + ' · ' + _label(item['status']) +
+              '\nIdentité : ' + _label(item['identity_status']) +
+              ' · Droit : ' + _label(item['authority_status']) +
+              '\nAgent : ' + (agent['name']?.toString() ?? 'Non attribué');
+          return Card(
+            color: Colors.white,
+            child: ListTile(
+              title: Text(owner['name']?.toString() ?? 'Propriétaire', style: const TextStyle(fontWeight: FontWeight.w600)),
+              subtitle: Text(subtitle),
+              isThreeLine: true,
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).pushNamed(
+                AppRoutes.adminOwnerVerificationDetail,
+                arguments: {'case_id': (item['id'] as num).toInt()},
+              ).then((_) => _load()),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class AdminOwnerVerificationDetailScreen extends StatefulWidget {
+  const AdminOwnerVerificationDetailScreen({super.key, required this.caseId});
+  final int caseId;
+  @override
+  State<AdminOwnerVerificationDetailScreen> createState() => _AdminOwnerVerificationDetailScreenState();
+}
+
+class _AdminOwnerVerificationDetailScreenState extends State<AdminOwnerVerificationDetailScreen> with WidgetsBindingObserver {
+  final _api = OwnerVerificationApi();
+  Map<String, dynamic>? _data;
+  List<Map<String, dynamic>> _events = [];
+  String? _error;
+  bool _loading = true;
+  bool _busy = false;
+  File? _temporaryPdf;
+
+  @override
+  void initState() { super.initState(); WidgetsBinding.instance.addObserver(this); _load(); }
+  @override
+  void dispose() { WidgetsBinding.instance.removeObserver(this); _removePdf(); super.dispose(); }
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) { if (state == AppLifecycleState.resumed) _removePdf(); }
+
+  Future<void> _load() async {
+    setState(() { _loading = true; _error = null; });
+    try {
+      final values = await Future.wait([_api.getAdminCase(widget.caseId), _api.getAdminHistory(widget.caseId)]);
+      if (!mounted) return;
+      final events = values[1]['data'];
+      setState(() {
+        _data = values[0]['data'] is Map ? Map<String, dynamic>.from(values[0]['data'] as Map) : null;
+        _events = events is List ? events.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList() : [];
+        _loading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() { _error = error.toString(); _loading = false; });
+    }
+  }
+
+  bool _can(String permission) {
+    final user = context.read<AuthProvider>().user;
+    return user?.isAdmin == true || user?.permissions.contains(permission) == true;
+  }
+
+  Future<void> _perform(Future<Map<String, dynamic>> Function() action) async {
+    setState(() => _busy = true);
+    try {
+      await action();
+      await _load();
+      if (mounted) _toast('Opération enregistrée.');
+    } catch (error) {
+      if (mounted) _toast(error.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final data = _data ?? const <String, dynamic>{};
+    return AdminScaffold(
+      title: 'Dossier immobilier',
+      subtitle: data['reference']?.toString(),
+      currentRoute: AppRoutes.adminOwnerVerificationDetail,
+      onNavigate: (route) { if (route.isNotEmpty) Navigator.of(context).pushNamed(route); },
+      onLogout: () {},
+      child: ColoredBox(
+        color: AppColors.cream,
+        child: _loading ? const Center(child: CircularProgressIndicator())
+          : _error != null ? _Message(_error!, onRetry: _load)
+          : _details(data),
+      ),
+    );
+  }
+
+  Widget _details(Map<String, dynamic> data) {
+    final owner = _map(data['owner']);
+    final agent = _map(data['assigned_agent']);
+    final docs = _list(data['documents']);
+    final corrections = _list(data['corrections']);
+    final quality = data['representation_type'] == 'mandatary' ? 'Mandataire' : 'Propriétaire direct';
+    return ListView(padding: const EdgeInsets.all(16), children: [
+      _panel('Profil du propriétaire', [
+        _line('Nom', owner['name']), _line('Email', owner['email']),
+        _line('Téléphone', owner['phone']), _line('État du compte', owner['account_status']),
+        _line('Identifiant', owner['id']), _line('Agent', agent['name'] ?? 'Non attribué'),
+        _line('Qualité déclarée', quality),
+      ]),
+      const SizedBox(height: 12),
+      _panel('Résultats distincts', [
+        _line('Identité', _label(data['identity_status'])),
+        _line('Droit de proposer un logement', _label(data['authority_status'])),
+        _line('Dossier', _label(data['status'])),
+        if (data['decision_reason'] != null) _line('Motif', data['decision_reason']),
+      ]),
+      const SizedBox(height: 12),
+      _panel('Justificatifs', docs.isEmpty ? [const Text('Aucun justificatif.')] : docs.map(_document).toList()),
+      const SizedBox(height: 12),
+      _panel('Demandes de correction', corrections.isEmpty ? [const Text('Aucune demande.')] : corrections.map((item) => ListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(item['reason']?.toString() ?? 'Correction'),
+        subtitle: Text((item['category'] ?? '').toString() + ' · ' + (item['status'] ?? '').toString() +
+          '\n' + (item['expected_action'] ?? '').toString() + '\n' + (item['response_note'] ?? '').toString()),
+        isThreeLine: true,
+      )).toList()),
+      const SizedBox(height: 12),
+      _panel('Historique append-only', _events.isEmpty ? [const Text('Aucun événement.')] : _events.map((event) => ListTile(
+        contentPadding: EdgeInsets.zero, dense: true,
+        title: Text(_label(event['event_type'])),
+        subtitle: Text((_map(event['actor'])['name'] ?? 'Système').toString() + ' · ' +
+          (event['from_status'] ?? '—').toString() + ' → ' + (event['to_status'] ?? '—').toString() +
+          '\n' + (event['reason'] ?? '').toString() + '\n' + (event['created_at'] ?? '').toString()),
+        isThreeLine: true,
+      )).toList()),
+      const SizedBox(height: 16),
+      if (_busy) const Center(child: CircularProgressIndicator()) else _actions(data),
+    ]);
+  }
+
+  Widget _document(Map<String, dynamic> doc) {
+    final clean = doc['scan_status'] == 'clean';
+    return Card(
+      color: Colors.white, margin: const EdgeInsets.only(bottom: 8),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(doc['original_filename']?.toString() ?? 'Justificatif', style: const TextStyle(fontWeight: FontWeight.w600)),
+          Text((doc['document_type'] ?? '').toString() + ' · Examen : ' + _label(doc['review_status'])),
+          Text('Analyse de sécurité : ' + _label(doc['scan_status'])),
+          if (doc['review_reason'] != null) Text('Motif : ' + doc['review_reason'].toString()),
+          Wrap(spacing: 8, children: [
+            OutlinedButton.icon(
+              onPressed: clean ? () => _openDocument(doc) : null,
+              icon: const Icon(Icons.visibility_outlined), label: const Text('Consulter'),
+            ),
+            if (clean && _can('admin.owners.verification.review'))
+              PopupMenuButton<String>(
+                onSelected: (value) => _reviewDocument(doc, value),
+                itemBuilder: (_) => const [
+                  PopupMenuItem(value: 'accepted', child: Text('Accepter')),
+                  PopupMenuItem(value: 'insufficient', child: Text('Insuffisant')),
+                  PopupMenuItem(value: 'replacement_required', child: Text('Remplacement requis')),
+                ],
+                child: const Chip(label: Text('Examiner')),
+              ),
+          ]),
+        ]),
+      ),
+    );
+  }
+
+  Widget _actions(Map<String, dynamic> data) {
+    final status = data['status']?.toString() ?? '';
+    final user = context.watch<AuthProvider>().user;
+    final agent = _map(data['assigned_agent']);
+    final mine = agent['id'] == user?.id;
+    return Wrap(spacing: 8, runSpacing: 8, children: [
+      if (!['approved', 'rejected', 'withdrawn'].contains(status) && _can('admin.owners.verification.assign'))
+        OutlinedButton(onPressed: () => _perform(() => _api.assignToMe(widget.caseId, user!.id)),
+          child: Text(mine ? 'Attribué à moi' : 'Me l’attribuer')),
+      if (['submitted', 'resubmitted'].contains(status) && _can('admin.owners.verification.review'))
+        FilledButton(onPressed: () => _perform(() => _api.startReview(widget.caseId)), child: const Text('Commencer l’examen')),
+      if (status == 'under_review' && _can('admin.owners.verification.correct'))
+        OutlinedButton(onPressed: _requestCorrection, child: const Text('Demander une correction')),
+      if (status == 'under_review' && _can('admin.owners.verification.approve'))
+        FilledButton(onPressed: _confirmApprove, child: const Text('Approuver')),
+      if (status == 'under_review' && _can('admin.owners.verification.reject'))
+        OutlinedButton(onPressed: _confirmReject, child: const Text('Rejeter')),
+    ]);
+  }
+
+  Future<void> _reviewDocument(Map<String, dynamic> doc, String status) async {
+    final controller = TextEditingController();
+    final reason = await showDialog<String?>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Examiner le justificatif'),
+        content: TextField(controller: controller, minLines: 2, maxLines: 4,
+          decoration: InputDecoration(labelText: status == 'accepted' ? 'Commentaire facultatif' : 'Motif obligatoire')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annuler')),
+          FilledButton(onPressed: () {
+            if (status != 'accepted' && controller.text.trim().length < 5) return;
+            Navigator.pop(context, controller.text.trim());
+          }, child: const Text('Confirmer')),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (reason == null) return;
+    await _perform(() => _api.reviewDocument(widget.caseId, (doc['id'] as num).toInt(), status: status, reason: reason));
+  }
+
+  Future<void> _requestCorrection() async {
+    final reason = TextEditingController();
+    final expected = TextEditingController();
+    final docs = _list(_data?['documents']);
+    int? selectedId;
+    final result = await showDialog<Map<String, dynamic>?>(
+      context: context,
+      builder: (context) => StatefulBuilder(builder: (context, setDialogState) => AlertDialog(
+        title: const Text('Demander une correction'),
+        content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          DropdownButtonFormField<int?>(
+            value: selectedId,
+            decoration: const InputDecoration(labelText: 'Document concerné'),
+            items: [
+              const DropdownMenuItem<int?>(value: null, child: Text('Demande générale')),
+              ...docs.map((doc) => DropdownMenuItem<int?>(value: (doc['id'] as num).toInt(), child: Text(doc['document_type'].toString()))),
+            ],
+            onChanged: (value) => setDialogState(() => selectedId = value),
+          ),
+          TextField(controller: reason, minLines: 2, maxLines: 4, decoration: const InputDecoration(labelText: 'Motif')),
+          TextField(controller: expected, minLines: 2, maxLines: 4, decoration: const InputDecoration(labelText: 'Action attendue')),
+        ])),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annuler')),
+          FilledButton(onPressed: () {
+            if (reason.text.trim().length < 5) return;
+            Navigator.pop(context, {'id': selectedId, 'reason': reason.text.trim(), 'expected': expected.text.trim()});
+          }, child: const Text('Envoyer')),
+        ],
+      )),
+    );
+    if (result == null) return;
+    await _perform(() => _api.requestCorrection(
+      widget.caseId,
+      category: result['id'] == null ? 'general' : 'document',
+      reason: result['reason'] as String,
+      expectedAction: result['expected'] as String,
+      documentId: result['id'] as int?,
+    ));
+  }
+
+  Future<void> _confirmApprove() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Approuver ce dossier ?'),
+        content: const Text('Le serveur vérifiera à nouveau les documents, l’identité et le droit de proposer le logement.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Approuver')),
+        ],
+      ),
+    );
+    if (ok == true) await _perform(() => _api.approve(widget.caseId));
+  }
+
+  Future<void> _confirmReject() async {
+    final controller = TextEditingController();
+    final reason = await showDialog<String?>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Rejeter le dossier'),
+        content: TextField(controller: controller, minLines: 2, maxLines: 4, decoration: const InputDecoration(labelText: 'Motif obligatoire')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annuler')),
+          FilledButton(onPressed: () {
+            if (controller.text.trim().length < 5) return;
+            Navigator.pop(context, controller.text.trim());
+          }, child: const Text('Confirmer le rejet')),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (reason != null) await _perform(() => _api.reject(widget.caseId, reason));
+  }
+
+  Future<void> _openDocument(Map<String, dynamic> doc) async {
+    try {
+      final bytes = await _api.getDocumentBytes(widget.caseId, (doc['id'] as num).toInt());
+      if (!mounted) return;
+      if (doc['mime_type'] == 'application/pdf') {
+        await _openPdf(bytes, (doc['id'] as num).toInt());
+      } else {
+        await showDialog<void>(context: context, builder: (context) => Dialog.fullscreen(child: Scaffold(
+          appBar: AppBar(title: Text(doc['original_filename']?.toString() ?? 'Justificatif')),
+          body: InteractiveViewer(minScale: 0.5, maxScale: 5, child: Center(child: Image.memory(bytes, fit: BoxFit.contain))),
+        )));
+      }
+    } catch (error) { if (mounted) _toast(error.toString()); }
+  }
+
+  Future<void> _openPdf(Uint8List bytes, int id) async {
+    final directory = await getTemporaryDirectory();
+    final file = File(directory.path + Platform.pathSeparator + 'owner-verification-' + id.toString() + '.pdf');
+    await file.writeAsBytes(bytes, flush: true);
+    _temporaryPdf = file;
+    final result = await OpenFilex.open(file.path, type: 'application/pdf');
+    if (result.type != ResultType.done && mounted) { _toast('Aucun lecteur PDF compatible n’est disponible.'); await _removePdf(); }
+  }
+
+  Future<void> _removePdf() async {
+    final file = _temporaryPdf;
+    _temporaryPdf = null;
+    if (file != null && await file.exists()) {
+      try { await file.delete(); } on FileSystemException { /* répertoire temporaire privé */ }
+    }
+  }
+
+  void _toast(String message) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+}
+
+class _Message extends StatelessWidget {
+  const _Message(this.message, {this.onRetry});
+  final String message;
+  final VoidCallback? onRetry;
+  @override
+  Widget build(BuildContext context) => Center(child: Padding(
+    padding: const EdgeInsets.all(24),
+    child: Column(mainAxisSize: MainAxisSize.min, children: [
+      Text(message, textAlign: TextAlign.center),
+      if (onRetry != null) TextButton(onPressed: onRetry, child: const Text('Réessayer')),
+    ]),
+  ));
+}
+
+Map<String, dynamic> _map(dynamic value) => value is Map ? Map<String, dynamic>.from(value) : <String, dynamic>{};
+List<Map<String, dynamic>> _list(dynamic value) => value is List ? value.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList() : [];
+
+Widget _panel(String title, List<Widget> children) => Card(
+  color: Colors.white,
+  child: Padding(padding: const EdgeInsets.all(14), child: Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)), const SizedBox(height: 10), ...children],
+  )),
+);
+
+Widget _line(String label, dynamic value) => Padding(
+  padding: const EdgeInsets.symmetric(vertical: 3),
+  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    SizedBox(width: 125, child: Text(label, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12))),
+    Expanded(child: Text(value?.toString().isNotEmpty == true ? value.toString() : '—', style: const TextStyle(fontSize: 12))),
+  ]),
+);
+
+String _label(dynamic value) {
+  final raw = value?.toString() ?? '';
+  return switch (raw) {
+    'draft' => 'Brouillon', 'submitted' => 'Soumis', 'under_review' => 'En examen',
+    'correction_required' => 'Correction demandée', 'resubmitted' => 'Nouvelle soumission',
+    'approved' => 'Approuvé', 'rejected' => 'Rejeté', 'withdrawn' => 'Retiré',
+    'verified' => 'Vérifié', 'not_established' => 'Non établi', 'pending' => 'En attente',
+    'clean' => 'Sain', 'unavailable' => 'Analyse indisponible', 'infected' => 'Fichier infecté',
+    'failed' => 'Échec analyse', 'accepted' => 'Accepté', 'insufficient' => 'Insuffisant',
+    'replacement_required' => 'Remplacement requis', 'case_created' => 'Dossier créé',
+    'case_submitted' => 'Dossier soumis', 'case_assigned' => 'Dossier attribué',
+    'review_started' => 'Examen commencé', 'document_uploaded' => 'Document envoyé',
+    'document_reviewed' => 'Document examiné', 'correction_requested' => 'Correction demandée',
+    'corrections_resubmitted' => 'Corrections soumises', 'case_approved' => 'Dossier approuvé',
+    'case_rejected' => 'Dossier rejeté', _ => raw.isEmpty ? '—' : raw.replaceAll('_', ' '),
+  };
+}
