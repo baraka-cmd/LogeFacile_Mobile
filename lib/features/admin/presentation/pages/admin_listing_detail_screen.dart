@@ -532,6 +532,15 @@ class _AdminListingDetailScreenState extends State<AdminListingDetailScreen> {
         'start_review' => 'Examen commencé',
         'remove' => 'Annonce retirée',
         'reinstate' => 'Annonce rétablie',
+        'owner_content_updated' => 'Informations modifiées par le propriétaire',
+        'owner_photo_added' => 'Photo ajoutée par le propriétaire',
+        'owner_photo_replaced' => 'Photo remplacée par le propriétaire',
+        'owner_photo_removed' => 'Photo supprimée par le propriétaire',
+        'owner_photos_reordered' => 'Photos réorganisées par le propriétaire',
+        'owner_photos_cleared' => 'Photos supprimées par le propriétaire',
+        'owner_published' => 'Annonce publiée par le propriétaire',
+        'owner_unpublished' => 'Annonce dépubliée par le propriétaire',
+        'owner_availability_changed' => 'Disponibilité modifiée par le propriétaire',
         _ => value,
       };
 
