@@ -176,6 +176,25 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
                   ),
                 ),
               ),
+            if ((draft?['review_note'] as String?)?.trim().isNotEmpty == true)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: AppColors.warningLight,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    'Corrections demandées : ${draft!['review_note']}',
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+              ),
             Wrap(
               children: [
                 TextButton.icon(
