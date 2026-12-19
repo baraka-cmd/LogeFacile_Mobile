@@ -24,6 +24,7 @@ L'écran utilise le client API existant `AdminMarketplaceApi` pour lire le catal
 - L'historique est en lecture seule ; les actions restent exécutées par l'API.
 - Les changements de navigation Phase 2 récents sont préservés.
 - Le catalogue de navigation Phase 2 est conservé et utilise les permissions canoniques dashboard/contenu/notifications, avec fallback dashboard historique.
+- L'accès aux campagnes utilise uniquement `admin.notifications.view`, `admin.notifications.manage` et `admin.notifications.broadcast`, qui existent dans le catalogue API. Les anciens identifiants `admin.notifications.campaigns.view/manage` ne donnent plus accès au menu s'ils ne sont pas reconnus par le backend.
 - `AdminNavigationResolver` exige désormais le rôle actif `admin` ou `admin_staff` ; une permission `admin.*` isolée ne transforme pas un locataire/propriétaire en personnel.
 - L'accès à l'écran de gestion reste réservé à l'administrateur principal.
 
