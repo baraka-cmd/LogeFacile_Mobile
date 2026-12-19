@@ -285,6 +285,7 @@ class AdminUser {
 
   /// Vrai si le compte est banni
   bool get isBanned => status == AdminUserStatus.banned;
+  bool get isDeleted => status == AdminUserStatus.deleted;
 
   /// Vrai si le compte est suspendu
   bool get isSuspended => status == AdminUserStatus.suspended;
