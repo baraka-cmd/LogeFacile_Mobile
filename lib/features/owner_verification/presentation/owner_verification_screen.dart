@@ -2,7 +2,6 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
-import '../../../../routes/app_routes.dart';
 import '../data/owner_verification_api.dart';
 
 class OwnerVerificationScreen extends StatefulWidget {
