@@ -81,10 +81,29 @@ void main() {
       id: 4,
       name: 'Modérateur',
       email: 'moderator@example.test',
-      roles: ['property_moderator'],
+      roles: ['admin_staff', 'property_moderator'],
       permissions: ['admin.listings.view'],
     );
 
+    const permissionHolderWithoutStaffRole = User(
+      id: 5,
+      name: 'Compte non administratif',
+      email: 'ordinary@example.test',
+      roles: ['tenant'],
+      permissions: ['admin.listings.view'],
+    );
+
+    expect(
+      AdminNavigationResolver.isAdministrative(permissionHolderWithoutStaffRole),
+      isFalse,
+    );
+    expect(
+      AdminNavigationResolver.canAccessRoute(
+        permissionHolderWithoutStaffRole,
+        AppRoutes.adminListings,
+      ),
+      isFalse,
+    );
     expect(AdminNavigationResolver.isAdministrative(customModerator), isTrue);
     expect(
       AdminNavigationResolver.canAccessRoute(
