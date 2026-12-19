@@ -311,6 +311,28 @@ class AdminSettingRepositoryImpl implements AdminSettingRepository {
   }
 
   @override
+  Future<AdminSetting> uploadLogo(
+    String filePath, {
+    String? reason,
+    DateTime? expectedUpdatedAt,
+  }) async {
+    final response = await _api.uploadLogo(
+      filePath,
+      reason: reason,
+      expectedUpdatedAt: expectedUpdatedAt,
+    );
+    final data = response['data'];
+    if (data is! Map || data['setting'] is! Map) {
+      throw const FormatException('Réponse de téléversement du logo invalide.');
+    }
+    final setting = AdminSettingModel.fromJson(
+      Map<String, dynamic>.from(data['setting'] as Map),
+    );
+    await _cacheSettings([setting]);
+    return setting;
+  }
+
+  @override
   Future<bool> updateSettingValue(
     String key,
     String value, {
