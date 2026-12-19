@@ -203,6 +203,78 @@ import '../features/reviews/presentation/pages/listing_reviews_screen.dart';
 // ============================================
 
 class RouteGenerator {
+  /// Routes héritées SHOPPRO : elles restent compilables pour préserver
+  /// l'historique, mais ne sont plus accessibles dans LogeFacile.
+  static const Set<String> _disabledLegacyCommerceRoutes = {
+    AppRoutes.driverDashboard,
+    AppRoutes.cart,
+    AppRoutes.checkout,
+    AppRoutes.orders,
+    AppRoutes.orderDetail,
+    AppRoutes.favorites,
+    AppRoutes.addresses,
+    AppRoutes.addressForm,
+    AppRoutes.payment,
+    AppRoutes.stockDetail,
+    AppRoutes.productDetail,
+    AppRoutes.stores,
+    AppRoutes.storeDetail,
+    AppRoutes.productList,
+    AppRoutes.productGrid,
+    AppRoutes.categoryDetail,
+    AppRoutes.categoryList,
+    AppRoutes.allReviews,
+    AppRoutes.adminStats,
+    AppRoutes.adminSalesReport,
+    AppRoutes.adminProducts,
+    AppRoutes.adminProductForm,
+    AppRoutes.adminCategories,
+    AppRoutes.adminCategoryForm,
+    AppRoutes.adminBrands,
+    AppRoutes.adminBrandForm,
+    AppRoutes.adminOrders,
+    AppRoutes.adminOrderDetail,
+    AppRoutes.adminSellers,
+    AppRoutes.adminSellerDetail,
+    AppRoutes.adminKyc,
+    AppRoutes.adminKycDetail,
+    AppRoutes.adminStocks,
+    AppRoutes.adminPromotions,
+    AppRoutes.adminPromotionForm,
+    AppRoutes.adminReviews,
+    AppRoutes.adminReviewDetail,
+    AppRoutes.sellerDashboard,
+    AppRoutes.sellerProducts,
+    AppRoutes.sellerProductForm,
+    AppRoutes.sellerProductDetail,
+    AppRoutes.sellerOrders,
+    AppRoutes.sellerOrderDetail,
+    AppRoutes.sellerStats,
+    AppRoutes.sellerAccountProfile,
+    AppRoutes.sellerProfile,
+    AppRoutes.sellerNotifications,
+    AppRoutes.sellerReviews,
+    AppRoutes.sellerPayouts,
+    AppRoutes.sellerStocks,
+  };
+
+  /// Modules immobiliers dont les endpoints ne sont pas encore présents dans
+  /// la branche API consolidée. Ne pas exposer des écrans qui retourneraient
+  /// systématiquement 404 ou des données simulées.
+  static const Set<String> _awaitingApiIntegrationRoutes = {
+    AppRoutes.adminMarketplaceReports,
+    AppRoutes.adminListingReports,
+    AppRoutes.adminSupportInbox,
+    AppRoutes.adminSupportDetail,
+    AppRoutes.adminVisits,
+    AppRoutes.adminVisitDetail,
+    AppRoutes.adminVisitDisputes,
+    AppRoutes.adminVisitDisputeDetail,
+    AppRoutes.adminOwnerVerifications,
+    AppRoutes.adminOwnerVerificationDetail,
+    AppRoutes.ownerVerification,
+  };
+
   /// Routes de commerce héritées du projet source SHOPPRO.
   /// Elles restent déclarées pour compatibilité de compilation, mais ne sont
   /// plus accessibles dans LogeFacile.
@@ -272,6 +344,21 @@ class RouteGenerator {
   // ============================================
 
   static Route<dynamic>? generate(RouteSettings settings) {
+    if (_disabledLegacyCommerceRoutes.contains(settings.name)) {
+      return _buildRoute(
+        settings: settings,
+        page: const _LegacyCommerceDisabledScreen(),
+      );
+    }
+    if (_awaitingApiIntegrationRoutes.contains(settings.name)) {
+      return _buildRoute(
+        settings: settings,
+        page: const _ModuleUnavailableScreen(
+          message:
+              'Ce module sera activé après intégration et validation de ses endpoints dans l’API LogeFacile.',
+        ),
+      );
+    }
     final routeName = settings.name;
     if (_disabledLegacyRoutes.contains(routeName)) {
       return _buildRoute(
@@ -1268,6 +1355,31 @@ class RouteGenerator {
 
 /// Écran explicite pour les anciens liens de commerce qui ne font plus partie
 /// du produit LogeFacile.
+class _ModuleUnavailableScreen extends StatelessWidget {
+  const _ModuleUnavailableScreen({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Module temporairement indisponible')),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              message,
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _LegacyCommerceDisabledScreen extends StatelessWidget {
   const _LegacyCommerceDisabledScreen();
 
