@@ -498,6 +498,13 @@ class RoleBasedDrawer extends StatelessWidget {
       ),
       _buildDrawerItem(
         context: context,
+        icon: Icons.verified_user_outlined,
+        title: 'Vérification de mon identité',
+        route: AppRoutes.ownerVerification,
+        color: AppColors.primary,
+      ),
+      _buildDrawerItem(
+        context: context,
         icon: Icons.home_work_outlined,
         title: 'Mes logements',
         route: AppRoutes.myListings,
