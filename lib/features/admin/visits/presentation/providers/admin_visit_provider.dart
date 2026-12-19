@@ -126,22 +126,6 @@ class AdminVisitProvider extends ChangeNotifier {
     finally { isActionRunning = false; notifyListeners(); }
   }
 
-  Future<void> openDispute(int visitId, String category, String description) async {
-    isActionRunning = true;
-    errorMessage = null;
-    notifyListeners();
-    try {
-      await _api.openDispute(visitId, category, description);
-      await loadVisit(visitId);
-    } catch (error) {
-      errorMessage = error.toString();
-      rethrow;
-    } finally {
-      isActionRunning = false;
-      notifyListeners();
-    }
-  }
-
   Future<void> apiAssign(int id, int? userId) async { await _api.assign(id, userId); }
   Future<void> apiRequestExplanation(int id, int recipientId, String body) async {
     await _api.requestExplanation(id, recipientId, body);

@@ -23,17 +23,6 @@ class AdminVisitApi {
   Future<Map<String, dynamic>> dispute(int id) =>
       _request(Uri.parse('${ApiConstants.baseUrl}/admin/visit-disputes/$id'));
 
-  Future<Map<String, dynamic>> openDispute(
-    int visitId,
-    String category,
-    String description,
-  ) =>
-      _request(
-        Uri.parse('${ApiConstants.baseUrl}/admin/visits/$visitId/disputes'),
-        method: 'POST',
-        body: {'category': category, 'description': description},
-      );
-
   Future<Map<String, dynamic>> assign(int id, int? userId) =>
       _request(Uri.parse('${ApiConstants.baseUrl}/admin/visit-disputes/$id/assignment'),
           method: 'PATCH', body: {'assigned_to': userId});
