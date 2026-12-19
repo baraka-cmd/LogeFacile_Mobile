@@ -518,7 +518,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
         (icon: Icons.event_outlined, label: 'Visites demandées', value: '${tenant['visits_requested'] ?? user.visitsRequestedCount}', color: AppColors.info, bg: AppColors.infoLight),
         (icon: Icons.hourglass_empty, label: 'Visites en attente', value: '${tenant['visits_pending'] ?? 0}', color: AppColors.warning, bg: AppColors.warningLight),
         (icon: Icons.event_available_outlined, label: 'Visites confirmées', value: '${tenant['visits_confirmed'] ?? 0}', color: AppColors.success, bg: AppColors.successLight),
-        (icon: Icons.star_outline, label: 'Avis publiés', value: '${tenant['reviews_published'] ?? user.reviewsCount}', color: AppColors.warning, bg: AppColors.warningLight),
+        (icon: Icons.star_outline, label: 'Avis publiés', value: '${tenant['reviews_published'] ?? user.listingReviewsCount}', color: AppColors.warning, bg: AppColors.warningLight),
       ]);
     } else {
       metrics.add(
