@@ -311,14 +311,16 @@ class _AdminOwnerVerificationDetailScreenState extends State<AdminOwnerVerificat
   String? _error;
   bool _loading = true;
   bool _busy = false;
+  int _loadGeneration = 0;
   @override
   void initState() { super.initState(); _load(); }
 
   Future<void> _load() async {
+    final generation = ++_loadGeneration;
     setState(() { _loading = true; _error = null; });
     try {
       final values = await Future.wait([_api.getAdminCase(widget.caseId), _api.getAdminHistory(widget.caseId)]);
-      if (!mounted) return;
+      if (!mounted || generation != _loadGeneration) return;
       final events = values[1]['data'];
       setState(() {
         _data = values[0]['data'] is Map ? Map<String, dynamic>.from(values[0]['data'] as Map) : null;
@@ -326,7 +328,7 @@ class _AdminOwnerVerificationDetailScreenState extends State<AdminOwnerVerificat
         _loading = false;
       });
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted || generation != _loadGeneration) return;
       setState(() { _error = error.toString(); _loading = false; });
     }
   }
