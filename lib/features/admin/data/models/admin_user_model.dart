@@ -55,6 +55,14 @@ class AdminUserModel extends AdminUser {
     super.currency,
     super.roles,
     super.permissions,
+    super.profileType,
+    super.activity,
+    super.credentialSetup,
+    super.suspendedAt,
+    super.suspensionEndsAt,
+    super.suspensionReason,
+    super.bannedAt,
+    super.banReason,
     super.status,
     super.isActive,
     super.isVerified,
@@ -95,6 +103,14 @@ class AdminUserModel extends AdminUser {
       currency: entity.currency,
       roles: entity.roles,
       permissions: entity.permissions,
+      profileType: entity.profileType,
+      activity: entity.activity,
+      credentialSetup: entity.credentialSetup,
+      suspendedAt: entity.suspendedAt,
+      suspensionEndsAt: entity.suspensionEndsAt,
+      suspensionReason: entity.suspensionReason,
+      bannedAt: entity.bannedAt,
+      banReason: entity.banReason,
       status: entity.status,
       isActive: entity.isActive,
       isVerified: entity.isVerified,
@@ -149,13 +165,13 @@ class AdminUserModel extends AdminUser {
       // Profil
       firstName: profile['first_name'] as String?,
       lastName: profile['last_name'] as String?,
-      phone: profile['phone'] as String?,
+      phone: (profile['phone'] ?? json['phone']) as String?,
       birthDate: profile['birth_date'] != null
           ? DateTime.tryParse(profile['birth_date'] as String)
           : null,
       gender: profile['gender'] as String?,
-      country: profile['country'] as String?,
-      city: profile['city'] as String?,
+      country: (profile['country'] ?? json['country']) as String?,
+      city: (profile['city'] ?? json['city']) as String?,
       address: profile['address'] as String?,
       language: profile['language'] as String? ?? 'fr',
       currency: profile['currency'] as String? ?? 'FCFA',
@@ -163,6 +179,22 @@ class AdminUserModel extends AdminUser {
       // Rôles et permissions
       roles: roles,
       permissions: permissions,
+      profileType: json['profile_type'] as String?,
+      activity: json['activity'] is Map
+          ? Map<String, dynamic>.from(json['activity'] as Map)
+          : const {},
+      credentialSetup: json['credential_setup'] as String?,
+      suspendedAt: json['suspended_at'] != null
+          ? DateTime.tryParse(json['suspended_at'] as String)
+          : null,
+      suspensionEndsAt: json['suspension_ends_at'] != null
+          ? DateTime.tryParse(json['suspension_ends_at'] as String)
+          : null,
+      suspensionReason: json['suspension_reason'] as String?,
+      bannedAt: json['banned_at'] != null
+          ? DateTime.tryParse(json['banned_at'] as String)
+          : null,
+      banReason: json['ban_reason'] as String?,
 
       // Statut
       status: AdminUserStatus.fromCode(
@@ -226,6 +258,14 @@ class AdminUserModel extends AdminUser {
       'currency': currency,
       'roles': roles.map((r) => r.code).toList(),
       'permissions': permissions,
+      'profile_type': profileType,
+      'activity': activity,
+      'credential_setup': credentialSetup,
+      'suspended_at': suspendedAt?.toIso8601String(),
+      'suspension_ends_at': suspensionEndsAt?.toIso8601String(),
+      'suspension_reason': suspensionReason,
+      'banned_at': bannedAt?.toIso8601String(),
+      'ban_reason': banReason,
       'status': status.code,
       'is_active': isActive,
       'is_verified': isVerified,
@@ -267,6 +307,14 @@ class AdminUserModel extends AdminUser {
       currency: currency,
       roles: roles,
       permissions: permissions,
+      profileType: profileType,
+      activity: activity,
+      credentialSetup: credentialSetup,
+      suspendedAt: suspendedAt,
+      suspensionEndsAt: suspensionEndsAt,
+      suspensionReason: suspensionReason,
+      bannedAt: bannedAt,
+      banReason: banReason,
       status: status,
       isActive: isActive,
       isVerified: isVerified,
@@ -364,6 +412,14 @@ class AdminUserModel extends AdminUser {
     String? currency,
     List<AdminUserRole>? roles,
     List<String>? permissions,
+    String? profileType,
+    Map<String, dynamic>? activity,
+    String? credentialSetup,
+    DateTime? suspendedAt,
+    DateTime? suspensionEndsAt,
+    String? suspensionReason,
+    DateTime? bannedAt,
+    String? banReason,
     AdminUserStatus? status,
     bool? isActive,
     bool? isVerified,
@@ -397,6 +453,14 @@ class AdminUserModel extends AdminUser {
       currency: currency ?? this.currency,
       roles: roles ?? this.roles,
       permissions: permissions ?? this.permissions,
+      profileType: profileType ?? this.profileType,
+      activity: activity ?? this.activity,
+      credentialSetup: credentialSetup ?? this.credentialSetup,
+      suspendedAt: suspendedAt ?? this.suspendedAt,
+      suspensionEndsAt: suspensionEndsAt ?? this.suspensionEndsAt,
+      suspensionReason: suspensionReason ?? this.suspensionReason,
+      bannedAt: bannedAt ?? this.bannedAt,
+      banReason: banReason ?? this.banReason,
       status: status ?? this.status,
       isActive: isActive ?? this.isActive,
       isVerified: isVerified ?? this.isVerified,
@@ -433,6 +497,6 @@ class AdminUserModel extends AdminUser {
   String toString() {
     return 'AdminUserModel(id: $id, name: $fullName, email: $email, '
         'roles: $rolesCount, status: ${status.displayName}, '
-        'orders: $totalOrders, spent: $totalSpentFormatted)';
+        'profileType: $profileType, status: ${status.displayName})';
   }
 }
