@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:logefacile/features/auth/domain/entities/user.dart';
 import 'package:logefacile/features/auth/domain/repositories/auth_repository.dart';
@@ -6,6 +7,29 @@ import 'package:logefacile/routes/app_routes.dart';
 
 void main() {
   group('AuthProvider profile refresh', () {
+    test('refreshes role permissions when the app resumes', () async {
+      final repository = _AuthRepositoryStub(
+        User(id: 1, name: 'Test', email: 'test@example.com', roles: ['admin_staff']),
+      );
+      final provider = AuthProvider(authRepository: repository);
+      addTearDown(provider.dispose);
+      await provider.login(email: 'test@example.com', password: 'password');
+
+      repository.profileUser = User(
+        id: 1,
+        name: 'Test',
+        email: 'test@example.com',
+        roles: ['admin_staff'],
+        permissions: ['admin.dashboard.view'],
+      );
+
+      provider.didChangeAppLifecycleState(AppLifecycleState.resumed);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(repository.profileRequests, 1);
+      expect(provider.user?.permissions, ['admin.dashboard.view']);
+    });
+
     test('reloads the authenticated account from the repository', () async {
       final provider = await _providerFor(['owner']);
 
@@ -62,19 +86,23 @@ Future<AuthProvider> _providerFor(List<String> roles) async {
 }
 
 class _AuthRepositoryStub implements AuthRepository {
-  _AuthRepositoryStub(this.user);
+  _AuthRepositoryStub(this.profileUser);
 
-  final User user;
+  User profileUser;
+  int profileRequests = 0;
 
   @override
-  Future<User> getProfile() async => user;
+  Future<User> getProfile() async {
+    profileRequests++;
+    return profileUser;
+  }
 
   @override
   Future<User> login({
     required String email,
     required String password,
     bool rememberMe = false,
-  }) async => user;
+  }) async => profileUser;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
