@@ -65,12 +65,15 @@ abstract final class AdminNavigationResolver {
       return false;
     }
 
-    for (final item in AdminNavigationConfig.allItems) {
-      if (item.matchesRoute(routeName)) {
-        return canAccessItem(user, item);
-      }
-    }
-    return false;
+    final matchingItems = AdminNavigationConfig.allItems
+        .where((item) => item.matchesRoute(routeName))
+        .toList()
+      ..sort((a, b) => b.routeName.length.compareTo(a.routeName.length));
+
+    // Une route enfant doit être évaluée avec sa permission propre avant
+    // celle de sa route parente (ex. campagnes vs notifications).
+    if (matchingItems.isEmpty) return false;
+    return canAccessItem(user, matchingItems.first);
   }
 
   static List<AdminNavigationItem> bottomItems(User? user) => [
