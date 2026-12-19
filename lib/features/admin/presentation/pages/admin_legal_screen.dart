@@ -194,6 +194,12 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
                   ),
                 if (draftStatus == 'in_review' && canApprove && id != null)
                   TextButton.icon(
+                    onPressed: () => _requestChanges(id),
+                    icon: const Icon(Icons.edit_note_outlined, size: 18),
+                    label: const Text('Demander des corrections'),
+                  ),
+                if (draftStatus == 'in_review' && canApprove && id != null)
+                  TextButton.icon(
                     onPressed: () => _approve(id),
                     icon: const Icon(Icons.verified_outlined, size: 18),
                     label: const Text('Approuver'),
@@ -456,6 +462,63 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
       await _api.submitLegalDocumentForReview(id);
       await _load();
       _message('Version soumise à validation.');
+    } catch (error) {
+      _message(error.toString());
+    }
+  }
+
+  Future<void> _requestChanges(int id) async {
+    final reason = TextEditingController();
+    final formKey = GlobalKey<FormState>();
+    final submitted = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Demander des corrections'),
+        content: Form(
+          key: formKey,
+          child: TextFormField(
+            controller: reason,
+            autofocus: true,
+            minLines: 3,
+            maxLines: 6,
+            maxLength: 2000,
+            decoration: const InputDecoration(
+              labelText: 'Motif des corrections',
+              hintText: 'Précisez les éléments à corriger...',
+              border: OutlineInputBorder(),
+            ),
+            validator: (value) {
+              if ((value ?? '').trim().length < 5) {
+                return 'Indiquez un motif d’au moins 5 caractères.';
+              }
+              return null;
+            },
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (formKey.currentState?.validate() ?? false) {
+                Navigator.pop(dialogContext, true);
+              }
+            },
+            child: const Text('Envoyer'),
+          ),
+        ],
+      ),
+    );
+    final message = reason.text.trim();
+    reason.dispose();
+    if (submitted != true || message.isEmpty) return;
+
+    try {
+      await _api.requestLegalDocumentChanges(id, reason: message);
+      await _load();
+      _message('Corrections demandées. La version est revenue en brouillon.');
     } catch (error) {
       _message(error.toString());
     }
