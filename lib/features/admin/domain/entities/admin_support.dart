@@ -200,6 +200,12 @@ class AdminSupportTicket {
     'favorite_problem' => 'Favoris',
     'visit_problem' => 'Visite',
     'technical_problem' => 'Technique',
+    'order' => 'Ancienne demande commerciale · commande',
+    'payment' => 'Ancienne demande commerciale · paiement',
+    'delivery' => 'Ancienne demande commerciale · livraison',
+    'product' => 'Ancienne demande commerciale · produit',
+    'account' => 'Ancienne catégorie · compte',
+    'technical' => 'Ancienne catégorie · technique',
     _ => 'Autre',
   };
   String get statusLabel => switch (status) {
