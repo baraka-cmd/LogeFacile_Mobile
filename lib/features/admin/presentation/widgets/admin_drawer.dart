@@ -118,7 +118,7 @@ class AdminDrawer extends StatefulWidget {
         ),
         AdminDrawerItem(
           label: 'Signalements d’annonces',
-          icon: Icons.report_gmailerrorred_outlined,
+          icon: Icons.report_outlined,
           route: AppRoutes.adminListingReports,
         ),
       ],
