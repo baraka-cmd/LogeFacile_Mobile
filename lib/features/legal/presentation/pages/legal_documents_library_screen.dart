@@ -36,6 +36,29 @@ class _LegalDocumentsLibraryScreenState
     _ => Icons.description_outlined,
   };
 
+  Future<void> _acceptDocument(
+    BuildContext context,
+    LegalProvider provider,
+    LegalDocument document,
+  ) async {
+    final accepted = await provider.acceptDocument(
+      document.id,
+      context: 'legal_documents_library',
+    );
+    if (!mounted) return;
+    if (accepted) {
+      await provider.loadAllDocuments();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Votre acceptation a été enregistrée.')),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(provider.errorMessage ?? 'Acceptation impossible.')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -109,8 +132,34 @@ class _LegalDocumentsLibraryScreenState
                           children: [
                             Padding(
                               padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
-                              child: LegalDocumentContent(
-                                content: document.content,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  LegalDocumentContent(content: document.content),
+                                  if (document.requiresAcceptance) ...[
+                                    const SizedBox(height: 16),
+                                    if (document.isAccepted)
+                                      const Text(
+                                        'Vous avez accepté cette version.',
+                                        style: TextStyle(fontWeight: FontWeight.w600),
+                                      )
+                                    else
+                                      Align(
+                                        alignment: Alignment.centerRight,
+                                        child: FilledButton.icon(
+                                          onPressed: provider.isLoading
+                                              ? null
+                                              : () => _acceptDocument(
+                                                  context,
+                                                  provider,
+                                                  document,
+                                                ),
+                                          icon: const Icon(Icons.check_circle_outline),
+                                          label: const Text('J’accepte cette version'),
+                                        ),
+                                      ),
+                                  ],
+                                ],
                               ),
                             ),
                           ],
