@@ -70,7 +70,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('messaging access is limited to authenticated rental roles', (tester) async {
+  testWidgets('internal messaging is disabled for owners and tenants', (tester) async {
     final tenant = _FakeAuthProvider(
       const User(
         id: 11,
@@ -85,23 +85,6 @@ void main() {
         name: 'Owner',
         email: 'owner@example.test',
         roles: ['owner'],
-      ),
-    );
-    final seller = _FakeAuthProvider(
-      const User(
-        id: 13,
-        name: 'Seller',
-        email: 'seller@example.test',
-        roles: ['seller'],
-      ),
-    );
-    final suspendedTenant = _FakeAuthProvider(
-      const User(
-        id: 14,
-        name: 'Compte suspendu',
-        email: 'suspended@example.test',
-        roles: ['tenant'],
-        isSuspended: true,
       ),
     );
 
@@ -121,10 +104,8 @@ void main() {
       return RoleRouteGuard.canAccessMessaging(context);
     }
 
-    expect(await canMessage(tenant), isTrue);
-    expect(await canMessage(owner), isTrue);
-    expect(await canMessage(seller), isFalse);
-    expect(await canMessage(suspendedTenant), isFalse);
+    expect(await canMessage(tenant), isFalse);
+    expect(await canMessage(owner), isFalse);
   });
 
   testWidgets('owner role cannot fall through to the legacy seller workspace', (tester) async {
