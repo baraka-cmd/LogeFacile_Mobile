@@ -115,11 +115,6 @@ class _AdminListingReviewDetailScreenState
                     onPressed: () => _moderate(review, 'restore'),
                     child: const Text('Rétablir'),
                   ),
-                if (review.status == 'published')
-                  OutlinedButton(
-                    onPressed: () => _moderate(review, 'keep_published'),
-                    child: const Text('Maintenir publié'),
-                  ),
               ],
             ),
           ],
