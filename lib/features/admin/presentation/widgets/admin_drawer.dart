@@ -387,7 +387,11 @@ class _AdminDrawerState extends State<AdminDrawer> {
                   user.permissions.contains('admin.legal.publish');
             }
             final permission = routePermissions[item.route];
-            return permission != null && user.permissions.contains(permission);
+            return permission != null &&
+                (user.permissions.contains(permission) ||
+                    ((item.route == AppRoutes.adminListings ||
+                            item.route == AppRoutes.adminListingReports) &&
+                        user.permissions.contains('admin.listings.manage')));
           }).toList();
           return {'title': section['title'], 'items': items};
         })
