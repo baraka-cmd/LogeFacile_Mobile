@@ -1,0 +1,39 @@
+name: Phase 9 listing review UI
+
+on:
+  pull_request:
+    branches:
+      - feature/phase-8-admin-visit-supervision
+    paths:
+      - 'lib/features/admin/reviews/**'
+      - 'lib/features/reviews/**'
+      - 'lib/features/admin/presentation/widgets/admin_drawer.dart'
+      - 'lib/routes/app_routes.dart'
+      - 'lib/routes/route_generator.dart'
+      - 'lib/main.dart'
+      - 'test/features/admin/reviews/**'
+      - '.github/workflows/phase-9-listing-review-ui.yml'
+
+jobs:
+  review-ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.35.4'
+          channel: stable
+          cache: true
+      - name: Install Flutter dependencies
+        run: flutter pub get
+      - name: Analyze Phase 9 review UI and integration
+        run: |
+          flutter analyze --no-pub \
+            lib/features/admin/reviews \
+            lib/features/reviews \
+            lib/features/admin/presentation/widgets/admin_drawer.dart \
+            lib/routes/app_routes.dart \
+            lib/routes/route_generator.dart \
+            lib/main.dart
+      - name: Run Phase 9 provider tests
+        run: flutter test --no-pub test/features/admin/reviews/admin_listing_review_provider_test.dart
