@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../data/sources/admin_marketplace_api.dart';
 import '../../data/sources/admin_governance_api.dart';
 import '../widgets/admin_scaffold.dart';
@@ -1319,6 +1320,11 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
     return values.isEmpty ? '?' : values;
   }
 
+  Future<void> _refreshCurrentProfile() async {
+    if (!mounted) return;
+    await context.read<AuthProvider>().refreshProfile();
+  }
+
   String _friendlyAccessError(Object error) {
     if (error is DioException) {
       final status = error.response?.statusCode;
@@ -1576,6 +1582,7 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
       } else {
         await _api.updateAccessRole(role['id'] as int, payload);
       }
+      await _refreshCurrentProfile();
       await _load();
     } catch (error) {
       if (mounted) {
@@ -1612,6 +1619,7 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
     if (confirmed != true) return;
     try {
       await _api.deleteAccessRole(role['id'] as int);
+      await _refreshCurrentProfile();
       await _load();
     } catch (error) {
       if (mounted) {
@@ -1682,6 +1690,7 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
         staff['id'] as int,
         result.toList()..sort(),
       );
+      await _refreshCurrentProfile();
       await _searchStaff();
     } catch (error) {
       if (mounted) {
@@ -1715,6 +1724,7 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
         selectedAssignable,
         expectedVersion: expectedVersion,
       );
+      await _refreshCurrentProfile();
       await _load();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -1724,7 +1734,7 @@ class _AdminAccessScreenState extends State<AdminAccessScreen> {
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Enregistrement impossible : $error')),
+          SnackBar(content: Text('Enregistrement impossible : ${_friendlyAccessError(error)}')),
         );
       }
     } finally {
