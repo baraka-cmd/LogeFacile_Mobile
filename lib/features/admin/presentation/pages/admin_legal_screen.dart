@@ -291,6 +291,26 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
                           child: Text('Livraison'),
                         ),
                         DropdownMenuItem(
+                          value: 'listing_rules',
+                          child: Text('Règles de publication des annonces'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'visit_rules',
+                          child: Text('Règles relatives aux visites'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'review_rules',
+                          child: Text('Règles relatives aux avis'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'moderation_policy',
+                          child: Text('Politique de modération'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'owner_verification_policy',
+                          child: Text('Vérification des propriétaires'),
+                        ),
+                        DropdownMenuItem(
                           value: 'about',
                           child: Text('À propos'),
                         ),
