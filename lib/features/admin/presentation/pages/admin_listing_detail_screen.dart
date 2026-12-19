@@ -396,7 +396,7 @@ class _AdminListingDetailScreenState extends State<AdminListingDetailScreen> {
                 leading: const Icon(Icons.history),
                 title: Text(_actionLabel(event.action)),
                 subtitle: Text(
-                  '${event.reason}\nAgent : ${event.actorName ?? 'Système'}\n${_date(event.createdAt)}',
+                  '${event.reason}\nAvant : ${_formatValues(event.oldValues)}\nAprès : ${_formatValues(event.newValues)}\nAgent : ${event.actorName ?? 'Système'}\n${_date(event.createdAt)}',
                 ),
                 isThreeLine: true,
               )).toList(),
@@ -594,6 +594,13 @@ class _AdminListingDetailScreenState extends State<AdminListingDetailScreen> {
         'owner_availability_changed' => 'Disponibilité modifiée par le propriétaire',
         _ => value,
       };
+
+  String _formatValues(Map<String, dynamic> values) {
+    if (values.isEmpty) return '—';
+    return values.entries
+        .map((entry) => '${entry.key}: ${entry.value}')
+        .join(' • ');
+  }
 
   String _date(String? value) {
     if (value == null || value.isEmpty) return '—';
