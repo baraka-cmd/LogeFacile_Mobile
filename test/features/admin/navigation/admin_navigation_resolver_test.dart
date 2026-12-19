@@ -128,6 +128,26 @@ void main() {
     );
   });
 
+  test('ordinary account with an isolated admin permission gets no admin menu', () {
+    const tenant = User(
+      id: 10,
+      name: 'Locataire',
+      email: 'tenant@example.test',
+      roles: ['tenant'],
+      permissions: ['admin.listings.view'],
+    );
+
+    expect(AdminNavigationResolver.resolve(tenant), isEmpty);
+    expect(AdminNavigationResolver.bottomItems(tenant), isEmpty);
+    expect(
+      AdminNavigationResolver.canAccessRoute(
+        tenant,
+        AppRoutes.adminListings,
+      ),
+      isFalse,
+    );
+  });
+
   test('bottom navigation is limited to authorized primary destinations', () {
     const staff = User(
       id: 3,
