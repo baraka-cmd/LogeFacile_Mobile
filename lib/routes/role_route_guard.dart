@@ -378,32 +378,7 @@ class RoleRouteGuard {
   }
 
   static String _adminStaffLandingRoute(List<String> permissions) {
-    if (permissions.contains('admin.notifications.manage')) {
-      return AppRoutes.adminNotifications;
-    }
-    if (permissions.contains('admin.settings.view')) {
-      return AppRoutes.adminSettings;
-    }
-    if (permissions.contains('admin.audit.view')) {
-      return AppRoutes.adminAudit;
-    }
-    if (permissions.contains('admin.legal.manage') ||
-        permissions.contains('admin.legal.approve') ||
-        permissions.contains('admin.legal.publish')) {
-      return AppRoutes.adminLegal;
-    }
-    if (permissions.contains('admin.faq.manage')) {
-      return AppRoutes.adminFaq;
-    }
-    if (permissions.contains('admin.users.view') ||
-        permissions.contains('admin.sellers.view') ||
-        permissions.contains('admin.kyc.view')) {
-      return AppRoutes.adminUsers;
-    }
-    if (permissions.contains('admin.reports.financial') ||
-        permissions.contains('admin.reports.view')) {
-      return AppRoutes.adminDashboard;
-    }
+    final user = null;
     return AppRoutes.home;
   }
 
@@ -513,32 +488,8 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
   }
 
   String _adminStaffLandingRoute(List<String> permissions) {
-    if (permissions.contains('admin.notifications.manage')) {
-      return AppRoutes.adminNotifications;
-    }
-    if (permissions.contains('admin.settings.view')) {
-      return AppRoutes.adminSettings;
-    }
-    if (permissions.contains('admin.audit.view')) {
-      return AppRoutes.adminAudit;
-    }
-    if (permissions.contains('admin.legal.manage') ||
-        permissions.contains('admin.legal.approve') ||
-        permissions.contains('admin.legal.publish')) {
-      return AppRoutes.adminLegal;
-    }
-    if (permissions.contains('admin.faq.manage')) {
-      return AppRoutes.adminFaq;
-    }
-    if (permissions.contains('admin.users.view') ||
-        permissions.contains('admin.sellers.view') ||
-        permissions.contains('admin.kyc.view')) {
-      return AppRoutes.adminUsers;
-    }
-    if (permissions.contains('admin.reports.financial') ||
-        permissions.contains('admin.reports.view')) {
-      return AppRoutes.adminDashboard;
-    }
-    return AppRoutes.adminDashboard;
+    final user = context.read<AuthProvider>().user;
+    return AdminNavigationResolver.firstAvailableRoute(user) ??
+        AppRoutes.home;
   }
 }
