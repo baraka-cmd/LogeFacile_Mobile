@@ -63,6 +63,8 @@ class _AdminVisitDisputeDetailScreenState extends State<AdminVisitDisputeDetailS
                   _line('Locataire', dispute.tenantName ?? '—'),
                   _line('Propriétaire', dispute.ownerName ?? '—'),
                   _line('Agent affecté', dispute.assigneeName ?? 'Aucun'),
+                  if (dispute.escalatedToName != null)
+                    _line('Transmis à', dispute.escalatedToName!),
                   _line('Créneau demandé', _date(DateTime.tryParse(visitData['requested_for']?.toString() ?? ''))),
                   _line('Créneau proposé', _date(DateTime.tryParse(visitData['proposed_for']?.toString() ?? ''))),
                   _line('Créneau confirmé', _date(DateTime.tryParse(visitData['confirmed_at']?.toString() ?? visitData['scheduled_at']?.toString() ?? ''))),
@@ -342,65 +344,90 @@ class _AdminVisitDisputeDetailScreenState extends State<AdminVisitDisputeDetailS
   }
 
   Future<void> _escalate(BuildContext context, AdminVisitProvider provider, dynamic dispute) async {
-    final recipientController = TextEditingController();
+    try {
+      await provider.loadEscalationRecipients();
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Impossible de charger les responsables autorisés : $error')),
+        );
+      }
+      return;
+    }
+
+    if (provider.escalationRecipients.isEmpty) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Aucun autre administrateur actif ne peut recevoir cette escalade.')),
+        );
+      }
+      return;
+    }
+
+    int? recipientId;
     final reasonController = TextEditingController();
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Escalader le dossier'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: recipientController,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Identifiant du responsable destinataire',
-                border: OutlineInputBorder(),
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: const Text('Escalader le dossier'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DropdownButtonFormField<int>(
+                value: recipientId,
+                isExpanded: true,
+                decoration: const InputDecoration(
+                  labelText: 'Responsable administratif destinataire',
+                  border: OutlineInputBorder(),
+                ),
+                items: provider.escalationRecipients.map((recipient) {
+                  final id = (recipient['id'] as num).toInt();
+                  return DropdownMenuItem<int>(
+                    value: id,
+                    child: Text(recipient['name']?.toString() ?? 'Administrateur #$id'),
+                  );
+                }).toList(),
+                onChanged: (value) => setState(() => recipientId = value),
               ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: reasonController,
+                minLines: 3,
+                maxLines: 5,
+                maxLength: 2000,
+                decoration: const InputDecoration(
+                  labelText: 'Motif de transmission (10 caractères minimum)',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Annuler'),
             ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: reasonController,
-              minLines: 3,
-              maxLines: 5,
-              maxLength: 2000,
-              decoration: const InputDecoration(
-                labelText: 'Motif de transmission',
-                border: OutlineInputBorder(),
-              ),
+            FilledButton(
+              onPressed: recipientId == null || reasonController.text.trim().length < 10
+                  ? null
+                  : () => Navigator.pop(dialogContext, true),
+              child: const Text('Transmettre'),
             ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Annuler'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Transmettre'),
-          ),
-        ],
       ),
     );
 
-    final recipientId = int.tryParse(recipientController.text.trim());
     final reason = reasonController.text.trim();
-    if (confirmed != true || recipientId == null || recipientId <= 0 || reason.length < 10) {
-      if (confirmed == true && context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Renseignez un identifiant valide et un motif d’au moins 10 caractères.')),
-        );
-      }
-      recipientController.dispose();
+    if (confirmed != true || recipientId == null || reason.length < 10) {
       reasonController.dispose();
       return;
     }
 
     try {
       await provider.runAction(
-        () async => provider.apiEscalate(dispute.id, reason, recipientId),
+        () async => provider.apiEscalate(dispute.id, reason, recipientId!),
         disputeId: dispute.id,
       );
       if (context.mounted) {
@@ -413,7 +440,6 @@ class _AdminVisitDisputeDetailScreenState extends State<AdminVisitDisputeDetailS
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
       }
     } finally {
-      recipientController.dispose();
       reasonController.dispose();
     }
   }
