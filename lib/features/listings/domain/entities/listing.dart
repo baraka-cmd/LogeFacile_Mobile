@@ -74,7 +74,8 @@ class Listing {
       ['normal', 'compliant', 'reinstated'].contains(moderationStatus);
   bool get canPublish =>
       ['compliant', 'reinstated'].contains(moderationStatus);
-  bool get isPublished => status == 'published' && isModerationApproved;
+  bool get isPublicationPublished => status == 'published';
+  bool get isPublished => isPublicationPublished && isModerationApproved;
   bool get isRented => availabilityStatus == 'rented';
   bool get isAvailable => availabilityStatus == 'available';
   bool get isArchived => archivedAt != null;
