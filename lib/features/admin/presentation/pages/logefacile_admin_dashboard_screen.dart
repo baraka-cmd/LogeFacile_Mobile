@@ -229,7 +229,7 @@ class _OverviewTab extends StatelessWidget {
                 _StatCard('Loués', dashboard.rentedListings),
                 _StatCard('Retirées', dashboard.removedListings),
                 _StatCard('Brouillons', dashboard.draftListings),
-                _StatCard('En attente de modération', _mapInt(dashboard.totalPendingModeration)),
+                _StatCard('En attente de modération', _mapInt(dashboard.pendingModerationListings)),
                 _StatCard('Signalées', dashboard.flaggedListings),
               ],
             ),
