@@ -100,9 +100,9 @@ jobs:
           test/features/admin/navigation/admin_navigation_resolver_test.dart
           test/features/admin/presentation/pages/admin_access_screen_test.dart
           test/features/auth/presentation/providers/auth_provider_test.dart
-          test/features/auth/presentation/providers/auth_provider_test.dart
       - name: Run administrative access tests
         run: >
           flutter test
           test/features/admin/navigation/admin_navigation_resolver_test.dart
           test/features/admin/presentation/pages/admin_access_screen_test.dart
+          test/features/auth/presentation/providers/auth_provider_test.dart
