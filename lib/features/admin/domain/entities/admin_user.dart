@@ -141,6 +141,11 @@ class AdminUser {
 
   /// Statistiques métier renvoyées par l'API.
   final Map<String, dynamic> activity;
+  final int listingsCount;
+  final int listingFavoritesCount;
+  final int visitsRequestedCount;
+  final int visitsReceivedCount;
+  final int supportTicketsCount;
 
   /// État d'envoi du lien sécurisé de définition du mot de passe.
   final String? credentialSetup;
@@ -225,6 +230,11 @@ class AdminUser {
     this.permissions = const [],
     this.profileType,
     this.activity = const {},
+    this.listingsCount = 0,
+    this.listingFavoritesCount = 0,
+    this.visitsRequestedCount = 0,
+    this.visitsReceivedCount = 0,
+    this.supportTicketsCount = 0,
     this.credentialSetup,
     this.status = AdminUserStatus.active,
     this.isActive = true,
@@ -273,10 +283,12 @@ class AdminUser {
   bool get isAdminStaff => roles.contains(AdminUserRole.adminStaff);
 
   /// Vrai si l'utilisateur est vendeur
+  bool get isOwner => profileType == 'owner' || roles.contains(AdminUserRole.owner);
+  bool get isTenant => profileType == 'tenant' || roles.contains(AdminUserRole.tenant) || roles.contains(AdminUserRole.client);
   bool get isSeller => roles.contains(AdminUserRole.seller);
 
-  /// Vrai si l'utilisateur est client
-  bool get isClient => roles.contains(AdminUserRole.client);
+  /// Vrai si l'utilisateur est client (compatibilité legacy)
+  bool get isClient => isTenant;
 
   /// Nombre de rôles
   int get rolesCount => roles.length;
@@ -405,6 +417,11 @@ class AdminUser {
       'permissions': permissions,
       'profile_type': profileType,
       'activity': activity,
+      'listings_count': listingsCount,
+      'listing_favorites_count': listingFavoritesCount,
+      'visits_requested_count': visitsRequestedCount,
+      'visits_received_count': visitsReceivedCount,
+      'support_tickets_count': supportTicketsCount,
       'credential_setup': credentialSetup,
       'suspended_at': suspendedAt?.toIso8601String(),
       'suspension_ends_at': suspensionEndsAt?.toIso8601String(),
@@ -462,6 +479,11 @@ class AdminUser {
       activity: json['activity'] is Map
           ? Map<String, dynamic>.from(json['activity'] as Map)
           : const {},
+      listingsCount: (json['listings_count'] as num?)?.toInt() ?? 0,
+      listingFavoritesCount: (json['listing_favorites_count'] as num?)?.toInt() ?? 0,
+      visitsRequestedCount: (json['visits_requested_count'] as num?)?.toInt() ?? 0,
+      visitsReceivedCount: (json['visits_received_count'] as num?)?.toInt() ?? 0,
+      supportTicketsCount: (json['support_tickets_count'] as num?)?.toInt() ?? 0,
       credentialSetup: json['credential_setup'] as String?,
       suspendedAt: json['suspended_at'] != null
           ? DateTime.tryParse(json['suspended_at'] as String)
@@ -532,6 +554,11 @@ class AdminUser {
     List<String>? permissions,
     String? profileType,
     Map<String, dynamic>? activity,
+    int? listingsCount,
+    int? listingFavoritesCount,
+    int? visitsRequestedCount,
+    int? visitsReceivedCount,
+    int? supportTicketsCount,
     String? credentialSetup,
     DateTime? suspendedAt,
     DateTime? suspensionEndsAt,
@@ -573,6 +600,11 @@ class AdminUser {
       permissions: permissions ?? this.permissions,
       profileType: profileType ?? this.profileType,
       activity: activity ?? this.activity,
+      listingsCount: listingsCount ?? this.listingsCount,
+      listingFavoritesCount: listingFavoritesCount ?? this.listingFavoritesCount,
+      visitsRequestedCount: visitsRequestedCount ?? this.visitsRequestedCount,
+      visitsReceivedCount: visitsReceivedCount ?? this.visitsReceivedCount,
+      supportTicketsCount: supportTicketsCount ?? this.supportTicketsCount,
       credentialSetup: credentialSetup ?? this.credentialSetup,
       suspendedAt: suspendedAt ?? this.suspendedAt,
       suspensionEndsAt: suspensionEndsAt ?? this.suspensionEndsAt,
