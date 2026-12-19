@@ -52,6 +52,29 @@ class AdminSidebar extends StatelessWidget {
         route: AppRoutes.adminDashboard,
         permissions: {'admin.dashboard.view', 'admin.reports.view'},
       ),
+      AdminMenuItem(
+        label: 'Analyses immobilières',
+        icon: Icons.query_stats_outlined,
+        route: AppRoutes.adminMarketplaceReports,
+        permissions: {
+          'admin.reports.view',
+          'admin.listings.view',
+          'admin.visits.view',
+          'admin.listing_reviews.view',
+          'admin.support.view',
+        },
+      ),
+    ]),
+    _AdminMenuSection('AVIS ET MODÉRATION', [
+      AdminMenuItem(
+        label: 'Avis et signalements',
+        icon: Icons.rate_review_outlined,
+        route: AppRoutes.adminReviews,
+        permissions: {
+          'admin.listing_reviews.view',
+          'admin.listing_reviews.moderate',
+        },
+      ),
     ]),
     _AdminMenuSection('UTILISATEURS', [
       AdminMenuItem(
@@ -66,19 +89,28 @@ class AdminSidebar extends StatelessWidget {
         label: 'Notifications',
         icon: Icons.notifications_none_rounded,
         route: AppRoutes.adminNotifications,
-        permissions: {'admin.notifications.manage'},
+        permissions: {'admin.notifications.view', 'admin.notifications.manage'},
       ),
       AdminMenuItem(
         label: 'Campagnes',
         icon: Icons.campaign_outlined,
         route: AppRoutes.adminNotificationCampaigns,
-        permissions: {'admin.notifications.manage', 'admin.notifications.broadcast'},
+        permissions: {
+          'admin.notifications.view',
+          'admin.notifications.manage',
+          'admin.notifications.broadcast',
+        },
       ),
       AdminMenuItem(
         label: 'FAQ et assistance',
         icon: Icons.support_agent_outlined,
         route: AppRoutes.adminFaq,
-        permissions: {'admin.faq.manage'},
+        permissions: {
+          'admin.content.view',
+          'admin.content.manage',
+          'admin.faq.manage',
+          'admin.faq.publish',
+        },
       ),
     ]),
     _AdminMenuSection('CONTENUS', [
@@ -92,7 +124,13 @@ class AdminSidebar extends StatelessWidget {
         label: 'Documents légaux',
         icon: Icons.policy_outlined,
         route: AppRoutes.adminLegal,
-        permissions: {'admin.legal.manage', 'admin.legal.approve', 'admin.legal.publish'},
+        permissions: {
+          'admin.content.view',
+          'admin.content.manage',
+          'admin.legal.manage',
+          'admin.legal.approve',
+          'admin.legal.publish',
+        },
       ),
     ]),
     _AdminMenuSection('GOUVERNANCE', [
