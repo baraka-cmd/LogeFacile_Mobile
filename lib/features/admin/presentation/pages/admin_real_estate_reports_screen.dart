@@ -1,4 +1,8 @@
+import 'dart:io';
+
 import 'package:fl_chart/fl_chart.dart';
+import 'package:open_filex/open_filex.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -40,6 +44,7 @@ class _AdminRealEstateReportsScreenState extends State<AdminRealEstateReportsScr
   _ReportTab _selected = _ReportTab.overview;
   String _period = '30d';
   String _groupBy = 'day';
+  DateTimeRange? _customRange;
   Map<String, dynamic>? _data;
   Object? _error;
   bool _loading = true;
@@ -71,7 +76,9 @@ class _AdminRealEstateReportsScreenState extends State<AdminRealEstateReportsScr
       final data = await _api.getReport(
         report: _selected.endpoint,
         period: _period,
-        timezone: DateTime.now().timeZoneName == 'CAT' ? 'Africa/Lubumbashi' : 'Africa/Kinshasa',
+        from: _period == 'custom' ? _formatDate(_customRange!.start) : null,
+        to: _period == 'custom' ? _formatDate(_customRange!.end) : null,
+        timezone: 'Africa/Kinshasa',
         groupBy: _groupBy,
       );
       if (!mounted || requestId != _requestId) return;
@@ -165,7 +172,14 @@ class _AdminRealEstateReportsScreenState extends State<AdminRealEstateReportsScr
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Période analysée', style: TextStyle(fontWeight: FontWeight.w600)),
+        Row(children: [
+          const Expanded(child: Text('Période analysée', style: TextStyle(fontWeight: FontWeight.w600))),
+          TextButton.icon(
+            onPressed: _chooseCustomPeriod,
+            icon: const Icon(Icons.date_range_outlined, size: 17),
+            label: const Text('Personnaliser'),
+          ),
+        ]),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -202,11 +216,75 @@ class _AdminRealEstateReportsScreenState extends State<AdminRealEstateReportsScr
                 _load();
               },
             ),
+            const Spacer(),
+            if (_selected != _ReportTab.overview)
+              PopupMenuButton<String>(
+                tooltip: 'Exporter le rapport',
+                icon: const Icon(Icons.download_outlined),
+                onSelected: _export,
+                itemBuilder: (_) => const [
+                  PopupMenuItem(value: 'csv', child: Text('Exporter en CSV')),
+                  PopupMenuItem(value: 'xlsx', child: Text('Exporter en Excel')),
+                  PopupMenuItem(value: 'pdf', child: Text('Exporter en PDF')),
+                ],
+              ),
           ],
         ),
       ],
     );
   }
+
+  Future<void> _chooseCustomPeriod() async {
+    final now = DateTime.now();
+    final selected = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(now.year, now.month, now.day),
+      initialDateRange: _customRange ?? DateTimeRange(
+        start: now.subtract(const Duration(days: 29)),
+        end: now,
+      ),
+    );
+    if (selected == null || !mounted) return;
+    setState(() {
+      _customRange = selected;
+      _period = 'custom';
+      _data = null;
+    });
+    _load();
+  }
+
+  Future<void> _export(String format) async {
+    try {
+      final bytes = await _api.exportReport(
+        report: _selected.endpoint,
+        format: format,
+        period: _period,
+        timezone: 'Africa/Kinshasa',
+        from: _period == 'custom' ? _formatDate(_customRange!.start) : null,
+        to: _period == 'custom' ? _formatDate(_customRange!.end) : null,
+      );
+      final directory = await getTemporaryDirectory();
+      final file = File('${directory.path}/logefacile_${_selected.endpoint}_${DateTime.now().millisecondsSinceEpoch}.$format');
+      await file.writeAsBytes(bytes, flush: true);
+      if (!mounted) return;
+      final result = await OpenFilex.open(file.path);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(result.type == ResultType.done
+          ? 'Export généré et ouvert.'
+          : 'Export enregistré : ${file.path}'),
+      ));
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Échec de l’export : $error')),
+      );
+    }
+  }
+
+  String _formatDate(DateTime date) =>
+      '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 
   Widget _buildOverview(Map<String, dynamic> data) {
     final reports = _map(data['reports']);
