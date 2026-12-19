@@ -441,7 +441,58 @@ class _AdminOwnerVerificationDetailScreenState extends State<AdminOwnerVerificat
         FilledButton(onPressed: _confirmApprove, child: const Text('Approuver')),
       if (status == 'under_review' && _can('admin.owners.verification.reject'))
         OutlinedButton(onPressed: _confirmReject, child: const Text('Rejeter')),
+      if (status == 'approved' && _can('admin.owners.verification.reverify'))
+        OutlinedButton(onPressed: _requestReverification, child: const Text('Demander une nouvelle vérification')),
     ]);
+  }
+
+  Future<void> _requestReverification() async {
+    final controller = TextEditingController();
+    final reason = await showDialog<String?>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Nouvelle vérification'),
+        content: TextField(
+          controller: controller,
+          minLines: 2,
+          maxLines: 4,
+          decoration: const InputDecoration(
+            labelText: 'Motif obligatoire',
+            hintText: 'Ex. changement de situation ou réexamen nécessaire',
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annuler')),
+          FilledButton(
+            onPressed: () {
+              final value = controller.text.trim();
+              if (value.length >= 5) Navigator.pop(context, value);
+            },
+            child: const Text('Créer le nouveau dossier'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (reason == null || reason.trim().length < 5) return;
+
+    setState(() => _busy = true);
+    try {
+      final response = await _api.requestReverification(widget.caseId, reason.trim());
+      final data = response['data'];
+      final newCaseId = data is Map ? (data['id'] as num?)?.toInt() : null;
+      if (!mounted) return;
+      if (newCaseId == null) throw Exception('Le nouveau dossier n’a pas été retourné par le serveur.');
+      Navigator.pushReplacementNamed(
+        context,
+        AppRoutes.adminOwnerVerificationDetail,
+        arguments: {'case_id': newCaseId},
+      );
+    } catch (error) {
+      if (mounted) _toast(error.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   Future<void> _assignAgent() async {
