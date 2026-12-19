@@ -174,6 +174,7 @@ class _AdminListingReportsScreenState extends State<AdminListingReportsScreen> {
                                 report: report,
                                 busy: provider.actionLoading,
                                 canManage: _can('admin.listings.reports.manage'),
+                                canViewListing: _can('admin.listings.view_details'),
                                 onAssign: () async {
                                   final ok = await provider.assignListingReport(report.id);
                                   if (ok && mounted) _showMessage('Signalement attribué.');
@@ -306,6 +307,7 @@ class _ReportCard extends StatelessWidget {
     required this.report,
     required this.busy,
     required this.canManage,
+    required this.canViewListing,
     required this.onAssign,
     required this.onResolve,
     required this.onDismiss,
@@ -315,6 +317,7 @@ class _ReportCard extends StatelessWidget {
   final AdminListingReportSummary report;
   final bool busy;
   final bool canManage;
+  final bool canViewListing;
   final VoidCallback onAssign;
   final VoidCallback onResolve;
   final VoidCallback onDismiss;
@@ -365,14 +368,15 @@ class _ReportCard extends StatelessWidget {
               Text('Résolution : ${report.resolution}'),
             if (report.reviewedAt?.isNotEmpty == true)
               Text('Examiné le : ${report.reviewedAt}'),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                onPressed: onOpenListing,
-                icon: const Icon(Icons.open_in_new),
-                label: const Text('Ouvrir l’annonce'),
+            if (canViewListing)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: onOpenListing,
+                  icon: const Icon(Icons.open_in_new),
+                  label: const Text('Ouvrir l’annonce'),
+                ),
               ),
-            ),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
