@@ -735,14 +735,6 @@ class AdminUserProvider extends ChangeNotifier {
     }
   }
 
-  void _updateUserStatus(int userId, AdminUserStatus status) {
-    final index = _users.indexWhere((u) => u.id == userId);
-    if (index != -1) {
-      _users[index] = _users[index].copyWith(status: status);
-      notifyListeners();
-    }
-  }
-
   // ============================================
   // RÉINITIALISATION
   // ============================================
