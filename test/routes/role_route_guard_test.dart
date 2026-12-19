@@ -70,6 +70,70 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('tenant cannot use an administrative permission to enter admin', (tester) async {
+    final tenant = _FakeAuthProvider(
+      const User(
+        id: 13,
+        name: 'Tenant with stale permission',
+        email: 'tenant-permission@example.test',
+        roles: ['tenant'],
+        permissions: ['admin.reports.view'],
+      ),
+    );
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AuthProvider>.value(
+        value: tenant,
+        child: MaterialApp(
+          home: RoleRouteGuard.adminGate(
+            routeName: AppRoutes.adminMarketplaceReports,
+            child: const Text('admin-report-secret'),
+          ),
+          routes: {
+            AppRoutes.home: (_) => const Scaffold(body: Text('public-home')),
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('admin-report-secret'), findsNothing);
+    expect(find.text('public-home'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('admin staff cannot open super-admin access management', (tester) async {
+    final staff = _FakeAuthProvider(
+      const User(
+        id: 14,
+        name: 'Access staff',
+        email: 'access@example.test',
+        roles: ['admin_staff'],
+        permissions: ['admin.access.manage'],
+      ),
+    );
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AuthProvider>.value(
+        value: staff,
+        child: MaterialApp(
+          home: RoleRouteGuard.adminGate(
+            routeName: AppRoutes.adminAccess,
+            child: const Text('super-admin-access-secret'),
+          ),
+          routes: {
+            AppRoutes.home: (_) => const Scaffold(body: Text('public-home')),
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('super-admin-access-secret'), findsNothing);
+    expect(find.text('public-home'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('internal messaging is disabled for owners and tenants', (tester) async {
     final tenant = _FakeAuthProvider(
       const User(
