@@ -628,8 +628,11 @@ class _AdminNotificationCampaignsScreenState
             _buildFilterChip('Brouillons', 'draft'),
             _buildFilterChip('À approuver', 'review_pending'),
             _buildFilterChip('Programmées', 'scheduled'),
+            _buildFilterChip('En cours', 'sending'),
             _buildFilterChip('Envoyées', 'sent'),
+            _buildFilterChip('Partielles', 'partially_sent'),
             _buildFilterChip('Échecs', 'failed'),
+            _buildFilterChip('Annulées', 'cancelled'),
           ],
         ),
         const SizedBox(height: 16),
@@ -739,6 +742,7 @@ class _AdminNotificationCampaignsScreenState
                   _query = '';
                   _selectedStatus = 'all';
                 });
+                _load(page: 1);
               },
               child: const Text('Effacer les filtres'),
             ),
