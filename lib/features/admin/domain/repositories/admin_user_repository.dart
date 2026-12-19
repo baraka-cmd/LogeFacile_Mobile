@@ -67,6 +67,13 @@ abstract class AdminUserRepository {
   // DÉTAILS
   // ============================================
 
+  Future<Map<String, dynamic>> getUserActivity(
+    int id, {
+    required String section,
+    int page = 1,
+    int perPage = 20,
+  });
+
   Future<AdminUser?> getUserById(int id);
 
   Future<AdminUser?> getUserByEmail(String email);
