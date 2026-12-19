@@ -18,6 +18,8 @@ void main() {
         'publication_status': 'published',
         'availability_status': 'available',
         'moderation_status': 'under_review',
+        'lifecycle_status': 'archived',
+        'archived_at': '2026-12-19T10:00:00Z',
         'moderation_reason': 'Une vérification est nécessaire.',
         'proprietaire': {
           'id': 8,
@@ -37,6 +39,8 @@ void main() {
       expect(listing.status, 'published');
       expect(listing.availabilityStatus, 'available');
       expect(listing.moderationStatus, 'under_review');
+      expect(listing.lifecycleStatus, 'archived');
+      expect(listing.archivedAt, '2026-12-19T10:00:00Z');
       expect(listing.ownerVerificationStatus, 'approved');
       expect(listing.visitsTotal, 4);
       expect(listing.visitsConfirmed, 2);
