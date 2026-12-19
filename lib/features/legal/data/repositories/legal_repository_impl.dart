@@ -145,7 +145,10 @@ class LegalRepositoryImpl implements LegalRepository {
 
   @override
   Future<List<LegalDocument>> getCachedDocuments() async {
-    return await _localDataSource.getCachedDocuments();
+    final cached = await _localDataSource.getCachedDocuments();
+    return cached
+        .where((document) => document.audience == 'all')
+        .toList(growable: false);
   }
 
   @override
