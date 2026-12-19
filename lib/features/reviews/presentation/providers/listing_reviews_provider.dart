@@ -17,9 +17,11 @@ class ListingReviewsProvider extends ChangeNotifier {
   bool _loading = false;
   bool _loadingMore = false;
   bool _submitting = false;
+  bool _reporting = false;
   String? _error;
   String? _eligibilityError;
   String? _submitError;
+  String? _reportError;
   int? _ratingFilter;
   bool _withPhotosFilter = false;
   String _sortBy = 'recent';
@@ -33,10 +35,12 @@ class ListingReviewsProvider extends ChangeNotifier {
   bool get loading => _loading;
   bool get loadingMore => _loadingMore;
   bool get submitting => _submitting;
+  bool get reporting => _reporting;
   bool get hasMore => _currentPage < _lastPage;
   String? get error => _error;
   String? get eligibilityError => _eligibilityError;
   String? get submitError => _submitError;
+  String? get reportError => _reportError;
   int? get ratingFilter => _ratingFilter;
   bool get withPhotosFilter => _withPhotosFilter;
   String get sortBy => _sortBy;
@@ -61,9 +65,11 @@ class ListingReviewsProvider extends ChangeNotifier {
     _loading = false;
     _loadingMore = false;
     _submitting = false;
+    _reporting = false;
     _error = null;
     _eligibilityError = null;
     _submitError = null;
+    _reportError = null;
     _ratingFilter = null;
     _withPhotosFilter = false;
     _sortBy = 'recent';
@@ -197,6 +203,29 @@ class ListingReviewsProvider extends ChangeNotifier {
     final listingId = _listingId;
     if (listingId != null) {
       await loadListing(listingId, authenticated: _authenticated);
+    }
+  }
+
+  Future<bool> reportReview(
+    int reviewId, {
+    required String reason,
+    String? details,
+  }) async {
+    final listingId = _listingId;
+    if (listingId == null || _reporting) return false;
+    _reporting = true;
+    _reportError = null;
+    notifyListeners();
+    try {
+      await _api.reportReview(reviewId, reason: reason, details: details);
+      await loadListing(listingId, authenticated: _authenticated);
+      return true;
+    } catch (error) {
+      _reportError = error.toString().replaceFirst('HttpException: ', '');
+      return false;
+    } finally {
+      _reporting = false;
+      notifyListeners();
     }
   }
 
