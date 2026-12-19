@@ -342,7 +342,7 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
   int providerPage(BuildContext context) => context.read<AdminListingReviewProvider>().page;
 
   Widget _reportCard(AdminListingReviewReportModel report) {
-    final canModerate = _can('admin.listing_reviews.moderate');
+    final canModerate = _can('admin.listing_reviews.moderate') || _can('moderate-review');
     return Card(
       margin: const EdgeInsets.only(bottom: 9),
       child: Padding(
@@ -397,12 +397,13 @@ class _AdminListingReviewsScreenState extends State<AdminListingReviewsScreen>
         content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
           DropdownButtonFormField<String>(
             initialValue: decision, decoration: const InputDecoration(labelText: 'Décision'),
-            items: const [
-              DropdownMenuItem(value: 'start_review', child: Text('Commencer l’examen')),
-              DropdownMenuItem(value: 'keep', child: Text('Maintenir / publier')),
-              DropdownMenuItem(value: 'hide', child: Text('Masquer l’avis')),
-              DropdownMenuItem(value: 'dismiss', child: Text('Rejeter le signalement')),
-              DropdownMenuItem(value: 'escalate', child: Text('Escalader')),
+            items: [
+              const DropdownMenuItem(value: 'start_review', child: Text('Commencer l’examen')),
+              const DropdownMenuItem(value: 'keep', child: Text('Maintenir / publier')),
+              if (_can('admin.listing_reviews.hide') || _can('moderate-review'))
+                const DropdownMenuItem(value: 'hide', child: Text('Masquer l’avis')),
+              const DropdownMenuItem(value: 'dismiss', child: Text('Rejeter le signalement')),
+              const DropdownMenuItem(value: 'escalate', child: Text('Escalader')),
             ],
             onChanged: (v) => setDialogState(() => decision = v ?? decision),
           ),
