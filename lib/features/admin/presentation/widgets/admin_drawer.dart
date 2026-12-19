@@ -335,7 +335,7 @@ class _AdminDrawerState extends State<AdminDrawer> {
 
   Widget _buildHeader(BuildContext context) {
     final user = context.watch<AuthProvider>().user;
-    final roleLabel = user?.isAdminStaff == true ? 'PERSONNEL' : 'ADMIN';
+    final roleLabel = user?.isAdmin == true ? 'ADMIN' : 'PERSONNEL';
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(19, 20, 19, 18),
