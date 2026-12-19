@@ -6,7 +6,8 @@ class AdminListingReviewModel {
     this.title, this.tenantId, this.tenantName, this.ownerId, this.ownerName,
     this.listingTitle, this.neighborhood, this.propertyType, this.monthlyRent,
     this.currency, this.bedrooms, this.listingStatus, this.availabilityStatus, this.createdAt,
-    this.images = const [], this.ownerResponse, this.reports = const [],
+    this.images = const [], this.mediaAccessAllowed = false,
+    this.ownerResponse, this.reports = const [],
   });
 
   final int id;
@@ -31,6 +32,7 @@ class AdminListingReviewModel {
   final String? availabilityStatus;
   final DateTime? createdAt;
   final List<AdminReviewImage> images;
+  final bool mediaAccessAllowed;
   final AdminOwnerReply? ownerResponse;
   final List<AdminListingReviewReportModel> reports;
 
@@ -59,6 +61,7 @@ class AdminListingReviewModel {
       createdAt: DateTime.tryParse(json['created_at']?.toString() ?? ''),
       images: images.whereType<Map>().map((item) =>
         AdminReviewImage.fromJson(Map<String, dynamic>.from(item))).toList(),
+      mediaAccessAllowed: json['media_access_allowed'] == true,
       ownerResponse: response.isEmpty ? null : AdminOwnerReply.fromJson(response),
       reports: reports.whereType<Map>().map((item) =>
         AdminListingReviewReportModel.fromJson(Map<String, dynamic>.from(item))).toList(),
