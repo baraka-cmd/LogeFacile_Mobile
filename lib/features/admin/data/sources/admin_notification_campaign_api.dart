@@ -123,6 +123,10 @@ class AdminNotificationCampaignApi {
     );
   }
 
+  Future<void> retry(int id) async {
+    await _request('POST', '/admin/notifications/campaigns/$id/retry');
+  }
+
   Future<void> cancel(int id) async {
     await _request('POST', '/admin/notifications/campaigns/$id/cancel');
   }
