@@ -1077,9 +1077,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
                         ),
                       )
                       .toList(),
-                  onChanged: (value) {
-                    if (value != null) setDialogState(() => days = value);
-                  },
+                  onChanged: (value) => setDialogState(() => days = value),
                 ),
                 const SizedBox(height: 12),
               ],
