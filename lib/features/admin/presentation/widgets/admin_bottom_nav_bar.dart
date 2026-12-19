@@ -165,7 +165,7 @@ class AdminBottomNavBar extends StatelessWidget {
                             width: 8,
                             height: 8,
                             decoration: const BoxDecoration(
-                              color: AppColors.danger,
+                              color: AppColors.accent,
                               shape: BoxShape.circle,
                             ),
                           ),
