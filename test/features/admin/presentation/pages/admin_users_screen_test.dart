@@ -66,10 +66,32 @@ class _AdminUserRepositoryFake implements AdminUserRepository {
     int perPage = 20,
     String? searchQuery,
     AdminUserRole? role,
+    String? profileType,
     AdminUserStatus? status,
+    bool needsAttention = false,
     String? sortBy,
     String? sortDirection,
   }) async => users;
+
+  @override
+  Future<AdminUserPage> getUsersPage({
+    int page = 1,
+    int perPage = 20,
+    String? searchQuery,
+    AdminUserRole? role,
+    String? profileType,
+    AdminUserStatus? status,
+    bool needsAttention = false,
+    String? sortBy,
+    String? sortDirection,
+  }) async => AdminUserPage(
+    users: users,
+    total: users.length,
+    currentPage: 1,
+    perPage: perPage,
+    lastPage: 1,
+    hasMore: false,
+  );
 
   @override
   Future<int> getTotalUsersCount() async => users.length;
