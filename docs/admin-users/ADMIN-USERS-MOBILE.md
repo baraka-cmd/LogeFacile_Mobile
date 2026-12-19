@@ -56,6 +56,7 @@ Les appels HTTP restent hors des widgets.
 ## 7. Vérifications Flutter
 
 Tests existants adaptés :
-- `test/features/admin/presentation/pages/admin_users_screen_test.dart`.
+- `test/features/admin/presentation/pages/admin_users_screen_test.dart` : rendu compact de la liste ;
+- `test/features/admin/presentation/providers/admin_user_provider_test.dart` : cache, pagination et erreurs des sections d’activité.
 
 Validation CI confirmée : Flutter quality checks, analyse et tests, design system, owner listings, review quality, intégration mobile et régression mobile sont tous terminés avec succès sur le commit validé.
