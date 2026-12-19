@@ -256,10 +256,10 @@ class RoleRouteGuard {
   static bool canAccessMessaging(BuildContext context) {
     final auth = context.read<AuthProvider>();
     final user = auth.user;
-    return auth.isAuthenticated &&
-        user != null &&
-        user.canAccess &&
-        (user.isOwner || user.isTenant);
+    if (!auth.isAuthenticated || user == null || !user.canAccess) {
+      return false;
+    }
+    return user.isOwner || user.isTenant;
   }
 
   /// Messagerie réservée aux comptes locataires et propriétaires authentifiés.
