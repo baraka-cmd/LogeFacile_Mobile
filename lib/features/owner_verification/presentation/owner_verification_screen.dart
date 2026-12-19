@@ -265,20 +265,23 @@ class _OwnerVerificationScreenState extends State<OwnerVerificationScreen> {
   Future<void> _pickAndUpload({int? replacesDocumentId, String? documentType}) async {
     final type = documentType ?? _selectedType;
     if (type == null || _caseData == null) return;
-    final result = await FilePicker.platform.pickFiles(
+    final file = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: const ['jpg', 'jpeg', 'png', 'pdf'],
-      withData: false,
     );
-    if (result == null || result.files.isEmpty) return;
-    final path = result.files.single.path;
-    if (path == null || path.isEmpty) { _toast('Impossible de lire ce fichier sur cet appareil.'); return; }
+    if (file == null) return;
+    final bytes = await file.readAsBytes();
+    if (bytes.lengthInBytes > 5 * 1024 * 1024) {
+      _toast('Le fichier dépasse la taille maximale de 5 Mo.');
+      return;
+    }
 
     await _run(() async {
       await _api.uploadOwnerDocument(
         caseId: (_caseData!['id'] as num).toInt(),
         documentType: type,
-        filePath: path,
+        bytes: bytes,
+        fileName: file.name,
         replacesDocumentId: replacesDocumentId,
       );
     });
