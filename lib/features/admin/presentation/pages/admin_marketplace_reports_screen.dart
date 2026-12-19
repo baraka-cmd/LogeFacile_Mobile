@@ -125,7 +125,6 @@ class _AdminMarketplaceReportsScreenState
       },
       onNotificationsTap: () =>
           Navigator.of(context).pushNamed(AppRoutes.adminNotifications),
-      onLogout: () {},
       child: _buildContent(),
     );
   }
