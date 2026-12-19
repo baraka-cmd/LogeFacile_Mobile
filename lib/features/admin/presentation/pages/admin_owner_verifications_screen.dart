@@ -429,7 +429,7 @@ class _AdminOwnerVerificationDetailScreenState extends State<AdminOwnerVerificat
     return Wrap(spacing: 8, runSpacing: 8, children: [
       if (!['approved', 'rejected', 'withdrawn'].contains(status) && _can('admin.owners.verification.assign'))
         OutlinedButton(onPressed: _assignAgent, child: Text(mine ? 'Gérer l’affectation' : 'Attribuer / réattribuer')),
-      if (['submitted', 'resubmitted'].contains(status) && _can('admin.owners.verification.review') && (mine || agent['id'] == null || user?.isAdmin == true))
+      if (['submitted', 'resubmitted'].contains(status) && _can('admin.owners.verification.review') && (mine || (agent['id'] == null && _can('admin.owners.verification.assign')) || user?.isAdmin == true))
         FilledButton(onPressed: () => _perform(() => _api.startReview(widget.caseId)), child: const Text('Commencer l’examen')),
       if (status == 'under_review' && _can('admin.owners.verification.correct') && (mine || user?.isAdmin == true))
         OutlinedButton(onPressed: _requestCorrection, child: const Text('Demander une correction')),
