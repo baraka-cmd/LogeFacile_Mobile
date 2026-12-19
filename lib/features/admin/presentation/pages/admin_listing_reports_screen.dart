@@ -1,0 +1,320 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../domain/entities/logefacile_admin.dart';
+import '../providers/logefacile_admin_provider.dart';
+
+class AdminListingReportsScreen extends StatefulWidget {
+  const AdminListingReportsScreen({super.key});
+
+  @override
+  State<AdminListingReportsScreen> createState() =>
+      _AdminListingReportsScreenState();
+}
+
+class _AdminListingReportsScreenState extends State<AdminListingReportsScreen> {
+  String _status = 'open';
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  }
+
+  Future<void> _load() {
+    return context.read<LogeFacileAdminProvider>().loadListingReportInbox(
+      filters: _status.isEmpty ? const {} : {'status': _status},
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Signalements immobiliers'),
+        actions: [
+          IconButton(
+            tooltip: 'Actualiser',
+            onPressed: _load,
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      body: Consumer<LogeFacileAdminProvider>(
+        builder: (context, provider, _) {
+          if (provider.loading && provider.listingReportInbox.isEmpty) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (provider.error != null && provider.listingReportInbox.isEmpty) {
+            return _ErrorState(message: provider.error!, onRetry: _load);
+          }
+
+          return Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                child: DropdownButtonFormField<String>(
+                  initialValue: _status,
+                  decoration: const InputDecoration(
+                    labelText: 'État du traitement',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: const [
+                    DropdownMenuItem(value: '', child: Text('Tous')),
+                    DropdownMenuItem(value: 'open', child: Text('En attente')),
+                    DropdownMenuItem(value: 'in_review', child: Text('En examen')),
+                    DropdownMenuItem(value: 'resolved', child: Text('Résolus')),
+                    DropdownMenuItem(value: 'dismissed', child: Text('Classés sans suite')),
+                  ],
+                  onChanged: (value) {
+                    setState(() => _status = value ?? '');
+                    _load();
+                  },
+                ),
+              ),
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: _load,
+                  child: provider.listingReportInbox.isEmpty
+                      ? ListView(
+                          children: const [
+                            SizedBox(height: 120),
+                            Center(child: Text('Aucun signalement pour ce filtre.')),
+                          ],
+                        )
+                      : ListView.separated(
+                          padding: const EdgeInsets.all(16),
+                          itemCount: provider.listingReportInbox.length,
+                          separatorBuilder: (_, __) => const SizedBox(height: 8),
+                          itemBuilder: (context, index) {
+                            final report = provider.listingReportInbox[index];
+                            return _ReportCard(
+                              report: report,
+                              busy: provider.actionLoading,
+                              onAssign: () async {
+                                final ok = await provider.assignListingReport(report.id);
+                                if (ok && mounted) _showMessage('Signalement attribué.');
+                              },
+                              onResolve: () => _resolve(provider, report),
+                              onDismiss: () => _dismiss(provider, report),
+                            );
+                          },
+                        ),
+                ),
+              ),
+              if (provider.error != null)
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Text(
+                    provider.error!,
+                    style: TextStyle(color: Theme.of(context).colorScheme.error),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> _resolve(
+    LogeFacileAdminProvider provider,
+    AdminListingReportSummary report,
+  ) async {
+    final controller = TextEditingController();
+    final resolution = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Résoudre le signalement'),
+        content: TextField(
+          controller: controller,
+          minLines: 2,
+          maxLines: 4,
+          decoration: const InputDecoration(
+            labelText: 'Décision et éléments examinés',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, controller.text.trim()),
+            child: const Text('Résoudre'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (resolution == null) return;
+    if (resolution.length < 5) {
+      _showMessage('La résolution doit contenir au moins 5 caractères.');
+      return;
+    }
+    final ok = await provider.resolveListingReport(
+      report.id,
+      resolutionCode: 'issue_confirmed',
+      resolution: resolution,
+    );
+    if (ok && mounted) _showMessage('Signalement résolu.');
+  }
+
+  Future<void> _dismiss(
+    LogeFacileAdminProvider provider,
+    AdminListingReportSummary report,
+  ) async {
+    final controller = TextEditingController();
+    final resolution = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Classer sans suite'),
+        content: TextField(
+          controller: controller,
+          minLines: 2,
+          maxLines: 4,
+          decoration: const InputDecoration(
+            labelText: 'Motif du classement',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, controller.text.trim()),
+            child: const Text('Classer'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (resolution == null) return;
+    if (resolution.length < 5) {
+      _showMessage('Le motif doit contenir au moins 5 caractères.');
+      return;
+    }
+    final ok = await provider.dismissListingReport(
+      report.id,
+      resolution: resolution,
+    );
+    if (ok && mounted) _showMessage('Signalement classé sans suite.');
+  }
+
+  void _showMessage(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+}
+
+class _ReportCard extends StatelessWidget {
+  const _ReportCard({
+    required this.report,
+    required this.busy,
+    required this.onAssign,
+    required this.onResolve,
+    required this.onDismiss,
+  });
+
+  final AdminListingReportSummary report;
+  final bool busy;
+  final VoidCallback onAssign;
+  final VoidCallback onResolve;
+  final VoidCallback onDismiss;
+
+  @override
+  Widget build(BuildContext context) {
+    final statusLabel = switch (report.status) {
+      'open' => 'En attente',
+      'in_review' => 'En examen',
+      'resolved' => 'Résolu',
+      'dismissed' => 'Classé sans suite',
+      _ => report.status,
+    };
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    report.listingTitle ?? 'Annonce #${report.listingId ?? '-'}',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                Chip(label: Text(statusLabel)),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text('Motif : ${report.reasonCode}'),
+            if (report.description?.isNotEmpty == true) ...[
+              const SizedBox(height: 4),
+              Text(report.description!),
+            ],
+            if (report.reporterName?.isNotEmpty == true) ...[
+              const SizedBox(height: 6),
+              Text('Signalé par : ${report.reporterName}'),
+            ],
+            if (report.assigneeName?.isNotEmpty == true)
+              Text('Agent : ${report.assigneeName}'),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                if (report.status == 'open')
+                  OutlinedButton(
+                    onPressed: busy ? null : onAssign,
+                    child: const Text('M’attribuer'),
+                  ),
+                if (report.status == 'open' || report.status == 'in_review') ...[
+                  FilledButton(
+                    onPressed: busy ? null : onResolve,
+                    child: const Text('Résoudre'),
+                  ),
+                  TextButton(
+                    onPressed: busy ? null : onDismiss,
+                    child: const Text('Classer sans suite'),
+                  ),
+                ],
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ErrorState extends StatelessWidget {
+  const _ErrorState({required this.message, required this.onRetry});
+
+  final String message;
+  final Future<void> Function() onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(message, textAlign: TextAlign.center),
+            const SizedBox(height: 12),
+            FilledButton(onPressed: onRetry, child: const Text('Réessayer')),
+          ],
+        ),
+      ),
+    );
+  }
+}
