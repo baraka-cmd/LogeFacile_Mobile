@@ -148,6 +148,72 @@ void main() {
     );
   });
 
+  test('dashboard supports canonical permission and legacy fallback', () {
+    const canonical = User(
+      id: 11,
+      name: 'Agent tableau de bord',
+      email: 'dashboard@example.test',
+      roles: ['admin_staff'],
+      permissions: ['admin.dashboard.view'],
+    );
+    const legacy = User(
+      id: 12,
+      name: 'Ancien agent rapports',
+      email: 'legacy-reports@example.test',
+      roles: ['admin_staff'],
+      permissions: ['admin.reports.view'],
+    );
+
+    expect(
+      AdminNavigationResolver.canAccessRoute(canonical, AppRoutes.adminDashboard),
+      isTrue,
+    );
+    expect(
+      AdminNavigationResolver.canAccessRoute(legacy, AppRoutes.adminDashboard),
+      isTrue,
+    );
+  });
+
+  test('canonical content and notification read permissions expose their screens', () {
+    const contentViewer = User(
+      id: 13,
+      name: 'Lecteur contenu',
+      email: 'content-reader@example.test',
+      roles: ['admin_staff'],
+      permissions: ['admin.content.view'],
+    );
+    const notificationViewer = User(
+      id: 14,
+      name: 'Lecteur notifications',
+      email: 'notification-reader@example.test',
+      roles: ['admin_staff'],
+      permissions: ['admin.notifications.view'],
+    );
+
+    expect(
+      AdminNavigationResolver.canAccessRoute(contentViewer, AppRoutes.adminFaq),
+      isTrue,
+    );
+    expect(
+      AdminNavigationResolver.canAccessRoute(contentViewer, AppRoutes.adminLegal),
+      isTrue,
+    );
+    expect(
+      AdminNavigationResolver.canAccessRoute(
+        notificationViewer,
+        AppRoutes.adminNotifications,
+      ),
+      isTrue,
+    );
+    expect(
+      AdminNavigationResolver.canAccessRoute(
+        notificationViewer,
+        AppRoutes.adminNotificationCampaigns,
+      ),
+      isTrue,
+    );
+  });
+
   test('bottom navigation is limited to authorized primary destinations', () {
     const staff = User(
       id: 3,
