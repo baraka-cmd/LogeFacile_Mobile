@@ -10,14 +10,14 @@ class AdminMenuItem {
     required this.label,
     required this.icon,
     required this.route,
-    this.permission,
+    this.permissions = const {},
     this.adminOnly = false,
   });
 
   final String label;
   final IconData icon;
   final String route;
-  final String? permission;
+  final Set<String> permissions;
   final bool adminOnly;
 }
 
@@ -50,7 +50,7 @@ class AdminSidebar extends StatelessWidget {
         label: 'Tableau de bord',
         icon: Icons.space_dashboard_outlined,
         route: AppRoutes.adminDashboard,
-        permission: 'admin.dashboard.view',
+        permissions: {'admin.dashboard.view', 'admin.reports.view'},
       ),
     ]),
     _AdminMenuSection('UTILISATEURS', [
@@ -58,7 +58,7 @@ class AdminSidebar extends StatelessWidget {
         label: 'Comptes et profils',
         icon: Icons.people_alt_outlined,
         route: AppRoutes.adminUsers,
-        permission: 'admin.users.view',
+        permissions: {'admin.users.view'},
       ),
     ]),
     _AdminMenuSection('COMMUNICATION', [
@@ -66,19 +66,19 @@ class AdminSidebar extends StatelessWidget {
         label: 'Notifications',
         icon: Icons.notifications_none_rounded,
         route: AppRoutes.adminNotifications,
-        permission: 'admin.notifications.view',
+        permissions: {'admin.notifications.view'},
       ),
       AdminMenuItem(
         label: 'Campagnes',
         icon: Icons.campaign_outlined,
         route: AppRoutes.adminNotificationCampaigns,
-        permission: 'admin.notifications.campaigns.view',
+        permissions: {'admin.notifications.campaigns.view'},
       ),
       AdminMenuItem(
         label: 'FAQ et assistance',
         icon: Icons.support_agent_outlined,
         route: AppRoutes.adminFaq,
-        permission: 'admin.content.faq.view',
+        permissions: {'admin.content.faq.view'},
       ),
     ]),
     _AdminMenuSection('CONTENUS', [
@@ -86,13 +86,13 @@ class AdminSidebar extends StatelessWidget {
         label: 'Bannières',
         icon: Icons.image_outlined,
         route: AppRoutes.adminBanners,
-        permission: 'admin.content.banners.view',
+        permissions: {'admin.content.banners.view'},
       ),
       AdminMenuItem(
         label: 'Documents légaux',
         icon: Icons.policy_outlined,
         route: AppRoutes.adminLegal,
-        permission: 'admin.content.legal.view',
+        permissions: {'admin.content.legal.view'},
       ),
     ]),
     _AdminMenuSection('GOUVERNANCE', [
@@ -106,13 +106,13 @@ class AdminSidebar extends StatelessWidget {
         label: 'Journal d’audit',
         icon: Icons.history_rounded,
         route: AppRoutes.adminAudit,
-        permission: 'admin.audit.view',
+        permissions: {'admin.audit.view'},
       ),
       AdminMenuItem(
         label: 'Paramètres',
         icon: Icons.settings_outlined,
         route: AppRoutes.adminSettings,
-        permission: 'admin.settings.view',
+        permissions: {'admin.settings.view'},
       ),
     ]),
   ];
@@ -125,8 +125,7 @@ class AdminSidebar extends StatelessWidget {
         if (user == null) return item.route == AppRoutes.adminDashboard;
         if (user.isAdmin) return true;
         if (item.adminOnly) return false;
-        final permission = item.permission;
-        return permission != null && user.permissions.contains(permission);
+        return item.permissions.any(user.permissions.contains);
       }).toList();
       if (items.isNotEmpty) sections.add(_AdminMenuSection(section.title, items));
     }
