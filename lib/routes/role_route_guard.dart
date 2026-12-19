@@ -406,6 +406,13 @@ class RoleRouteGuard {
         permissions.contains('admin.reports.view')) {
       return AppRoutes.adminDashboard;
     }
+    if (permissions.contains('admin.listings.reports.view') ||
+        permissions.contains('admin.listings.manage')) {
+      return AppRoutes.adminListingReports;
+    }
+    if (permissions.contains('admin.listings.view')) {
+      return AppRoutes.adminListings;
+    }
     return AppRoutes.home;
   }
 
@@ -517,6 +524,18 @@ class _AdminPermissionGateState extends State<_AdminPermissionGate> {
       return permissions.contains('admin.users.view') ||
           permissions.contains('admin.sellers.view') ||
           permissions.contains('admin.kyc.view');
+    }
+    if (route == AppRoutes.adminListings) {
+      return permissions.contains('admin.listings.view') ||
+          permissions.contains('admin.listings.manage');
+    }
+    if (route == AppRoutes.adminListingReports) {
+      return permissions.contains('admin.listings.reports.view') ||
+          permissions.contains('admin.listings.manage');
+    }
+    if (route == AppRoutes.adminListingDetail) {
+      return permissions.contains('admin.listings.view_details') ||
+          permissions.contains('admin.listings.manage');
     }
     if (route == AppRoutes.adminMarketplaceReports) {
       return permissions.contains('admin.reports.financial') ||
