@@ -20,6 +20,7 @@ import '../../../auth/presentation/providers/auth_provider.dart';
 
 // Providers (même feature admin)
 import '../providers/admin_notification_provider.dart';
+import '../../domain/entities/admin_notification.dart';
 
 // Widgets (même feature admin)
 import '../widgets/admin_scaffold.dart';
@@ -294,7 +295,43 @@ class _AdminNotificationsScreenState extends State<AdminNotificationsScreen> {
             onTap: () => provider.filterByArchivedStatus(true),
           ),
           const SizedBox(width: 6),
-          if (provider.filterIsRead != null || provider.filterIsArchived != null)
+          _buildFilterChip(
+            label: 'Visites',
+            icon: Icons.calendar_month_outlined,
+            isActive: provider.filterType == AdminNotificationType.visit,
+            onTap: () => provider.filterByType(
+              provider.filterType == AdminNotificationType.visit ? null : AdminNotificationType.visit,
+            ),
+          ),
+          const SizedBox(width: 6),
+          _buildFilterChip(
+            label: 'Annonces',
+            icon: Icons.home_work_outlined,
+            isActive: provider.filterType == AdminNotificationType.listing,
+            onTap: () => provider.filterByType(
+              provider.filterType == AdminNotificationType.listing ? null : AdminNotificationType.listing,
+            ),
+          ),
+          const SizedBox(width: 6),
+          _buildFilterChip(
+            label: 'Avis signalés',
+            icon: Icons.flag_outlined,
+            isActive: provider.filterType == AdminNotificationType.reviewReport,
+            onTap: () => provider.filterByType(
+              provider.filterType == AdminNotificationType.reviewReport ? null : AdminNotificationType.reviewReport,
+            ),
+          ),
+          const SizedBox(width: 6),
+          _buildFilterChip(
+            label: 'Support',
+            icon: Icons.support_agent_outlined,
+            isActive: provider.filterType == AdminNotificationType.support,
+            onTap: () => provider.filterByType(
+              provider.filterType == AdminNotificationType.support ? null : AdminNotificationType.support,
+            ),
+          ),
+          const SizedBox(width: 6),
+          if (provider.filterType != null || provider.filterIsRead != null || provider.filterIsArchived != null)
             _buildFilterChip(
               label: 'Effacer',
               icon: Icons.close,
