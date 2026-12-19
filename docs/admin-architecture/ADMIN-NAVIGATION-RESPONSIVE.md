@@ -6,6 +6,7 @@
 ## Téléphone — moins de 600 px
 
 - Barre inférieure construite depuis les destinations principales autorisées.
+- Si aucune destination principale n'est autorisée, la barre inférieure est masquée ; le Drawer reste disponible depuis l'AppBar.
 - Drawer complet pour les autres modules autorisés.
 - « Plus » n'est affiché que s'il existe d'autres destinations accessibles.
 - La barre ne réserve pas de place à un module sans permission.
