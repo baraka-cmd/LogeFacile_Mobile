@@ -1,74 +1,16 @@
-// ============================================
-// WIDGET : AdminBottomNavBar
-// ============================================
-// Barre de navigation inférieure du backoffice admin mobile.
-// Design moderne avec 5 icônes principales.
-//
-// Structure :
-// - 5 onglets avec icônes et labels
-// - Indicateur d'onglet actif
-// - Badge de notification sur l'onglet Plus
-// ============================================
-
-// ============================================
-// IMPORTS
-// ============================================
-
-// Flutter
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-// Core
 import '../../../../core/constants/app_colors.dart';
-import '../../../../routes/app_routes.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../navigation/admin_navigation_config.dart';
+import '../../navigation/admin_navigation_resolver.dart';
 
-// ============================================
-// MODÈLE D'ONGLET
-// ============================================
-
-/// Définition d'un onglet de la barre inférieure
-class AdminNavItem {
-  final String label;
-  final IconData icon;
-  final IconData activeIcon;
-  final String route;
-
-  const AdminNavItem({
-    required this.label,
-    required this.icon,
-    required this.activeIcon,
-    required this.route,
-  });
-}
-
-// ============================================
-// WIDGET PRINCIPAL
-// ============================================
-
-/// Barre de navigation inférieure mobile.
-///
-/// Affiche :
-/// - 5 onglets principaux
-/// - L'onglet actif en surbrillance
-/// - Un badge sur l'onglet Plus
+/// Barre inférieure mobile construite à partir des destinations autorisées.
 class AdminBottomNavBar extends StatelessWidget {
-  // ============================================
-  // PROPRIÉTÉS
-  // ============================================
-
-  /// Route actuellement active
   final String currentRoute;
-
-  /// Callback quand un onglet est sélectionné
   final ValueChanged<String>? onNavigate;
-
-  /// Nombre de notifications non lues (badge sur Plus)
   final int notificationCount;
-
-  // ============================================
-  // CONSTRUCTEUR
-  // ============================================
 
   const AdminBottomNavBar({
     super.key,
@@ -77,217 +19,156 @@ class AdminBottomNavBar extends StatelessWidget {
     this.notificationCount = 0,
   });
 
-  // ============================================
-  // ONGLETS
-  // ============================================
-
-  static final List<AdminNavItem> _navItems = [
-    const AdminNavItem(
-      label: 'Accueil',
-      icon: Icons.dashboard_outlined,
-      activeIcon: Icons.dashboard,
-      route: AppRoutes.adminDashboard,
-    ),
-    const AdminNavItem(
-      label: 'Produits',
-      icon: Icons.inventory_2_outlined,
-      activeIcon: Icons.inventory_2,
-      route: AppRoutes.adminProducts,
-    ),
-    const AdminNavItem(
-      label: 'Commandes',
-      icon: Icons.receipt_long_outlined,
-      activeIcon: Icons.receipt_long,
-      route: AppRoutes.adminOrders,
-    ),
-    const AdminNavItem(
-      label: 'Avis',
-      icon: Icons.star_outline,
-      activeIcon: Icons.star,
-      route: AppRoutes.adminReviews,
-    ),
-    const AdminNavItem(
-      label: 'Plus',
-      icon: Icons.more_horiz,
-      activeIcon: Icons.more_horiz,
-      route: '', // Route vide = ouvre le Drawer
-    ),
-  ];
-
-  // ============================================
-  // BUILD
-  // ============================================
-
   @override
   Widget build(BuildContext context) {
-    final navItems = _visibleNavItems(context);
+    final user = context.watch<AuthProvider>().user;
+    final allItems = [
+      for (final group in AdminNavigationResolver.resolve(user))
+        ...group.items,
+    ];
+    if (allItems.isEmpty) return const SizedBox.shrink();
+
+    final primary = AdminNavigationResolver.bottomItems(user).take(4).toList();
+    final primaryIds = primary.map((item) => item.id).toSet();
+    final hasMore = allItems.any((item) => !primaryIds.contains(item.id));
+    final destinations = <_BottomDestination>[
+      for (final item in primary) _BottomDestination(item: item),
+      if (hasMore) const _BottomDestination.more(),
+    ];
+
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      margin: const EdgeInsets.fromLTRB(12, 6, 12, 8),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(25),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: Theme.of(context).colorScheme.outlineVariant,
+        ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 4,
-            offset: const Offset(0, 1),
+            blurRadius: 14,
+            offset: const Offset(0, 3),
           ),
         ],
       ),
       child: Row(
-        children: navItems.asMap().entries.map((entry) {
-          final item = entry.value;
-          return Expanded(child: _buildNavItem(context, item));
-        }).toList(),
+        children: [
+          for (final destination in destinations)
+            Expanded(
+              child: _buildItem(context, destination),
+            ),
+        ],
       ),
     );
   }
 
-  List<AdminNavItem> _visibleNavItems(BuildContext context) {
-    final user = context.watch<AuthProvider>().user;
-    if (user == null || user.isAdmin) return _navItems;
-    final permissions = {
-      AppRoutes.adminProducts: 'admin.products.view',
-      AppRoutes.adminOrders: 'admin.orders.view',
-      AppRoutes.adminReviews: 'admin.reviews.view',
-    };
-    return _navItems.where((item) {
-      if (item.route == AppRoutes.adminDashboard) return true;
-      if (item.route.isEmpty) return true;
-      final permission = permissions[item.route];
-      return permission != null && user.permissions.contains(permission);
-    }).toList();
-  }
-
-  // ============================================
-  // ÉLÉMENT D'ONGLET
-  // ============================================
-
-  Widget _buildNavItem(BuildContext context, AdminNavItem item) {
-    final isActive = item.route.isEmpty
-        ? !_navItems.any(
-            (navItem) =>
-                navItem.route.isNotEmpty &&
-                _matchesRoute(currentRoute, navItem.route),
-          )
-        : _matchesRoute(currentRoute, item.route);
+  Widget _buildItem(BuildContext context, _BottomDestination destination) {
+    final item = destination.item;
+    final isMore = destination.isMore;
+    final isActive = isMore
+        ? false
+        : item!.matchesRoute(currentRoute);
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: () {
-          if (item.route.isNotEmpty) {
-            onNavigate?.call(item.route);
-          } else {
-            // Onglet "Plus" : ouvre le Drawer
-            onNavigate?.call('');
-          }
-        },
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => onNavigate?.call(isMore ? '' : item!.routeName),
         child: Semantics(
           button: true,
           selected: isActive,
-          label: item.label,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // ============================================
-              // ICÔNE AVEC BADGE POSSIBLE
-              // ============================================
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 220),
-                    curve: Curves.easeOut,
-                    width: isActive ? 48 : 40,
-                    height: 34,
-                    decoration: BoxDecoration(
-                      color: isActive
-                          ? Theme.of(context).colorScheme.primaryContainer
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(18),
+          label: isMore ? 'Plus' : item!.label,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      width: isActive ? 46 : 40,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        color: isActive
+                            ? colorScheme.primaryContainer
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Icon(
+                        isMore
+                            ? Icons.more_horiz_rounded
+                            : item!.icon,
+                        size: 21,
+                        color: isActive
+                            ? colorScheme.onPrimaryContainer
+                            : colorScheme.onSurfaceVariant,
+                      ),
                     ),
-                    child: Icon(
-                      isActive ? item.activeIcon : item.icon,
-                      size: 21,
-                      color: isActive
-                          ? (Theme.of(context).brightness == Brightness.dark
-                              ? const Color(0xFFFFD477)
-                              : const Color(0xFF79520A))
-                          : Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  // Badge notifications sur l'onglet Plus
-                  if (item.route.isEmpty && notificationCount > 0)
-                    Positioned(
-                      top: -6,
-                      right: -10,
-                      child: Container(
-                        padding: const EdgeInsets.all(3),
-                        decoration: BoxDecoration(
-                          color: AppColors.error,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: Theme.of(context).colorScheme.surface,
-                            width: 2,
+                    if (isMore && notificationCount > 0)
+                      Positioned(
+                        top: -5,
+                        right: -7,
+                        child: Container(
+                          padding: const EdgeInsets.all(3),
+                          constraints: const BoxConstraints(
+                            minWidth: 16,
+                            minHeight: 16,
                           ),
-                        ),
-                        constraints: const BoxConstraints(
-                          minWidth: 16,
-                          minHeight: 16,
-                        ),
-                        child: Text(
-                          notificationCount > 99 ? '99+' : '$notificationCount',
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontFamily: 'Poppins',
-                            fontSize: 9,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
+                          decoration: BoxDecoration(
+                            color: AppColors.error,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: colorScheme.surface,
+                              width: 2,
+                            ),
+                          ),
+                          child: Text(
+                            notificationCount > 99 ? '99+' : '$notificationCount',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontFamily: 'Poppins',
+                              fontSize: 8,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                ],
-              ),
-
-              const SizedBox(height: 2),
-
-              // ============================================
-              // LABEL
-              // ============================================
-              Text(
-                item.label,
-                style: TextStyle(
-                  fontFamily: 'Poppins',
-                  fontSize: 9,
-                  fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
-                  color: isActive
-                      ? (Theme.of(context).brightness == Brightness.dark
-                          ? const Color(0xFFFFD477)
-                          : const Color(0xFF79520A))
-                      : Theme.of(context).colorScheme.onSurfaceVariant,
+                  ],
                 ),
-              ),
-
-              // ============================================
-              // INDICATEUR ACTIF (point)
-              // ============================================
-            ],
+                const SizedBox(height: 2),
+                Text(
+                  isMore ? 'Plus' : item!.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 9,
+                    fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+                    color: isActive
+                        ? colorScheme.primary
+                        : colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
+}
 
-  bool _matchesRoute(String currentRoute, String itemRoute) =>
-      currentRoute == itemRoute || currentRoute.startsWith('$itemRoute/');
+class _BottomDestination {
+  final AdminNavigationItem? item;
+  final bool isMore;
+
+  const _BottomDestination({required this.item}) : isMore = false;
+
+  const _BottomDestination.more() : item = null, isMore = true;
 }
