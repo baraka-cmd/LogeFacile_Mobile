@@ -41,7 +41,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Patrick K.'), findsOneWidget);
     expect(find.text('Maison Himbi'), findsOneWidget);
-    expect(find.text('Nouvelle demande'), findsOneWidget);
+    expect(find.text('En attente de réponse'), findsOneWidget);
 
     await tester.tap(find.text('Confirmées').last);
     await tester.pumpAndSettle();
