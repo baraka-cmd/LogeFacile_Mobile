@@ -446,6 +446,11 @@ class RoleRouteGuard {
     }
     return AppRoutes.home;
   }
+  /// La messagerie interne n'est pas une fonctionnalité LogeFacile.
+  /// Cette méthode conserve le contrat historique appelé par les anciens écrans,
+  /// tout en refusant explicitement l'accès pour tous les profils.
+  static bool canAccessMessaging(BuildContext _) => false;
+
   /// Afficher un message d'accès refusé
   static void showAccessDenied(BuildContext context) {
     ScaffoldMessenger.of(context).showSnackBar(
