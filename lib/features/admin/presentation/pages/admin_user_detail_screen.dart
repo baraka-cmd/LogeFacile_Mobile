@@ -10,7 +10,6 @@
 // ============================================
 
 import 'package:flutter/material.dart';
-import 'package:logefacile/core/constants/app_colors.dart';
 import 'package:provider/provider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
@@ -200,6 +199,14 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
 
             const SizedBox(height: 16),
 
+            _buildHistorySection(user),
+
+            const SizedBox(height: 16),
+
+            _buildActivityLists(provider, user),
+
+            const SizedBox(height: 16),
+
             // 4. Actions
             _buildActionsSection(provider, user),
 
@@ -249,17 +256,19 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
           ),
           const SizedBox(height: 4),
 
-          // Email
-          Text(
-            user.email,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontFamily: 'Poppins',
-              fontSize: 13,
-              color: AppColors.textTertiary,
+          // Email : affichée uniquement si l'API autorise l'accès aux coordonnées.
+          if (user.email.isNotEmpty) ...[
+            Text(
+              user.email,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 13,
+                color: AppColors.textTertiary,
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
+            const SizedBox(height: 12),
+          ],
 
           // Badges (rôle + statut)
           Wrap(
@@ -348,7 +357,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
           fontFamily: 'Poppins',
           fontSize: 30,
           fontWeight: FontWeight.bold,
-          color: AppColors.black,
+          color: Colors.white,
         ),
       ),
     );
@@ -366,8 +375,8 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
 
     if (user.isAdmin) {
       label = 'Administrateur';
-      color = AppColors.textSecondary;
-      bgColor = AppColors.surfaceMuted;
+      color = const Color(0xFF6B21A8);
+      bgColor = const Color(0xFFF3E8FF);
       icon = Icons.admin_panel_settings_outlined;
     } else if (user.isSeller) {
       label = 'Vendeur';
@@ -407,7 +416,12 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
     String label;
     IconData icon;
 
-    if (user.isBanned) {
+    if (user.isDeleted) {
+      bgColor = AppColors.surfaceAlt;
+      textColor = AppColors.textTertiary;
+      label = 'Supprimé';
+      icon = Icons.delete_outline;
+    } else if (user.isBanned) {
       bgColor = AppColors.errorLight;
       textColor = AppColors.errorDark;
       label = 'Banni';
@@ -491,13 +505,60 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
   // ============================================
 
   Widget _buildStatsSection(AdminUser user) {
+    final owner = user.activity['owner'] is Map
+        ? Map<String, dynamic>.from(user.activity['owner'] as Map)
+        : <String, dynamic>{};
+    final tenant = user.activity['tenant'] is Map
+        ? Map<String, dynamic>.from(user.activity['tenant'] as Map)
+        : <String, dynamic>{};
+
+    final metrics = <({IconData icon, String label, String value, Color color, Color bg})>[];
+
+    if (user.isOwner) {
+      metrics.addAll([
+        (icon: Icons.home_work_outlined, label: 'Annonces', value: '${owner['listings_total'] ?? user.listingsCount}', color: AppColors.warningDark, bg: AppColors.warningLight),
+        (icon: Icons.public_outlined, label: 'Publiées', value: '${owner['listings_published'] ?? 0}', color: AppColors.info, bg: AppColors.infoLight),
+        (icon: Icons.check_circle_outline, label: 'Disponibles', value: '${owner['listings_available'] ?? 0}', color: AppColors.success, bg: AppColors.successLight),
+        (icon: Icons.key_outlined, label: 'Louées', value: '${owner['listings_rented'] ?? 0}', color: AppColors.info, bg: AppColors.infoLight),
+        (icon: Icons.archive_outlined, label: 'Retirées', value: '${owner['listings_removed'] ?? 0}', color: AppColors.textTertiary, bg: AppColors.surfaceAlt),
+        (icon: Icons.event_available_outlined, label: 'Visites reçues', value: '${owner['visits_received'] ?? user.visitsReceivedCount}', color: AppColors.success, bg: AppColors.successLight),
+        (icon: Icons.hourglass_empty, label: 'Visites en attente', value: '${owner['visits_pending'] ?? 0}', color: AppColors.warning, bg: AppColors.warningLight),
+        (icon: Icons.event_outlined, label: 'Visites confirmées', value: '${owner['visits_confirmed'] ?? 0}', color: AppColors.info, bg: AppColors.infoLight),
+        (icon: Icons.event_available, label: 'Visites terminées', value: '${owner['visits_completed'] ?? 0}', color: AppColors.success, bg: AppColors.successLight),
+        (icon: Icons.star_outline, label: 'Avis publiés', value: '${owner['reviews_published'] ?? user.listingReviewsCount}', color: AppColors.warning, bg: AppColors.warningLight),
+        (icon: Icons.flag_outlined, label: 'Avis signalés', value: '${owner['reviews_reported'] ?? 0}', color: AppColors.error, bg: AppColors.errorLight),
+      ]);
+    }
+    if (user.isTenant) {
+      metrics.addAll([
+        (icon: Icons.favorite_outline, label: 'Favoris logements', value: '${tenant['favorites_total'] ?? user.listingFavoritesCount}', color: const Color(0xFFEC4899), bg: const Color(0xFFFCE7F3)),
+        (icon: Icons.event_outlined, label: 'Visites demandées', value: '${tenant['visits_requested'] ?? user.visitsRequestedCount}', color: AppColors.info, bg: AppColors.infoLight),
+        (icon: Icons.hourglass_empty, label: 'Visites en attente', value: '${tenant['visits_pending'] ?? 0}', color: AppColors.warning, bg: AppColors.warningLight),
+        (icon: Icons.event_available_outlined, label: 'Visites confirmées', value: '${tenant['visits_confirmed'] ?? 0}', color: AppColors.success, bg: AppColors.successLight),
+        (icon: Icons.event_available, label: 'Visites terminées', value: '${tenant['visits_completed'] ?? 0}', color: AppColors.success, bg: AppColors.successLight),
+        (icon: Icons.event_busy, label: 'Visites annulées / autres', value: '${tenant['visits_cancelled'] ?? 0}', color: AppColors.error, bg: AppColors.errorLight),
+        (icon: Icons.star_outline, label: 'Avis publiés', value: '${tenant['reviews_published'] ?? user.listingReviewsCount}', color: AppColors.warning, bg: AppColors.warningLight),
+        (icon: Icons.flag_outlined, label: 'Avis signalés', value: '${tenant['reviews_reported'] ?? 0}', color: AppColors.error, bg: AppColors.errorLight),
+      ]);
+    }
+    if (!user.isOwner && !user.isTenant) {
+      metrics.add(
+        (icon: Icons.support_agent_outlined, label: 'Tickets support', value: '${user.activity['support_tickets_count'] ?? user.supportTicketsCount}', color: AppColors.info, bg: AppColors.infoLight),
+      );
+    }
+
+    metrics.addAll([
+      (icon: Icons.login, label: 'Dernière connexion', value: user.lastLoginFormatted, color: AppColors.textTertiary, bg: AppColors.surfaceAlt),
+      (icon: Icons.access_time, label: 'Membre depuis', value: user.createdAtFormatted, color: const Color(0xFF8B5CF6), bg: const Color(0xFFF3E8FF)),
+    ]);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Padding(
           padding: EdgeInsets.only(left: 4, bottom: 10),
           child: Text(
-            "Statistiques d'activité",
+            "Activité LogeFacile",
             style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 15,
@@ -513,50 +574,13 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
           childAspectRatio: 2.1,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          children: [
-            _buildStatItem(
-              icon: Icons.receipt_long_outlined,
-              label: 'Commandes',
-              value: '${user.totalOrders}',
-              color: AppColors.info,
-              bgColor: AppColors.infoLight,
-            ),
-            _buildStatItem(
-              icon: Icons.payments_outlined,
-              label: 'Total dépensé',
-              value: user.totalSpentFormatted,
-              color: AppColors.success,
-              bgColor: AppColors.successLight,
-            ),
-            _buildStatItem(
-              icon: Icons.star_outline,
-              label: 'Avis postés',
-              value: '${user.reviewsCount}',
-              color: AppColors.warning,
-              bgColor: AppColors.warningLight,
-            ),
-            _buildStatItem(
-              icon: Icons.favorite_outline,
-              label: 'Favoris',
-              value: '${user.favoritesCount}',
-              color: AppColors.accent,
-              bgColor: AppColors.surfaceMuted,
-            ),
-            _buildStatItem(
-              icon: Icons.login,
-              label: 'Dern. connexion',
-              value: user.lastLoginFormatted,
-              color: AppColors.textTertiary,
-              bgColor: AppColors.surfaceAlt,
-            ),
-            _buildStatItem(
-              icon: Icons.access_time,
-              label: 'Membre depuis',
-              value: user.createdAtFormatted,
-              color: AppColors.textSecondary,
-              bgColor: AppColors.surfaceMuted,
-            ),
-          ],
+          children: metrics.map((metric) => _buildStatItem(
+            icon: metric.icon,
+            label: metric.label,
+            value: metric.value,
+            color: metric.color,
+            bgColor: metric.bg,
+          )).toList(),
         ),
       ],
     );
@@ -642,7 +666,13 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
         children: [
           _buildInfoRow('ID', '${user.id}'),
           _buildInfoRow('Nom complet', user.fullName),
-          _buildInfoRow('Email', user.email),
+          if (user.email.isNotEmpty) _buildInfoRow('Email', user.email),
+          if (user.suspensionReason?.isNotEmpty == true)
+            _buildInfoRow('Motif de suspension', user.suspensionReason!),
+          if (user.suspensionEndsAt != null)
+            _buildInfoRow('Fin de suspension', user.suspensionEndsAt!.toLocal().toString()),
+          if (user.banReason?.isNotEmpty == true)
+            _buildInfoRow('Motif de bannissement', user.banReason!),
           if (user.firstName != null) _buildInfoRow('Prénom', user.firstName!),
           if (user.lastName != null) _buildInfoRow('Nom', user.lastName!),
           if (user.phone != null && user.phone!.isNotEmpty)
@@ -699,6 +729,354 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
     );
   }
 
+  Widget _buildHistorySection(AdminUser user) {
+    final rawHistory = user.activity['admin_history'];
+    if (rawHistory is! List || rawHistory.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final history = rawHistory
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList();
+
+    if (history.isEmpty) return const SizedBox.shrink();
+
+    return _buildAccordion(
+      title: 'Historique administratif',
+      icon: Icons.history,
+      color: AppColors.info,
+      child: Column(
+        children: history.map((entry) {
+          final successful = entry['is_successful'] == true;
+          final action = (entry['action'] ?? 'Action').toString().replaceAll('_', ' ');
+          final actor = (entry['actor_name'] ?? 'Personnel administratif').toString();
+          final date = (entry['created_at'] ?? '').toString();
+          final description = (entry['description'] ?? '').toString();
+
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  successful ? Icons.check_circle_outline : Icons.error_outline,
+                  color: successful ? AppColors.success : AppColors.error,
+                  size: 18,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        action,
+                        style: const TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      if (description.isNotEmpty)
+                        Text(
+                          description,
+                          style: const TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 10,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      Text(
+                        '$actor · $date',
+                        style: const TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 9,
+                          color: AppColors.textTertiary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  Widget _buildActivityLists(AdminUserProvider provider, AdminUser user) {
+    final actor = context.watch<AuthProvider>().user;
+    final canViewActivity = actor != null &&
+        (actor.isAdmin || actor.permissions.contains('admin.users.view_activity'));
+    if (!canViewActivity) return const SizedBox.shrink();
+
+    final owner = user.activity['owner'] is Map
+        ? Map<String, dynamic>.from(user.activity['owner'] as Map)
+        : <String, dynamic>{};
+    final tenant = user.activity['tenant'] is Map
+        ? Map<String, dynamic>.from(user.activity['tenant'] as Map)
+        : <String, dynamic>{};
+
+    final sections = <({String key, String title, IconData icon, int count})>[];
+    if (user.isOwner || user.isTenant) {
+      sections.add((
+        key: 'visits',
+        title: 'Visites',
+        icon: Icons.event_outlined,
+        count: ((owner['visits_received'] as num?)?.toInt() ?? 0) +
+            ((tenant['visits_requested'] as num?)?.toInt() ?? 0),
+      ));
+      sections.add((
+        key: 'reviews',
+        title: 'Avis',
+        icon: Icons.star_outline,
+        count: ((owner['reviews_published'] as num?)?.toInt() ?? 0) +
+            ((tenant['reviews_published'] as num?)?.toInt() ?? 0),
+      ));
+    }
+    if (user.isTenant) {
+      sections.add((
+        key: 'favorites',
+        title: 'Logements favoris',
+        icon: Icons.favorite_outline,
+        count: (tenant['favorites_total'] as num?)?.toInt() ?? user.listingFavoritesCount,
+      ));
+    }
+    sections.add((
+      key: 'support',
+      title: 'Tickets de support',
+      icon: Icons.support_agent_outlined,
+      count: (user.activity['support_tickets_count'] as num?)?.toInt() ??
+          user.supportTicketsCount,
+    ));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Padding(
+          padding: EdgeInsets.only(left: 4, bottom: 10),
+          child: Text(
+            'Données métier détaillées',
+            style: TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
+            ),
+          ),
+        ),
+        ...sections.map((section) => _buildActivitySection(
+              provider,
+              user,
+              section.key,
+              section.title,
+              section.icon,
+              section.count,
+            )),
+      ],
+    );
+  }
+
+  Widget _buildActivitySection(
+    AdminUserProvider provider,
+    AdminUser user,
+    String section,
+    String title,
+    IconData icon,
+    int count,
+  ) {
+    final key = '${user.id}:$section';
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      elevation: 0,
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: AppColors.borderColor),
+      ),
+      child: ExpansionTile(
+        leading: Icon(icon, color: AppColors.primary),
+        title: Text(
+          title,
+          style: const TextStyle(
+            fontFamily: 'Poppins',
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        subtitle: Text(
+          '$count élément${count > 1 ? 's' : ''}',
+          style: const TextStyle(
+            fontFamily: 'Poppins',
+            fontSize: 10,
+            color: AppColors.textTertiary,
+          ),
+        ),
+        onExpansionChanged: (expanded) {
+          if (expanded) provider.loadUserActivity(user.id, section);
+        },
+        children: [
+          Consumer<AdminUserProvider>(
+            builder: (context, state, _) {
+              final page = state.userActivityPages[key];
+              final items = page?['data'] is List
+                  ? (page!['data'] as List)
+                      .map((item) => Map<String, dynamic>.from(item as Map))
+                      .toList()
+                  : <Map<String, dynamic>>[];
+              final pagination = page?['pagination'] is Map
+                  ? Map<String, dynamic>.from(page!['pagination'] as Map)
+                  : <String, dynamic>{};
+              final isLoading = state.isLoadingUserActivity(user.id, section);
+              final error = state.userActivityError(user.id, section);
+
+              if (isLoading && items.isEmpty) {
+                return const Padding(
+                  padding: EdgeInsets.all(18),
+                  child: Center(
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                );
+              }
+              if (error != null && items.isEmpty) {
+                return Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    children: [
+                      Text(
+                        error,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 10,
+                          color: AppColors.error,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => state.loadUserActivity(user.id, section),
+                        child: const Text('Réessayer'),
+                      ),
+                    ],
+                  ),
+                );
+              }
+              if (items.isEmpty) {
+                return const Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Text(
+                    'Aucun élément à afficher.',
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 10,
+                      color: AppColors.textTertiary,
+                    ),
+                  ),
+                );
+              }
+
+              return Column(
+                children: [
+                  ...items.map((item) => _buildActivityItem(section, item)),
+                  if (pagination['has_more'] == true)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: TextButton.icon(
+                        onPressed: isLoading
+                            ? null
+                            : () => state.loadUserActivity(
+                                  user.id,
+                                  section,
+                                  loadMore: true,
+                                ),
+                        icon: isLoading
+                            ? const SizedBox(
+                                width: 14,
+                                height: 14,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : const Icon(Icons.expand_more, size: 18),
+                        label: const Text('Charger plus'),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActivityItem(String section, Map<String, dynamic> item) {
+    final listing = item['listing'] is Map
+        ? Map<String, dynamic>.from(item['listing'] as Map)
+        : <String, dynamic>{};
+    final listingTitle = (listing['title'] ?? 'Logement').toString();
+    final status = (item['status'] ?? '').toString();
+    final createdAt = (item['created_at'] ?? '').toString();
+
+    String subtitle;
+    IconData leading;
+    switch (section) {
+      case 'visits':
+        leading = Icons.event_available_outlined;
+        final date = (item['scheduled_at'] ?? item['requested_for'] ?? createdAt).toString();
+        subtitle = '${status.replaceAll('_', ' ')} · ${date.isNotEmpty ? date.substring(0, date.length > 10 ? 10 : date.length) : 'Date indisponible'}';
+        break;
+      case 'reviews':
+        leading = Icons.star_outline;
+        subtitle = '${item['rating'] ?? 0}/5 · ${status.isEmpty ? 'Statut inconnu' : status} · ${item['reports_count'] ?? 0} signalement(s)';
+        break;
+      case 'favorites':
+        leading = Icons.favorite_outline;
+        subtitle = [
+          listing['neighborhood'],
+          listing['monthly_rent'] != null
+              ? '${listing['monthly_rent']} ${listing['currency'] ?? ''}'
+              : null,
+          listing['availability_status'],
+        ].where((value) => value != null && value.toString().isNotEmpty).join(' · ');
+        break;
+      default:
+        leading = Icons.support_agent_outlined;
+        subtitle = '${item['ticket_number'] ?? ''} · ${status.replaceAll('_', ' ')} · ${item['priority'] ?? ''}';
+    }
+
+    final title = section == 'support'
+        ? (item['subject'] ?? 'Ticket de support').toString()
+        : listingTitle;
+
+    return ListTile(
+      dense: true,
+      leading: Icon(leading, size: 18, color: AppColors.textSecondary),
+      title: Text(
+        title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(
+          fontFamily: 'Poppins',
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: AppColors.textPrimary,
+        ),
+      ),
+      subtitle: Text(
+        subtitle,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(
+          fontFamily: 'Poppins',
+          fontSize: 9,
+          color: AppColors.textTertiary,
+        ),
+      ),
+    );
+  }
+
   // ============================================
   // SECTION : ACTIONS
   // ============================================
@@ -738,18 +1116,39 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
   ) {
     final actions = <Widget>[];
     final actor = context.watch<AuthProvider>().user;
-    final canUpdate =
-        actor != null &&
-        (actor.isAdmin || actor.permissions.contains('admin.users.update'));
-    final canSuspend =
-        actor != null &&
+    final targetIsAdministrative = user.isAdmin || user.isAdminStaff;
+    final canManageTarget = actor != null && (actor.isAdmin || !targetIsAdministrative);
+    final canActivate = canManageTarget &&
+        (actor.isAdmin || actor.permissions.contains('admin.users.activate'));
+    final canDeactivate = canManageTarget &&
+        (actor.isAdmin || actor.permissions.contains('admin.users.deactivate'));
+    final canSuspend = canManageTarget &&
         (actor.isAdmin || actor.permissions.contains('admin.users.suspend'));
-    final canBan =
-        actor != null &&
+    final canBan = canManageTarget &&
         (actor.isAdmin || actor.permissions.contains('admin.users.ban'));
+    final canRestore = canManageTarget &&
+        (actor.isAdmin || actor.permissions.contains('admin.users.restore'));
+    final canDelete = canManageTarget &&
+        (actor.isAdmin || actor.permissions.contains('admin.users.delete'));
 
-    // Activer (si inactif ou suspendu)
-    if (!user.isBanned && (!user.isActive || user.isSuspended) && canUpdate) {
+    if (user.isDeleted) {
+      if (canRestore) {
+        actions.add(
+          _buildActionButton(
+            label: 'Restaurer',
+            icon: Icons.restore,
+            color: AppColors.info,
+            onTap: provider.isUpdating
+                ? null
+                : () => _executeAction(provider, 'restore', user),
+          ),
+        );
+      }
+      return actions;
+    }
+
+    // Activer uniquement un compte désactivé
+    if (!user.isDeleted && !user.isBanned && !user.isSuspended && !user.isActive && canActivate) {
       actions.add(
         _buildActionButton(
           label: 'Activer',
@@ -763,7 +1162,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
     }
 
     // Désactiver (si actif)
-    if (user.isActive && !user.isBanned && canUpdate) {
+    if (user.isActive && !user.isBanned && canDeactivate && user.id != actor.id) {
       actions.add(
         _buildActionButton(
           label: 'Désactiver',
@@ -777,7 +1176,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
     }
 
     // Suspendre (si actif et non suspendu)
-    if (user.isActive && !user.isSuspended && !user.isBanned && canSuspend) {
+    if (user.isActive && !user.isSuspended && !user.isBanned && canSuspend && user.id != actor.id) {
       actions.add(
         _buildActionButton(
           label: 'Suspendre',
@@ -791,7 +1190,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
     }
 
     // Lever la suspension
-    if (user.isSuspended && canUpdate) {
+    if (user.isSuspended && canSuspend) {
       actions.add(
         _buildActionButton(
           label: 'Lever susp.',
@@ -818,7 +1217,9 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
     }
 
     // Changer rôle
-    if (actor?.isAdmin == true) {
+    final canManageProfiles = actor != null &&
+        (actor.isAdmin || actor.permissions.contains('admin.users.manage_roles'));
+    if (canManageProfiles && !targetIsAdministrative) {
       actions.add(
         _buildActionButton(
           label: 'Changer rôle',
@@ -832,7 +1233,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
     }
 
     // Bannir (si pas déjà banni)
-    if (!user.isBanned && canBan) {
+    if (!user.isBanned && canBan && user.id != actor.id) {
       actions.add(
         _buildActionButton(
           label: 'Bannir',
@@ -841,6 +1242,19 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
           onTap: provider.isUpdating
               ? null
               : () => _executeAction(provider, 'ban', user),
+        ),
+      );
+    }
+
+    if (canDelete && user.id != actor.id) {
+      actions.add(
+        _buildActionButton(
+          label: 'Supprimer',
+          icon: Icons.delete_outline,
+          color: AppColors.error,
+          onTap: provider.isUpdating
+              ? null
+              : () => _executeAction(provider, 'delete', user),
         ),
       );
     }
@@ -855,9 +1269,6 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
     required VoidCallback? onTap,
   }) {
     final enabled = onTap != null;
-    final foregroundColor = color == AppColors.warning
-        ? AppColors.black
-        : AppColors.white;
 
     return Material(
       color: enabled ? color : AppColors.surfaceAlt,
@@ -873,7 +1284,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
               Icon(
                 icon,
                 size: 17,
-                color: enabled ? foregroundColor : AppColors.textLight,
+                color: enabled ? Colors.white : AppColors.textLight,
               ),
               const SizedBox(width: 6),
               Flexible(
@@ -883,7 +1294,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
                     fontFamily: 'Poppins',
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: enabled ? foregroundColor : AppColors.textLight,
+                    color: enabled ? Colors.white : AppColors.textLight,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -970,12 +1381,12 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
     AdminUser user,
   ) async {
     String? reason;
-    var suspendDays = 7;
+    int? suspendDays = 7;
     if (type == 'ban' || type == 'suspend') {
       final result = await _requestReasonAndDuration(type, user);
       if (result == null) return;
       reason = result['reason'] as String;
-      suspendDays = result['duration_days'] as int? ?? 7;
+      suspendDays = result['duration_days'] as int?;
     } else {
       final confirmed = await _confirmAction(type, user);
       if (confirmed != true) return;
@@ -1000,7 +1411,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
       case 'suspend':
         success = await provider.suspendUser(
           user.id,
-          duration: Duration(days: suspendDays),
+          duration: suspendDays == null ? null : Duration(days: suspendDays),
           reason: reason!,
         );
         successMessage = 'Utilisateur suspendu';
@@ -1020,6 +1431,16 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
         success = await provider.banUser(user.id, reason: reason!);
         successMessage = 'Utilisateur banni';
         errorMessage = 'Impossible de bannir';
+        break;
+      case 'delete':
+        success = await provider.deleteUser(user.id);
+        successMessage = 'Compte supprimé logiquement';
+        errorMessage = 'Impossible de supprimer le compte';
+        break;
+      case 'restore':
+        success = await provider.restoreUser(user.id);
+        successMessage = 'Compte restauré en état désactivé';
+        errorMessage = 'Impossible de restaurer le compte';
         break;
     }
 
@@ -1042,13 +1463,13 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
     );
   }
 
-  Future<Map<String, Object>?> _requestReasonAndDuration(
+  Future<Map<String, Object?>?> _requestReasonAndDuration(
     String type,
     AdminUser user,
   ) async {
     final controller = TextEditingController();
-    var days = 7;
-    final result = await showDialog<Map<String, Object>>(
+    int? days = 7;
+    final result = await showDialog<Map<String, Object?>>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
@@ -1064,19 +1485,17 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
               if (type == 'suspend') ...[
                 const Text('Durée de suspension'),
                 const SizedBox(height: 6),
-                DropdownButtonFormField<int>(
+                DropdownButtonFormField<int?>(
                   initialValue: days,
-                  items: const [1, 7, 30, 90]
+                  items: const [1, 7, 30, 90, null]
                       .map(
-                        (value) => DropdownMenuItem(
+                        (value) => DropdownMenuItem<int?>(
                           value: value,
-                          child: Text('$value jour${value > 1 ? 's' : ''}'),
+                          child: Text(value == null ? 'Sans date de fin' : '$value jour${value > 1 ? 's' : ''}'),
                         ),
                       )
                       .toList(),
-                  onChanged: (value) {
-                    if (value != null) setDialogState(() => days = value);
-                  },
+                  onChanged: (value) => setDialogState(() => days = value),
                 ),
                 const SizedBox(height: 12),
               ],
@@ -1162,6 +1581,20 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
         dialogType = AdminDialogType.danger;
         confirmLabel = 'Bannir';
         break;
+      case 'delete':
+        title = 'Supprimer ce compte ?';
+        message =
+            'Le compte de ${user.fullName} sera supprimé logiquement. Il pourra être restauré par un administrateur autorisé ; ses annonces ne seront pas republiées automatiquement.';
+        dialogType = AdminDialogType.danger;
+        confirmLabel = 'Supprimer';
+        break;
+      case 'restore':
+        title = 'Restaurer ce compte ?';
+        message =
+            'Le compte de ${user.fullName} sera restauré en état désactivé. Une activation distincte sera nécessaire pour autoriser sa connexion.';
+        dialogType = AdminDialogType.confirm;
+        confirmLabel = 'Restaurer';
+        break;
       default:
         return false;
     }
@@ -1219,7 +1652,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Rôle actuel : ${user.roles.first.displayName}',
+                  'Profil actuel : ${user.isOwner && user.isTenant ? 'Profil mixte' : user.isOwner ? 'Propriétaire' : 'Locataire'}',
                   style: const TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 12,
@@ -1229,26 +1662,18 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
                 const SizedBox(height: 16),
                 _buildRoleOption(
                   dialogContext,
-                  'Client',
-                  Icons.person_outline_rounded,
-                  'client',
-                  user.isClient,
+                  'Locataire',
+                  Icons.person_search_outlined,
+                  'tenant',
+                  user.profileType == 'tenant',
                 ),
                 const SizedBox(height: 8),
                 _buildRoleOption(
                   dialogContext,
-                  'Vendeur',
-                  Icons.storefront_outlined,
-                  'seller',
-                  user.isSeller,
-                ),
-                const SizedBox(height: 8),
-                _buildRoleOption(
-                  dialogContext,
-                  'Admin',
-                  Icons.admin_panel_settings_outlined,
-                  'admin',
-                  user.isAdmin,
+                  'Propriétaire',
+                  Icons.home_work_outlined,
+                  'owner',
+                  user.profileType == 'owner',
                 ),
               ],
             ),
@@ -1409,7 +1834,7 @@ class _AdminUserDetailScreenState extends State<AdminUserDetailScreen>
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
-                foregroundColor: AppColors.black,
+                foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 20,
                   vertical: 12,

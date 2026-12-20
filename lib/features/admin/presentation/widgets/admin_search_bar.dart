@@ -16,7 +16,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 // Core
-import '../../../../core/constants/app_colors.dart';
 
 // ============================================
 // WIDGET PRINCIPAL
@@ -43,7 +42,7 @@ class AdminSearchBar extends StatefulWidget {
     this.debounceDuration = const Duration(milliseconds: 500),
     this.isLoading = false,
     this.initialValue,
-    this.height = 40,
+    this.height = 48,
     this.width,
   });
 

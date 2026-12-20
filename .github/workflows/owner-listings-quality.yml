@@ -2,9 +2,9 @@ name: Flutter owner listings quality
 
 on:
   pull_request:
-    branches: [logefacile-phase-1]
+    branches: [main, logefacile-phase-1]
   push:
-    branches: [feature/owner-listings-management]
+    branches: [main, feature/owner-listings-management]
 
 permissions:
   contents: read

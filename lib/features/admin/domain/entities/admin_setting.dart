@@ -37,6 +37,8 @@ enum AdminSettingType {
 /// Groupe d'un paramètre
 enum AdminSettingGroup {
   general('general', 'Général'),
+  realEstate('real_estate', 'Immobilier'),
+  communication('communication', 'Communication'),
   store('store', 'Boutique'),
   shipping('shipping', 'Livraison'),
   payment('payment', 'Paiement'),
@@ -78,6 +80,24 @@ class AdminSetting {
   /// Groupe du paramètre
   final AdminSettingGroup group;
 
+  /// Libellé fonctionnel fourni par le registre serveur.
+  final String label;
+
+  /// Permission serveur requise pour modifier ce paramètre.
+  final String permission;
+
+  /// Éligibilité déclarée par le backend.
+  final bool editable;
+
+  /// Indique si la valeur est sensible et doit rester masquée.
+  final bool isSensitive;
+
+  /// Effet métier de la modification.
+  final String impact;
+
+  /// Contraintes de validation publiées par le registre serveur.
+  final Map<String, dynamic> validation;
+
   /// Type de la valeur
   final AdminSettingType type;
 
@@ -104,6 +124,12 @@ class AdminSetting {
   /// Date de dernière mise à jour
   final DateTime updatedAt;
 
+  /// Version optimiste utilisée pour empêcher les écrasements concurrents.
+  final int version;
+
+  /// URL publique utilisée pour l’aperçu des fichiers de marque.
+  final String? publicUrl;
+
   // ============================================
   // CONSTRUCTEUR
   // ============================================
@@ -115,10 +141,18 @@ class AdminSetting {
     required this.group,
     required this.type,
     this.description,
+    this.label = '',
+    this.permission = 'admin.settings.update',
+    this.editable = false,
+    this.isSensitive = false,
+    this.impact = 'controlled',
+    this.validation = const {},
     this.isPublic = false,
     this.isActive = true,
     required this.createdAt,
     required this.updatedAt,
+    this.version = 1,
+    this.publicUrl,
   });
 
   // ============================================
@@ -219,7 +253,7 @@ class AdminSetting {
 
   /// Clé affichée avec formatage
   String get displayKey {
-    return key.replaceAll('_', ' ').toUpperCase();
+    return label.isNotEmpty ? label : key.replaceAll('_', ' ').toUpperCase();
   }
 
   /// Groupe avec emoji
@@ -227,6 +261,10 @@ class AdminSetting {
     switch (group) {
       case AdminSettingGroup.general:
         return '⚙️ ${group.displayName}';
+      case AdminSettingGroup.realEstate:
+        return '🏠 ${group.displayName}';
+      case AdminSettingGroup.communication:
+        return '📣 ${group.displayName}';
       case AdminSettingGroup.store:
         return '🏪 ${group.displayName}';
       case AdminSettingGroup.shipping:
@@ -307,10 +345,18 @@ class AdminSetting {
       'group': group.code,
       'type': type.code,
       'description': description,
+      'label': label,
+      'permission': permission,
+      'editable': editable,
+      'is_sensitive': isSensitive,
+      'impact': impact,
+      'validation': validation,
       'is_public': isPublic,
       'is_active': isActive,
       'created_at': createdAt.toIso8601String(),
       'updated_at': updatedAt.toIso8601String(),
+      'version': version,
+      'public_url': publicUrl,
     };
   }
 
@@ -323,10 +369,18 @@ class AdminSetting {
       group: AdminSettingGroup.fromCode(json['group'] as String?),
       type: AdminSettingType.fromCode(json['type'] as String?),
       description: json['description'] as String?,
+      label: json['label'] as String? ?? '',
+      permission: json['permission'] as String? ?? 'admin.settings.update',
+      editable: json['editable'] as bool? ?? false,
+      isSensitive: json['is_sensitive'] as bool? ?? false,
+      impact: json['impact'] as String? ?? 'controlled',
+      validation: json['validation'] is Map ? Map<String, dynamic>.from(json['validation'] as Map) : const {},
       isPublic: json['is_public'] as bool? ?? false,
       isActive: json['is_active'] as bool? ?? true,
       createdAt: DateTime.tryParse(json['created_at'] as String? ?? '') ?? DateTime.now(),
       updatedAt: DateTime.tryParse(json['updated_at'] as String? ?? '') ?? DateTime.now(),
+      version: (json['version'] as num?)?.toInt() ?? 1,
+      publicUrl: json['public_url'] as String?,
     );
   }
 
@@ -342,10 +396,18 @@ class AdminSetting {
     AdminSettingGroup? group,
     AdminSettingType? type,
     String? description,
+    String? label,
+    String? permission,
+    bool? editable,
+    bool? isSensitive,
+    String? impact,
+    Map<String, dynamic>? validation,
     bool? isPublic,
     bool? isActive,
     DateTime? createdAt,
     DateTime? updatedAt,
+    int? version,
+    String? publicUrl,
   }) {
     return AdminSetting(
       id: id ?? this.id,
@@ -354,10 +416,18 @@ class AdminSetting {
       group: group ?? this.group,
       type: type ?? this.type,
       description: description ?? this.description,
+      label: label ?? this.label,
+      permission: permission ?? this.permission,
+      editable: editable ?? this.editable,
+      isSensitive: isSensitive ?? this.isSensitive,
+      impact: impact ?? this.impact,
+      validation: validation ?? this.validation,
       isPublic: isPublic ?? this.isPublic,
       isActive: isActive ?? this.isActive,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      version: version ?? this.version,
+      publicUrl: publicUrl ?? this.publicUrl,
     );
   }
 

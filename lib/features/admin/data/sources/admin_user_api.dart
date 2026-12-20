@@ -33,7 +33,9 @@ class AdminUserApi {
     int perPage = 20,
     String? searchQuery,
     String? role,
+    String? profileType,
     String? status,
+    bool needsAttention = false,
     String? sortBy,
     String? sortDirection,
   }) async {
@@ -46,7 +48,9 @@ class AdminUserApi {
           if (searchQuery != null && searchQuery.isNotEmpty)
             'search': searchQuery,
           if (role != null && role.isNotEmpty) 'role': role,
+          if (profileType != null && profileType.isNotEmpty) 'profile_type': profileType,
           if (status != null && status.isNotEmpty) 'status': status,
+          if (needsAttention) 'needs_attention': true,
           if (sortBy != null) 'sort_by': sortBy,
           if (sortDirection != null) 'sort_direction': sortDirection,
         },
@@ -119,6 +123,27 @@ class AdminUserApi {
   // ============================================
   // DÉTAILS
   // ============================================
+
+  Future<Map<String, dynamic>> getUserActivity(
+    int id, {
+    required String section,
+    int page = 1,
+    int perPage = 20,
+  }) async {
+    try {
+      final response = await _dio.get(
+        '/admin/users/$id/activity',
+        queryParameters: {
+          'section': section,
+          'page': page,
+          'per_page': perPage,
+        },
+      );
+      return _parseResponse(response);
+    } on DioException catch (e) {
+      throw _handleError(e);
+    }
+  }
 
   Future<Map<String, dynamic>> getUserById(int id) async {
     try {
@@ -349,13 +374,16 @@ class AdminUserApi {
 
   Future<Map<String, dynamic>> suspendUser(
     int id, {
-    required int days,
+    int? days,
     required String reason,
   }) async {
     try {
       final response = await _dio.post(
         '/admin/users/$id/suspend',
-        data: {'duration_days': days, 'reason': reason},
+        data: {
+          if (days != null) 'duration_days': days,
+          'reason': reason,
+        },
       );
       return _parseResponse(response);
     } on DioException catch (e) {

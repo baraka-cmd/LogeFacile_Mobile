@@ -8,6 +8,7 @@ class BannerModel {
   final String title;
   final String? subtitle;
   final String? description;
+  final String? altText;
   final String? imageUrl;
   final String? imageMobileUrl;
   final String? thumbnailUrl;
@@ -28,6 +29,7 @@ class BannerModel {
     required this.title,
     this.subtitle,
     this.description,
+    this.altText,
     this.imageUrl,
     this.imageMobileUrl,
     this.thumbnailUrl,
@@ -54,6 +56,7 @@ class BannerModel {
       title: json['title'] as String? ?? '',
       subtitle: json['subtitle'] as String?,
       description: json['description'] as String?,
+      altText: json['alt_text'] as String?,
       imageUrl: ApiMediaUrlResolver.resolve(
         (json['image_url'] ?? json['image']) as String?,
       ),
@@ -86,6 +89,7 @@ class BannerModel {
       'title': title,
       'subtitle': subtitle,
       'description': description,
+      'alt_text': altText,
       'image': imageUrl,
       'image_mobile': imageMobileUrl,
       'thumbnail': thumbnailUrl,
@@ -106,14 +110,17 @@ class BannerModel {
   /// La bannière est-elle valide (dates) ?
   bool get isValid {
     final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final startDay = startDate == null
+        ? null
+        : DateTime(startDate!.year, startDate!.month, startDate!.day);
+    final endDay = endDate == null
+        ? null
+        : DateTime(endDate!.year, endDate!.month, endDate!.day);
 
-    if (startDate != null && now.isBefore(startDate!)) {
-      return false;
-    }
-
-    if (endDate != null && now.isAfter(endDate!)) {
-      return false;
-    }
+    // L'API stocke des dates calendaires : la date de fin est inclusive.
+    if (startDay != null && today.isBefore(startDay)) return false;
+    if (endDay != null && today.isAfter(endDay)) return false;
 
     return isActive;
   }

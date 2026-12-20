@@ -13,6 +13,9 @@ class LegalDocument {
   final String content;
   final String version;
   final DateTime? publishedAt;
+  final DateTime? effectiveAt;
+  final String audience;
+  final bool requiresAcceptance;
   final bool isActive;
   final bool isAccepted;
   final DateTime? createdAt;
@@ -26,6 +29,9 @@ class LegalDocument {
     required this.content,
     this.version = '1.0.0',
     this.publishedAt,
+    this.effectiveAt,
+    this.audience = 'all',
+    this.requiresAcceptance = false,
     this.isActive = true,
     this.isAccepted = false,
     this.createdAt,
@@ -40,6 +46,11 @@ class LegalDocument {
   static const String typePrivacyPolicy = 'privacy_policy';
   static const String typeRefundPolicy = 'refund_policy';
   static const String typeShippingPolicy = 'shipping_policy';
+  static const String typeListingRules = 'listing_rules';
+  static const String typeVisitRules = 'visit_rules';
+  static const String typeReviewRules = 'review_rules';
+  static const String typeModerationPolicy = 'moderation_policy';
+  static const String typeOwnerVerificationPolicy = 'owner_verification_policy';
   static const String typeAbout = 'about';
   static const String typeOther = 'other';
 
@@ -57,6 +68,16 @@ class LegalDocument {
         return 'Politique de remboursement';
       case typeShippingPolicy:
         return 'Politique de livraison';
+      case typeListingRules:
+        return 'Règles de publication des annonces';
+      case typeVisitRules:
+        return 'Règles relatives aux visites';
+      case typeReviewRules:
+        return 'Règles relatives aux avis';
+      case typeModerationPolicy:
+        return 'Politique de modération';
+      case typeOwnerVerificationPolicy:
+        return 'Vérification des propriétaires';
       case typeAbout:
         return 'À propos';
       case typeOther:
@@ -76,9 +97,10 @@ class LegalDocument {
 
   /// Le document est-il publié ?
   bool get isPublished {
+    final applicableAt = effectiveAt ?? publishedAt;
     return isActive &&
-        publishedAt != null &&
-        publishedAt!.isBefore(DateTime.now());
+        applicableAt != null &&
+        !applicableAt.isAfter(DateTime.now());
   }
 
   // ============================================
@@ -88,7 +110,14 @@ class LegalDocument {
   /// Date de publication formatée
   String get formattedPublishedAt {
     if (publishedAt == null) return 'Non publié';
-    return '${publishedAt!.day}/${publishedAt!.month}/${publishedAt!.year}';
+    final local = publishedAt!.toLocal();
+    return '${local.day}/${local.month}/${local.year}';
+  }
+
+  String get formattedEffectiveAt {
+    if (effectiveAt == null) return formattedPublishedAt;
+    final local = effectiveAt!.toLocal();
+    return '${local.day}/${local.month}/${local.year}';
   }
 
   // ============================================
@@ -103,6 +132,9 @@ class LegalDocument {
     String? content,
     String? version,
     DateTime? publishedAt,
+    DateTime? effectiveAt,
+    String? audience,
+    bool? requiresAcceptance,
     bool? isActive,
     bool? isAccepted,
     DateTime? createdAt,
@@ -116,6 +148,9 @@ class LegalDocument {
       content: content ?? this.content,
       version: version ?? this.version,
       publishedAt: publishedAt ?? this.publishedAt,
+      effectiveAt: effectiveAt ?? this.effectiveAt,
+      audience: audience ?? this.audience,
+      requiresAcceptance: requiresAcceptance ?? this.requiresAcceptance,
       isActive: isActive ?? this.isActive,
       isAccepted: isAccepted ?? this.isAccepted,
       createdAt: createdAt ?? this.createdAt,
@@ -136,6 +171,9 @@ class LegalDocument {
       'content': content,
       'version': version,
       'published_at': publishedAt?.toIso8601String(),
+      'effective_at': effectiveAt?.toIso8601String(),
+      'audience': audience,
+      'requires_acceptance': requiresAcceptance,
       'is_active': isActive,
       'is_accepted': isAccepted,
       'created_at': createdAt?.toIso8601String(),
@@ -152,6 +190,9 @@ class LegalDocument {
       content: json['content'] as String? ?? '',
       version: json['version'] as String? ?? '1.0.0',
       publishedAt: DateTime.tryParse(json['published_at'] as String? ?? ''),
+      effectiveAt: DateTime.tryParse(json['effective_at'] as String? ?? ''),
+      audience: json['audience'] as String? ?? 'unknown',
+      requiresAcceptance: json['requires_acceptance'] as bool? ?? false,
       isActive: json['is_active'] as bool? ?? true,
       isAccepted: json['is_accepted'] as bool? ?? false,
       createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),

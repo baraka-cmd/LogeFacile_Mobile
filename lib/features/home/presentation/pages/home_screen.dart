@@ -1,16 +1,13 @@
 // ============================================
-// ÉCRAN D'ACCUEIL - VERSION FINALE PRO
+// ÉCRAN D'ACCUEIL LOGEFACILE
 // ============================================
-// Assemble toutes les sections :
-// - HomeAppBar (salutation + recherche + badges)
-// - BannerCarousel (hero auto-play)
-// - CategoryGrid (navigation rapide)
-// - FlashSaleSection (urgence avec timer)
-// - BestSellersSection (confiance)
-// - RecommendedSection (personnalisation)
-// - BlogSection (inspiration)
-// - AdBanner (publicités intégrées)
-// - Bottom Navigation flottante
+// Assemble les espaces de découverte immobilière :
+// - Recherche globale de logements
+// - Bannières éditoriales
+// - Catégories de logements
+// - Propriétaires à découvrir
+// - Annonces récentes, populaires et accessibles
+// - Favoris et navigation locataire
 // ============================================
 
 // ============================================
@@ -21,37 +18,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../../../../core/constants/app_colors.dart';
+
 import '../../../../routes/app_routes.dart';
-import '../../../auth/domain/entities/user_role.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
-import '../../../products/domain/entities/category.dart';
-import '../../../products/domain/entities/product.dart';
-import '../../../products/presentation/providers/product_provider.dart';
-import '../../../products/presentation/providers/category_provider.dart';
-import '../../../stores/presentation/providers/store_provider.dart';
-import '../../../cart/presentation/providers/cart_provider.dart';
-import '../../../favorites/presentation/providers/favorite_provider.dart';
-import '../../../favorites/domain/entities/favorite.dart';
 import '../../../notifications/presentation/providers/notification_provider.dart';
 import '../../../listings/domain/entities/listing.dart';
+import '../../../listings/domain/entities/listing_category.dart';
 import '../../../listings/presentation/providers/listing_favorite_provider.dart';
 import '../../../listings/presentation/providers/public_listing_provider.dart';
 import '../../../listings/presentation/widgets/listing_card.dart';
 import '../../../listings/presentation/widgets/listing_favorite_button.dart';
+import '../../../owner_dashboard/presentation/pages/owner_dashboard_screen.dart';
+import '../../../admin/presentation/pages/logefacile_admin_dashboard_screen.dart';
 import '../../../owners/presentation/providers/public_owner_provider.dart';
 import '../../../owners/presentation/widgets/featured_owners_section.dart';
-import '../../../navigation/presentation/widgets/role_based_navigation.dart';
+import '../../../../shared/widgets/navigation/logefacile_drawer.dart';
+import '../../../../shared/widgets/navigation/logefacile_bottom_navigation.dart';
 import '../providers/banner_provider.dart';
 import '../widgets/home_appbar.dart';
 import '../widgets/banner_carousel.dart';
 import '../widgets/category_grid.dart';
-import '../../../stores/presentation/widgets/featured_stores_section.dart';
-import '../widgets/flash_sale_section.dart';
-import '../widgets/best_sellers_section.dart';
-import '../widgets/recommended_section.dart';
-import '../widgets/blog_section.dart';
-import '../widgets/ad_banner.dart';
 
 // ============================================
 // ÉCRAN PRINCIPAL
@@ -83,7 +69,7 @@ class _HomeScreenState extends State<HomeScreen> {
     // utilisateur connecté, ou lorsqu'on change de compte/rôle.
     final authProvider = Provider.of<AuthProvider>(context);
     final identity =
-        '${authProvider.isAuthenticated}:${authProvider.isTenant}:${authProvider.user?.id ?? 'guest'}';
+        '${authProvider.isAuthenticated}:${authProvider.isTenant}:${authProvider.isClient}:${authProvider.isOwner}:${authProvider.user?.id ?? 'guest'}';
     if (identity == _lastHomeIdentity) return;
     _lastHomeIdentity = identity;
 
@@ -102,38 +88,28 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _loadAllData() async {
     final authProvider = context.read<AuthProvider>();
-    if (authProvider.isTenant || !authProvider.isAuthenticated) {
-      await Future.wait<void>([
-        context.read<BannerProvider>().loadBanners(
-          audience: 'tenant',
-        ),
-        context.read<PublicListingProvider>().loadHomeSections(),
-        context.read<PublicOwnerProvider>().loadOwners(refresh: true),
-        if (authProvider.isAuthenticated) ...[
-          context.read<ListingFavoriteProvider>().loadFavorites().then<void>((_) {}),
-          context.read<NotificationProvider>().loadNotifications(),
-        ],
-      ]);
+    final isTenant = authProvider.isTenant || authProvider.isClient;
+
+    // Les comptes hérités vendeur/livreur et les espaces de gestion
+    // n'appellent jamais les anciens services commerciaux SHOPPRO.
+    if (authProvider.isOwner ||
+        authProvider.isAdmin ||
+        (authProvider.user?.isAdminStaff ?? false) ||
+        authProvider.isSeller ||
+        authProvider.isDeliveryDriver) {
       return;
     }
 
-    // Charger en parallèle pour plus de rapidité
-    await Future.wait([
-      context.read<BannerProvider>().loadBanners(audience: 'owner', position: null),
-      context.read<ProductProvider>().loadFeaturedProducts(),
-      context.read<ProductProvider>().loadPopularProducts(),
-      context.read<ProductProvider>().loadOnSaleProducts(),
-      context.read<CategoryProvider>().loadCategories(),
-      context.read<StoreProvider>().loadStores(refresh: true),
-      context.read<CartProvider>().loadCart(),
-      context.read<FavoriteProvider>().loadFavorites(),
-      context.read<NotificationProvider>().loadNotifications(),
+    await Future.wait<void>([
+      context.read<BannerProvider>().loadBanners(
+        audience: isTenant ? 'tenant' : 'all',
+      ),
+      context.read<PublicListingProvider>().loadHomeSections(),
+      context.read<PublicOwnerProvider>().loadOwners(refresh: true),
+      if (authProvider.isAuthenticated && isTenant)
+        context.read<ListingFavoriteProvider>().loadFavorites(),
     ]);
   }
-
-  // ============================================
-  // REFRESH (PULL-TO-REFRESH)
-  // ============================================
 
   Future<void> _refreshHome() async {
     await _loadAllData();
@@ -143,26 +119,6 @@ class _HomeScreenState extends State<HomeScreen> {
   // NAVIGATION PRINCIPALE
   // ============================================
 
-  void _onNavItemSelected(int index) {
-    switch (index) {
-      case 0: // Accueil
-        // Déjà sur l'accueil, ne rien faire
-        break;
-      case 1: // Explorer
-        Navigator.of(context).pushNamed(AppRoutes.categoryList);
-        break;
-      case 2: // Favoris
-        Navigator.of(context).pushNamed(AppRoutes.favorites);
-        break;
-      case 3: // Panier
-        Navigator.of(context).pushNamed(AppRoutes.cart);
-        break;
-      case 4: // Profil
-        Navigator.of(context).pushNamed(AppRoutes.profile);
-        break;
-    }
-  }
-
   // ============================================
   // BUILD
   // ============================================
@@ -170,63 +126,60 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
-    final productProvider = context.watch<ProductProvider>();
-    final categoryProvider = context.watch<CategoryProvider>();
+
+    if (authProvider.isAdmin) {
+      return const LogeFacileAdminDashboardScreen();
+    }
+    if (authProvider.user?.isAdminStaff == true) {
+      final permissions = authProvider.user!.permissions;
+      final canViewDashboard = permissions.contains('admin.dashboard.view') ||
+          permissions.contains('admin.reports.view');
+      return canViewDashboard
+          ? const LogeFacileAdminDashboardScreen()
+          : _buildAdminAccessNotice(context);
+    }
+    if (authProvider.isOwner) {
+      return const OwnerDashboardScreen();
+    }
+    if (authProvider.isSeller || authProvider.isDeliveryDriver) {
+      return _buildLegacyRoleNotice(context);
+    }
+
+    final isTenant = authProvider.isTenant || authProvider.isClient;
     final bannerProvider = context.watch<BannerProvider>();
-    final favoriteProvider = context.watch<FavoriteProvider>();
-    final isLogeFacileCustomer =
-        authProvider.isTenant || !authProvider.isAuthenticated;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      drawer: const LogeFacileDrawer(),
       body: SafeArea(
         child: Column(
           children: [
-            // ============================================
-            // CONTENU PRINCIPAL (SCROLLABLE)
-            // ============================================
             Expanded(
               child: RefreshIndicator(
                 onRefresh: _refreshHome,
-                color: AppColors.primary,
-                backgroundColor: Colors.white,
+                color: Theme.of(context).colorScheme.primary,
+                backgroundColor: Theme.of(context).colorScheme.surface,
                 child: CustomScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   slivers: [
-                    // ============================================
-                    // APP BAR (STICKY)
-                    // ============================================
                     SliverToBoxAdapter(
                       child: HomeAppBar(
                         userName: authProvider.isAuthenticated
                             ? authProvider.user?.fullName ?? 'Mon espace'
                             : 'Découvrez les logements',
-                        isTenant: isLogeFacileCustomer,
+                        isTenant: isTenant || !authProvider.isAuthenticated,
+                        isOwner: false,
+                        isHousingCatalog: true,
                         isAuthenticated: authProvider.isAuthenticated,
                       ),
                     ),
-
-                    // ============================================
-                    // CONTENU PRINCIPAL
-                    // ============================================
                     SliverToBoxAdapter(
-                      child: isLogeFacileCustomer
-                          ? _buildTenantContent(
-                              context,
-                              context.watch<PublicListingProvider>(),
-                              bannerProvider,
-                            )
-                          : _buildContent(
-                              productProvider,
-                              categoryProvider,
-                              bannerProvider,
-                              favoriteProvider,
-                            ),
+                      child: _buildTenantContent(
+                        context,
+                        context.watch<PublicListingProvider>(),
+                        bannerProvider,
+                      ),
                     ),
-
-                    // ============================================
-                    // ESPACE EN BAS (pour la barre flottante)
-                    // ============================================
                     const SliverToBoxAdapter(child: SizedBox(height: 100)),
                   ],
                 ),
@@ -235,186 +188,79 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
       ),
-
-      // ============================================
-      // BOTTOM NAVIGATION FLOTTANTE
-      // ============================================
-      bottomNavigationBar: _buildBottomNavigation(context),
+      bottomNavigationBar: const LogeFacileBottomNavigation(),
     );
   }
 
-  // ============================================
-  // BOTTOM NAVIGATION
-  // ============================================
-
-  Widget _buildBottomNavigation(BuildContext context) {
-    final authProvider = context.watch<AuthProvider>();
-    final isLogeFacileCustomer =
-        authProvider.isTenant || !authProvider.isAuthenticated;
-
-    return RoleBasedNavigation(
-      roleItems: {
-        UserRole.tenant: RoleNavigationItems.tenantItems,
-        UserRole.client: RoleNavigationItems.tenantItems,
-        UserRole.owner: RoleNavigationItems.ownerItems,
-        UserRole.guest: RoleNavigationItems.guestItems,
-      },
-      onItemSelected: isLogeFacileCustomer ? null : _onNavItemSelected,
+  Widget _buildAdminAccessNotice(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Accès administratif')),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.admin_panel_settings_outlined,
+                size: 48,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Aucune permission administrative active n’est associée '
+                'à ce compte. Contactez l’administrateur de LogeFacile.',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 20),
+              FilledButton(
+                onPressed: () =>
+                    Navigator.of(context).pushNamed(AppRoutes.support),
+                child: const Text('Contacter l’assistance'),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
-  // ============================================
-  // CONTENU PRINCIPAL
-  // ============================================
 
-  Widget _buildContent(
-    ProductProvider productProvider,
-    CategoryProvider categoryProvider,
-    BannerProvider bannerProvider,
-    FavoriteProvider favoriteProvider,
-  ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const SizedBox(height: 8),
+  Widget _buildLegacyRoleNotice(BuildContext context) {
+    final roleLabel = context.read<AuthProvider>().isSeller
+        ? 'vendeur'
+        : 'livreur';
 
-        // ============================================
-        // 1. BANNER CAROUSEL (HERO)
-        // ============================================
-        if (bannerProvider.banners.isNotEmpty)
-          BannerCarousel(
-            banners: bannerProvider.banners,
-            height: 170,
-            onBannerTap: (banner) {
-              _handleBannerTap(banner);
-            },
+    return Scaffold(
+      appBar: AppBar(title: const Text('Compte à convertir')),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.sync_problem_outlined,
+                size: 48,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Ce compte utilise encore un ancien rôle $roleLabel. '
+                'Les anciens espaces commerciaux ne sont plus disponibles '
+                'dans LogeFacile. Contactez l’administrateur pour convertir '
+                'ce compte vers le rôle propriétaire ou locataire approprié.',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 20),
+              FilledButton(
+                onPressed: () =>
+                    Navigator.of(context).pushNamed(AppRoutes.support),
+                child: const Text('Contacter l’assistance'),
+              ),
+            ],
           ),
-
-        const SizedBox(height: 15),
-
-        // ============================================
-        // 2. CATEGORY GRID
-        // ============================================
-        if (categoryProvider.categories.isNotEmpty)
-          CategoryGrid(
-            categories: categoryProvider.categories.take(8).toList(),
-            onCategoryTap: (category) {
-              Navigator.of(context).pushNamed(
-                AppRoutes.categoryDetail,
-                arguments: {
-                  'category_id': category.id,
-                  'category_name': category.name,
-                },
-              );
-            },
-          ),
-
-        const SizedBox(height: 15),
-
-        // ============================================
-        // 3. BOUTIQUES PUBLIQUES
-        // ============================================
-        const FeaturedStoresSection(),
-
-        const SizedBox(height: 15),
-
-        // ============================================
-        // 4. FLASH SALE
-        // ============================================
-        if (productProvider.onSaleProducts.isNotEmpty)
-          FlashSaleSection(
-            products: productProvider.onSaleProducts.take(6).toList(),
-            endTime: DateTime.now().add(const Duration(hours: 5)),
-            onSeeAllTap: () {
-              Navigator.of(context).pushNamed(
-                AppRoutes.productList,
-                arguments: {'title': 'Ventes Flash', 'on_sale': true},
-              );
-            },
-            onProductTap: _navigateToProduct,
-          ),
-
-        const SizedBox(height: 15),
-
-        // ============================================
-        // 5. MEILLEURES VENTES
-        // ============================================
-        if (productProvider.popularProducts.isNotEmpty)
-          BestSellersSection(
-            products: productProvider.popularProducts.take(6).toList(),
-            onSeeAllTap: () {
-              Navigator.of(context).pushNamed(
-                AppRoutes.productList,
-                arguments: {'title': 'Meilleures ventes'},
-              );
-            },
-            onProductTap: _navigateToProduct,
-            onToggleFavorite: (product) => _toggleFavorite(product),
-            isFavorite: (product) =>
-                favoriteProvider.isFavoriteSync(product.id),
-          ),
-
-        const SizedBox(height: 15),
-
-        // ============================================
-        // 6. BANNIÈRE PUBLICITAIRE
-        // ============================================
-        const AdBanner(
-          title: 'Livraison gratuite',
-          subtitle: 'Dès 50 000 FCFA d\'achat',
-          icon: Icons.local_shipping_outlined,
-          backgroundColor: AppColors.success,
-          buttonText: 'En savoir plus',
         ),
-
-        const SizedBox(height: 15),
-
-        // ============================================
-        // 7. RECOMMANDÉS
-        // ============================================
-        if (productProvider.featuredProducts.isNotEmpty)
-          RecommendedSection(
-            products: productProvider.featuredProducts.take(4).toList(),
-            contextMessage: 'Sélection personnalisée pour vous',
-            onSeeAllTap: () {
-              Navigator.of(context).pushNamed(
-                AppRoutes.productList,
-                arguments: {'title': 'Pour vous'},
-              );
-            },
-            onProductTap: _navigateToProduct,
-            onToggleFavorite: (product) => _toggleFavorite(product),
-            isFavorite: (product) =>
-                favoriteProvider.isFavoriteSync(product.id),
-          ),
-
-        const SizedBox(height: 15),
-
-        // ============================================
-        // 8. BLOG
-        // ============================================
-        BlogSection(
-          articles: const [
-            {
-              'title': 'Comment choisir la meilleure montre connectée ?',
-              'category': 'Conseils',
-              'author': 'Équipe ShopPro',
-              'readTime': 5,
-            },
-            {
-              'title': 'Les tendances mode 2026 à ne pas manquer',
-              'category': 'Tendances',
-              'author': 'Équipe ShopPro',
-              'readTime': 4,
-            },
-            {
-              'title': '5 astuces pour économiser sur vos achats',
-              'category': 'Astuces',
-              'author': 'Équipe ShopPro',
-              'readTime': 3,
-            },
-          ],
-        ),
-      ],
+      ),
     );
   }
 
@@ -443,9 +289,14 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: TextButton.icon(
               onPressed: () =>
-                  bannerProvider.loadBanners(audience: 'tenant'),
+                  bannerProvider.loadBanners(
+                    audience: (context.read<AuthProvider>().isTenant ||
+                            context.read<AuthProvider>().isClient)
+                        ? 'tenant'
+                        : 'all',
+                  ),
               icon: const Icon(Icons.refresh),
-              label: const Text('Recharger les bannières'),
+              label: Text('Recharger les bannières'),
             ),
           ),
 
@@ -459,18 +310,18 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
                     'Les types de logements ne sont pas disponibles pour le moment.',
                     style: TextStyle(
                       fontSize: 12,
-                      color: AppColors.textSecondary,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ),
                 TextButton(
                   onPressed: listingProvider.loadHomeCategories,
-                  child: const Text('Réessayer'),
+                  child: Text('Réessayer'),
                 ),
               ],
             ),
@@ -560,7 +411,7 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Center(
               child: Column(
                 children: [
-                  const Text(
+                  Text(
                     'Aucun logement disponible pour le moment.',
                     textAlign: TextAlign.center,
                   ),
@@ -568,7 +419,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   TextButton(
                     onPressed: () =>
                         Navigator.of(context).pushNamed(AppRoutes.listingList),
-                    child: const Text('Modifier ma recherche'),
+                    child: Text('Modifier ma recherche'),
                   ),
                 ],
               ),
@@ -589,19 +440,19 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  List<Category> _propertyCategories(
+  List<ListingCategory> _propertyCategories(
     List<Map<String, dynamic>> source,
   ) {
     return source.map((item) {
       final slug = item['slug']?.toString() ?? '';
       final id = item['id'];
       final count = item['listings_count'];
-      return Category(
+      return ListingCategory(
         id: id is num ? id.toInt() : 0,
         name: item['name']?.toString() ?? 'Logement',
         slug: slug,
         icon: item['icon']?.toString() ?? 'home_work',
-        productsCount: count is num ? count.toInt() : 0,
+        listingsCount: count is num ? count.toInt() : 0,
         isFeatured: true,
         position: id is num ? id.toInt() : 0,
       );
@@ -626,15 +477,15 @@ class _HomeScreenState extends State<HomeScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         child: Row(
           children: [
-            const Expanded(
+            Expanded(
               child: Text(
                 'Cette sélection est momentanément indisponible.',
-                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
             ),
             TextButton(
               onPressed: onRetry,
-              child: const Text('Réessayer'),
+              child: Text('Réessayer'),
             ),
           ],
         ),
@@ -662,15 +513,15 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(
               children: [
-                Icon(icon, size: 20, color: AppColors.primary),
+                Icon(icon, size: 20, color: Theme.of(context).colorScheme.primary),
                 const SizedBox(width: 6),
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 const Spacer(),
@@ -679,7 +530,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     AppRoutes.listingList,
                     arguments: {'sort': sort, 'title': title},
                   ),
-                  child: const Text('Voir tout'),
+                  child: Text('Voir tout'),
                 ),
               ],
             ),
@@ -688,10 +539,10 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Text(
               subtitle,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 11,
-                color: AppColors.textSecondary,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
           ),
@@ -741,15 +592,15 @@ class _HomeScreenState extends State<HomeScreen> {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
           child: Row(
             children: [
-              Icon(icon, size: 20, color: AppColors.primary),
+              Icon(icon, size: 20, color: Theme.of(context).colorScheme.primary),
               const SizedBox(width: 6),
               Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
               const Spacer(),
@@ -758,7 +609,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   AppRoutes.listingList,
                   arguments: {'sort': sort, 'title': title},
                 ),
-                child: const Text('Voir tout'),
+                child: Text('Voir tout'),
               ),
             ],
           ),
@@ -767,10 +618,10 @@ class _HomeScreenState extends State<HomeScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Text(
             subtitle,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 11,
-              color: AppColors.textSecondary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ),
@@ -808,13 +659,6 @@ class _HomeScreenState extends State<HomeScreen> {
   // ============================================
   // NAVIGATION
   // ============================================
-
-  void _navigateToProduct(Product product) {
-    Navigator.of(context).pushNamed(
-      AppRoutes.productDetail,
-      arguments: {'product_id': product.id, 'product': product},
-    );
-  }
 
   Future<void> _handleBannerTap(dynamic banner) async {
     switch (banner.targetType) {
@@ -856,78 +700,9 @@ class _HomeScreenState extends State<HomeScreen> {
   void _showBannerLaunchError() {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Impossible d’ouvrir ce lien.')),
+      SnackBar(content: Text('Impossible d’ouvrir ce lien.')),
     );
   }
 
-  Future<void> _toggleFavorite(dynamic product) async {
-    final favoriteProvider = context.read<FavoriteProvider>();
 
-    // Vérifier si le produit est déjà en favori
-    final isFav = await favoriteProvider.isFavorite(product.id);
-
-    if (isFav) {
-      // Retirer des favoris
-      final success = await favoriteProvider.removeByProductId(product.id);
-
-      if (success && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Retiré des favoris',
-              style: TextStyle(fontFamily: 'Poppins', fontSize: 13),
-            ),
-            backgroundColor: AppColors.error,
-            behavior: SnackBarBehavior.floating,
-            margin: EdgeInsets.all(20),
-            duration: Duration(seconds: 2),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.all(Radius.circular(12)),
-            ),
-          ),
-        );
-      }
-    } else {
-      // Ajouter aux favoris
-      final favorite = Favorite(
-        id: DateTime.now().millisecondsSinceEpoch,
-        productId: product.id,
-        productName: product.name,
-        productImage: product.fullImageUrl.isNotEmpty
-            ? product.fullImageUrl
-            : product.mainImage,
-        productSku: product.sku ?? '',
-        productPrice: product.price,
-        productDiscountPrice: product.hasDiscount
-            ? product.discountPrice
-            : null,
-        isInStock: product.isInStock,
-        stock: product.stock,
-        averageRating: product.averageRating,
-        addedAt: DateTime.now(),
-        seller: product.seller,
-        sellerIdentityKnown: true,
-      );
-
-      final success = await favoriteProvider.addFavorite(favorite);
-
-      if (success && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Ajouté aux favoris !',
-              style: TextStyle(fontFamily: 'Poppins', fontSize: 13),
-            ),
-            backgroundColor: AppColors.success,
-            behavior: SnackBarBehavior.floating,
-            margin: EdgeInsets.all(20),
-            duration: Duration(seconds: 2),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.all(Radius.circular(12)),
-            ),
-          ),
-        );
-      }
-    }
-  }
 }

@@ -25,13 +25,21 @@ class _AdminAuditScreenState extends State<AdminAuditScreen> {
   late final _api = widget.api ?? AdminGovernanceApi();
   var _section = 'logs';
   var _loading = true;
+  var _loadingMore = false;
   var _exporting = false;
+  int _page = 1;
+  int _lastPage = 1;
+  int _total = 0;
   String? _error;
   List<Map<String, dynamic>> _items = [];
   final _searchController = TextEditingController();
+  final _actorController = TextEditingController();
+  final _actionController = TextEditingController();
+  final _targetController = TextEditingController();
   DateTimeRange? _dateRange;
   String? _module;
   String? _severity;
+  String? _result;
 
   @override
   void initState() {
@@ -39,34 +47,60 @@ class _AdminAuditScreenState extends State<AdminAuditScreen> {
     _load();
   }
 
+  Map<String, dynamic> _requestFilters() {
+    final actorId = int.tryParse(_actorController.text.trim());
+    return {
+      if (_section == 'logs' && _module != null) 'module': _module,
+      if (_section == 'logs' && _actionController.text.trim().isNotEmpty)
+        'action': _actionController.text.trim(),
+      if (_section == 'logs' && _result != null)
+        'is_successful': _result == 'success' ? 1 : 0,
+      if (_section != 'technical' && actorId != null) 'user_id': actorId,
+      if (_section == 'logs' && _targetController.text.trim().isNotEmpty)
+        'target_id': _targetController.text.trim(),
+      if (_section == 'logs' && _searchController.text.trim().isNotEmpty)
+        'search': _searchController.text.trim(),
+      if (_section == 'security' && _searchController.text.trim().isNotEmpty)
+        'event_type': _searchController.text.trim(),
+      if (_section == 'security' && _severity != null) 'severity': _severity,
+      if (_section != 'technical' && _dateRange != null) ...{
+        'from': _formatDate(_dateRange!.start),
+        'to': _formatDate(_dateRange!.end),
+      },
+    };
+  }
+
   Future<void> _load() async {
     setState(() {
       _loading = true;
+      _loadingMore = false;
       _error = null;
     });
     try {
-      final items = await _api.getAuditLogs(
-        _section,
-        filters: {
-          if (_section == 'logs' && _module != null) 'module': _module,
-          if (_section == 'logs' && _searchController.text.trim().isNotEmpty)
-            'search': _searchController.text.trim(),
-          if (_section == 'security' &&
-              _searchController.text.trim().isNotEmpty)
-            'event_type': _searchController.text.trim(),
-          if (_section == 'security' && _severity != null)
-            'severity': _severity,
-          if (_section != 'technical' && _dateRange != null) ...{
-            'from': _formatDate(_dateRange!.start),
-            'to': _formatDate(_dateRange!.end),
-          },
-        },
-      );
-      if (!mounted) return;
-      setState(() {
-        _items = items;
-        _loading = false;
-      });
+      if (_section == 'technical') {
+        final items = await _api.getAuditLogs('technical');
+        if (!mounted) return;
+        setState(() {
+          _items = items;
+          _page = 1;
+          _lastPage = 1;
+          _total = items.length;
+          _loading = false;
+        });
+      } else {
+        final page = await _api.getAuditLogPage(
+          _section,
+          filters: {..._requestFilters(), 'page': 1, 'per_page': 25},
+        );
+        if (!mounted) return;
+        setState(() {
+          _items = (page['items'] as List).cast<Map<String, dynamic>>();
+          _page = (page['current_page'] as num?)?.toInt() ?? 1;
+          _lastPage = (page['last_page'] as num?)?.toInt() ?? 1;
+          _total = (page['total'] as num?)?.toInt() ?? _items.length;
+          _loading = false;
+        });
+      }
     } catch (error) {
       if (!mounted) return;
       setState(() {
@@ -76,9 +110,39 @@ class _AdminAuditScreenState extends State<AdminAuditScreen> {
     }
   }
 
+  Future<void> _loadMore() async {
+    if (_loadingMore || _loading || _page >= _lastPage || _section == 'technical') {
+      return;
+    }
+    setState(() => _loadingMore = true);
+    try {
+      final page = await _api.getAuditLogPage(
+        _section,
+        filters: {..._requestFilters(), 'page': _page + 1, 'per_page': 25},
+      );
+      if (!mounted) return;
+      setState(() {
+        _items = [
+          ..._items,
+          ...(page['items'] as List).cast<Map<String, dynamic>>(),
+        ];
+        _page = (page['current_page'] as num?)?.toInt() ?? _page + 1;
+        _lastPage = (page['last_page'] as num?)?.toInt() ?? _lastPage;
+        _total = (page['total'] as num?)?.toInt() ?? _total;
+      });
+    } catch (error) {
+      _message('Chargement de la suite impossible : $error');
+    } finally {
+      if (mounted) setState(() => _loadingMore = false);
+    }
+  }
+
   @override
   void dispose() {
     _searchController.dispose();
+    _actorController.dispose();
+    _actionController.dispose();
+    _targetController.dispose();
     super.dispose();
   }
 
@@ -98,7 +162,7 @@ class _AdminAuditScreenState extends State<AdminAuditScreen> {
       onNotificationsTap: () {
         Navigator.of(context).pushNamed(AppRoutes.adminNotifications);
       },
-      onLogout: () {},
+      onLogout: _logout,
       child: _content(canExport),
     );
   }
@@ -159,6 +223,21 @@ class _AdminAuditScreenState extends State<AdminAuditScreen> {
             ),
             onSubmitted: (_) => _load(),
           ),
+          if (_section == 'logs') ...[
+            const SizedBox(height: 9),
+            Row(
+              children: [
+                Expanded(child: TextField(controller: _actorController, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'ID administrateur'))),
+                const SizedBox(width: 8),
+                Expanded(child: TextField(controller: _actionController, decoration: const InputDecoration(labelText: 'Action exacte'))),
+              ],
+            ),
+            const SizedBox(height: 8),
+            TextField(controller: _targetController, decoration: const InputDecoration(labelText: 'Identifiant de l’entité')),
+          ] else ...[
+            const SizedBox(height: 9),
+            TextField(controller: _actorController, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'ID administrateur')),
+          ],
           const SizedBox(height: 9),
           Row(
             children: [
@@ -208,15 +287,19 @@ class _AdminAuditScreenState extends State<AdminAuditScreen> {
           const SizedBox(height: 9),
           if (_section == 'logs')
             DropdownButtonFormField<String?>(
+              isExpanded: true,
               initialValue: _module,
               decoration: _dropdownDecoration('Module'),
               items: const [
-                DropdownMenuItem(value: null, child: Text('Tous les modules')),
+                DropdownMenuItem(value: null, child: Text('Tous les modules', maxLines: 1, overflow: TextOverflow.ellipsis)),
                 DropdownMenuItem(value: 'users', child: Text('Utilisateurs')),
-                DropdownMenuItem(value: 'sellers', child: Text('Vendeurs')),
-                DropdownMenuItem(value: 'orders', child: Text('Commandes')),
-                DropdownMenuItem(value: 'products', child: Text('Produits')),
+                DropdownMenuItem(value: 'owners', child: Text('Propriétaires')),
+                DropdownMenuItem(value: 'listings', child: Text('Annonces')),
+                DropdownMenuItem(value: 'visits', child: Text('Visites')),
+                DropdownMenuItem(value: 'listing_reviews', child: Text('Avis sur les logements', maxLines: 1, overflow: TextOverflow.ellipsis)),
+                DropdownMenuItem(value: 'kyc', child: Text('Vérifications')),
                 DropdownMenuItem(value: 'settings', child: Text('Paramètres')),
+                DropdownMenuItem(value: 'notifications', child: Text('Notifications')),
                 DropdownMenuItem(value: 'faq', child: Text('FAQ')),
                 DropdownMenuItem(value: 'legal', child: Text('Légal')),
               ],
@@ -224,16 +307,31 @@ class _AdminAuditScreenState extends State<AdminAuditScreen> {
             )
           else
             DropdownButtonFormField<String?>(
+              isExpanded: true,
               initialValue: _severity,
               decoration: _dropdownDecoration('Niveau de gravité'),
               items: const [
-                DropdownMenuItem(value: null, child: Text('Tous les niveaux')),
+                DropdownMenuItem(value: null, child: Text('Tous les niveaux', maxLines: 1, overflow: TextOverflow.ellipsis)),
                 DropdownMenuItem(value: 'info', child: Text('Information')),
                 DropdownMenuItem(value: 'warning', child: Text('Alerte')),
                 DropdownMenuItem(value: 'critical', child: Text('Critique')),
               ],
               onChanged: (value) => setState(() => _severity = value),
             ),
+          if (_section == 'logs') ...[
+            const SizedBox(height: 8),
+            DropdownButtonFormField<String?>(
+              isExpanded: true,
+              initialValue: _result,
+              decoration: _dropdownDecoration('Résultat'),
+              items: const [
+                DropdownMenuItem(value: null, child: Text('Tous les résultats', maxLines: 1, overflow: TextOverflow.ellipsis)),
+                DropdownMenuItem(value: 'success', child: Text('Réussi')),
+                DropdownMenuItem(value: 'failed', child: Text('Échoué')),
+              ],
+              onChanged: (value) => setState(() => _result = value),
+            ),
+          ],
         ],
       ),
     );
@@ -313,9 +411,9 @@ class _AdminAuditScreenState extends State<AdminAuditScreen> {
             hasScrollBody: false,
             child: _AuditEmptyState(),
           )
-        else
+        else ...[
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
             sliver: SliverList(
               delegate: SliverChildBuilderDelegate(
                 (context, index) => Padding(
@@ -326,6 +424,18 @@ class _AdminAuditScreenState extends State<AdminAuditScreen> {
               ),
             ),
           ),
+          if (_section != 'technical' && _page < _lastPage)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                child: OutlinedButton.icon(
+                  onPressed: _loadingMore ? null : _loadMore,
+                  icon: _loadingMore ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.expand_more_rounded),
+                  label: Text(_loadingMore ? 'Chargement...' : 'Charger la suite'),
+                ),
+              ),
+            ),
+        ],
       ],
     ),
   );
@@ -346,7 +456,7 @@ class _AdminAuditScreenState extends State<AdminAuditScreen> {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              gradient: AppColors.heroGradient,
+              gradient: AppColors.primaryGradient,
               borderRadius: BorderRadius.circular(15),
             ),
             child: const Icon(
@@ -389,7 +499,7 @@ class _AdminAuditScreenState extends State<AdminAuditScreen> {
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
-              '${_items.length}',
+              '${_total == 0 ? _items.length : _total}',
               style: const TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 12,
@@ -523,7 +633,7 @@ class _AdminAuditScreenState extends State<AdminAuditScreen> {
                 ),
               ),
               Text(
-                '${_items.length} événements',
+                '${_total == 0 ? _items.length : _total} événements',
                 style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 10,
@@ -790,10 +900,13 @@ class _AdminAuditScreenState extends State<AdminAuditScreen> {
 
   String _moduleLabel(String module) => switch (module.toLowerCase()) {
     'users' => 'Utilisateurs',
-    'sellers' => 'Vendeurs',
-    'orders' => 'Commandes',
-    'products' => 'Produits',
+    'owners' => 'Propriétaires',
+    'listings' => 'Annonces',
+    'visits' => 'Visites',
+    'listing_reviews' => 'Avis sur les logements',
+    'kyc' => 'Vérifications',
     'settings' => 'Paramètres',
+    'notifications' => 'Notifications',
     'faq' => 'FAQ',
     'legal' => 'Légal',
     _ => module,
@@ -855,7 +968,17 @@ class _AdminAuditScreenState extends State<AdminAuditScreen> {
     ),
   );
 
-  Future<void> _showEventDetails(Map<String, dynamic> item) async {
+  Future<void> _showEventDetails(Map<String, dynamic> source) async {
+    var item = source;
+    if (_section == 'logs' && source['id'] != null) {
+      try {
+        item = await _api.getAuditLogDetail((source['id'] as num).toInt());
+      } catch (error) {
+        _message('Détail indisponible : $error');
+        return;
+      }
+    }
+    if (!mounted) return;
     final oldData = item['old_data'];
     final newData = item['new_data'];
     final metadata = item['metadata'];
@@ -872,7 +995,11 @@ class _AdminAuditScreenState extends State<AdminAuditScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _detail('Acteur', item['actor']),
+                _detail('Rôle au moment de l’action', item['actor_role']),
                 _detail('Action', item['action'] ?? item['event_type']),
+                _detail('Motif', item['reason']),
+                _detail('Résultat', item['result'] ?? item['severity']),
+                _detail('Corrélation', item['correlation_id']),
                 _detail('Module', item['module']),
                 _detail('Cible', item['target_type']),
                 _detail('Identifiant cible', item['target_id']),
@@ -910,18 +1037,24 @@ class _AdminAuditScreenState extends State<AdminAuditScreen> {
       '${date.month.toString().padLeft(2, '0')}-'
       '${date.day.toString().padLeft(2, '0')}';
 
+  Future<void> _logout() async {
+    await context.read<AuthProvider>().logout();
+    if (!mounted) return;
+    Navigator.of(context).pushNamedAndRemoveUntil(AppRoutes.login, (route) => false);
+  }
+
   Future<void> _export() async {
     setState(() => _exporting = true);
     try {
-      final bytes = await _api.exportAuditLogs();
+      final bytes = await _api.exportAuditLogs(filters: _requestFilters());
       final directory = await getTemporaryDirectory();
       final file = File(
-        '${directory.path}${Platform.pathSeparator}audit-shoppro-${DateTime.now().millisecondsSinceEpoch}.csv',
+        '${directory.path}${Platform.pathSeparator}audit-logefacile-${DateTime.now().millisecondsSinceEpoch}.csv',
       );
       await file.writeAsBytes(bytes, flush: true);
       final shared = await FileDownloadService().shareFile(
         file: file,
-        subject: 'Export du journal d’audit ShopPro',
+        subject: 'Export du journal d’audit LogeFacile',
       );
       if (!shared) _message('Le partage du fichier a été annulé.');
     } catch (error) {

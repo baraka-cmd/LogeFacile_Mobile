@@ -23,8 +23,8 @@ void main() {
           updatedAt: DateTime(2026, 1, 10),
           roles: const [AdminUserRole.client],
           isVerified: true,
-          totalOrders: 3,
-          totalSpent: 25000,
+          listingsCount: 3,
+          visitsRequestedCount: 2,
         ),
       ]),
     );
@@ -61,12 +61,34 @@ class _AdminUserRepositoryFake implements AdminUserRepository {
   final List<AdminUser> users;
 
   @override
+  Future<AdminUserPage> getUsersPage({
+    int page = 1,
+    int perPage = 20,
+    String? searchQuery,
+    AdminUserRole? role,
+    String? profileType,
+    AdminUserStatus? status,
+    bool needsAttention = false,
+    String? sortBy,
+    String? sortDirection,
+  }) async => AdminUserPage(
+    users: users,
+    total: users.length,
+    currentPage: page,
+    perPage: perPage,
+    lastPage: page,
+    hasMore: false,
+  );
+
+  @override
   Future<List<AdminUser>> getUsers({
     int page = 1,
     int perPage = 20,
     String? searchQuery,
     AdminUserRole? role,
+    String? profileType,
     AdminUserStatus? status,
+    bool needsAttention = false,
     String? sortBy,
     String? sortDirection,
   }) async => users;

@@ -1,31 +1,6 @@
-// ============================================
-// WIDGET : AdminDataTable
-// ============================================
-// Tableau de données générique du backoffice admin.
-// Design moderne avec en-têtes gris clair et lignes séparées.
-//
-// Structure :
-// - En-tête avec titres de colonnes
-// - Lignes de données avec hover
-// - Colonne d'actions optionnelle
-// - État vide intégré
-// ============================================
-
-// ============================================
-// IMPORTS
-// ============================================
-
-// Flutter
 import 'package:flutter/material.dart';
 
-// Core
-import '../../../../core/constants/app_colors.dart';
-
-// ============================================
-// MODÈLE DE COLONNE
-// ============================================
-
-/// Définition d'une colonne du tableau
+/// Définition d'une colonne du tableau administratif.
 class AdminTableColumn {
   final String label;
   final double? width;
@@ -40,53 +15,21 @@ class AdminTableColumn {
   });
 }
 
-// ============================================
-// WIDGET PRINCIPAL
-// ============================================
-
-/// Tableau de données générique pour l'administration.
+/// Tableau administratif adaptatif.
 ///
-/// Affiche :
-/// - En-têtes de colonnes
-/// - Lignes de données
-/// - Actions par ligne
-/// - État vide
-/// - Loading state
+/// Sur téléphone, chaque ligne devient une carte verticale afin d'éviter
+/// de compresser un tableau large ou d'imposer un défilement horizontal.
+/// Sur tablette et ordinateur, le tableau conserve ses colonnes.
 class AdminDataTable extends StatelessWidget {
-  // ============================================
-  // PROPRIÉTÉS
-  // ============================================
-
-  /// Colonnes du tableau
   final List<AdminTableColumn> columns;
-
-  /// Données à afficher (chaque ligne est une liste de widgets)
   final List<List<Widget>> rows;
-
-  /// Actions par ligne (optionnel - alignées à droite)
   final List<Widget>? actions;
-
-  /// Vrai si le tableau est en chargement
   final bool isLoading;
-
-  /// Message d'état vide
   final String emptyMessage;
-
-  /// Callback pour trier une colonne
   final void Function(int columnIndex)? onSort;
-
-  /// Index de la colonne triée
   final int? sortColumnIndex;
-
-  /// Direction du tri (true = asc)
   final bool? sortAscending;
-
-  /// Callback quand on clique sur une ligne
   final void Function(int rowIndex)? onRowTap;
-
-  // ============================================
-  // CONSTRUCTEUR
-  // ============================================
 
   const AdminDataTable({
     super.key,
@@ -101,81 +44,167 @@ class AdminDataTable extends StatelessWidget {
     this.onRowTap,
   });
 
-  // ============================================
-  // BUILD
-  // ============================================
-
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: AppColors.cardShadow,
-      ),
-      child: Column(
-        children: [
-          // ============================================
-          // EN-TÊTE
-          // ============================================
-          _buildHeader(context),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final colors = Theme.of(context).colorScheme;
+        final mobile = constraints.maxWidth < 720;
 
-          // Séparateur
-          Container(
-            height: 1,
-            color: Theme.of(context).colorScheme.outlineVariant,
+        return Container(
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: colors.outlineVariant),
           ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: mobile
+                ? _buildMobileContent(context)
+                : _buildDesktopContent(context, constraints.maxWidth),
+          ),
+        );
+      },
+    );
+  }
 
-          // ============================================
-          // CORPS DU TABLEAU
-          // ============================================
-          if (isLoading)
-            _buildLoadingState(context)
-          else if (rows.isEmpty)
-            _buildEmptyState(context)
-          else
-            _buildRows(context),
-        ],
+  Widget _buildMobileContent(BuildContext context) {
+    if (isLoading) return _buildLoadingState(context);
+    if (rows.isEmpty) return _buildEmptyState(context);
+
+    return Column(
+      children: [
+        for (var index = 0; index < rows.length; index++)
+          _buildMobileRow(context, rows[index], index),
+      ],
+    );
+  }
+
+  Widget _buildMobileRow(
+    BuildContext context,
+    List<Widget> cells,
+    int rowIndex,
+  ) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final visibleCellCount = cells.length < columns.length
+        ? cells.length
+        : columns.length;
+
+    return Material(
+      color: colors.surface,
+      child: InkWell(
+        onTap: onRowTap == null ? null : () => onRowTap!(rowIndex),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color: colors.outlineVariant.withValues(alpha: 0.65),
+              ),
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var index = 0; index < visibleCellCount; index++)
+                Padding(
+                  padding: EdgeInsets.only(
+                    bottom: index == visibleCellCount - 1 && actions == null
+                        ? 0
+                        : 10,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        width: 104,
+                        child: Text(
+                          columns[index].label,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(child: cells[index]),
+                    ],
+                  ),
+                ),
+              if (actions != null && actions!.isNotEmpty) ...[
+                if (visibleCellCount > 0)
+                  Divider(height: 18, color: colors.outlineVariant),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    alignment: WrapAlignment.end,
+                    children: actions!,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }
 
-  // ============================================
-  // WIDGETS INTERNES
-  // ============================================
+  Widget _buildDesktopContent(BuildContext context, double availableWidth) {
+    final tableWidth = availableWidth < 720 ? 720.0 : availableWidth;
 
-  /// Construit l'en-tête du tableau.
-  Widget _buildHeader(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHigh,
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(12),
-          topRight: Radius.circular(12),
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: SizedBox(
+        width: tableWidth,
+        child: Column(
+          children: [
+            _buildHeader(context),
+            Divider(
+              height: 1,
+              color: Theme.of(context).colorScheme.outlineVariant,
+            ),
+            if (isLoading)
+              _buildLoadingState(context)
+            else if (rows.isEmpty)
+              _buildEmptyState(context)
+            else
+              _buildRows(context),
+          ],
         ),
       ),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      color: colors.surfaceContainerHigh,
       child: Row(
         children: [
-          // Colonnes
           ...columns.asMap().entries.map((entry) {
-            final index = entry.key;
-            final column = entry.value;
-            return _buildHeaderCell(context, column, index);
+            return _buildHeaderCell(
+              context,
+              entry.value,
+              entry.key,
+            );
           }),
-          // Colonne actions
           if (actions != null)
-            Container(
+            SizedBox(
               width: 80,
-              alignment: Alignment.centerRight,
               child: Text(
                 'Actions',
-                style: TextStyle(
-                  fontFamily: 'Poppins',
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+                textAlign: TextAlign.right,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
+                    ),
               ),
             ),
         ],
@@ -183,107 +212,101 @@ class AdminDataTable extends StatelessWidget {
     );
   }
 
-  /// Construit une cellule d'en-tête.
-  Widget _buildHeaderCell(BuildContext context, AdminTableColumn column, int index) {
+  Widget _buildHeaderCell(
+    BuildContext context,
+    AdminTableColumn column,
+    int index,
+  ) {
     final isSorted = sortColumnIndex == index;
-
-    return Expanded(
-      flex: column.width != null ? 0 : 1,
-      child: column.width != null
-          ? SizedBox(
-              width: column.width,
-              child: _buildHeaderContent(context, column, isSorted, index),
-            )
-          : _buildHeaderContent(context, column, isSorted, index),
-    );
-  }
-
-  /// Construit le contenu d'une cellule d'en-tête.
-  Widget _buildHeaderContent(BuildContext context, AdminTableColumn column, bool isSorted, int index) {
-    return InkWell(
+    final colors = Theme.of(context).colorScheme;
+    final content = InkWell(
       onTap: column.sortable ? () => onSort?.call(index) : null,
       child: Row(
         mainAxisAlignment: column.alignment == TextAlign.right
             ? MainAxisAlignment.end
             : MainAxisAlignment.start,
         children: [
-          Text(
-            column.label.toUpperCase(),
-            style: TextStyle(
-              fontFamily: 'Poppins',
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.5,
-              color: isSorted ? AppColors.primaryDark : Theme.of(context).colorScheme.onSurfaceVariant,
+          Flexible(
+            child: Text(
+              column.label.toUpperCase(),
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.4,
+                    color: isSorted ? colors.primary : colors.onSurfaceVariant,
+                  ),
             ),
           ),
           if (column.sortable) ...[
             const SizedBox(width: 4),
             Icon(
               isSorted
-                  ? (sortAscending ?? true
+                  ? ((sortAscending ?? true)
                       ? Icons.arrow_upward
                       : Icons.arrow_downward)
                   : Icons.unfold_more,
               size: 14,
-              color: isSorted ? AppColors.primaryDark : Theme.of(context).colorScheme.onSurfaceVariant,
+              color: isSorted ? colors.primary : colors.onSurfaceVariant,
             ),
           ],
         ],
       ),
     );
+
+    if (column.width != null) {
+      return SizedBox(width: column.width, child: content);
+    }
+    return Expanded(child: content);
   }
 
-  /// Construit les lignes de données.
   Widget _buildRows(BuildContext context) {
     return Column(
       children: rows.asMap().entries.map((entry) {
-        final rowIndex = entry.key;
-        final row = entry.value;
-        return _buildRow(context, row, rowIndex);
+        return _buildRow(context, entry.value, entry.key);
       }).toList(),
     );
   }
 
-  /// Construit une ligne de données.
-  Widget _buildRow(BuildContext context, List<Widget> cells, int rowIndex) {
+  Widget _buildRow(
+    BuildContext context,
+    List<Widget> cells,
+    int rowIndex,
+  ) {
+    final colors = Theme.of(context).colorScheme;
+
     return InkWell(
-      onTap: onRowTap != null ? () => onRowTap!(rowIndex) : null,
-      hoverColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+      onTap: onRowTap == null ? null : () => onRowTap!(rowIndex),
+      hoverColor: colors.surfaceContainerHigh,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
-              color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.5),
+              color: colors.outlineVariant.withValues(alpha: 0.5),
             ),
           ),
         ),
         child: Row(
           children: [
-            // Cellules
-            ...cells.asMap().entries.map((cellEntry) {
-              final cellIndex = cellEntry.key;
-              final cell = cellEntry.value;
-              final column = columns[cellIndex];
-              return Expanded(
-                flex: column.width != null ? 0 : 1,
-                child: column.width != null
-                    ? SizedBox(
-                        width: column.width,
-                        child: cell,
-                      )
-                    : cell,
-              );
+            ...cells.asMap().entries.map((entry) {
+              if (entry.key >= columns.length) {
+                return Expanded(child: entry.value);
+              }
+              final column = columns[entry.key];
+              if (column.width != null) {
+                return SizedBox(width: column.width, child: entry.value);
+              }
+              return Expanded(child: entry.value);
             }),
-            // Actions
             if (actions != null)
-              Container(
+              SizedBox(
                 width: 80,
-                alignment: Alignment.centerRight,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: actions!,
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: Wrap(
+                    spacing: 4,
+                    children: actions!,
+                  ),
                 ),
               ),
           ],
@@ -292,47 +315,38 @@ class AdminDataTable extends StatelessWidget {
     );
   }
 
-  /// Construit l'état de chargement.
   Widget _buildLoadingState(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.all(40),
       child: Center(
         child: CircularProgressIndicator(
-          color: AppColors.primaryDark,
+          color: colors.primary,
           strokeWidth: 2,
         ),
       ),
     );
   }
 
-  /// Construit l'état vide.
   Widget _buildEmptyState(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Padding(
-      padding: const EdgeInsets.all(40),
+      padding: const EdgeInsets.all(32),
       child: Column(
         children: [
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surfaceContainerHigh,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.inbox_outlined,
-              size: 28,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+          Icon(
+            Icons.inbox_outlined,
+            size: 36,
+            color: colors.onSurfaceVariant,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           Text(
             emptyMessage,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontFamily: 'Poppins',
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: colors.onSurfaceVariant,
             ),
           ),
         ],

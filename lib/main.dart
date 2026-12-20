@@ -1,7 +1,7 @@
 // ignore_for_file: deprecated_member_use
 
 // ============================================
-// POINT D'ENTRÉE DE L'APPLICATION SHOPPRO
+// POINT D'ENTRÉE DE L'APPLICATION LOGEFACILE
 // ============================================
 // Configuration initiale de Flutter, des providers et du thème.
 // ============================================
@@ -89,6 +89,10 @@ import 'features/admin/presentation/providers/admin_setting_provider.dart';
 import 'features/admin/presentation/providers/admin_stats_provider.dart';
 import 'features/admin/presentation/providers/admin_notification_provider.dart';
 import 'features/admin/presentation/providers/logefacile_admin_provider.dart';
+import 'features/admin/presentation/providers/admin_support_provider.dart';
+import 'features/admin/visits/presentation/providers/admin_visit_provider.dart';
+import 'features/admin/reviews/presentation/providers/admin_listing_review_provider.dart';
+import 'features/visits/presentation/providers/participant_visit_dispute_provider.dart';
 import 'features/owner_dashboard/presentation/providers/owner_dashboard_provider.dart';
 
 // ============================================
@@ -225,6 +229,26 @@ Future<void> main() async {
         ),
         ChangeNotifierProvider<LogeFacileAdminProvider>(
           create: (_) => LogeFacileAdminProvider(),
+        ),
+        ChangeNotifierProxyProvider<AuthProvider, AdminSupportProvider>(
+          create: (_) => AdminSupportProvider(),
+          update: (_, auth, provider) {
+            final supportProvider = provider ?? AdminSupportProvider();
+            supportProvider.onAuthenticationChanged(
+              authenticated: auth.isAuthenticated,
+              userId: auth.user?.id,
+            );
+            return supportProvider;
+          },
+        ),
+        ChangeNotifierProvider<AdminVisitProvider>(
+          create: (_) => AdminVisitProvider(),
+        ),
+        ChangeNotifierProvider<ParticipantVisitDisputeProvider>(
+          create: (_) => ParticipantVisitDisputeProvider(),
+        ),
+        ChangeNotifierProvider<AdminListingReviewProvider>(
+          create: (_) => AdminListingReviewProvider(),
         ),
         ChangeNotifierProvider<AdminProductProvider>(
           create: (_) => AdminProductProvider(),

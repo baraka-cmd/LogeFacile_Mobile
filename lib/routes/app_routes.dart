@@ -1,7 +1,9 @@
 // ============================================
-// ROUTES DE L'APPLICATION - SHOPPRO
+// ROUTES DE L'APPLICATION LOGEFACILE
 // ============================================
 // Définition centralisée de tous les noms de routes.
+// Les constantes commerciales historiques sont conservées uniquement pour compatibilité ;
+// RouteGenerator les bloque dans LogeFacile.
 // Convention : snake_case, hiérarchie claire.
 // ============================================
 
@@ -125,6 +127,23 @@ class AppRoutes {
   static const String adminStats = '/admin/stats';
   static const String adminSalesReport = '/admin/stats/sales-report';
   static const String adminMarketplaceReports = '/admin/reports/marketplace';
+  static const String adminListings = '/admin/listings';
+  static const String adminListingReports = '/admin/listing-reports';
+  static const String adminSupportInbox = '/admin/support';
+  static const String adminSupportDetail = '/admin/support/ticket';
+  static const String adminVisits = '/admin/visits';
+  static const String adminVisitDetail = '/admin/visits/detail';
+  static const String adminVisitDisputes = '/admin/visits/disputes';
+  static const String adminVisitDisputeDetail = '/admin/visits/disputes/detail';
+  static const String adminListingReviews = '/admin/listing-reviews';
+  static const String adminListingReviewReports = '/admin/listing-review-reports';
+  static const String adminListingReviewDetail = '/admin/listing-reviews/detail';
+  static const String adminOwnerVerifications = '/admin/owner-verifications';
+  static const String adminOwnerVerificationDetail = '/admin/owner-verifications/detail';
+  static const String ownerVerification = '/owner/verification';
+  static const String visitDisputes = '/visits/disputes';
+  static const String visitDisputeDetail = '/visits/disputes/detail';
+  static const String legalDocuments = '/legal/documents';
   static const String adminNotifications = '/admin/notifications';
   static const String adminNotificationCampaigns =
       '/admin/notifications/campaigns';

@@ -147,11 +147,20 @@ class OwnerDashboardListingsEmpty extends StatelessWidget {
 }
 
 String _listingStatusLabel(Listing listing) {
-  if (listing.moderationStatus == 'removed') return 'Retiré';
-  if (listing.moderationStatus == 'flagged') return 'À corriger';
+  switch (listing.moderationStatus) {
+    case 'pending':
+      return 'En attente de modération';
+    case 'flagged':
+      return 'À vérifier';
+    case 'under_review':
+      return 'En examen';
+    case 'removed':
+      return 'Retiré par modération';
+  }
   if (listing.isRented) return 'Loué';
-  if (listing.status == 'draft') return 'Brouillon';
-  if (listing.status == 'published' && listing.isAvailable) return 'Disponible';
-  if (listing.status == 'published') return 'Publié';
+  if (listing.isDraft && listing.canPublish) return 'Prêt à publier';
+  if (listing.isDraft) return 'Brouillon';
+  if (listing.isPublished && listing.isAvailable) return 'Disponible';
+  if (listing.isPublished) return 'Publié';
   return listing.status;
 }

@@ -29,6 +29,8 @@ class Listing {
   final int completedVisitsCount;
   final String? ownerName;
   final String? ownerPhone;
+  final DateTime? favoritedAt;
+  final bool isUnavailable;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -61,12 +63,19 @@ class Listing {
     this.completedVisitsCount = 0,
     this.ownerName,
     this.ownerPhone,
+    this.favoritedAt,
+    this.isUnavailable = false,
     this.createdAt,
     this.updatedAt,
   });
 
   bool get isDraft => status == 'draft';
-  bool get isPublished => status == 'published';
+  bool get isModerationApproved =>
+      ['normal', 'compliant', 'reinstated'].contains(moderationStatus);
+  bool get canPublish =>
+      ['compliant', 'reinstated'].contains(moderationStatus);
+  bool get isPublicationPublished => status == 'published';
+  bool get isPublished => isPublicationPublished && isModerationApproved;
   bool get isRented => availabilityStatus == 'rented';
   bool get isAvailable => availabilityStatus == 'available';
   bool get isArchived => archivedAt != null;
@@ -79,13 +88,9 @@ class Listing {
       : [photoUrl!];
 
   String get propertyTypeLabel => propertyTypeName(propertyType);
-  String get locationLabel => [
-    province,
-    city,
-    territory,
-    commune,
-    neighborhood,
-  ].where((part) => part != null && part.trim().isNotEmpty).join(' · ');
+  String get locationLabel => [province, city, territory, commune, neighborhood]
+      .where((part) => part != null && part.trim().isNotEmpty)
+      .join(' · ');
 
   static String propertyTypeName(String? propertyType) => switch (propertyType) {
     'house' => 'Maison',
@@ -149,6 +154,8 @@ class Listing {
       ownerPhone: owner is Map<String, dynamic>
           ? owner['telephone'] as String?
           : null,
+      favoritedAt: DateTime.tryParse(json['favorited_at']?.toString() ?? ''),
+      isUnavailable: json['is_unavailable'] as bool? ?? false,
       createdAt: DateTime.tryParse(json['created_at']?.toString() ?? ''),
       updatedAt: DateTime.tryParse(json['updated_at']?.toString() ?? ''),
     );

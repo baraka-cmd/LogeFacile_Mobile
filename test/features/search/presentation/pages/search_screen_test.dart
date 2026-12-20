@@ -48,6 +48,8 @@ class _FakeListingApi extends ListingApi {
     double? maxRent,
     String? currency,
     int? bedrooms,
+    int? bedroomsMin,
+    String bedroomsMode = 'exact',
     String? propertyType,
     String sort = 'recent',
   }) async => {

@@ -15,6 +15,7 @@ class ListingFavoriteProvider extends ChangeNotifier {
   int _requestRevision = 0;
 
   List<Listing> get favorites => List.unmodifiable(_favorites);
+  int get allCount => _favorites.length;
   bool get loading => _loading;
   bool get updating => _updating;
   String? get error => _error;

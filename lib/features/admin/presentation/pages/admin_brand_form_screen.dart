@@ -156,9 +156,6 @@ class _AdminBrandFormScreenState extends State<AdminBrandFormScreen> {
   onNotificationsTap: () {
     Navigator.of(context).pushNamed(AppRoutes.adminNotifications);
   },
-  onLogout: () {
-    // Déconnexion
-  },
   child: SingleChildScrollView(
     padding: const EdgeInsets.all(16),
     child: _buildForm(),
@@ -415,7 +412,7 @@ class _AdminBrandFormScreenState extends State<AdminBrandFormScreen> {
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.upload, size: 16, color: AppColors.black),
+                    Icon(Icons.upload, size: 16, color: Colors.white),
                     SizedBox(width: 6),
                     Text(
                       'Choisir un logo',
@@ -423,7 +420,7 @@ class _AdminBrandFormScreenState extends State<AdminBrandFormScreen> {
                         fontFamily: 'Poppins',
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.black,
+                        color: Colors.white,
                       ),
                     ),
                   ],
@@ -677,11 +674,11 @@ class _AdminBrandFormScreenState extends State<AdminBrandFormScreen> {
                   height: 18,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: AppColors.black,
+                    color: Colors.white,
                   ),
                 )
               else
-                const Icon(Icons.save_outlined, size: 18, color: AppColors.black),
+                const Icon(Icons.save_outlined, size: 18, color: Colors.white),
               const SizedBox(width: 8),
               Text(
                 _isSaving ? 'Enregistrement...' : 'Enregistrer',
@@ -689,7 +686,7 @@ class _AdminBrandFormScreenState extends State<AdminBrandFormScreen> {
                   fontFamily: 'Poppins',
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.black,
+                  color: Colors.white,
                 ),
               ),
             ],

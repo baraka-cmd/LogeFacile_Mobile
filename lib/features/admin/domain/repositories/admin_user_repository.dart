@@ -28,7 +28,21 @@ abstract class AdminUserRepository {
     int perPage = 20,
     String? searchQuery,
     AdminUserRole? role,
+    String? profileType,
     AdminUserStatus? status,
+    bool needsAttention = false,
+    String? sortBy,
+    String? sortDirection,
+  });
+
+  Future<AdminUserPage> getUsersPage({
+    int page = 1,
+    int perPage = 20,
+    String? searchQuery,
+    AdminUserRole? role,
+    String? profileType,
+    AdminUserStatus? status,
+    bool needsAttention = false,
     String? sortBy,
     String? sortDirection,
   });
@@ -49,13 +63,16 @@ abstract class AdminUserRepository {
 
   Future<List<AdminUser>> getRecentUsers({int limit = 10});
 
-  Future<List<AdminUser>> getMostActiveUsers({int limit = 10});
-
-  Future<List<AdminUser>> getTopSpenders({int limit = 10});
-
   // ============================================
   // DÉTAILS
   // ============================================
+
+  Future<Map<String, dynamic>> getUserActivity(
+    int id, {
+    required String section,
+    int page = 1,
+    int perPage = 20,
+  });
 
   Future<AdminUser?> getUserById(int id);
 
@@ -93,26 +110,21 @@ abstract class AdminUserRepository {
   ///
   /// [name] : Nom complet (obligatoire)
   /// [email] : Email unique (obligatoire)
-  /// [password] : Mot de passe (min 6 caractères)
-  /// [passwordConfirmation] : Confirmation du mot de passe
-  /// [role] : 'admin' | 'seller' | 'client'
+  /// Le compte reçoit un lien sécurisé pour définir son mot de passe.
+  /// [role] : 'owner' | 'tenant'
   /// [phone] : Téléphone (optionnel)
   /// [country] : Pays (optionnel)
   /// [city] : Ville (optionnel)
   /// [address] : Adresse (optionnel)
-  /// [isActive] : Compte actif (défaut true)
   /// [avatarFile] : Fichier image (optionnel)
   Future<AdminUser> createUserSimple({
     required String name,
     required String email,
-    required String password,
-    required String passwordConfirmation,
     required String role,
     String? phone,
     String? country,
     String? city,
     String? address,
-    bool isActive = true,
     File? avatarFile,
   });
 
@@ -121,14 +133,10 @@ abstract class AdminUserRepository {
     required int id,
     String? name,
     String? email,
-    String? password,
-    String? passwordConfirmation,
-    String? role,
     String? phone,
     String? country,
     String? city,
     String? address,
-    bool? isActive,
     File? avatarFile,
     bool removeAvatar = false,
   });
@@ -178,7 +186,7 @@ abstract class AdminUserRepository {
 
   Future<bool> suspendUser(
     int id, {
-    Duration duration = const Duration(days: 7),
+    Duration? duration = const Duration(days: 7),
     required String reason,
   });
 

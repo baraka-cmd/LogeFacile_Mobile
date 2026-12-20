@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -8,9 +7,7 @@ import 'package:logefacile/features/auth/domain/repositories/auth_repository.dar
 import 'package:logefacile/features/auth/presentation/providers/auth_provider.dart';
 
 void main() {
-  testWidgets('shows audit activity and opens its event details', (
-    tester,
-  ) async {
+  testWidgets('shows audit activity and opens its event details', (tester) async {
     tester.view.physicalSize = const Size(390, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -19,12 +16,17 @@ void main() {
     final api = _AuditApiFake({
       'logs': [
         {
-          'description': 'Modification du profil vendeur',
-          'action': 'update',
-          'actor': 'Admin ShopPro',
-          'module': 'sellers',
-          'target_type': 'seller',
-          'target_id': 42,
+          'id': 21,
+          'description': 'Modération d’une annonce immobilière',
+          'action': 'moderate_listing',
+          'actor': 'Administrateur LogeFacile',
+          'actor_role': 'admin',
+          'module': 'listings',
+          'target_type': 'listing',
+          'target_id': 428,
+          'reason': 'Annonce non conforme.',
+          'result': 'success',
+          'correlation_id': 'req-21',
           'created_at': '2026-12-10T12:30:00Z',
         },
       ],
@@ -35,19 +37,45 @@ void main() {
 
     expect(api.requests, contains('logs'));
     expect(find.text('Traçabilité des opérations'), findsOneWidget);
-    expect(find.text('Modification du profil vendeur'), findsOneWidget);
-    expect(find.text('Admin ShopPro'), findsOneWidget);
+    expect(find.text('Modération d’une annonce immobilière'), findsOneWidget);
+    expect(find.text('Administrateur LogeFacile'), findsOneWidget);
 
-    await tester.tap(find.text('Modification du profil vendeur'));
+    await tester.tap(find.text('Modération d’une annonce immobilière'));
     await tester.pumpAndSettle();
 
+    expect(api.detailRequests, contains(21));
     expect(find.textContaining('Identifiant cible'), findsOneWidget);
-    expect(find.textContaining('42'), findsWidgets);
+    expect(find.textContaining('428'), findsWidgets);
+    expect(find.textContaining('Annonce non conforme.'), findsOneWidget);
   });
 
-  testWidgets('shows severity summary and badges in the security view', (
-    tester,
-  ) async {
+  testWidgets('loads the next server page on demand', (tester) async {
+    tester.view.physicalSize = const Size(390, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final api = _AuditApiFake(
+      {'logs': [{'id': 1, 'description': 'Première opération', 'action': 'update'}]},
+      pages: {
+        1: [{'id': 1, 'description': 'Première opération', 'action': 'update'}],
+        2: [{'id': 2, 'description': 'Deuxième opération', 'action': 'update'}],
+      },
+    );
+
+    await tester.pumpWidget(_app(api));
+    await tester.pumpAndSettle();
+    expect(find.text('Première opération'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Charger la suite'));
+    await tester.tap(find.text('Charger la suite'));
+    await tester.pumpAndSettle();
+
+    expect(api.requestedPages, contains(2));
+    expect(find.text('Deuxième opération'), findsOneWidget);
+  });
+
+  testWidgets('shows severity summary and badges in the security view', (tester) async {
     tester.view.physicalSize = const Size(390, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -95,16 +123,39 @@ Widget _app(_AuditApiFake api) => MultiProvider(
 );
 
 class _AuditApiFake extends AdminGovernanceApi {
-  _AuditApiFake(this.itemsBySection) : super(dio: Dio());
+  _AuditApiFake(this.itemsBySection, {this.pages = const {}}) : super();
 
   final Map<String, List<Map<String, dynamic>>> itemsBySection;
+  final Map<int, List<Map<String, dynamic>>> pages;
   final List<String> requests = [];
+  final List<int> detailRequests = [];
+  final List<int> requestedPages = [];
 
   @override
-  Future<List<Map<String, dynamic>>> getAuditLogs(
+  Future<Map<String, dynamic>> getAuditLogPage(
     String section, {
     Map<String, dynamic>? filters,
   }) async {
+    requests.add(section);
+    final page = (filters?['page'] as num?)?.toInt() ?? 1;
+    requestedPages.add(page);
+    final items = pages[page] ?? itemsBySection[section] ?? [];
+    return {
+      'items': items,
+      'current_page': page,
+      'last_page': pages.isEmpty ? 1 : pages.keys.reduce((a, b) => a > b ? a : b),
+      'total': pages.isEmpty ? items.length : pages.values.fold<int>(0, (sum, value) => sum + value.length),
+    };
+  }
+
+  @override
+  Future<Map<String, dynamic>> getAuditLogDetail(int id) async {
+    detailRequests.add(id);
+    return itemsBySection['logs']!.firstWhere((entry) => entry['id'] == id);
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> getAuditLogs(String section, {Map<String, dynamic>? filters}) async {
     requests.add(section);
     return itemsBySection[section] ?? [];
   }

@@ -51,7 +51,7 @@ class PublicListingRepositoryImpl implements PublicListingRepository {
     final currentPage = pagination['current_page'];
     final hasMore = pagination['has_more'];
     final total = pagination['total'];
-    final perPage = pagination['per_page'];
+    final responsePerPage = pagination['per_page'];
     final lastPage = pagination['last_page'];
     if (currentPage is! num || hasMore is! bool) {
       throw const FormatException('Pagination du catalogue invalide.');
@@ -70,7 +70,7 @@ class PublicListingRepositoryImpl implements PublicListingRepository {
       currentPage: currentPage.toInt(),
       hasMore: hasMore,
       total: total is num ? total.toInt() : data.length,
-      perPage: perPage is num ? perPage.toInt() : 15,
+      perPage: responsePerPage is num ? responsePerPage.toInt() : 15,
       lastPage: lastPage is num ? lastPage.toInt() : currentPage.toInt(),
     );
   }
