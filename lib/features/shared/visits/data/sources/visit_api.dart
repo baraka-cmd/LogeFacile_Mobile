@@ -139,8 +139,12 @@ class VisitApi {
       final uri = Uri.parse('${ApiConstants.baseUrl}$path').replace(queryParameters: query);
       final requestBody = body == null ? null : jsonEncode(body);
       return switch (method) {
-        'GET' => _client.get(uri, headers: headers).timeout(const Duration(seconds: 30)),
-        'POST' => _client.post(uri, headers: headers, body: requestBody).timeout(const Duration(seconds: 30)),
+        'GET' => _client
+            .get(uri, headers: headers)
+            .timeout(Duration(milliseconds: ApiConstants.receiveTimeout)),
+        'POST' => _client
+            .post(uri, headers: headers, body: requestBody)
+            .timeout(Duration(milliseconds: ApiConstants.receiveTimeout)),
         _ => throw UnsupportedError('Méthode HTTP non prise en charge.'),
       };
     }

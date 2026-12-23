@@ -89,6 +89,14 @@ $adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
 flutter run --dart-define=LOGEFACILE_API_BASE_URL=http://127.0.0.1:8001/api/v1
 ```
 
+**Téléphone Android avec l'API Render en ligne :**
+
+```powershell
+flutter run --dart-define=LOGEFACILE_API_BASE_URL=https://logefacile-api.onrender.com/api/v1
+```
+
+Cette commande utilise HTTPS et ne change pas la configuration locale. Pour couvrir le réveil de l'instance Render gratuite, l'application accepte jusqu'à 90 secondes pour les requêtes distantes; les appels à l'API locale gardent un délai de 30 secondes. Pour revenir à l'API locale sur le téléphone USB, exécutez `adb reverse tcp:8001 tcp:8000`, puis relancez Flutter avec l'URL `http://127.0.0.1:8001/api/v1` ci-dessus.
+
 **Téléphone sur le même réseau Wi-Fi :**
 
 Le seeder local crée des comptes de démonstration : `proprietaire1@logefacile.test` et `locataire1@logefacile.test` (mot de passe commun `LogeFacileDemo2026!`). Ces comptes sont réservés au développement local.
@@ -120,6 +128,12 @@ Pour produire un App Bundle Android :
 
 ```powershell
 flutter build appbundle --release --dart-define=LOGEFACILE_API_BASE_URL=https://VOTRE_API/api/v1
+```
+
+Pour produire un APK installable qui utilise l'API en ligne :
+
+```powershell
+flutter build apk --release --dart-define=LOGEFACILE_API_BASE_URL=https://logefacile-api.onrender.com/api/v1
 ```
 
 Ne commitez jamais de jeton, mot de passe ou fichier `.env`. En production, utilisez exclusivement une URL HTTPS.

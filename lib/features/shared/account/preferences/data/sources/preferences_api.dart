@@ -25,7 +25,7 @@ class PreferencesApi {
   Future<UserPreferences> getPreferences() async {
     final response = await _client
         .get(_uri, headers: await _headers())
-        .timeout(const Duration(seconds: ApiConstants.receiveTimeout ~/ 1000));
+        .timeout(Duration(seconds: ApiConstants.receiveTimeout ~/ 1000));
     return _decode(response);
   }
 
@@ -34,7 +34,7 @@ class PreferencesApi {
   ) async {
     final response = await _client
         .put(_uri, headers: await _headers(), body: jsonEncode(payload))
-        .timeout(const Duration(seconds: ApiConstants.receiveTimeout ~/ 1000));
+        .timeout(Duration(seconds: ApiConstants.receiveTimeout ~/ 1000));
     return _decode(response);
   }
 

@@ -52,5 +52,20 @@ void main() {
         override,
       );
     });
+
+    test('allows Render cold starts while keeping local timeouts short', () {
+      expect(
+        ApiConstants.timeoutMillisecondsForBaseUrl(
+          'http://127.0.0.1:8001/api/v1',
+        ),
+        30000,
+      );
+      expect(
+        ApiConstants.timeoutMillisecondsForBaseUrl(
+          'https://logefacile-api.onrender.com/api/v1',
+        ),
+        90000,
+      );
+    });
   });
 }

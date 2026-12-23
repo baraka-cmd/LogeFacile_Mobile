@@ -54,10 +54,17 @@ class ApiConstants {
     return 'http://127.0.0.1:8000/api/v1';
   }
 
-  // ⏱️ Timeouts
-  static const int connectionTimeout = 30000; // 30 secondes
-  static const int receiveTimeout = 30000;
-  static const int sendTimeout = 30000;
+  // Render peut mettre plus de 50 secondes à réveiller une instance gratuite.
+  // Les appels locaux gardent un délai court pour signaler vite une API arrêtée.
+  static int get connectionTimeout => timeoutMillisecondsForBaseUrl(baseUrl);
+  static int get receiveTimeout => timeoutMillisecondsForBaseUrl(baseUrl);
+  static int get sendTimeout => timeoutMillisecondsForBaseUrl(baseUrl);
+
+  @visibleForTesting
+  static int timeoutMillisecondsForBaseUrl(String apiBaseUrl) {
+    final uri = Uri.tryParse(apiBaseUrl);
+    return uri?.scheme == 'https' ? 90000 : 30000;
+  }
 
   // ============================================
   // 🔐 AUTHENTIFICATION

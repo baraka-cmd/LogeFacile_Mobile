@@ -52,7 +52,7 @@ class ApiClient {
       final streamed = await _httpClient.send(request);
       return http.Response.fromStream(
         streamed,
-      ).timeout(const Duration(milliseconds: ApiConstants.receiveTimeout));
+      ).timeout(Duration(milliseconds: ApiConstants.receiveTimeout));
     }
 
     final response = await sendOnce();
@@ -88,7 +88,7 @@ class ApiClient {
       final streamed = await _httpClient.send(request);
       return http.Response.fromStream(
         streamed,
-      ).timeout(const Duration(milliseconds: ApiConstants.receiveTimeout));
+      ).timeout(Duration(milliseconds: ApiConstants.receiveTimeout));
     }
 
     final response = await sendOnce();
@@ -125,13 +125,9 @@ class ApiClient {
     dio = Dio(
       BaseOptions(
         baseUrl: ApiConstants.baseUrl,
-        connectTimeout: const Duration(
-          milliseconds: ApiConstants.connectionTimeout,
-        ),
-        receiveTimeout: const Duration(
-          milliseconds: ApiConstants.receiveTimeout,
-        ),
-        sendTimeout: const Duration(milliseconds: ApiConstants.sendTimeout),
+        connectTimeout: Duration(milliseconds: ApiConstants.connectionTimeout),
+        receiveTimeout: Duration(milliseconds: ApiConstants.receiveTimeout),
+        sendTimeout: Duration(milliseconds: ApiConstants.sendTimeout),
         headers: {
           'Accept': 'application/json',
           'Content-Type': 'application/json',
@@ -296,7 +292,7 @@ class ApiClient {
             },
             body: jsonEncode({'refresh_token': refreshToken}),
           )
-          .timeout(const Duration(milliseconds: ApiConstants.receiveTimeout));
+          .timeout(Duration(milliseconds: ApiConstants.receiveTimeout));
       if (response.statusCode != 200) {
         _refreshRejectedByServer =
             response.statusCode == 401 || response.statusCode == 403;
