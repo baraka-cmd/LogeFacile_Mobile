@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:logefacile/features/auth/domain/entities/user.dart';
-import 'package:logefacile/features/auth/domain/entities/user_role.dart';
-import 'package:logefacile/features/auth/presentation/providers/auth_provider.dart';
+import 'package:logefacile/features/shared/auth/domain/entities/user.dart';
+import 'package:logefacile/features/shared/auth/domain/entities/user_role.dart';
+import 'package:logefacile/features/shared/auth/presentation/providers/auth_provider.dart';
 import 'package:logefacile/routes/role_route_guard.dart';
 import 'package:provider/provider.dart';
 

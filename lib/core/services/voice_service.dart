@@ -1,5 +1,5 @@
 // ============================================
-// VOICE SERVICE - SHOPPRO
+// VOICE SERVICE - LogeFacile
 // ============================================
 // Wrapper pour la reconnaissance vocale
 // Basé sur le package speech_to_text

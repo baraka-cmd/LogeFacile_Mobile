@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
-import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../shared/auth/presentation/providers/auth_provider.dart';
 import '../../data/sources/admin_governance_api.dart';
 import '../widgets/admin_scaffold.dart';
 
@@ -58,7 +58,6 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
     onNotificationsTap: () {
       Navigator.of(context).pushNamed(AppRoutes.adminNotifications);
     },
-    onLogout: () {},
     child: _body(),
   );
 
@@ -284,6 +283,26 @@ class _AdminLegalScreenState extends State<AdminLegalScreen> {
                         DropdownMenuItem(
                           value: 'shipping_policy',
                           child: Text('Livraison'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'listing_publication_rules',
+                          child: Text('Règles de publication des annonces'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'visit_rules',
+                          child: Text('Règles des visites'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'review_rules',
+                          child: Text('Règles des avis'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'moderation_policy',
+                          child: Text('Politique de modération'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'owner_verification_policy',
+                          child: Text('Vérification des propriétaires'),
                         ),
                         DropdownMenuItem(
                           value: 'about',

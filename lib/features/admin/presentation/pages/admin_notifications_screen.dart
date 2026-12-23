@@ -11,6 +11,7 @@
 
 // Flutter
 import 'package:flutter/material.dart';
+import 'package:logefacile/core/constants/app_colors.dart';
 import 'package:provider/provider.dart';
 
 // Core
@@ -77,7 +78,6 @@ class _AdminNotificationsScreenState extends State<AdminNotificationsScreen> {
         }
       },
       onNotificationsTap: () {},
-      onLogout: () {},
       child: _buildContent(),
     );
   }
@@ -549,7 +549,7 @@ class _AdminNotificationsScreenState extends State<AdminNotificationsScreen> {
       case 'new_review':
         return AppColors.success;
       case 'new_user':
-        return const Color(0xFF8B5CF6);
+        return AppColors.textSecondary;
       case 'payment_received':
         return AppColors.success;
       case 'payment_failed':

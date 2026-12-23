@@ -1,6 +1,6 @@
 // Client réseau LogeFacile.
 // Les requêtes actives utilisent package:http avec refresh token partagé.
-// Le transport Dio ci-dessous reste uniquement pour les modules SHOPPRO bloqués.
+// Le transport Dio sert encore aux écrans admin Utilisateurs et Notifications.
 
 import 'dart:convert';
 
@@ -8,6 +8,7 @@ import 'package:dio/dio.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart';
 import '../constants/api_constants.dart';
+import 'biometric_credential_store.dart';
 import '../services/token_service.dart';
 
 class ApiClient {
@@ -16,8 +17,12 @@ class ApiClient {
   ApiClient._internal();
 
   late final Dio dio;
+  bool _initialized = false;
   final TokenService _tokenService = TokenService();
+  final BiometricCredentialStore _biometricCredentialStore =
+      BiometricCredentialStore();
   final http.Client _httpClient = http.Client();
+  bool _refreshRejectedByServer = false;
 
   /// Envoie une requête HTTP authentifiée avec le même cycle de refresh token
   /// que le client Dio historique. La requête est reconstruite après refresh.
@@ -54,7 +59,7 @@ class ApiClient {
     if (response.statusCode != 401) return response;
 
     if (!await _refreshToken()) {
-      await _handleUnauthorized();
+      if (_refreshRejectedByServer) await _handleUnauthorized();
       return response;
     }
 
@@ -90,7 +95,7 @@ class ApiClient {
     if (response.statusCode != 401) return response;
 
     if (!await _refreshToken()) {
-      await _handleUnauthorized();
+      if (_refreshRejectedByServer) await _handleUnauthorized();
       return response;
     }
 
@@ -105,9 +110,10 @@ class ApiClient {
   VoidCallback? onUnauthorized;
   Future<bool>? _refreshFuture;
 
-  /// Initialiser le transport Dio historique des modules SHOPPRO désactivés.
-  /// Ne pas appeler depuis le démarrage normal de LogeFacile.
+  /// Initialise le transport Dio utilisé par les sources admin actives.
   void init() {
+    if (_initialized) return;
+
     final apiUri = Uri.tryParse(ApiConstants.baseUrl);
     if (apiUri == null || !apiUri.hasAuthority) {
       throw StateError('L’URL de l’API LogeFacile est invalide.');
@@ -148,6 +154,7 @@ class ApiClient {
         },
       ),
     );
+    _initialized = true;
   }
 
   /// Gérer la requête (ajouter le token)
@@ -200,8 +207,8 @@ class ApiClient {
           return handler.next(dioError);
         }
       } else {
-        // Impossible de rafraîchir le token
-        await _handleUnauthorized();
+        // Keep credentials when the refresh failed because the network is down.
+        if (_refreshRejectedByServer) await _handleUnauthorized();
       }
     }
 
@@ -239,7 +246,7 @@ class ApiClient {
   /// service d'authentification central existant.
   Future<bool> refreshAuthentication() async {
     final refreshed = await _refreshToken();
-    if (!refreshed) {
+    if (!refreshed && _refreshRejectedByServer) {
       await _handleUnauthorized();
     }
     return refreshed;
@@ -266,10 +273,15 @@ class ApiClient {
   }
 
   Future<bool> _performTokenRefresh() async {
+    _refreshRejectedByServer = false;
     try {
-      final refreshToken = await _tokenService.getRefreshToken();
+      final biometricEnabled = await _biometricCredentialStore.isEnabled;
+      final refreshToken = biometricEnabled
+          ? await _biometricCredentialStore.readRefreshToken()
+          : await _tokenService.getRefreshToken();
 
       if (refreshToken == null || refreshToken.isEmpty) {
+        _refreshRejectedByServer = true;
         return false;
       }
 
@@ -285,9 +297,14 @@ class ApiClient {
             body: jsonEncode({'refresh_token': refreshToken}),
           )
           .timeout(const Duration(milliseconds: ApiConstants.receiveTimeout));
+      if (response.statusCode != 200) {
+        _refreshRejectedByServer =
+            response.statusCode == 401 || response.statusCode == 403;
+        return false;
+      }
       final decoded = jsonDecode(response.body);
 
-      if (response.statusCode == 200 && decoded is Map) {
+      if (decoded is Map) {
         final data = decoded['data'];
         if (data is! Map) {
           return false;
@@ -299,7 +316,13 @@ class ApiClient {
 
           final newRefreshToken = data['refresh_token'];
           if (newRefreshToken is String && newRefreshToken.isNotEmpty) {
-            await _tokenService.saveRefreshToken(newRefreshToken);
+            if (biometricEnabled) {
+              await _biometricCredentialStore.storeRotatedRefreshToken(
+                newRefreshToken,
+              );
+            } else {
+              await _tokenService.saveRefreshToken(newRefreshToken);
+            }
           }
 
           // Sauvegarder aussi la date d'expiration si fournie
@@ -325,6 +348,9 @@ class ApiClient {
   Future<void> _handleUnauthorized() async {
     // Supprimer tous les tokens
     await _tokenService.clearAll();
+    try {
+      await _biometricCredentialStore.clear();
+    } catch (_) {}
 
     // Appeler le callback de déconnexion
     if (onUnauthorized != null) {

@@ -3,8 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
 import 'package:logefacile/core/network/api_client.dart';
-import 'package:logefacile/features/auth/presentation/providers/auth_provider.dart';
-import 'package:logefacile/features/preferences/presentation/providers/preferences_provider.dart';
+import 'package:logefacile/features/shared/auth/presentation/providers/auth_provider.dart';
+import 'package:logefacile/features/shared/account/preferences/presentation/providers/preferences_provider.dart';
 import 'package:logefacile/main.dart';
 
 void main() {

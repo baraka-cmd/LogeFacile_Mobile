@@ -22,4 +22,13 @@ void main() {
 
     expect(ApiMediaUrlResolver.resolve(url), url);
   });
+
+  test('resolves relative storage paths against the configured API host', () {
+    final apiUri = Uri.parse(ApiConstants.baseUrl);
+    final expected = apiUri
+        .replace(path: '/storage/avatars/user.jpg')
+        .toString();
+
+    expect(ApiMediaUrlResolver.resolve('avatars/user.jpg'), expected);
+  });
 }

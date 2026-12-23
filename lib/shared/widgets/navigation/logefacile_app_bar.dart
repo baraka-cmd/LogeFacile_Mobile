@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_colors.dart';
-import '../../../features/auth/presentation/providers/auth_provider.dart';
-import '../../../features/notifications/presentation/providers/notification_provider.dart';
+import '../../../features/shared/auth/presentation/providers/auth_provider.dart';
+import '../../../features/shared/notifications/presentation/providers/notification_provider.dart';
 import '../../../routes/app_routes.dart';
 import 'logefacile_profile_menu.dart';
 

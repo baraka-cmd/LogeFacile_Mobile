@@ -8,8 +8,25 @@ import '../../../../core/services/token_service.dart';
 class LogeFacileAdminApi {
   final TokenService _tokens = TokenService();
 
-  Future<Map<String, dynamic>> dashboard() async {
-    return _request(Uri.parse('${ApiConstants.baseUrl}/admin/dashboard'));
+  Future<Map<String, dynamic>> dashboard({
+    String period = '30d',
+    String? from,
+    String? to,
+    String? timezone,
+    int activityPage = 1,
+    int activityPerPage = 10,
+  }) async {
+    final query = <String, String>{
+      'period': period,
+      'activity_page': activityPage.toString(),
+      'activity_per_page': activityPerPage.toString(),
+      if (from != null) 'from': from,
+      if (to != null) 'to': to,
+      if (timezone != null && timezone.isNotEmpty) 'timezone': timezone,
+    };
+    final uri = Uri.parse('${ApiConstants.baseUrl}/admin/dashboard')
+        .replace(queryParameters: query);
+    return _request(uri);
   }
 
   Future<Map<String, dynamic>> users({String? search, String? status}) async {
@@ -26,11 +43,13 @@ class LogeFacileAdminApi {
   }
 
   Future<Map<String, dynamic>> listings({
+    Map<String, String> filters = const {},
     String? search,
     String? moderationStatus,
   }) async {
     final query = <String, String>{
       'per_page': '50',
+      ...filters,
       if (search != null && search.isNotEmpty) 'search': search,
       if (moderationStatus != null && moderationStatus.isNotEmpty)
         'moderation_status': moderationStatus,
@@ -45,6 +64,63 @@ class LogeFacileAdminApi {
   Future<Map<String, dynamic>> listingDetail(int listingId) async {
     return _request(
       Uri.parse('${ApiConstants.baseUrl}/admin/annonces/$listingId'),
+    );
+  }
+
+  Future<Map<String, dynamic>> listingHistory(int listingId) async {
+    return _request(
+      Uri.parse('${ApiConstants.baseUrl}/admin/annonces/$listingId/history'),
+    );
+  }
+
+  Future<Map<String, dynamic>> listingReports(int listingId) async {
+    return _request(
+      Uri.parse('${ApiConstants.baseUrl}/admin/annonces/$listingId/reports'),
+    );
+  }
+
+  Future<Map<String, dynamic>> listingReportInbox({
+    Map<String, String> filters = const {},
+  }) async {
+    return _request(
+      Uri.parse('${ApiConstants.baseUrl}/admin/listing-reports')
+          .replace(queryParameters: {'per_page': '20', ...filters}),
+    );
+  }
+
+  Future<Map<String, dynamic>> assignListingReport(int reportId) async {
+    return _request(
+      Uri.parse('${ApiConstants.baseUrl}/admin/listing-reports/$reportId/assign'),
+      method: 'POST',
+    );
+  }
+
+  Future<Map<String, dynamic>> resolveListingReport(
+    int reportId, {
+    required String resolutionCode,
+    required String resolution,
+  }) async {
+    return _request(
+      Uri.parse('${ApiConstants.baseUrl}/admin/listing-reports/$reportId/resolve'),
+      method: 'POST',
+      body: {
+        'resolution_code': resolutionCode,
+        'resolution': resolution,
+      },
+    );
+  }
+
+  Future<Map<String, dynamic>> dismissListingReport(
+    int reportId, {
+    required String resolution,
+  }) async {
+    return _request(
+      Uri.parse('${ApiConstants.baseUrl}/admin/listing-reports/$reportId/dismiss'),
+      method: 'POST',
+      body: {
+        'resolution_code': 'not_confirmed',
+        'resolution': resolution,
+      },
     );
   }
 
@@ -64,15 +140,21 @@ class LogeFacileAdminApi {
 
   Future<void> moderateListing(
     int listingId,
-    String moderationStatus,
-    String? reason,
-  ) async {
+    String action, {
+    required String reason,
+    String reasonCode = 'policy_violation',
+    String removalScope = 'temporary',
+    List<int> reportIds = const [],
+  }) async {
     await _request(
       Uri.parse('${ApiConstants.baseUrl}/admin/annonces/$listingId/moderation'),
       method: 'PATCH',
       body: {
-        'moderation_status': moderationStatus,
-        if (reason != null) 'reason': reason,
+        'action': action,
+        'reason_code': reasonCode,
+        'reason': reason.trim(),
+        if (action == 'remove') 'removal_scope': removalScope,
+        if (reportIds.isNotEmpty) 'report_ids': reportIds,
       },
     );
   }

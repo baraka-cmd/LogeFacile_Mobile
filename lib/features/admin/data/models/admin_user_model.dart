@@ -17,7 +17,7 @@
 // ============================================
 
 // Flutter
-import 'package:flutter/material.dart';
+import '../../../../core/services/api_media_url_resolver.dart';
 
 // Entities (même feature admin)
 import '../../domain/entities/admin_user.dart';
@@ -55,13 +55,23 @@ class AdminUserModel extends AdminUser {
     super.currency,
     super.roles,
     super.permissions,
+    super.profileType,
+    super.activity,
+    super.listingsCount,
+    super.listingFavoritesCount,
+    super.listingReviewsCount,
+    super.visitsRequestedCount,
+    super.visitsReceivedCount,
+    super.supportTicketsCount,
+    super.credentialSetup,
+    super.suspendedAt,
+    super.suspensionEndsAt,
+    super.suspensionReason,
+    super.bannedAt,
+    super.banReason,
     super.status,
     super.isActive,
     super.isVerified,
-    super.totalOrders,
-    super.totalSpent,
-    super.favoritesCount,
-    super.reviewsCount,
     super.lastLoginAt,
     super.lastActivityAt,
     super.newsletterSubscribed,
@@ -95,13 +105,23 @@ class AdminUserModel extends AdminUser {
       currency: entity.currency,
       roles: entity.roles,
       permissions: entity.permissions,
+      profileType: entity.profileType,
+      activity: entity.activity,
+      listingsCount: entity.listingsCount,
+      listingFavoritesCount: entity.listingFavoritesCount,
+      listingReviewsCount: entity.listingReviewsCount,
+      visitsRequestedCount: entity.visitsRequestedCount,
+      visitsReceivedCount: entity.visitsReceivedCount,
+      supportTicketsCount: entity.supportTicketsCount,
+      credentialSetup: entity.credentialSetup,
+      suspendedAt: entity.suspendedAt,
+      suspensionEndsAt: entity.suspensionEndsAt,
+      suspensionReason: entity.suspensionReason,
+      bannedAt: entity.bannedAt,
+      banReason: entity.banReason,
       status: entity.status,
       isActive: entity.isActive,
       isVerified: entity.isVerified,
-      totalOrders: entity.totalOrders,
-      totalSpent: entity.totalSpent,
-      favoritesCount: entity.favoritesCount,
-      reviewsCount: entity.reviewsCount,
       lastLoginAt: entity.lastLoginAt,
       lastActivityAt: entity.lastActivityAt,
       newsletterSubscribed: entity.newsletterSubscribed,
@@ -127,15 +147,12 @@ class AdminUserModel extends AdminUser {
     // Parse des permissions
     final permissions = _parsePermissions(json['permissions']);
 
-    // Parse des statistiques
-    final stats = json['stats'] as Map<String, dynamic>? ?? {};
-
     return AdminUserModel(
       // Informations de base
       id: (json['id'] as num?)?.toInt() ?? 0,
       name: json['name'] as String? ?? '',
       email: json['email'] as String? ?? '',
-      avatar: json['avatar'] as String?,
+      avatar: ApiMediaUrlResolver.resolve(json['avatar'] as String?),
       emailVerifiedAt: json['email_verified_at'] != null
           ? DateTime.tryParse(json['email_verified_at'] as String)
           : null,
@@ -149,13 +166,13 @@ class AdminUserModel extends AdminUser {
       // Profil
       firstName: profile['first_name'] as String?,
       lastName: profile['last_name'] as String?,
-      phone: profile['phone'] as String?,
+      phone: (profile['phone'] ?? json['phone']) as String?,
       birthDate: profile['birth_date'] != null
           ? DateTime.tryParse(profile['birth_date'] as String)
           : null,
       gender: profile['gender'] as String?,
-      country: profile['country'] as String?,
-      city: profile['city'] as String?,
+      country: (profile['country'] ?? json['country']) as String?,
+      city: (profile['city'] ?? json['city']) as String?,
       address: profile['address'] as String?,
       language: profile['language'] as String? ?? 'fr',
       currency: profile['currency'] as String? ?? 'FCFA',
@@ -163,6 +180,33 @@ class AdminUserModel extends AdminUser {
       // Rôles et permissions
       roles: roles,
       permissions: permissions,
+      profileType: json['profile_type'] as String?,
+      activity: json['activity'] is Map
+          ? Map<String, dynamic>.from(json['activity'] as Map)
+          : const {},
+      listingsCount: (json['listings_count'] as num?)?.toInt() ?? 0,
+      listingFavoritesCount:
+          (json['listing_favorites_count'] as num?)?.toInt() ?? 0,
+      listingReviewsCount:
+          (json['listing_reviews_count'] as num?)?.toInt() ?? 0,
+      visitsRequestedCount:
+          (json['visits_requested_count'] as num?)?.toInt() ?? 0,
+      visitsReceivedCount:
+          (json['visits_received_count'] as num?)?.toInt() ?? 0,
+      supportTicketsCount:
+          (json['support_tickets_count'] as num?)?.toInt() ?? 0,
+      credentialSetup: json['credential_setup'] as String?,
+      suspendedAt: json['suspended_at'] != null
+          ? DateTime.tryParse(json['suspended_at'] as String)
+          : null,
+      suspensionEndsAt: json['suspension_ends_at'] != null
+          ? DateTime.tryParse(json['suspension_ends_at'] as String)
+          : null,
+      suspensionReason: json['suspension_reason'] as String?,
+      bannedAt: json['banned_at'] != null
+          ? DateTime.tryParse(json['banned_at'] as String)
+          : null,
+      banReason: json['ban_reason'] as String?,
 
       // Statut
       status: AdminUserStatus.fromCode(
@@ -171,18 +215,6 @@ class AdminUserModel extends AdminUser {
       isActive: json['is_active'] as bool? ?? true,
       isVerified:
           json['is_verified'] as bool? ?? (json['email_verified_at'] != null),
-
-      // Statistiques
-      totalOrders:
-          (stats['total_orders'] as num?)?.toInt() ??
-          (json['total_orders'] as num?)?.toInt() ??
-          0,
-      totalSpent:
-          (stats['total_spent'] as num?)?.toDouble() ??
-          (json['total_spent'] as num?)?.toDouble() ??
-          0,
-      favoritesCount: (json['favorites_count'] as num?)?.toInt() ?? 0,
-      reviewsCount: (json['reviews_count'] as num?)?.toInt() ?? 0,
 
       // Activité
       lastLoginAt: json['last_login_at'] != null
@@ -226,13 +258,23 @@ class AdminUserModel extends AdminUser {
       'currency': currency,
       'roles': roles.map((r) => r.code).toList(),
       'permissions': permissions,
+      'profile_type': profileType,
+      'activity': activity,
+      'listings_count': listingsCount,
+      'listing_favorites_count': listingFavoritesCount,
+      'listing_reviews_count': listingReviewsCount,
+      'visits_requested_count': visitsRequestedCount,
+      'visits_received_count': visitsReceivedCount,
+      'support_tickets_count': supportTicketsCount,
+      'credential_setup': credentialSetup,
+      'suspended_at': suspendedAt?.toIso8601String(),
+      'suspension_ends_at': suspensionEndsAt?.toIso8601String(),
+      'suspension_reason': suspensionReason,
+      'banned_at': bannedAt?.toIso8601String(),
+      'ban_reason': banReason,
       'status': status.code,
       'is_active': isActive,
       'is_verified': isVerified,
-      'total_orders': totalOrders,
-      'total_spent': totalSpent,
-      'favorites_count': favoritesCount,
-      'reviews_count': reviewsCount,
       'last_login_at': lastLoginAt?.toIso8601String(),
       'last_activity_at': lastActivityAt?.toIso8601String(),
       'newsletter_subscribed': newsletterSubscribed,
@@ -267,13 +309,23 @@ class AdminUserModel extends AdminUser {
       currency: currency,
       roles: roles,
       permissions: permissions,
+      profileType: profileType,
+      activity: activity,
+      listingsCount: listingsCount,
+      listingFavoritesCount: listingFavoritesCount,
+      listingReviewsCount: listingReviewsCount,
+      visitsRequestedCount: visitsRequestedCount,
+      visitsReceivedCount: visitsReceivedCount,
+      supportTicketsCount: supportTicketsCount,
+      credentialSetup: credentialSetup,
+      suspendedAt: suspendedAt,
+      suspensionEndsAt: suspensionEndsAt,
+      suspensionReason: suspensionReason,
+      bannedAt: bannedAt,
+      banReason: banReason,
       status: status,
       isActive: isActive,
       isVerified: isVerified,
-      totalOrders: totalOrders,
-      totalSpent: totalSpent,
-      favoritesCount: favoritesCount,
-      reviewsCount: reviewsCount,
       lastLoginAt: lastLoginAt,
       lastActivityAt: lastActivityAt,
       newsletterSubscribed: newsletterSubscribed,
@@ -364,13 +416,23 @@ class AdminUserModel extends AdminUser {
     String? currency,
     List<AdminUserRole>? roles,
     List<String>? permissions,
+    String? profileType,
+    Map<String, dynamic>? activity,
+    int? listingsCount,
+    int? listingFavoritesCount,
+    int? listingReviewsCount,
+    int? visitsRequestedCount,
+    int? visitsReceivedCount,
+    int? supportTicketsCount,
+    String? credentialSetup,
+    DateTime? suspendedAt,
+    DateTime? suspensionEndsAt,
+    String? suspensionReason,
+    DateTime? bannedAt,
+    String? banReason,
     AdminUserStatus? status,
     bool? isActive,
     bool? isVerified,
-    int? totalOrders,
-    double? totalSpent,
-    int? favoritesCount,
-    int? reviewsCount,
     DateTime? lastLoginAt,
     DateTime? lastActivityAt,
     bool? newsletterSubscribed,
@@ -397,13 +459,24 @@ class AdminUserModel extends AdminUser {
       currency: currency ?? this.currency,
       roles: roles ?? this.roles,
       permissions: permissions ?? this.permissions,
+      profileType: profileType ?? this.profileType,
+      activity: activity ?? this.activity,
+      listingsCount: listingsCount ?? this.listingsCount,
+      listingFavoritesCount:
+          listingFavoritesCount ?? this.listingFavoritesCount,
+      listingReviewsCount: listingReviewsCount ?? this.listingReviewsCount,
+      visitsRequestedCount: visitsRequestedCount ?? this.visitsRequestedCount,
+      visitsReceivedCount: visitsReceivedCount ?? this.visitsReceivedCount,
+      supportTicketsCount: supportTicketsCount ?? this.supportTicketsCount,
+      credentialSetup: credentialSetup ?? this.credentialSetup,
+      suspendedAt: suspendedAt ?? this.suspendedAt,
+      suspensionEndsAt: suspensionEndsAt ?? this.suspensionEndsAt,
+      suspensionReason: suspensionReason ?? this.suspensionReason,
+      bannedAt: bannedAt ?? this.bannedAt,
+      banReason: banReason ?? this.banReason,
       status: status ?? this.status,
       isActive: isActive ?? this.isActive,
       isVerified: isVerified ?? this.isVerified,
-      totalOrders: totalOrders ?? this.totalOrders,
-      totalSpent: totalSpent ?? this.totalSpent,
-      favoritesCount: favoritesCount ?? this.favoritesCount,
-      reviewsCount: reviewsCount ?? this.reviewsCount,
       lastLoginAt: lastLoginAt ?? this.lastLoginAt,
       lastActivityAt: lastActivityAt ?? this.lastActivityAt,
       newsletterSubscribed: newsletterSubscribed ?? this.newsletterSubscribed,
@@ -433,6 +506,6 @@ class AdminUserModel extends AdminUser {
   String toString() {
     return 'AdminUserModel(id: $id, name: $fullName, email: $email, '
         'roles: $rolesCount, status: ${status.displayName}, '
-        'orders: $totalOrders, spent: $totalSpentFormatted)';
+        'profileType: $profileType, status: ${status.displayName})';
   }
 }

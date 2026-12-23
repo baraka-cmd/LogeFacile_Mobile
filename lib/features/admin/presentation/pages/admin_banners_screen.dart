@@ -18,7 +18,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
 
 // Providers (autres features - bannière existante)
-import '../../../home/presentation/providers/banner_provider.dart';
+import '../../../shared/home/presentation/providers/banner_provider.dart';
 
 // Widgets (même feature admin)
 import '../widgets/admin_scaffold.dart';
@@ -78,7 +78,6 @@ class _AdminBannersScreenState extends State<AdminBannersScreen> {
       onNotificationsTap: () {
         Navigator.of(context).pushNamed(AppRoutes.adminNotifications);
       },
-      onLogout: () {},
       floatingActionButton: FloatingActionButton(
         onPressed: () => _navigateToCreate(),
         backgroundColor: AppColors.warning,

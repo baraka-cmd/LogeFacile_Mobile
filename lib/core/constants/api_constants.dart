@@ -42,7 +42,7 @@ class ApiConstants {
       return Uri(
         scheme: scheme,
         host: host,
-        port: 8001,
+        port: 8000,
         path: '/api/v1',
       ).toString();
     }
@@ -51,7 +51,7 @@ class ApiConstants {
       return 'http://127.0.0.1:8001/api/v1';
     }
 
-    return 'http://127.0.0.1:8001/api/v1';
+    return 'http://127.0.0.1:8000/api/v1';
   }
 
   // ⏱️ Timeouts
@@ -63,8 +63,9 @@ class ApiConstants {
   // 🔐 AUTHENTIFICATION
   // ============================================
   static const String register = '/auth/register';
-  static const String registerSeller = '/auth/register/seller';
   static const String login = '/auth/login';
+  static const String googleAuth = '/auth/google';
+  static const String googleAccountLink = '/auth/google/link';
   static const String logout = '/auth/logout';
   static const String logoutAll = '/auth/logout-all';
   static const String profile = '/auth/profile';
@@ -79,53 +80,4 @@ class ApiConstants {
   static const String resendVerification =
       '/auth/email/verification-notification';
   static const String refreshToken = '/auth/refresh-token';
-
-  // ============================================
-  // 📦 PRODUITS
-  // ============================================
-  static const String products = '/products';
-  static const String productDetails = '/products/';
-  static const String featuredProducts = '/products/featured';
-  static const String popularProducts = '/products/popular';
-  static const String recentProducts = '/products/recent';
-  static const String onSaleProducts = '/products/on-sale';
-  static const String searchProducts = '/products/search';
-  static const String filterProducts = '/products/filter';
-
-  // ============================================
-  // 🏷️ CATÉGORIES
-  // ============================================
-  static const String categories = '/categories';
-  static const String categoryDetails = '/categories/';
-  static const String categoryProducts = '/categories/';
-  static const String categorySubcategories = '/categories/';
-
-  // ============================================
-  // 🏷️ MARQUES
-  // ============================================
-  static const String brands = '/brands';
-  static const String brandDetails = '/brands/';
-  static const String brandProducts = '/brands/';
-
-  // ============================================
-  // 🏪 BOUTIQUES PUBLIQUES
-  // ============================================
-  static const String stores = '/stores';
-  static const String storeDetails = '/stores/';
-  static const String storeProducts = '/stores/';
-
-  // ============================================
-  // 👑 ADMIN - CATÉGORIES
-  // ============================================
-  static const String adminCategories = '/admin/categories';
-
-  // ============================================
-  // 👑 ADMIN - MARQUES
-  // ============================================
-  static const String adminBrands = '/admin/brands';
-
-  // ============================================
-  // 👑 ADMIN - PRODUITS
-  // ============================================
-  static const String adminProducts = '/admin/products';
 }

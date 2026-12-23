@@ -3,10 +3,10 @@ import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/navigation/navigation_config.dart';
-import '../../../features/auth/presentation/providers/auth_provider.dart';
-import '../../../features/auth/domain/entities/user_role.dart';
+import '../../../features/shared/auth/presentation/providers/auth_provider.dart';
+import '../../../features/shared/auth/domain/entities/user_role.dart';
 import '../../../routes/app_routes.dart';
-import '../../../features/messaging/presentation/providers/messaging_provider.dart';
+import '../../../features/shared/messaging/presentation/providers/messaging_provider.dart';
 
 /// Drawer partagé entre locataires et propriétaires.
 /// Les groupes et routes proviennent de NavigationConfig (source unique).

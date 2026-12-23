@@ -44,6 +44,95 @@ class AdminGovernanceApi {
     return Map<String, dynamic>.from(decoded);
   }
 
+  Future<List<Map<String, dynamic>>> getManageablePermissions() async =>
+      _listData(await _request('GET', '/admin/access/permissions'));
+
+  Future<Map<String, dynamic>> getStaffRole() async =>
+      _mapData(await _request('GET', '/admin/access/staff-role'));
+
+  Future<void> updateStaffPermissions(
+    List<String> permissionNames, {
+    required int expectedVersion,
+  }) async {
+    await _request(
+      'PUT',
+      '/admin/access/staff-role/permissions',
+      body: {
+        'permission_names': permissionNames,
+        'expected_version': expectedVersion,
+      },
+    );
+  }
+
+  Future<List<Map<String, dynamic>>> getAccessRoles() async =>
+      _listData(await _request('GET', '/admin/access/roles'));
+
+  Future<void> createAccessRole(Map<String, dynamic> data) async {
+    await _request('POST', '/admin/access/roles', body: data);
+  }
+
+  Future<void> updateAccessRole(int id, Map<String, dynamic> data) async {
+    await _request('PUT', '/admin/access/roles/$id', body: data);
+  }
+
+  Future<void> deleteAccessRole(int id) async {
+    await _request('DELETE', '/admin/access/roles/$id');
+  }
+
+  Future<Map<String, dynamic>> getAdminStaff({
+    String? search,
+    int page = 1,
+  }) async {
+    return _mapData(
+      await _request(
+        'GET',
+        '/admin/access/staff',
+        query: {
+          'page': page.toString(),
+          'per_page': '50',
+          if (search?.trim().isNotEmpty == true) 'search': search!.trim(),
+        },
+      ),
+    );
+  }
+
+  Future<void> updateAdminStaffRoles(int userId, List<String> roleNames) async {
+    await _request(
+      'PUT',
+      '/admin/access/staff/$userId/roles',
+      body: {'role_names': roleNames},
+    );
+  }
+
+  Future<Map<String, dynamic>> getAuditLogPage(
+    String section, {
+    Map<String, dynamic>? filters,
+  }) async {
+    if (section == 'technical') {
+      throw ArgumentError.value(section, 'section', 'La vue technique n’est pas paginée.');
+    }
+    final query = filters?.map(
+      (key, value) => MapEntry(key, value.toString()),
+    );
+    final root = _envelope(
+      await _request('GET', '/admin/audit/$section', query: query),
+    );
+    final data = root['data'];
+    if (data is! Map) {
+      throw const FormatException('Format de pagination du journal invalide.');
+    }
+    final page = Map<String, dynamic>.from(data);
+    return {
+      'items': _list(page['data']),
+      'current_page': (page['current_page'] as num?)?.toInt() ?? 1,
+      'last_page': (page['last_page'] as num?)?.toInt() ?? 1,
+      'total': (page['total'] as num?)?.toInt() ?? 0,
+    };
+  }
+
+  Future<Map<String, dynamic>> getAuditLogDetail(int id) async =>
+      _mapData(await _request('GET', '/admin/audit/logs/$id'));
+
   Future<List<Map<String, dynamic>>> getAuditLogs(
     String section, {
     Map<String, dynamic>? filters,
@@ -81,8 +170,9 @@ class AdminGovernanceApi {
     return const [];
   }
 
-  Future<List<int>> exportAuditLogs() async {
-    final response = await _request('GET', '/admin/audit/logs/export');
+  Future<List<int>> exportAuditLogs({Map<String, dynamic>? filters}) async {
+    final query = filters?.map((key, value) => MapEntry(key, value.toString()));
+    final response = await _request('GET', '/admin/audit/logs/export', query: query);
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw _httpError(response);
     }
@@ -144,6 +234,38 @@ class AdminGovernanceApi {
 
   Future<void> archiveLegalDocument(int id) async {
     await _request('DELETE', '/admin/legal-documents/$id');
+  }
+
+  Future<Map<String, dynamic>> getFaqsPage({
+    String? search,
+    int? categoryId,
+    String? audience,
+    String? status,
+    int page = 1,
+    int perPage = 25,
+  }) async {
+    final response = _envelope(await _request(
+      'GET',
+      '/admin/faqs',
+      query: {
+        'page': '$page',
+        'per_page': '$perPage',
+        if (search?.trim().isNotEmpty == true) 'search': search!.trim(),
+        if (categoryId != null) 'category_id': '$categoryId',
+        if (audience != null && audience.isNotEmpty) 'audience': audience,
+        if (status != null && status.isNotEmpty) 'status': status,
+      },
+    ));
+    final raw = response['data'];
+    if (raw is! Map) throw const FormatException('Format de page FAQ invalide.');
+    final data = raw['data'];
+    if (data is! List) throw const FormatException('Format de liste FAQ invalide.');
+    return {
+      'items': _list(data),
+      'current_page': (raw['current_page'] as num?)?.toInt() ?? page,
+      'last_page': (raw['last_page'] as num?)?.toInt() ?? page,
+      'total': (raw['total'] as num?)?.toInt() ?? data.length,
+    };
   }
 
   Future<List<Map<String, dynamic>>> getFaqs() async =>

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_colors.dart';
-import '../../../features/auth/presentation/providers/auth_provider.dart';
+import '../../../features/shared/auth/presentation/providers/auth_provider.dart';
 import '../../../routes/app_routes.dart';
 
 enum _ProfileMenuAction { profile, preferences, support, logout }

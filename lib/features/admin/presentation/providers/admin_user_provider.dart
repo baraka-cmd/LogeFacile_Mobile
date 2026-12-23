@@ -55,15 +55,21 @@ class AdminUserProvider extends ChangeNotifier {
   bool _hasMore = true;
   int _totalUsers = 0;
   Map<String, int> _roleCounts = {};
+  int _loadGeneration = 0;
 
   // Détail
   AdminUser? _currentUser;
   Map<String, dynamic>? _currentUserJson;
+  final Map<String, Map<String, dynamic>> _userActivityPages = {};
+  final Set<String> _loadingUserActivity = {};
+  final Map<String, String> _userActivityErrors = {};
 
   // Filtres
   String? _searchQuery;
   AdminUserRole? _filterRole;
+  String? _filterProfileType;
   AdminUserStatus? _filterStatus;
+  bool _needsAttentionOnly = false;
   String _sortBy = 'created_at';
   String _sortDirection = 'desc';
 
@@ -98,109 +104,122 @@ class AdminUserProvider extends ChangeNotifier {
 
   String? get searchQuery => _searchQuery;
   AdminUserRole? get filterRole => _filterRole;
+  String? get filterProfileType => _filterProfileType;
   AdminUserStatus? get filterStatus => _filterStatus;
+  bool get needsAttentionOnly => _needsAttentionOnly;
 
   AdminUser? get currentUser => _currentUser;
   Map<String, dynamic>? get currentUserJson => _currentUserJson;
   bool get hasCurrentUser => _currentUser != null;
+  Map<String, Map<String, dynamic>> get userActivityPages => Map.unmodifiable(_userActivityPages);
+  bool isLoadingUserActivity(int userId, String section) => _loadingUserActivity.contains('$userId:$section');
+  String? userActivityError(int userId, String section) => _userActivityErrors['$userId:$section'];
 
   // ============================================
   // CHARGEMENT
   // ============================================
 
   Future<void> loadUsers() async {
+    final requestId = ++_loadGeneration;
     _status = AdminUserStatus2.loading;
     _errorMessage = null;
     _currentPage = 1;
     notifyListeners();
 
     try {
-      final users = await _repository.getUsers(
+      final page = await _repository.getUsersPage(
         page: _currentPage,
         perPage: _perPage,
         searchQuery: _searchQuery,
         role: _filterRole,
+        profileType: _filterProfileType,
         status: _filterStatus,
+        needsAttention: _needsAttentionOnly,
         sortBy: _sortBy,
         sortDirection: _sortDirection,
       );
 
-      _users = users.map(_normalizeUser).toList();
-      final stats = await Future.wait<dynamic>([
-        _repository.getTotalUsersCount(),
-        _repository.getUsersCountByRole(),
-      ]);
-      _totalUsers = stats[0] as int;
-      _roleCounts = stats[1] as Map<String, int>;
-      _hasMore = users.length >= _perPage;
+      if (requestId != _loadGeneration) return;
+      _users = page.users.map(_normalizeUser).toList();
+      _totalUsers = page.total;
+      _currentPage = page.currentPage;
+      _hasMore = page.hasMore;
+      _roleCounts = await _repository.getUsersCountByRole();
       _status = AdminUserStatus2.loaded;
     } catch (e) {
+      if (requestId != _loadGeneration) return;
       _errorMessage = e.toString();
       _status = AdminUserStatus2.error;
       debugPrint('Erreur loadUsers: $e');
     }
 
-    notifyListeners();
+    if (requestId == _loadGeneration) notifyListeners();
   }
 
   Future<void> loadMoreUsers() async {
     if (_status == AdminUserStatus2.loadingMore || !_hasMore) return;
 
+    final requestId = _loadGeneration;
     _status = AdminUserStatus2.loadingMore;
     notifyListeners();
 
     try {
-      final nextPage = _currentPage + 1;
-      final users = await _repository.getUsers(
-        page: nextPage,
+      final page = await _repository.getUsersPage(
+        page: _currentPage + 1,
         perPage: _perPage,
         searchQuery: _searchQuery,
         role: _filterRole,
+        profileType: _filterProfileType,
         status: _filterStatus,
+        needsAttention: _needsAttentionOnly,
         sortBy: _sortBy,
         sortDirection: _sortDirection,
       );
 
-      if (users.isEmpty) {
-        _hasMore = false;
-      } else {
-        _users = [..._users, ...users.map(_normalizeUser)];
-        _currentPage = nextPage;
-        _hasMore = users.length >= _perPage;
-      }
-
+      if (requestId != _loadGeneration) return;
+      _users = [..._users, ...page.users.map(_normalizeUser)];
+      _currentPage = page.currentPage;
+      _totalUsers = page.total;
+      _hasMore = page.hasMore;
       _status = AdminUserStatus2.loaded;
     } catch (e) {
+      if (requestId != _loadGeneration) return;
       _errorMessage = e.toString();
       _status = AdminUserStatus2.error;
       debugPrint('Erreur loadMoreUsers: $e');
     }
 
-    notifyListeners();
+    if (requestId == _loadGeneration) notifyListeners();
   }
 
   Future<void> refreshUsers() async {
+    final requestId = ++_loadGeneration;
     try {
-      final users = await _repository.getUsers(
+      final page = await _repository.getUsersPage(
         page: 1,
         perPage: _perPage,
         searchQuery: _searchQuery,
         role: _filterRole,
+        profileType: _filterProfileType,
         status: _filterStatus,
+        needsAttention: _needsAttentionOnly,
         sortBy: _sortBy,
         sortDirection: _sortDirection,
       );
 
-      _users = users.map(_normalizeUser).toList();
-      _currentPage = 1;
-      _hasMore = users.length >= _perPage;
+      if (requestId != _loadGeneration) return;
+      _users = page.users.map(_normalizeUser).toList();
+      _currentPage = page.currentPage;
+      _totalUsers = page.total;
+      _hasMore = page.hasMore;
       _status = AdminUserStatus2.loaded;
     } catch (e) {
+      if (requestId != _loadGeneration) return;
       _errorMessage = e.toString();
       debugPrint('Erreur refreshUsers: $e');
     }
 
-    notifyListeners();
+    if (requestId == _loadGeneration) notifyListeners();
   }
 
   // ============================================
@@ -250,20 +269,80 @@ class AdminUserProvider extends ChangeNotifier {
   }
 
   // ============================================
+  // ACTIVITÉ MÉTIER PAGINÉE
+  // ============================================
+
+  Future<void> loadUserActivity(
+    int userId,
+    String section, {
+    bool loadMore = false,
+  }) async {
+    final key = '$userId:$section';
+    final current = _userActivityPages[key];
+    if (_loadingUserActivity.contains(key)) return;
+    if (!loadMore && current != null) return;
+
+    final currentPagination = current?['pagination'] as Map<String, dynamic>?;
+    final page = loadMore
+        ? ((currentPagination?['current_page'] as num?)?.toInt() ?? 1) + 1
+        : 1;
+
+    _loadingUserActivity.add(key);
+    _userActivityErrors.remove(key);
+    notifyListeners();
+
+    try {
+      final response = await _repository.getUserActivity(
+        userId,
+        section: section,
+        page: page,
+        perPage: _perPage,
+      );
+
+      final rawItems = response['data'];
+      final items = rawItems is List
+          ? rawItems.map((item) => Map<String, dynamic>.from(item as Map)).toList()
+          : <Map<String, dynamic>>[];
+      final pagination = response['pagination'] is Map
+          ? Map<String, dynamic>.from(response['pagination'] as Map)
+          : <String, dynamic>{};
+
+      final previousItems = loadMore && current?['data'] is List
+          ? (current!['data'] as List)
+              .map((item) => Map<String, dynamic>.from(item as Map))
+              .toList()
+          : <Map<String, dynamic>>[];
+
+      _userActivityPages[key] = {
+        'data': [...previousItems, ...items],
+        'pagination': pagination,
+      };
+    } catch (e) {
+      _userActivityErrors[key] = e.toString().replaceFirst('Exception: ', '');
+    } finally {
+      _loadingUserActivity.remove(key);
+      notifyListeners();
+    }
+  }
+
+  void clearUserActivity(int userId) {
+    _userActivityPages.removeWhere((key, _) => key.startsWith('$userId:'));
+    _userActivityErrors.removeWhere((key, _) => key.startsWith('$userId:'));
+    notifyListeners();
+  }
+
+  // ============================================
   // CRÉATION SIMPLIFIÉE (avec avatar)
   // ============================================
 
   Future<AdminUser?> createUserSimple({
     required String name,
     required String email,
-    required String password,
-    required String passwordConfirmation,
     required String role,
     String? phone,
     String? country,
     String? city,
     String? address,
-    bool isActive = true,
     File? avatarFile,
   }) async {
     _status = AdminUserStatus2.creating;
@@ -274,20 +353,15 @@ class AdminUserProvider extends ChangeNotifier {
       final created = await _repository.createUserSimple(
         name: name,
         email: email,
-        password: password,
-        passwordConfirmation: passwordConfirmation,
         role: role,
         phone: phone,
         country: country,
         city: city,
         address: address,
-        isActive: isActive,
         avatarFile: avatarFile,
       );
 
-      _users.insert(0, _normalizeUser(created));
-      _status = AdminUserStatus2.loaded;
-      notifyListeners();
+      await loadUsers();
       return created;
     } catch (e) {
       _errorMessage = e.toString().replaceFirst('Exception: ', '');
@@ -312,6 +386,17 @@ class AdminUserProvider extends ChangeNotifier {
     await loadUsers();
   }
 
+  Future<void> filterByProfileType(String? profileType) async {
+    _filterProfileType = profileType;
+    _filterRole = null;
+    await loadUsers();
+  }
+
+  Future<void> filterNeedsAttention(bool enabled) async {
+    _needsAttentionOnly = enabled;
+    await loadUsers();
+  }
+
   Future<void> filterByStatus(AdminUserStatus? status) async {
     _filterStatus = status;
     await loadUsers();
@@ -326,7 +411,9 @@ class AdminUserProvider extends ChangeNotifier {
   Future<void> clearFilters() async {
     _searchQuery = null;
     _filterRole = null;
+    _filterProfileType = null;
     _filterStatus = null;
+    _needsAttentionOnly = false;
     _sortBy = 'created_at';
     _sortDirection = 'desc';
     await loadUsers();
@@ -379,19 +466,44 @@ class AdminUserProvider extends ChangeNotifier {
   }
 
   Future<bool> deleteUser(int id) async {
+    _status = AdminUserStatus2.updating;
+    notifyListeners();
+
     try {
       final success = await _repository.deleteUser(id);
       if (success) {
-        _users.removeWhere((u) => u.id == id);
-        _selectedUserIds.remove(id);
-        if (_currentUser?.id == id) {
-          _currentUser = null;
-        }
-        notifyListeners();
+        _userActivityPages.removeWhere((key, _) => key.startsWith('$id:'));
+        _userActivityErrors.removeWhere((key, _) => key.startsWith('$id:'));
+        await _reloadUserOrList(id, AdminUserStatus.deleted);
       }
+      _status = AdminUserStatus2.loaded;
+      notifyListeners();
       return success;
     } catch (e) {
       _errorMessage = e.toString();
+      _status = AdminUserStatus2.error;
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<bool> restoreUser(int id) async {
+    _status = AdminUserStatus2.updating;
+    notifyListeners();
+
+    try {
+      final success = await _repository.restoreUser(id);
+      if (success) {
+        _userActivityPages.removeWhere((key, _) => key.startsWith('$id:'));
+        _userActivityErrors.removeWhere((key, _) => key.startsWith('$id:'));
+        await _reloadUserOrList(id, AdminUserStatus.inactive);
+      }
+      _status = AdminUserStatus2.loaded;
+      notifyListeners();
+      return success;
+    } catch (e) {
+      _errorMessage = e.toString();
+      _status = AdminUserStatus2.error;
       notifyListeners();
       return false;
     }
@@ -408,14 +520,13 @@ class AdminUserProvider extends ChangeNotifier {
     try {
       final success = await _repository.changeUserRole(userId, newRole);
       if (success) {
-        // Recharger le détail si on est dessus
+        _userActivityPages.removeWhere((key, _) => key.startsWith('$userId:'));
+        _userActivityErrors.removeWhere((key, _) => key.startsWith('$userId:'));
+
         if (_currentUser?.id == userId) {
           await loadUserDetail(userId);
         } else {
-          final index = _users.indexWhere((u) => u.id == userId);
-          if (index != -1) {
-            _users[index] = _users[index].copyWith(roles: [newRole]);
-          }
+          await loadUsers();
         }
         _status = AdminUserStatus2.loaded;
         notifyListeners();
@@ -495,7 +606,7 @@ class AdminUserProvider extends ChangeNotifier {
 
   Future<bool> suspendUser(
     int id, {
-    Duration duration = const Duration(days: 7),
+    Duration? duration = const Duration(days: 7),
     required String reason,
   }) async {
     _status = AdminUserStatus2.updating;
@@ -612,13 +723,23 @@ class AdminUserProvider extends ChangeNotifier {
         currency: user.currency,
         roles: user.roles,
         permissions: user.permissions,
+        profileType: user.profileType,
+        activity: user.activity,
+        listingsCount: user.listingsCount,
+        listingFavoritesCount: user.listingFavoritesCount,
+        listingReviewsCount: user.listingReviewsCount,
+        visitsRequestedCount: user.visitsRequestedCount,
+        visitsReceivedCount: user.visitsReceivedCount,
+        supportTicketsCount: user.supportTicketsCount,
+        credentialSetup: user.credentialSetup,
+        suspendedAt: user.suspendedAt,
+        suspensionEndsAt: user.suspensionEndsAt,
+        suspensionReason: user.suspensionReason,
+        bannedAt: user.bannedAt,
+        banReason: user.banReason,
         status: user.status,
         isActive: user.isActive,
         isVerified: user.isVerified,
-        totalOrders: user.totalOrders,
-        totalSpent: user.totalSpent,
-        favoritesCount: user.favoritesCount,
-        reviewsCount: user.reviewsCount,
         lastLoginAt: user.lastLoginAt,
         lastActivityAt: user.lastActivityAt,
         newsletterSubscribed: user.newsletterSubscribed,
@@ -634,15 +755,7 @@ class AdminUserProvider extends ChangeNotifier {
     if (_currentUser?.id == id) {
       await loadUserDetail(id);
     } else {
-      _updateUserStatus(id, status);
-    }
-  }
-
-  void _updateUserStatus(int userId, AdminUserStatus status) {
-    final index = _users.indexWhere((u) => u.id == userId);
-    if (index != -1) {
-      _users[index] = _users[index].copyWith(status: status);
-      notifyListeners();
+      await loadUsers();
     }
   }
 

@@ -21,12 +21,13 @@ import 'package:provider/provider.dart';
 import 'core/network/api_client.dart';
 import 'core/theme/app_theme.dart';
 import 'routes/app_routes.dart';
+import 'routes/app_route_observer.dart';
 import 'routes/route_generator.dart';
 
 // ============================================
 // IMPORTS PROVIDERS - AUTH
 // ============================================
-import 'features/auth/presentation/providers/auth_provider.dart';
+import './features/shared/auth/presentation/providers/auth_provider.dart';
 
 // ============================================
 // IMPORTS PROVIDERS - RECHERCHE IMMOBILIÈRE
@@ -35,7 +36,7 @@ import 'features/auth/presentation/providers/auth_provider.dart';
 // ============================================
 // IMPORTS PROVIDERS - RECHERCHE
 // ============================================
-import 'features/search/presentation/providers/search_provider.dart';
+import './features/locataire/discovery/search/presentation/providers/search_provider.dart';
 
 // ============================================
 // IMPORTS PROVIDERS - FAVORIS IMMOBILIERS
@@ -48,45 +49,50 @@ import 'features/search/presentation/providers/search_provider.dart';
 // ============================================
 // IMPORTS PROVIDERS - BANNIÈRES
 // ============================================
-import 'features/notifications/presentation/providers/notification_provider.dart';
+import './features/shared/notifications/presentation/providers/notification_provider.dart';
 
 // ============================================
 // IMPORTS PROVIDERS - SUPPORT ET LÉGAL
 // ============================================
-import 'features/home/presentation/providers/banner_provider.dart';
+import './features/shared/home/presentation/providers/banner_provider.dart';
 
 // ============================================
 // IMPORTS PROVIDERS - LEGAL
 // ============================================
-import 'features/legal/presentation/providers/legal_provider.dart';
+import './features/shared/legal/presentation/providers/legal_provider.dart';
 
 // ============================================
 // IMPORTS PROVIDERS - SUPPORT
 // ============================================
-import 'features/support/presentation/providers/support_provider.dart';
+import './features/shared/support/presentation/providers/support_provider.dart';
 
 // ============================================
 // IMPORTS PROVIDERS - ADMIN
 // ============================================
+import 'features/admin/presentation/providers/admin_user_provider.dart';
 import 'features/admin/presentation/providers/admin_setting_provider.dart';
+import 'features/admin/backups/presentation/providers/admin_backup_provider.dart';
 import 'features/admin/presentation/providers/admin_notification_provider.dart';
+import 'features/admin/presentation/providers/admin_support_provider.dart';
 import 'features/admin/presentation/providers/logefacile_admin_provider.dart';
-import 'features/owner_dashboard/presentation/providers/owner_dashboard_provider.dart';
+import 'features/admin/visits/presentation/providers/admin_visit_provider.dart';
+import 'features/admin/reviews/presentation/providers/admin_listing_review_provider.dart';
+import './features/proprietaire/dashboard/presentation/providers/owner_dashboard_provider.dart';
 
 // ============================================
 // IMPORTS PROVIDERS - ESPACES LOGEFACILE
 // ============================================
 
-import 'features/listings/presentation/providers/listing_provider.dart';
-import 'features/listings/presentation/providers/public_listing_provider.dart';
-import 'features/listings/presentation/providers/listing_favorite_provider.dart';
-import 'features/owners/presentation/providers/public_owner_provider.dart';
-import 'features/preferences/presentation/providers/preferences_provider.dart';
-import 'features/profile/presentation/providers/profile_summary_provider.dart';
-import 'features/reviews/presentation/providers/listing_reviews_provider.dart';
-import 'features/reviews/presentation/providers/owner_reviews_provider.dart';
-import 'features/visits/presentation/providers/visit_provider.dart';
-import 'features/messaging/presentation/providers/messaging_provider.dart';
+import './features/proprietaire/listings/presentation/providers/listing_provider.dart';
+import './features/locataire/listings/presentation/providers/public_listing_provider.dart';
+import './features/locataire/listings/presentation/providers/listing_favorite_provider.dart';
+import './features/locataire/owners/presentation/providers/public_owner_provider.dart';
+import './features/shared/account/preferences/presentation/providers/preferences_provider.dart';
+import './features/shared/account/profile/presentation/providers/profile_summary_provider.dart';
+import './features/locataire/reviews/presentation/providers/listing_reviews_provider.dart';
+import './features/proprietaire/reviews/presentation/providers/owner_reviews_provider.dart';
+import './features/shared/visits/presentation/providers/visit_provider.dart';
+import './features/shared/messaging/presentation/providers/messaging_provider.dart';
 
 // ============================================
 // POINT D'ENTRÉE
@@ -94,6 +100,7 @@ import 'features/messaging/presentation/providers/messaging_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  ApiClient().init();
 
   // ============================================
   // INITIALISATION DU CLIENT HTTP
@@ -124,7 +131,8 @@ Future<void> main() async {
           update: (_, auth, preferences) {
             final provider = preferences ?? preferencesProvider;
             provider.onAuthenticationChanged(
-              authenticated: auth.isAuthenticated && (auth.isTenant || auth.isClient),
+              authenticated:
+                  auth.isAuthenticated && (auth.isTenant || auth.isClient),
               userId: auth.user?.id,
             );
             return provider;
@@ -186,8 +194,31 @@ Future<void> main() async {
         ChangeNotifierProvider<LogeFacileAdminProvider>(
           create: (_) => LogeFacileAdminProvider(),
         ),
+        ChangeNotifierProxyProvider<AuthProvider, AdminSupportProvider>(
+          create: (_) => AdminSupportProvider(),
+          update: (_, auth, provider) {
+            final supportProvider = provider ?? AdminSupportProvider();
+            supportProvider.onAuthenticationChanged(
+              authenticated: auth.isAuthenticated,
+              userId: auth.user?.id,
+            );
+            return supportProvider;
+          },
+        ),
+        ChangeNotifierProvider<AdminVisitProvider>(
+          create: (_) => AdminVisitProvider(),
+        ),
+        ChangeNotifierProvider<AdminListingReviewProvider>(
+          create: (_) => AdminListingReviewProvider(),
+        ),
+        ChangeNotifierProvider<AdminUserProvider>(
+          create: (_) => AdminUserProvider(),
+        ),
         ChangeNotifierProvider<AdminSettingProvider>(
           create: (_) => AdminSettingProvider(),
+        ),
+        ChangeNotifierProvider<AdminBackupProvider>(
+          create: (_) => AdminBackupProvider(),
         ),
         ChangeNotifierProvider<AdminNotificationProvider>(
           create: (_) => AdminNotificationProvider(),
@@ -196,8 +227,16 @@ Future<void> main() async {
         // ============================================
         // ESPACES LOGEFACILE
         // ============================================
-        ChangeNotifierProvider<ListingProvider>(
+        ChangeNotifierProxyProvider<AuthProvider, ListingProvider>(
           create: (_) => ListingProvider(),
+          update: (_, auth, listings) {
+            final provider = listings ?? ListingProvider();
+            provider.onAuthenticationChanged(
+              authenticated: auth.isAuthenticated,
+              userId: auth.user?.id,
+            );
+            return provider;
+          },
         ),
         ChangeNotifierProvider<PublicListingProvider>(
           create: (_) => PublicListingProvider(),
@@ -311,6 +350,7 @@ class LogeFacileApp extends StatelessWidget {
         darkTheme: AppTheme.darkTheme,
         themeMode: preferences.themeMode,
         locale: Locale(preferences.preferences.locale),
+        navigatorObservers: [logeFacileRouteObserver],
         builder: (context, child) {
           final theme = Theme.of(context);
           final isDark = theme.brightness == Brightness.dark;

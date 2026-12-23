@@ -1,5 +1,5 @@
 // ============================================
-// SERVICE DE TÉLÉCHARGEMENT DE FICHIERS - SHOPPRO
+// SERVICE DE TÉLÉCHARGEMENT DE FICHIERS - LogeFacile
 // ============================================
 // Télécharge, ouvre et partage des fichiers PDF
 // depuis l'API Laravel.
@@ -217,15 +217,15 @@ class FileDownloadService {
   // ─────────────────────────────────────────────
 
   /// Récupère le dossier de téléchargement approprié.
-  /// - Android : /storage/emulated/0/Download/ShopPro (si permission)
-  /// - iOS : Documents/ShopPro
+  /// - Android : /storage/emulated/0/Download/LogeFacile (si permission)
+  /// - iOS : Documents/LogeFacile
   /// - Sinon : dossier temporaire
   Future<Directory?> _getDownloadDirectory() async {
     try {
       // Sur iOS → dossier Documents
       if (Platform.isIOS) {
         final docs = await getApplicationDocumentsDirectory();
-        return _ensureSubdirectory(docs, 'ShopPro');
+        return _ensureSubdirectory(docs, 'LogeFacile');
       }
 
       // Sur Android → essayer Download public
@@ -233,7 +233,7 @@ class FileDownloadService {
         // Vérifier la permission (Android 13+ n'a pas besoin)
         final hasPermission = await _ensureStoragePermission();
         if (hasPermission) {
-          final publicDir = Directory('/storage/emulated/0/Download/ShopPro');
+          final publicDir = Directory('/storage/emulated/0/Download/LogeFacile');
           if (!await publicDir.exists()) {
             await publicDir.create(recursive: true);
           }
@@ -243,7 +243,7 @@ class FileDownloadService {
 
       // Fallback : dossier temporaire
       final temp = await getTemporaryDirectory();
-      return _ensureSubdirectory(temp, 'ShopPro');
+      return _ensureSubdirectory(temp, 'LogeFacile');
     } catch (e) {
       debugPrint('❌ Erreur _getDownloadDirectory : $e');
       return null;

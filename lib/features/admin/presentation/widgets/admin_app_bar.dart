@@ -1,286 +1,177 @@
-// ============================================
-// WIDGET : AdminAppBar
-// ============================================
-// Barre supérieure du backoffice admin mobile.
-// Design moderne avec hamburger, titre et actions.
-//
-// Structure :
-// - Bouton hamburger (ouvre le Drawer)
-// - Titre de la page
-// - Notifications avec badge
-// - Avatar admin
-// ============================================
-
-// ============================================
-// IMPORTS
-// ============================================
-
-// Flutter
 import 'package:flutter/material.dart';
 
-// Core
-import '../../../../core/constants/app_colors.dart';
-
-// ============================================
-// WIDGET PRINCIPAL
-// ============================================
-
-/// Barre supérieure de l'administration mobile.
-///
-/// Affiche :
-/// - Le bouton hamburger pour ouvrir le menu
-/// - Le titre de la page actuelle
-/// - Les notifications avec badge
-/// - L'avatar de l'administrateur
+/// Barre d'en-tête partagée par toutes les pages du backoffice.
 class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
-  static const double toolbarHeight = 64;
-
-  // ============================================
-  // PROPRIÉTÉS
-  // ============================================
-
-  /// Titre de la page
-  final String title;
-
-  /// Sous-titre optionnel
-  final String? subtitle;
-
-  /// Nombre de notifications non lues
-  final int notificationCount;
-
-  /// Nom de l'administrateur
-  final String adminName;
-
-  /// Avatar de l'administrateur
-  final String? adminAvatar;
-
-  /// Callback pour ouvrir le drawer
-  final VoidCallback? onMenuTap;
-
-  /// Callback pour les notifications
-  final VoidCallback? onNotificationsTap;
-
-  /// Callback pour le profil
-  final VoidCallback? onProfileTap;
-
-  /// Actions supplémentaires
-  final List<Widget>? actions;
-
-  // ============================================
-  // CONSTRUCTEUR
-  // ============================================
-
   const AdminAppBar({
     super.key,
     required this.title,
     this.subtitle,
     this.notificationCount = 0,
-    this.adminName = 'Admin',
+    this.adminName = 'Administration LogeFacile',
     this.adminAvatar,
     this.onMenuTap,
+    this.leading,
     this.onNotificationsTap,
     this.onProfileTap,
     this.actions,
+    this.showMenuButton = true,
+    this.showProfile = true,
+    this.showNotifications = true,
   });
 
-  // ============================================
-  // TAILLE
-  // ============================================
+  static const double toolbarHeight = 72;
+
+  final String title;
+  final String? subtitle;
+  final int notificationCount;
+  final String adminName;
+  final String? adminAvatar;
+  final VoidCallback? onMenuTap;
+  final Widget? leading;
+  final VoidCallback? onNotificationsTap;
+  final VoidCallback? onProfileTap;
+  final List<Widget>? actions;
+  final bool showMenuButton;
+  final bool showProfile;
+  final bool showNotifications;
 
   @override
   Size get preferredSize => const Size.fromHeight(toolbarHeight);
 
-  // ============================================
-  // BUILD
-  // ============================================
-
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: toolbarHeight,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border(
-          bottom: BorderSide(color: Theme.of(context).colorScheme.outlineVariant, width: 0.7),
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Material(
+      color: colors.surface,
+      child: Container(
+        height: toolbarHeight,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: colors.outlineVariant)),
         ),
-      ),
-      child: Row(
-        children: [
-          // ============================================
-          // BOUTON HAMBURGER
-          // ============================================
-          IconButton(
-            onPressed: onMenuTap ?? () => Scaffold.of(context).openDrawer(),
-            style: IconButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
-              foregroundColor: Theme.of(context).colorScheme.onSurface,
-              fixedSize: const Size(42, 42),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
+        child: Row(
+          children: [
+            if (leading != null) ...[
+              leading!,
+              const SizedBox(width: 8),
+            ] else if (showMenuButton) ...[
+              IconButton(
+                onPressed: onMenuTap,
+                tooltip: 'Ouvrir la navigation',
+                style: IconButton.styleFrom(foregroundColor: colors.onSurface),
+                icon: const Icon(Icons.menu_rounded),
               ),
-            ),
-            icon: const Icon(Icons.menu_rounded, size: 22),
-            tooltip: 'Menu',
-          ),
-
-          const SizedBox(width: 12),
-
-          // ============================================
-          // TITRE
-          // ============================================
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                if (subtitle != null) ...[
-                  const SizedBox(height: 1),
+              const SizedBox(width: 12),
+            ],
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Text(
-                    subtitle!,
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 11,
-                      fontWeight: FontWeight.w400,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
+                    title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.25,
+                    ),
                   ),
+                  if (subtitle != null && subtitle!.trim().isNotEmpty)
+                    Text(
+                      subtitle!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
                 ],
-              ],
-            ),
-          ),
-
-          // ============================================
-          // ACTIONS SUPPLÉMENTAIRES
-          // ============================================
-          ...?actions,
-
-          // ============================================
-          // NOTIFICATIONS
-          // ============================================
-          _buildNotificationButton(context),
-
-          const SizedBox(width: 8),
-
-          // ============================================
-          // AVATAR ADMIN
-          // ============================================
-          _buildAdminProfile(context),
-        ],
-      ),
-    );
-  }
-
-  // ============================================
-  // BOUTON NOTIFICATIONS
-  // ============================================
-
-  Widget _buildNotificationButton(BuildContext context) {
-    return Stack(
-      children: [
-        IconButton(
-          onPressed: onNotificationsTap,
-          icon: Icon(
-            Icons.notifications_outlined,
-            size: 22,
-            color: Theme.of(context).colorScheme.onSurface,
-          ),
-          tooltip: 'Notifications',
-        ),
-        if (notificationCount > 0)
-          Positioned(
-            top: 6,
-            right: 6,
-            child: Container(
-              padding: const EdgeInsets.all(3),
-              decoration: BoxDecoration(
-                color: AppColors.error,
-                shape: BoxShape.circle,
-                border: Border.all(color: Theme.of(context).colorScheme.surface, width: 2),
               ),
-              constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
-              child: Text(
-                notificationCount > 99 ? '99+' : '$notificationCount',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: 'Poppins',
-                  fontSize: 9,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
+            ),
+            ...?actions,
+            if (showNotifications)
+              IconButton(
+                onPressed: onNotificationsTap,
+                tooltip: notificationCount > 0
+                    ? '$notificationCount notifications non lues'
+                    : 'Notifications',
+                style: IconButton.styleFrom(
+                  minimumSize: const Size(48, 48),
+                  foregroundColor: colors.onSurface,
+                ),
+                icon: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    const Icon(Icons.notifications_none_rounded, size: 23),
+                    if (notificationCount > 0)
+                      Positioned(
+                        top: -5,
+                        right: -7,
+                        child: Container(
+                          constraints: const BoxConstraints(
+                            minWidth: 17,
+                            minHeight: 17,
+                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.primary,
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: colors.surface,
+                              width: 1.5,
+                            ),
+                          ),
+                          child: Text(
+                            notificationCount > 99
+                                ? '99+'
+                                : '$notificationCount',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: theme.colorScheme.onPrimary,
+                              fontSize: 9,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
-            ),
-          ),
-      ],
-    );
-  }
-
-  // ============================================
-  // PROFIL ADMIN
-  // ============================================
-
-  Widget _buildAdminProfile(BuildContext context) {
-    return InkWell(
-      onTap: onProfileTap,
-      borderRadius: BorderRadius.circular(20),
-      child: Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.primaryContainer,
-          shape: BoxShape.circle,
-        ),
-        child: Center(
-          child: adminAvatar != null && adminAvatar!.isNotEmpty
-              ? ClipOval(
-                  child: Image.network(
-                    adminAvatar!,
-                    width: 34,
-                    height: 34,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      return _buildInitials(context);
-                    },
+            if (showProfile) ...[
+              const SizedBox(width: 8),
+              InkWell(
+                onTap: onProfileTap,
+                borderRadius: BorderRadius.circular(24),
+                child: Padding(
+                  padding: const EdgeInsets.all(4),
+                  child: CircleAvatar(
+                    radius: 19,
+                    backgroundColor: colors.primaryContainer,
+                    foregroundImage: adminAvatar == null || adminAvatar!.isEmpty
+                        ? null
+                        : NetworkImage(adminAvatar!),
+                    child: Text(
+                      _initials(adminName),
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: colors.onPrimaryContainer,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
-                )
-              : _buildInitials(context),
+                ),
+              ),
+            ],
+          ],
         ),
       ),
     );
   }
 
-  /// Construit les initiales pour l'avatar.
-  Widget _buildInitials(BuildContext context) {
-    return Text(
-      _getInitials(adminName),
-      style: TextStyle(
-        fontFamily: 'Poppins',
-        fontSize: 14,
-        fontWeight: FontWeight.w600,
-        color: Theme.of(context).colorScheme.onPrimaryContainer,
-      ),
-    );
-  }
-
-  /// Extrait les initiales du nom.
-  String _getInitials(String name) {
-    final parts = name.trim().split(' ');
-    if (parts.length >= 2) {
-      return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
-    }
-    return parts.first.isNotEmpty ? parts.first[0].toUpperCase() : 'A';
+  String _initials(String value) {
+    final parts = value.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
+    if (parts.isEmpty) return 'LF';
+    return parts.take(2).map((p) => p[0].toUpperCase()).join();
   }
 }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:logefacile/features/auth/domain/entities/user.dart';
-import 'package:logefacile/features/auth/presentation/providers/auth_provider.dart';
+import 'package:logefacile/features/shared/auth/domain/entities/user.dart';
+import 'package:logefacile/features/shared/auth/presentation/providers/auth_provider.dart';
 import 'package:logefacile/routes/app_routes.dart';
 import 'package:logefacile/shared/widgets/navigation/logefacile_drawer.dart';
 import 'package:provider/provider.dart';

@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:logefacile/core/theme/app_color_schemes.dart';
 import 'package:logefacile/core/theme/app_theme.dart';
 import 'package:logefacile/core/theme/app_theme_extensions.dart';
-import 'package:logefacile/features/auth/presentation/widgets/auth_textfield.dart';
+import 'package:logefacile/features/shared/auth/presentation/widgets/auth_textfield.dart';
 
 double _contrast(Color foreground, Color background) {
   final a = foreground.computeLuminance();

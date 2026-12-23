@@ -1,9 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
-import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../shared/auth/presentation/providers/auth_provider.dart';
 import '../../data/sources/admin_governance_api.dart';
 import '../widgets/admin_empty_state.dart';
 import '../widgets/admin_error_state.dart';
@@ -25,6 +27,12 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
   var _loading = true;
   var _reordering = false;
   var _faqStatusFilter = _FaqStatusFilter.all;
+  String _audienceFilter = '';
+  int _faqPage = 1;
+  int _faqLastPage = 1;
+  int _faqTotal = 0;
+  int _loadRequestId = 0;
+  Timer? _searchDebounce;
   int? _selectedFaqCategoryId;
   String? _error;
   List<Map<String, dynamic>> _faqs = [];
@@ -34,37 +42,7 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
   List<Map<String, dynamic>> get _activeCategories =>
       _categories.where((item) => item['is_active'] == true).toList();
 
-  List<Map<String, dynamic>> get _filteredFaqs {
-    final query = _searchController.text.trim().toLowerCase();
-    return _faqs.where((faq) {
-      final category = faq['category'];
-      final categoryName = category is Map ? '${category['name'] ?? ''}' : '';
-      final matchesQuery =
-          query.isEmpty ||
-          '${faq['question'] ?? ''}'.toLowerCase().contains(query) ||
-          '${faq['answer'] ?? ''}'.toLowerCase().contains(query) ||
-          categoryName.toLowerCase().contains(query);
-      if (!matchesQuery) return false;
-
-      final categoryId =
-          (faq['faq_category_id'] as num?)?.toInt() ??
-          (category is Map ? (category['id'] as num?)?.toInt() : null);
-      if (_selectedFaqCategoryId != null &&
-          categoryId != _selectedFaqCategoryId) {
-        return false;
-      }
-
-      final published = faq['is_active'] == true;
-      switch (_faqStatusFilter) {
-        case _FaqStatusFilter.all:
-          return true;
-        case _FaqStatusFilter.published:
-          return published;
-        case _FaqStatusFilter.drafts:
-          return !published;
-      }
-    }).toList();
-  }
+  List<Map<String, dynamic>> get _filteredFaqs => _faqs;
 
   @override
   void initState() {
@@ -74,33 +52,51 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     _searchController.dispose();
     super.dispose();
   }
 
-  Future<void> _load() async {
+  Future<void> _load({bool reset = true}) async {
+    final requestId = ++_loadRequestId;
+    if (reset) _faqPage = 1;
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
+      final page = await _api.getFaqsPage(
+        search: _searchController.text,
+        categoryId: _selectedFaqCategoryId,
+        audience: _audienceFilter,
+        status: switch (_faqStatusFilter) {
+          _FaqStatusFilter.all => null,
+          _FaqStatusFilter.published => 'published',
+          _FaqStatusFilter.drafts => 'draft',
+        },
+        page: _faqPage,
+      );
       final values = await Future.wait([
-        _api.getFaqs(),
         _api.getFaqCategories(),
         _api.getFaqStats(),
       ]);
-      if (!mounted) return;
+      if (!mounted || requestId != _loadRequestId) return;
       setState(() {
-        _faqs = values[0] as List<Map<String, dynamic>>;
-        _categories = values[1] as List<Map<String, dynamic>>;
-        _stats = values[2] as Map<String, dynamic>;
+        final pageItems = page['items'] as List<Map<String, dynamic>>;
+        _faqs = reset ? pageItems : [..._faqs, ...pageItems];
+        _faqPage = (page['current_page'] as int?) ?? _faqPage;
+        _faqLastPage = (page['last_page'] as int?) ?? _faqPage;
+        _faqTotal = (page['total'] as int?) ?? _faqs.length;
+        _categories = values[0] as List<Map<String, dynamic>>;
+        _stats = values[1] as Map<String, dynamic>;
         _loading = false;
       });
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted || requestId != _loadRequestId) return;
       setState(() {
         _error = error.toString();
         _loading = false;
+        if (!reset) _faqPage = (_faqPage - 1).clamp(1, _faqLastPage).toInt();
       });
     }
   }
@@ -116,7 +112,6 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
     onNotificationsTap: () {
       Navigator.of(context).pushNamed(AppRoutes.adminNotifications);
     },
-    onLogout: () {},
     child: _body(),
   );
 
@@ -169,7 +164,7 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: AppColors.primaryGradient,
+        gradient: AppColors.heroGradient,
         borderRadius: BorderRadius.circular(20),
         boxShadow: AppColors.elevatedShadow,
       ),
@@ -263,8 +258,8 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
                 'Votes utiles',
                 _stats['helpful_count'],
                 Icons.thumb_up_alt_outlined,
-                const Color(0xFF7C3AED),
-                const Color(0xFFF3E8FF),
+                AppColors.textSecondary,
+                AppColors.surfaceMuted,
               ),
             ),
           ],
@@ -375,7 +370,7 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
                         icon,
                         size: 15,
                         color: _tab == index
-                            ? Colors.white
+                            ? AppColors.black
                             : AppColors.textSecondary,
                       ),
                       const SizedBox(width: 4),
@@ -389,7 +384,7 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
                             fontSize: 9,
                             fontWeight: FontWeight.w600,
                             color: _tab == index
-                                ? Colors.white
+                                ? AppColors.black
                                 : AppColors.textSecondary,
                           ),
                         ),
@@ -412,10 +407,27 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
       child: ListView.builder(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-        itemCount: faqs.length + (faqs.isEmpty ? 2 : 1),
+        itemCount: faqs.length + (faqs.isEmpty ? 2 : 1) +
+            (_faqPage < _faqLastPage ? 1 : 0),
         itemBuilder: (context, index) {
-          if (index == 0) return _buildFaqToolbar(faqs.length);
+          if (index == 0) return _buildFaqToolbar(_faqTotal);
           if (faqs.isEmpty) return _buildFaqEmptyState();
+          if (index > faqs.length) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: OutlinedButton(
+                onPressed: _loading
+                    ? null
+                    : () {
+                        _faqPage += 1;
+                        _load(reset: false);
+                      },
+                child: Text(_loading
+                    ? 'Chargement…'
+                    : 'Charger plus (${faqs.length}/$_faqTotal)'),
+              ),
+            );
+          }
           return _faqCard(faqs[index - 1]);
         },
       ),
@@ -436,7 +448,13 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
         children: [
           TextField(
             controller: _searchController,
-            onChanged: (_) => setState(() {}),
+            onChanged: (_) {
+              _searchDebounce?.cancel();
+              _searchDebounce = Timer(
+                const Duration(milliseconds: 350),
+                () => _load(),
+              );
+            },
             textInputAction: TextInputAction.search,
             style: const TextStyle(
               fontFamily: 'Poppins',
@@ -461,7 +479,7 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
                       tooltip: 'Effacer',
                       onPressed: () {
                         _searchController.clear();
-                        setState(() {});
+                        _load();
                       },
                       icon: const Icon(Icons.close, size: 18),
                     ),
@@ -494,7 +512,30 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
                 _buildFilterChip(
                   label,
                   _faqStatusFilter == filter,
-                  () => setState(() => _faqStatusFilter = filter),
+                  () {
+                    setState(() => _faqStatusFilter = filter);
+                    _load();
+                  },
+                ),
+            ],
+          ),
+          const SizedBox(height: 7),
+          Wrap(
+            spacing: 7,
+            children: [
+              for (final (audience, label) in const [
+                ('', 'Tous les publics'),
+                ('all', 'Tous'),
+                ('tenant', 'Locataires'),
+                ('owner', 'Propriétaires'),
+              ])
+                _buildFilterChip(
+                  label,
+                  _audienceFilter == audience,
+                  () {
+                    setState(() => _audienceFilter = audience);
+                    _load();
+                  },
                 ),
             ],
           ),
@@ -511,7 +552,10 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
                     return _buildFilterChip(
                       'Toutes les catégories',
                       _selectedFaqCategoryId == null,
-                      () => setState(() => _selectedFaqCategoryId = null),
+                      () {
+                        setState(() => _selectedFaqCategoryId = null);
+                        _load();
+                      },
                     );
                   }
                   final category = _activeCategories[index - 1];
@@ -519,7 +563,10 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
                   return _buildFilterChip(
                     '${category['name'] ?? 'Catégorie'}',
                     id != null && id == _selectedFaqCategoryId,
-                    () => setState(() => _selectedFaqCategoryId = id),
+                    () {
+                      setState(() => _selectedFaqCategoryId = id);
+                      _load();
+                    },
                   );
                 },
               ),
@@ -583,7 +630,7 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
         fontFamily: 'Poppins',
         fontSize: 9,
         fontWeight: FontWeight.w600,
-        color: selected ? Colors.white : AppColors.textSecondary,
+        color: selected ? AppColors.black : AppColors.textSecondary,
       ),
       backgroundColor: Colors.white,
       selectedColor: AppColors.primary,
@@ -1119,7 +1166,7 @@ class _AdminFaqScreenState extends State<AdminFaqScreen> {
       question: '${faq['question'] ?? ''}',
       valueLabel: '$helpful votes utiles · $views vues',
       progress: rate,
-      color: const Color(0xFF7C3AED),
+      color: AppColors.textSecondary,
     );
   }
 

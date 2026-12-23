@@ -5,7 +5,6 @@
 // - Statistiques rapides
 // - Filtres par rôle
 // - Cartes utilisateurs verticales
-// - FAB pour créer un utilisateur
 // - Pull-to-refresh
 // ============================================
 
@@ -16,7 +15,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 // Core
 import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
-import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../shared/auth/presentation/providers/auth_provider.dart';
 
 // Entities
 import '../../domain/entities/admin_user.dart';
@@ -76,51 +75,11 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       onNotificationsTap: () {
         Navigator.of(context).pushNamed(AppRoutes.adminNotifications);
       },
-      onLogout: () {},
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: _buildContent(),
-        floatingActionButton: _buildFAB(),
       ),
     );
-  }
-
-  // ============================================
-  // FAB — AJOUTER UN UTILISATEUR
-  // ============================================
-
-  Widget _buildFAB() {
-    final user = context.watch<AuthProvider>().user;
-    if (user == null ||
-        (!user.isAdmin && !user.permissions.contains('admin.users.create'))) {
-      return const SizedBox.shrink();
-    }
-    return FloatingActionButton.extended(
-      onPressed: _navigateToCreate,
-      backgroundColor: AppColors.primary,
-      foregroundColor: Colors.white,
-      elevation: 4,
-      icon: const Icon(Icons.person_add_alt_1, size: 20),
-      label: const Text(
-        'Ajouter',
-        style: TextStyle(
-          fontFamily: 'Poppins',
-          fontSize: 13,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-    );
-  }
-
-  Future<void> _navigateToCreate() async {
-    final result = await Navigator.of(
-      context,
-    ).pushNamed(AppRoutes.adminUserCreate);
-
-    // Rafraîchir la liste si création réussie
-    if (result == true && mounted) {
-      await _loadUsers();
-    }
   }
 
   // ============================================
@@ -287,22 +246,17 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
         value:
             (provider.roleCounts['admin'] ?? 0) +
             (provider.roleCounts['admin_staff'] ?? 0),
-        color: const Color(0xFF8B5CF6),
+        color: AppColors.textSecondary,
       ),
       (
-        label: 'Vendeurs',
-        value: provider.roleCounts['seller'] ?? 0,
+        label: 'Propriétaires',
+        value: provider.roleCounts['owner'] ?? 0,
         color: AppColors.warning,
       ),
       (
-        label: 'Livreurs',
-        value: provider.roleCounts['delivery_driver'] ?? 0,
+        label: 'Locataires',
+        value: provider.roleCounts['tenant'] ?? 0,
         color: AppColors.info,
-      ),
-      (
-        label: 'Clients',
-        value: provider.roleCounts['client'] ?? 0,
-        color: AppColors.success,
       ),
     ];
     final roleTotal = metrics.fold<int>(
@@ -451,9 +405,8 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       {'label': 'Tous', 'role': null},
       {'label': 'Admins', 'role': AdminUserRole.admin},
       {'label': 'Personnel', 'role': AdminUserRole.adminStaff},
-      {'label': 'Vendeurs', 'role': AdminUserRole.seller},
-      {'label': 'Livreurs', 'role': AdminUserRole.deliveryDriver},
-      {'label': 'Clients', 'role': AdminUserRole.client},
+      {'label': 'Propriétaires', 'role': AdminUserRole.owner},
+      {'label': 'Locataires', 'role': AdminUserRole.tenant},
     ];
 
     return SizedBox(
@@ -670,18 +623,33 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                 children: [
                   _buildRoleBadge(user.roles),
                   _buildStatusBadge(user),
-                  _buildUserMetricBadge(
-                    icon: Icons.shopping_bag_outlined,
-                    label: '${user.totalOrders} commandes',
-                    color: AppColors.info,
-                    backgroundColor: AppColors.infoLight,
-                  ),
-                  if (user.totalSpent > 0)
+                  if (user.listingsCount > 0)
                     _buildUserMetricBadge(
-                      icon: Icons.payments_outlined,
-                      label: user.totalSpentFormatted,
+                      icon: Icons.home_work_outlined,
+                      label: '${user.listingsCount} annonces',
+                      color: AppColors.info,
+                      backgroundColor: AppColors.infoLight,
+                    ),
+                  if (user.visitsRequestedCount > 0)
+                    _buildUserMetricBadge(
+                      icon: Icons.event_available_outlined,
+                      label: '${user.visitsRequestedCount} visites demandées',
+                      color: AppColors.info,
+                      backgroundColor: AppColors.infoLight,
+                    ),
+                  if (user.visitsReceivedCount > 0)
+                    _buildUserMetricBadge(
+                      icon: Icons.calendar_month_outlined,
+                      label: '${user.visitsReceivedCount} visites reçues',
                       color: AppColors.successDark,
                       backgroundColor: AppColors.successLight,
+                    ),
+                  if (user.listingReviewsCount > 0)
+                    _buildUserMetricBadge(
+                      icon: Icons.star_outline_rounded,
+                      label: '${user.listingReviewsCount} avis',
+                      color: AppColors.warningDark,
+                      backgroundColor: AppColors.warningLight,
                     ),
                 ],
               ),
@@ -747,7 +715,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       width: 54,
       height: 54,
       decoration: BoxDecoration(
-        gradient: AppColors.primaryGradient,
+        gradient: AppColors.heroGradient,
         shape: BoxShape.circle,
         border: Border.all(color: Colors.white, width: 2),
         boxShadow: AppColors.softShadow,
@@ -772,7 +740,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
           fontFamily: 'Poppins',
           fontSize: 18,
           fontWeight: FontWeight.w600,
-          color: Colors.white,
+          color: AppColors.black,
         ),
       ),
     );
@@ -823,7 +791,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
   // ============================================
 
   Widget _buildRoleBadge(List<AdminUserRole> roles) {
-    String label = 'Client';
+    String label = 'Locataire';
     Color color = AppColors.successDark;
     Color bgColor = AppColors.successLight;
 
@@ -831,8 +799,9 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       final orderedRoles = [
         AdminUserRole.admin,
         AdminUserRole.adminStaff,
+        AdminUserRole.owner,
+        AdminUserRole.tenant,
         AdminUserRole.seller,
-        AdminUserRole.deliveryDriver,
         AdminUserRole.client,
       ];
       final role = orderedRoles.firstWhere(
@@ -841,11 +810,14 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       );
       label = roles.map((item) => item.displayName).join(' · ');
       if (role == AdminUserRole.admin || role == AdminUserRole.adminStaff) {
-        color = const Color(0xFF6B21A8);
-        bgColor = const Color(0xFFF3E8FF);
-      } else if (role == AdminUserRole.seller) {
+        color = AppColors.textSecondary;
+        bgColor = AppColors.surfaceMuted;
+      } else if (role == AdminUserRole.owner || role == AdminUserRole.seller) {
         color = AppColors.warningDark;
         bgColor = AppColors.warningLight;
+      } else if (role == AdminUserRole.tenant || role == AdminUserRole.client) {
+        color = AppColors.successDark;
+        bgColor = AppColors.successLight;
       } else if (role == AdminUserRole.deliveryDriver) {
         color = AppColors.infoDark;
         bgColor = AppColors.infoLight;

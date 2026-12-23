@@ -30,7 +30,7 @@ import '../../../../routes/app_routes.dart';
 import '../widgets/admin_scaffold.dart';
 import '../widgets/admin_confirm_dialog.dart';
 // Pour provider
-import '../../../home/presentation/providers/banner_provider.dart';
+import '../../../shared/home/presentation/providers/banner_provider.dart';
 
 // ============================================
 // PAGE PRINCIPALE
@@ -171,7 +171,6 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
       onNotificationsTap: () {
         Navigator.of(context).pushNamed(AppRoutes.adminNotifications);
       },
-      onLogout: () {},
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: _buildForm(),

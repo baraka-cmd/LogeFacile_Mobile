@@ -6,6 +6,7 @@
 
     <!-- Internet (obligatoire pour l'API) -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 
     <!-- État du réseau (pour l'offline/sync) -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />

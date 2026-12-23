@@ -3,8 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/navigation/navigation_config.dart';
-import '../../../features/auth/domain/entities/user_role.dart';
-import '../../../features/auth/presentation/providers/auth_provider.dart';
+import '../../../features/shared/auth/domain/entities/user_role.dart';
+import '../../../features/shared/auth/presentation/providers/auth_provider.dart';
 import '../../../routes/app_routes.dart';
 
 /// Barre inférieure LogeFacile construite depuis la même configuration que

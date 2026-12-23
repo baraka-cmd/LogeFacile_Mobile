@@ -31,6 +31,8 @@ dependencies:
   # STOCKAGE LOCAL
   # ============================================
   flutter_secure_storage: ^11.0.0
+  local_auth: ^3.0.4
+  google_sign_in: ^7.2.0
   shared_preferences: ^2.5.5
   path_provider: ^2.1.6
 
@@ -79,6 +81,7 @@ dependencies:
   latlong2: ^0.10.1
   geolocator: ^14.1.2
   flutter_svg: ^2.6.0
+  pdfrx: '>=2.4.0 <2.5.0'
 
  
 

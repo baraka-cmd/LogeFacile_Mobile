@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:logefacile/core/navigation/navigation_config.dart';
-import 'package:logefacile/features/auth/domain/entities/user_role.dart';
+import 'package:logefacile/features/shared/auth/domain/entities/user_role.dart';
 import 'package:logefacile/routes/app_routes.dart';
 
 void main() {
