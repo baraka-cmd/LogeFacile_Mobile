@@ -76,11 +76,11 @@ class _PasswordTextFieldState extends State<PasswordTextField> {
           // ============================================
           Text(
             widget.label,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
 
@@ -105,20 +105,20 @@ class _PasswordTextFieldState extends State<PasswordTextField> {
               autofillHints: const [AutofillHints.password],
               autocorrect: false,
               enableSuggestions: false,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 15,
                 fontWeight: FontWeight.w500,
-                color: AppColors.textPrimary,
+                color: Theme.of(context).colorScheme.onSurface,
                 letterSpacing: 1.5,
               ),
               decoration: InputDecoration(
                 hintText: widget.hint,
-                hintStyle: const TextStyle(
+                hintStyle: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 13,
                   fontWeight: FontWeight.w400,
-                  color: AppColors.textLight,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                   letterSpacing: 0,
                 ),
                 prefixIcon: Container(
@@ -126,7 +126,7 @@ class _PasswordTextFieldState extends State<PasswordTextField> {
                   decoration: BoxDecoration(
                     color: _isFocused
                         ? AppColors.primary.withValues(alpha: 0.1)
-                        : AppColors.surface,
+                        : Theme.of(context).colorScheme.surfaceContainerHigh,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(
@@ -148,10 +148,7 @@ class _PasswordTextFieldState extends State<PasswordTextField> {
                     transitionBuilder: (child, animation) {
                       return RotationTransition(
                         turns: animation,
-                        child: FadeTransition(
-                          opacity: animation,
-                          child: child,
-                        ),
+                        child: FadeTransition(opacity: animation, child: child),
                       );
                     },
                     child: Icon(
@@ -167,22 +164,22 @@ class _PasswordTextFieldState extends State<PasswordTextField> {
                   ),
                 ),
                 filled: true,
-                fillColor: AppColors.surface,
+                fillColor: Theme.of(context).colorScheme.surfaceContainerHigh,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 14,
                   vertical: 14,
                 ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(
-                    color: AppColors.borderColor,
+                  borderSide: BorderSide(
+                    color: Theme.of(context).colorScheme.outlineVariant,
                     width: 1,
                   ),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(
-                    color: AppColors.borderColor,
+                  borderSide: BorderSide(
+                    color: Theme.of(context).colorScheme.outlineVariant,
                     width: 1,
                   ),
                 ),

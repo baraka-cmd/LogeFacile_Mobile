@@ -28,7 +28,9 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         final provider = context.read<ListingFavoriteProvider>();
-        if ((!provider.hasLoaded && !provider.loading && !provider.refreshing) ||
+        if ((!provider.hasLoaded &&
+                !provider.loading &&
+                !provider.refreshing) ||
             provider.sort != _currentSort ||
             provider.availabilityStatus != null) {
           provider.loadFavorites(
@@ -91,7 +93,7 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
   Future<void> _showSortOptions() async {
     final selectedSort = await showModalBottomSheet<String>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -116,7 +118,11 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
               ),
               _sortOption(context, 'recent', 'Plus récents'),
               _sortOption(context, 'rent_asc', 'Loyer croissant (par devise)'),
-              _sortOption(context, 'rent_desc', 'Loyer décroissant (par devise)'),
+              _sortOption(
+                context,
+                'rent_desc',
+                'Loyer décroissant (par devise)',
+              ),
             ],
           ),
         ),
@@ -125,9 +131,7 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
 
     if (selectedSort != null && mounted) {
       setState(() => _currentSort = selectedSort);
-      context.read<ListingFavoriteProvider>().loadFavorites(
-        sort: selectedSort,
-      );
+      context.read<ListingFavoriteProvider>().loadFavorites(sort: selectedSort);
     }
   }
 
@@ -151,14 +155,14 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
       // Tests de présentation isolés : la navigation globale n'est pas montée.
     }
     return Scaffold(
-      backgroundColor: AppColors.cream,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       drawer: useLogeFacileNavigation ? const LogeFacileDrawer() : null,
       bottomNavigationBar: useLogeFacileNavigation
           ? const LogeFacileBottomNavigation()
           : null,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         leading: useLogeFacileNavigation
             ? Builder(
@@ -187,7 +191,10 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
                 ? const SizedBox(width: 12)
                 : IconButton(
                     tooltip: 'Vider les favoris',
-                    onPressed: provider.updating || provider.loading || provider.refreshing
+                    onPressed:
+                        provider.updating ||
+                            provider.loading ||
+                            provider.refreshing
                         ? null
                         : () => _confirmClearFavorites(provider),
                     icon: const Icon(
@@ -345,7 +352,8 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
                       : NotificationListener<ScrollNotification>(
                           onNotification: (notification) {
                             if (notification.metrics.pixels >=
-                                    notification.metrics.maxScrollExtent - 180 &&
+                                    notification.metrics.maxScrollExtent -
+                                        180 &&
                                 provider.hasMore &&
                                 !provider.loadingMore) {
                               provider.loadMore();
@@ -378,7 +386,9 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
                               return _FavoriteListingCard(
                                 key: ValueKey('favorite-${listing.id}'),
                                 listing: listing,
-                                onTap: listing.isUnavailable || !listing.isAvailable
+                                onTap:
+                                    listing.isUnavailable ||
+                                        !listing.isAvailable
                                     ? null
                                     : () => Navigator.of(context).pushNamed(
                                         AppRoutes.listingDetail,
@@ -428,7 +438,7 @@ class _ListingFavoritesScreenState extends State<ListingFavoritesScreen> {
         );
       },
       selectedColor: color,
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       side: BorderSide(color: isSelected ? color : AppColors.borderColor),
       label: Row(
         mainAxisSize: MainAxisSize.min,

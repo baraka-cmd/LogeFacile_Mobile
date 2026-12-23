@@ -20,7 +20,7 @@ class RegistrationTypeScreen extends StatelessWidget {
                 Icon(
                   Icons.home_work_outlined,
                   size: 56,
-                  color: AppColors.primaryDark,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
                 const SizedBox(height: 20),
                 Text(
@@ -49,7 +49,7 @@ class RegistrationTypeScreen extends StatelessWidget {
                   description:
                       'Recherchez un logement et contactez son propriétaire.',
                   action: 'Créer mon compte locataire',
-                  color: AppColors.primaryDark,
+                  color: Theme.of(context).colorScheme.surfaceContainerHigh,
                   onTap: () =>
                       Navigator.of(context).pushNamed(AppRoutes.registerTenant),
                 ),
@@ -59,7 +59,7 @@ class RegistrationTypeScreen extends StatelessWidget {
                   title: 'Je suis propriétaire',
                   description: 'Publiez vos logements et gérez vos annonces.',
                   action: 'Créer mon compte propriétaire',
-                  color: AppColors.warningDark,
+                  color: Theme.of(context).colorScheme.surfaceContainerHigh,
                   onTap: () =>
                       Navigator.of(context).pushNamed(AppRoutes.registerOwner),
                 ),
@@ -114,7 +114,7 @@ class _AccountTypeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.card,
+      color: Theme.of(context).colorScheme.surfaceContainer,
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         onTap: onTap,
@@ -124,7 +124,9 @@ class _AccountTypeCard extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: color.withValues(alpha: 0.24)),
-            boxShadow: AppColors.softShadow,
+            boxShadow: Theme.of(context).brightness == Brightness.dark
+                ? const []
+                : AppColors.softShadow,
           ),
           child: Row(
             children: [

@@ -7,6 +7,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../shared/auth/domain/entities/user.dart';
 import '../../../shared/auth/presentation/providers/auth_provider.dart';
+import '../../../shared/account/preferences/presentation/providers/preferences_provider.dart';
 import '../../domain/entities/admin_setting.dart';
 import '../providers/admin_setting_provider.dart';
 import '../widgets/admin_error_state.dart';
@@ -91,6 +92,10 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
               children: [
+                _AdminAppearanceSetting(
+                  provider: context.watch<PreferencesProvider>(),
+                ),
+                const SizedBox(height: 18),
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
@@ -103,15 +108,24 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                     children: [
                       Icon(Icons.shield_outlined, color: AppColors.textPrimary),
                       SizedBox(width: 12),
-                      Expanded(child: Text(
-                        'Seuls les paramètres autorisés sont modifiables. Les secrets techniques restent protégés.',
-                        style: TextStyle(color: AppColors.textPrimary, fontSize: 13, height: 1.45),
-                      )),
+                      Expanded(
+                        child: Text(
+                          'Seuls les paramètres autorisés sont modifiables. Les secrets techniques restent protégés.',
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 13,
+                            height: 1.45,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
                 const SizedBox(height: 20),
-                const Text('Domaines', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                const Text(
+                  'Domaines',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                ),
                 const SizedBox(height: 10),
                 Wrap(
                   spacing: 9,
@@ -126,8 +140,16 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                         showCheckmark: true,
                         selectedColor: AppColors.accentSoft,
                         backgroundColor: AppColors.surface,
-                        side: BorderSide(color: _selectedDomain == domain ? AppColors.accent : AppColors.border),
-                        labelStyle: TextStyle(fontWeight: _selectedDomain == domain ? FontWeight.w700 : FontWeight.w500),
+                        side: BorderSide(
+                          color: _selectedDomain == domain
+                              ? AppColors.accent
+                              : AppColors.border,
+                        ),
+                        labelStyle: TextStyle(
+                          fontWeight: _selectedDomain == domain
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                        ),
                       ),
                   ],
                 ),
@@ -138,39 +160,88 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                   decoration: InputDecoration(
                     hintText: 'Rechercher un paramètre…',
                     prefixIcon: const Icon(Icons.search),
-                    suffixIcon: query.isEmpty ? null : IconButton(
-                      tooltip: 'Effacer la recherche',
-                      onPressed: () { _searchController.clear(); setState(() {}); },
-                      icon: const Icon(Icons.close),
-                    ),
+                    suffixIcon: query.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: 'Effacer la recherche',
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() {});
+                            },
+                            icon: const Icon(Icons.close),
+                          ),
                     filled: true,
                     fillColor: AppColors.surface,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.border)),
-                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.border)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: AppColors.border),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: AppColors.border),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 20),
-                Row(children: [
-                  const Expanded(child: Text('Réglages', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
-                  Text('${settings.length} ${settings.length == 1 ? 'élément' : 'éléments'}', style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
-                ]),
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'Réglages',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      '${settings.length} ${settings.length == 1 ? 'élément' : 'éléments'}',
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 10),
                 if (settings.isNotEmpty)
-                  ...settings.map((setting) => _settingTile(setting, provider, user))
+                  ...settings.map(
+                    (setting) => _settingTile(setting, provider, user),
+                  )
                 else
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 30),
-                    decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(18), border: Border.all(color: AppColors.border)),
-                    child: Column(children: [
-                      Icon(query.isNotEmpty ? Icons.search_off : Icons.tune, size: 30, color: AppColors.textTertiary),
-                      const SizedBox(height: 10),
-                      Text(
-                        query.isNotEmpty ? 'Aucun résultat pour « ${_searchController.text.trim()} ».' : _selectedDomain == 'security' ? 'Aucun réglage de sécurité administrable n’est exposé. Les protections et secrets restent configurés côté serveur.' : 'Aucun paramètre accessible dans ce domaine avec vos permissions.',
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(color: AppColors.textSecondary, height: 1.4),
-                      ),
-                    ]),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 22,
+                      vertical: 30,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Column(
+                      children: [
+                        Icon(
+                          query.isNotEmpty ? Icons.search_off : Icons.tune,
+                          size: 30,
+                          color: AppColors.textTertiary,
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          query.isNotEmpty
+                              ? 'Aucun résultat pour « ${_searchController.text.trim()} ».'
+                              : _selectedDomain == 'security'
+                              ? 'Aucun réglage de sécurité administrable n’est exposé. Les protections et secrets restent configurés côté serveur.'
+                              : 'Aucun paramètre accessible dans ce domaine avec vos permissions.',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: AppColors.textSecondary,
+                            height: 1.4,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
               ],
             ),
@@ -208,10 +279,20 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
           style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
         ),
         subtitle: Text(
-          '${setting.description?.trim().isNotEmpty == true ? setting.description : '${setting.group.displayName} · ${setting.key}'}\n${setting.isSensitive ? 'Valeur protégée' : setting.key == 'site_logo' && setting.publicUrl != null ? 'Logo configuré' : setting.displayValue.isEmpty ? 'Non renseigné' : setting.displayValue}',
+          '${setting.description?.trim().isNotEmpty == true ? setting.description : '${setting.group.displayName} · ${setting.key}'}\n${setting.isSensitive
+              ? 'Valeur protégée'
+              : setting.key == 'site_logo' && setting.publicUrl != null
+              ? 'Logo configuré'
+              : setting.displayValue.isEmpty
+              ? 'Non renseigné'
+              : setting.displayValue}',
           maxLines: 3,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(height: 1.4, fontSize: 12, color: AppColors.textSecondary),
+          style: const TextStyle(
+            height: 1.4,
+            fontSize: 12,
+            color: AppColors.textSecondary,
+          ),
         ),
         isThreeLine: true,
         leading: setting.key == 'site_logo' && setting.publicUrl != null
@@ -225,7 +306,10 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                   errorBuilder: (_, _, _) => Container(
                     width: 44,
                     height: 44,
-                    decoration: BoxDecoration(color: AppColors.surfaceMuted, borderRadius: BorderRadius.circular(8)),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceMuted,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                     child: const Icon(Icons.broken_image_outlined),
                   ),
                 ),
@@ -233,8 +317,15 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
             : Container(
                 width: 42,
                 height: 42,
-                decoration: BoxDecoration(color: AppColors.accentSoft, borderRadius: BorderRadius.circular(12)),
-                child: Icon(setting.isBoolean ? Icons.toggle_on_outlined : Icons.tune, color: AppColors.textPrimary, size: 21),
+                decoration: BoxDecoration(
+                  color: AppColors.accentSoft,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  setting.isBoolean ? Icons.toggle_on_outlined : Icons.tune,
+                  color: AppColors.textPrimary,
+                  size: 21,
+                ),
               ),
         trailing: setting.isBoolean
             ? Switch.adaptive(
@@ -251,13 +342,20 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   IconButton(
-                    tooltip: editable ? (setting.key == 'site_logo' ? 'Modifier le logo' : 'Modifier le paramètre') : 'Modification non autorisée',
+                    tooltip: editable
+                        ? (setting.key == 'site_logo'
+                              ? 'Modifier le logo'
+                              : 'Modifier le paramètre')
+                        : 'Modification non autorisée',
                     onPressed: editable
                         ? () => setting.key == 'site_logo'
-                            ? _uploadLogo(setting, provider)
-                            : _editSetting(setting, provider)
+                              ? _uploadLogo(setting, provider)
+                              : _editSetting(setting, provider)
                         : null,
-                    icon: Icon(editable ? Icons.edit_outlined : Icons.lock_outline, color: AppColors.textTertiary),
+                    icon: Icon(
+                      editable ? Icons.edit_outlined : Icons.lock_outline,
+                      color: AppColors.textTertiary,
+                    ),
                     visualDensity: VisualDensity.compact,
                   ),
                   if (canViewHistory)
@@ -541,6 +639,96 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
               : provider.errorMessage ?? 'Échec de la mise à jour.',
         ),
         backgroundColor: success ? AppColors.success : AppColors.error,
+      ),
+    );
+  }
+}
+
+class _AdminAppearanceSetting extends StatelessWidget {
+  const _AdminAppearanceSetting({required this.provider});
+
+  final PreferencesProvider provider;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Card(
+      margin: EdgeInsets.zero,
+      color: colors.surface,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: colors.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.contrast_rounded, color: colors.primary),
+                const SizedBox(width: 9),
+                Text(
+                  'Apparence',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 5),
+            Text(
+              'Choisissez le thème utilisé dans l’administration et le reste de l’application.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 14),
+            SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<String>(
+                showSelectedIcon: false,
+                segments: const [
+                  ButtonSegment(
+                    value: 'system',
+                    icon: Icon(Icons.settings_suggest_outlined, size: 17),
+                    label: Text('Système'),
+                  ),
+                  ButtonSegment(
+                    value: 'light',
+                    icon: Icon(Icons.light_mode_outlined, size: 17),
+                    label: Text('Clair'),
+                  ),
+                  ButtonSegment(
+                    value: 'dark',
+                    icon: Icon(Icons.dark_mode_outlined, size: 17),
+                    label: Text('Sombre'),
+                  ),
+                ],
+                selected: {provider.preferences.themeMode},
+                onSelectionChanged: provider.saving || provider.loading
+                    ? null
+                    : (selection) async {
+                        if (selection.isEmpty) return;
+                        try {
+                          await provider.setThemeMode(selection.first);
+                        } catch (_) {
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Impossible d’enregistrer le thème. Réessayez.',
+                              ),
+                            ),
+                          );
+                        }
+                      },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -28,6 +28,33 @@ void main() {
       );
     });
 
+    test('defaults native production builds to the hosted API', () {
+      expect(
+        ApiConstants.resolveBaseUrl(
+          configuredBaseUrl: '',
+          isWeb: false,
+          targetPlatform: TargetPlatform.android,
+          browserUri: Uri(),
+          isProductionBuild: true,
+        ),
+        ApiConstants.productionBaseUrl,
+      );
+    });
+
+    test('keeps an explicit local URL available in production builds', () {
+      const localUrl = 'http://127.0.0.1:8001/api/v1';
+      expect(
+        ApiConstants.resolveBaseUrl(
+          configuredBaseUrl: localUrl,
+          isWeb: false,
+          targetPlatform: TargetPlatform.android,
+          browserUri: Uri(),
+          isProductionBuild: true,
+        ),
+        localUrl,
+      );
+    });
+
     test('uses the Laravel port for other native platforms', () {
       expect(
         ApiConstants.resolveBaseUrl(

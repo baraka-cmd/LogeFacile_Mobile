@@ -46,7 +46,9 @@ class LogeFacileBottomNavigation extends StatelessWidget {
             ),
             boxShadow: [
               BoxShadow(
-                color: AppColors.black.withValues(alpha: 0.075),
+                color: Theme.of(
+                  context,
+                ).colorScheme.shadow.withValues(alpha: 0.075),
                 blurRadius: 18,
                 offset: const Offset(0, 5),
               ),

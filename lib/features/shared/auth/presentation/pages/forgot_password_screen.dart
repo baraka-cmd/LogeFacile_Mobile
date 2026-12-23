@@ -79,11 +79,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     });
   }
 
-  @override
-  void disposeTimer() {
-    _resendTimer?.cancel();
-  }
-
   // ============================================
   // ENVOYER LE LIEN
   // ============================================
@@ -115,7 +110,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       _startResendTimer();
     } else {
       setState(() {
-        _errorMessage = authProvider.errorMessage ??
+        _errorMessage =
+            authProvider.errorMessage ??
             'Impossible d\'envoyer l\'email. Vérifiez votre connexion Internet.';
       });
     }
@@ -251,7 +247,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         ? _handleSendEmail
                         : null,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+                      backgroundColor: Theme.of(
+                        context,
+                      ).colorScheme.surfaceContainerHigh,
                       foregroundColor: Theme.of(context).colorScheme.onSurface,
                       minimumSize: const Size(double.infinity, 50),
                       shape: RoundedRectangleBorder(
@@ -262,11 +260,15 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         ),
                       ),
                       elevation: 0,
-                      disabledBackgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
-                      disabledForegroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
+                      disabledBackgroundColor: Theme.of(
+                        context,
+                      ).colorScheme.surfaceContainerHigh,
+                      disabledForegroundColor: Theme.of(
+                        context,
+                      ).colorScheme.onSurfaceVariant,
                     ),
                     child: _isLoading
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(
@@ -295,7 +297,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     },
                     style: TextButton.styleFrom(
                       minimumSize: const Size(double.infinity, 48),
-                      foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
+                      foregroundColor: Theme.of(
+                        context,
+                      ).colorScheme.onSurfaceVariant,
                     ),
                     child: const Text(
                       'Retour à la connexion',
@@ -340,21 +344,23 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     onPressed: _isLoading ? null : _handleSendEmail,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
+                      foregroundColor: Theme.of(context).colorScheme.onPrimary,
                       minimumSize: const Size(double.infinity, 52),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
                       elevation: 3,
                       shadowColor: AppColors.primary.withValues(alpha: 0.3),
-                      disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.5),
+                      disabledBackgroundColor: AppColors.primary.withValues(
+                        alpha: 0.5,
+                      ),
                     ),
                     child: _isLoading
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 22,
                             height: 22,
                             child: CircularProgressIndicator(
-                              color: Colors.white,
+                              color: Theme.of(context).colorScheme.onPrimary,
                               strokeWidth: 2.5,
                             ),
                           )
@@ -398,11 +404,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       ),
       child: Column(
         children: [
-          const Icon(
-            Icons.mark_email_read,
-            size: 45,
-            color: AppColors.success,
-          ),
+          const Icon(Icons.mark_email_read, size: 45, color: AppColors.success),
           const SizedBox(height: 12),
           const Text(
             'Email envoyé !',

@@ -11,7 +11,6 @@
 
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
@@ -72,7 +71,7 @@ class _AdminUserCreateScreenState extends State<AdminUserCreateScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.cream,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: _buildAppBar(),
       body: Form(
         key: _formKey,
@@ -162,7 +161,10 @@ class _AdminUserCreateScreenState extends State<AdminUserCreateScreen> {
                   child: const Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(Icons.mark_email_read_outlined, color: AppColors.info),
+                      Icon(
+                        Icons.mark_email_read_outlined,
+                        color: AppColors.info,
+                      ),
                       SizedBox(width: 10),
                       Expanded(
                         child: Text(
@@ -193,7 +195,7 @@ class _AdminUserCreateScreenState extends State<AdminUserCreateScreen> {
 
   PreferredSizeWidget _buildAppBar() {
     return AppBar(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       elevation: 0,
       scrolledUnderElevation: 1,
       leading: IconButton(
@@ -643,12 +645,15 @@ class _AdminUserCreateScreenState extends State<AdminUserCreateScreen> {
             padding: const EdgeInsets.only(bottom: 8),
             child: InkWell(
               borderRadius: BorderRadius.circular(12),
-              onTap: () => setState(() => _selectedRole = role['value'] as String),
+              onTap: () =>
+                  setState(() => _selectedRole = role['value'] as String),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 180),
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: selected ? color.withValues(alpha: 0.10) : AppColors.surfaceAlt,
+                  color: selected
+                      ? color.withValues(alpha: 0.10)
+                      : AppColors.surfaceAlt,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: selected ? color : AppColors.borderColor,

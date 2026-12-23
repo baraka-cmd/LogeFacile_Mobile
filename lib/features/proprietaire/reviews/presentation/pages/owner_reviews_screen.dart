@@ -58,13 +58,13 @@ class _OwnerReviewsScreenState extends State<OwnerReviewsScreen> {
     bottomNavigationBar: widget.listingId == null
         ? const LogeFacileBottomNavigation()
         : null,
-    backgroundColor: AppColors.background,
+    backgroundColor: Theme.of(context).scaffoldBackgroundColor,
     appBar: widget.listingId == null
         ? const LogeFacileAppBar(title: 'Avis de mes logements')
         : AppBar(
             title: const Text('Avis du logement'),
-            backgroundColor: AppColors.background,
-            foregroundColor: AppColors.textPrimary,
+            backgroundColor: Theme.of(context).colorScheme.surface,
+            foregroundColor: Theme.of(context).colorScheme.onSurface,
             elevation: 0,
             leading: IconButton(
               icon: const Icon(Icons.arrow_back),

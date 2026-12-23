@@ -120,10 +120,7 @@ class _SocialButtonState extends State<SocialButton>
       duration: const Duration(milliseconds: 120),
     );
     _scaleAnimation = Tween<double>(begin: 1.0, end: 0.95).animate(
-      CurvedAnimation(
-        parent: _animationController,
-        curve: Curves.easeInOut,
-      ),
+      CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
     );
   }
 
@@ -178,9 +175,7 @@ class _SocialButtonState extends State<SocialButton>
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.all(20),
         duration: const Duration(seconds: 2),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
   }
@@ -200,12 +195,11 @@ class _SocialButtonState extends State<SocialButton>
         child: Container(
           height: 50,
           decoration: BoxDecoration(
-            color: widget.backgroundColor,
+            color: Theme.of(context).brightness == Brightness.dark
+                ? Theme.of(context).colorScheme.surfaceContainerHigh
+                : widget.backgroundColor,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: widget.borderColor,
-              width: 1,
-            ),
+            border: Border.all(color: widget.borderColor, width: 1),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.04),
@@ -227,19 +221,15 @@ class _SocialButtonState extends State<SocialButton>
                 : Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(
-                        widget.icon,
-                        size: 20,
-                        color: widget.iconColor,
-                      ),
+                      Icon(widget.icon, size: 20, color: widget.iconColor),
                       const SizedBox(width: 8),
                       Text(
                         widget.label,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: 'Poppins',
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                     ],

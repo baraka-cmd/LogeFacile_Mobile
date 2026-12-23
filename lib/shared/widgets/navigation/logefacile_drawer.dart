@@ -137,13 +137,20 @@ class _DrawerHeader extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(18, 18, 14, 18),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [AppColors.white, AppColors.accentSoft],
+          colors: [
+            Theme.of(context).colorScheme.surface,
+            Theme.of(context).colorScheme.surfaceContainerHigh,
+          ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        border: Border(bottom: BorderSide(color: AppColors.borderColor)),
+        border: Border(
+          bottom: BorderSide(
+            color: Theme.of(context).colorScheme.outlineVariant,
+          ),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -165,14 +172,14 @@ class _DrawerHeader extends StatelessWidget {
                     ),
                   ],
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.home_work_rounded,
                   color: AppColors.black,
                   size: 27,
                 ),
               ),
               const SizedBox(width: 10),
-              const Text(
+              Text(
                 'LogeFacile',
                 style: TextStyle(
                   fontFamily: 'Poppins',
@@ -191,7 +198,7 @@ class _DrawerHeader extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Material(
-            color: Colors.white.withValues(alpha: .82),
+            color: Theme.of(context).colorScheme.surfaceContainerHigh,
             borderRadius: BorderRadius.circular(17),
             child: InkWell(
               borderRadius: BorderRadius.circular(17),
@@ -379,7 +386,9 @@ class _DrawerDestination extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Material(
-        color: selected ? AppColors.accentSoft : Colors.transparent,
+        color: selected
+            ? Theme.of(context).colorScheme.primaryContainer
+            : Colors.transparent,
         borderRadius: BorderRadius.circular(15),
         child: ListTile(
           minLeadingWidth: 42,
@@ -389,8 +398,8 @@ class _DrawerDestination extends StatelessWidget {
             height: 40,
             decoration: BoxDecoration(
               color: selected
-                  ? AppColors.accent.withValues(alpha: .34)
-                  : AppColors.accentSoft.withValues(alpha: .68),
+                  ? Theme.of(context).colorScheme.primary.withValues(alpha: .24)
+                  : Theme.of(context).colorScheme.surfaceContainerHigh,
               borderRadius: BorderRadius.circular(13),
             ),
             child: Icon(

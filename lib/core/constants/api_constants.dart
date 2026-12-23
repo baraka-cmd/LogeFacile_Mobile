@@ -8,6 +8,9 @@
 import 'package:flutter/foundation.dart';
 
 class ApiConstants {
+  static const String productionBaseUrl =
+      'https://logefacile-api.onrender.com/api/v1';
+
   static const String _configuredBaseUrl = String.fromEnvironment(
     'LOGEFACILE_API_BASE_URL',
   );
@@ -17,6 +20,7 @@ class ApiConstants {
     isWeb: kIsWeb,
     targetPlatform: defaultTargetPlatform,
     browserUri: Uri.base,
+    isProductionBuild: !kDebugMode,
   );
 
   @visibleForTesting
@@ -25,9 +29,14 @@ class ApiConstants {
     required bool isWeb,
     required TargetPlatform targetPlatform,
     required Uri browserUri,
+    bool isProductionBuild = false,
   }) {
     if (configuredBaseUrl.isNotEmpty) {
       return configuredBaseUrl;
+    }
+
+    if (isProductionBuild && !isWeb) {
+      return productionBaseUrl;
     }
 
     if (isWeb) {

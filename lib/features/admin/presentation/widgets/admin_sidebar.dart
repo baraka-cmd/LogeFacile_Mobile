@@ -208,7 +208,7 @@ class AdminSidebar extends StatelessWidget {
         return Container(
           width: width,
           decoration: BoxDecoration(
-            color: AppColors.white,
+            color: theme.colorScheme.surface,
             border: Border(
               right: BorderSide(color: theme.colorScheme.outlineVariant),
             ),
