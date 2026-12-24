@@ -14,8 +14,10 @@
 enum AdminUserRole {
   admin('admin', 'Administrateur'),
   adminStaff('admin_staff', 'Personnel admin'),
-  seller('seller', 'Vendeur'),
-  client('client', 'Client'),
+  owner('owner', 'Propriétaire'),
+  tenant('tenant', 'Locataire'),
+  seller('seller', 'Vendeur historique'),
+  client('client', 'Client historique'),
   deliveryDriver('delivery_driver', 'Livreur');
 
   final String code;

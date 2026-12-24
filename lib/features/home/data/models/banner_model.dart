@@ -55,13 +55,30 @@ class BannerModel {
       subtitle: json['subtitle'] as String?,
       description: json['description'] as String?,
       imageUrl: ApiMediaUrlResolver.resolve(
-        (json['image_url'] ?? json['image']) as String?,
+        _firstNonEmpty([
+          json['image_url'],
+          json['image'],
+          json['image_mobile_url'],
+          json['image_mobile'],
+          json['thumbnail_url'],
+          json['thumbnail'],
+        ]),
       ),
       imageMobileUrl: ApiMediaUrlResolver.resolve(
-        (json['image_mobile_url'] ?? json['image_mobile']) as String?,
+        _firstNonEmpty([
+          json['image_mobile_url'],
+          json['image_mobile'],
+          json['image_url'],
+          json['image'],
+        ]),
       ),
       thumbnailUrl: ApiMediaUrlResolver.resolve(
-        (json['thumbnail_url'] ?? json['thumbnail']) as String?,
+        _firstNonEmpty([
+          json['thumbnail_url'],
+          json['thumbnail'],
+          json['image_url'],
+          json['image'],
+        ]),
       ),
       targetType:
           (target?['type'] ?? json['target_type'])?.toString() ?? 'none',
@@ -77,6 +94,14 @@ class BannerModel {
       startDate: DateTime.tryParse(json['start_date'] as String? ?? ''),
       endDate: DateTime.tryParse(json['end_date'] as String? ?? ''),
     );
+  }
+
+  static String? _firstNonEmpty(List<dynamic> values) {
+    for (final value in values) {
+      final candidate = value?.toString().trim();
+      if (candidate != null && candidate.isNotEmpty) return candidate;
+    }
+    return null;
   }
 
   /// Convertir en JSON

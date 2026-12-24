@@ -290,19 +290,21 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
         color: const Color(0xFF8B5CF6),
       ),
       (
-        label: 'Vendeurs',
-        value: provider.roleCounts['seller'] ?? 0,
+        label: 'Propriétaires',
+        value: provider.roleCounts['owner'] ?? 0,
         color: AppColors.warning,
       ),
       (
-        label: 'Livreurs',
-        value: provider.roleCounts['delivery_driver'] ?? 0,
-        color: AppColors.info,
+        label: 'Locataires',
+        value: provider.roleCounts['tenant'] ?? 0,
+        color: AppColors.success,
       ),
       (
-        label: 'Clients',
-        value: provider.roleCounts['client'] ?? 0,
-        color: AppColors.success,
+        label: 'Autres',
+        value: (provider.roleCounts['seller'] ?? 0) +
+            (provider.roleCounts['client'] ?? 0) +
+            (provider.roleCounts['delivery_driver'] ?? 0),
+        color: AppColors.info,
       ),
     ];
     final roleTotal = metrics.fold<int>(
@@ -451,9 +453,11 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       {'label': 'Tous', 'role': null},
       {'label': 'Admins', 'role': AdminUserRole.admin},
       {'label': 'Personnel', 'role': AdminUserRole.adminStaff},
-      {'label': 'Vendeurs', 'role': AdminUserRole.seller},
+      {'label': 'Propriétaires', 'role': AdminUserRole.owner},
+      {'label': 'Locataires', 'role': AdminUserRole.tenant},
+      {'label': 'Autres vendeurs', 'role': AdminUserRole.seller},
+      {'label': 'Clients historiques', 'role': AdminUserRole.client},
       {'label': 'Livreurs', 'role': AdminUserRole.deliveryDriver},
-      {'label': 'Clients', 'role': AdminUserRole.client},
     ];
 
     return SizedBox(
@@ -831,6 +835,8 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       final orderedRoles = [
         AdminUserRole.admin,
         AdminUserRole.adminStaff,
+        AdminUserRole.owner,
+        AdminUserRole.tenant,
         AdminUserRole.seller,
         AdminUserRole.deliveryDriver,
         AdminUserRole.client,
@@ -843,9 +849,12 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       if (role == AdminUserRole.admin || role == AdminUserRole.adminStaff) {
         color = const Color(0xFF6B21A8);
         bgColor = const Color(0xFFF3E8FF);
-      } else if (role == AdminUserRole.seller) {
+      } else if (role == AdminUserRole.owner || role == AdminUserRole.seller) {
         color = AppColors.warningDark;
         bgColor = AppColors.warningLight;
+      } else if (role == AdminUserRole.tenant || role == AdminUserRole.client) {
+        color = AppColors.successDark;
+        bgColor = AppColors.successLight;
       } else if (role == AdminUserRole.deliveryDriver) {
         color = AppColors.infoDark;
         bgColor = AppColors.infoLight;
