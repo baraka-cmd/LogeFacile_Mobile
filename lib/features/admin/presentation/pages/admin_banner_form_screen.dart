@@ -120,7 +120,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
 
       if (bannerId == null) return;
 
-      final banner = provider.banners.firstWhere(
+      final banner = provider.adminBanners.firstWhere(
         (b) => b.id == bannerId,
         orElse: () => throw Exception('Bannière introuvable'),
       );
