@@ -19,6 +19,20 @@ void main() {
     expect(provider.status, BannerStatus.error);
   });
 
+  test('keeps admin banners isolated from public banner refreshes', () async {
+    final api = _AdminIsolationBannerApi();
+    final provider = BannerProvider(bannerApi: api);
+    addTearDown(provider.dispose);
+
+    await provider.loadAdminBanners();
+    expect(provider.adminBanners.map((banner) => banner.id), [90]);
+
+    await provider.loadBanners(audience: 'tenant');
+
+    expect(provider.adminBanners.map((banner) => banner.id), [90]);
+    expect(provider.banners.map((banner) => banner.id), [7]);
+  });
+
   test('requests banners for the intended audience and retries once', () async {
     final api = _RetryingBannerApi();
     final provider = BannerProvider(bannerApi: api);
@@ -75,5 +89,24 @@ class _AudienceBannerApi extends BannerApi {
         audience: audience,
       ),
     ];
+  }
+}
+
+class _AdminIsolationBannerApi extends BannerApi {
+  _AdminIsolationBannerApi() : super();
+
+  @override
+  Future<List<BannerModel>> getAdminBanners() async {
+    return const [
+      BannerModel(id: 90, title: 'Bannière inactive', isActive: false),
+    ];
+  }
+
+  @override
+  Future<List<BannerModel>> getBanners({
+    String? position,
+    String audience = 'all',
+  }) async {
+    return const [BannerModel(id: 7, title: 'Bannière publique')];
   }
 }
