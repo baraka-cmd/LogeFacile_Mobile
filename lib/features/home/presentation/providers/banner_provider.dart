@@ -157,16 +157,20 @@ class BannerProvider extends ChangeNotifier {
     try {
       final response = await _bannerApi.createBanner(data);
       final created = response['data'];
-      if (created is Map) {
-        final banner = BannerModel.fromJson(Map<String, dynamic>.from(created));
-        _adminBanners = [banner, ..._adminBanners];
-        _banners = _adminBanners;
-        _status = BannerStatus.loaded;
-        notifyListeners();
+      if (created is! Map) {
+        throw const FormatException('Réponse de création de bannière invalide.');
       }
+
+      final banner = BannerModel.fromJson(Map<String, dynamic>.from(created));
+      _adminBanners = [banner, ..._adminBanners];
+      _banners = _adminBanners;
+      _errorMessage = null;
+      _status = BannerStatus.loaded;
+      notifyListeners();
       return true;
     } catch (e) {
       debugPrint('Erreur createBanner: $e');
+      _setError(e.toString());
       notifyListeners();
       return false;
     }
@@ -177,16 +181,20 @@ class BannerProvider extends ChangeNotifier {
     try {
       final response = await _bannerApi.updateBanner(id, data);
       final updated = response['data'];
-      if (updated is Map) {
-        final banner = BannerModel.fromJson(Map<String, dynamic>.from(updated));
-        final index = _adminBanners.indexWhere((item) => item.id == id);
-        if (index >= 0) _adminBanners[index] = banner;
-        _banners = _adminBanners;
-        notifyListeners();
+      if (updated is! Map) {
+        throw const FormatException('Réponse de mise à jour de bannière invalide.');
       }
+
+      final banner = BannerModel.fromJson(Map<String, dynamic>.from(updated));
+      final index = _adminBanners.indexWhere((item) => item.id == id);
+      if (index >= 0) _adminBanners[index] = banner;
+      _banners = _adminBanners;
+      _errorMessage = null;
+      notifyListeners();
       return true;
     } catch (e) {
       debugPrint('Erreur updateBanner: $e');
+      _setError(e.toString());
       notifyListeners();
       return false;
     }

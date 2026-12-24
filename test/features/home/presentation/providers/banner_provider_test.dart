@@ -76,4 +76,42 @@ class _AudienceBannerApi extends BannerApi {
       ),
     ];
   }
+
+  test('stores admin banners separately and exposes save errors', () async {
+    final api = _AdminBannerApi();
+    final provider = BannerProvider(bannerApi: api);
+    addTearDown(provider.dispose);
+
+    await provider.loadAdminBanners();
+    expect(provider.adminBanners.map((banner) => banner.id), [12]);
+    expect(provider.banners.map((banner) => banner.id), [12]);
+
+    api.failCreate = true;
+    final created = await provider.createBanner({'title': 'Nouvelle bannière'});
+
+    expect(created, isFalse);
+    expect(provider.errorMessage, 'Échec de création');
+  });
+
+}
+
+
+class _AdminBannerApi extends BannerApi {
+  _AdminBannerApi() : super();
+
+  bool failCreate = false;
+
+  @override
+  Future<List<BannerModel>> getAdminBanners() async {
+    return const [BannerModel(id: 12, title: 'Admin banner')];
+  }
+
+  @override
+  Future<Map<String, dynamic>> createBanner(Map<String, dynamic> data) async {
+    if (failCreate) throw Exception('Échec de création');
+    return {
+      'success': true,
+      'data': {'id': 13, 'title': 'Nouvelle bannière'},
+    };
+  }
 }
