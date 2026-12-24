@@ -107,7 +107,7 @@ class _AdminBannersScreenState extends State<AdminBannersScreen> {
             padding: const EdgeInsets.all(16),
             child: AdminErrorState(
               message: provider.errorMessage ?? 'Erreur inconnue',
-              onRetry: provider.loadBanners,
+              onRetry: provider.loadAdminBanners,
             ),
           );
         }
