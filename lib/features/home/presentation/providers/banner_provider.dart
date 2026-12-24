@@ -14,6 +14,9 @@ class BannerProvider extends ChangeNotifier {
     : _bannerApi = bannerApi ?? BannerApi();
 
   BannerStatus _status = BannerStatus.initial;
+  BannerStatus _adminStatus = BannerStatus.initial;
+  String? _adminErrorMessage;
+  int _adminRequestRevision = 0;
   List<BannerModel> _banners = [];
   List<BannerModel> _homeTopBanners = [];
   List<BannerModel> _homeMiddleBanners = [];
@@ -34,6 +37,9 @@ class BannerProvider extends ChangeNotifier {
   bool get isLoading => _status == BannerStatus.loading;
   bool get hasError => _status == BannerStatus.error;
   bool get isEmpty => _banners.isEmpty;
+  bool get adminIsLoading => _adminStatus == BannerStatus.loading;
+  bool get adminHasError => _adminStatus == BannerStatus.error;
+  String? get adminErrorMessage => _adminErrorMessage;
 
   /// Charger toutes les bannières
   Future<void> loadBanners({
@@ -119,22 +125,22 @@ class BannerProvider extends ChangeNotifier {
   }
 
   Future<void> loadAdminBanners() async {
-    final revision = ++_requestRevision;
-    _setStatus(BannerStatus.loading);
-    _clearError();
+    final revision = ++_adminRequestRevision;
+    _adminStatus = BannerStatus.loading;
+    _adminErrorMessage = null;
+    notifyListeners();
     try {
       final result = await _bannerApi.getAdminBanners();
-      if (revision != _requestRevision) return;
+      if (revision != _adminRequestRevision) return;
       _adminBanners = result;
-      _banners = _adminBanners;
-      _setStatus(BannerStatus.loaded);
+      _adminStatus = BannerStatus.loaded;
     } catch (e) {
-      if (revision == _requestRevision) {
-        _setError(e.toString());
-        _setStatus(BannerStatus.error);
+      if (revision == _adminRequestRevision) {
+        _adminErrorMessage = e.toString().replaceFirst('Exception: ', '');
+        _adminStatus = BannerStatus.error;
       }
     }
-    if (revision == _requestRevision) notifyListeners();
+    if (revision == _adminRequestRevision) notifyListeners();
   }
 
   /// Rafraîchir les bannières
@@ -160,12 +166,13 @@ class BannerProvider extends ChangeNotifier {
       if (created is Map) {
         final banner = BannerModel.fromJson(Map<String, dynamic>.from(created));
         _adminBanners = [banner, ..._adminBanners];
-        _banners = _adminBanners;
-        _status = BannerStatus.loaded;
+        _adminStatus = BannerStatus.loaded;
+        _adminErrorMessage = null;
         notifyListeners();
       }
       return true;
     } catch (e) {
+      _adminErrorMessage = e.toString().replaceFirst('Exception: ', '');
       debugPrint('Erreur createBanner: $e');
       notifyListeners();
       return false;
@@ -181,11 +188,12 @@ class BannerProvider extends ChangeNotifier {
         final banner = BannerModel.fromJson(Map<String, dynamic>.from(updated));
         final index = _adminBanners.indexWhere((item) => item.id == id);
         if (index >= 0) _adminBanners[index] = banner;
-        _banners = _adminBanners;
+        _adminErrorMessage = null;
         notifyListeners();
       }
       return true;
     } catch (e) {
+      _adminErrorMessage = e.toString().replaceFirst('Exception: ', '');
       debugPrint('Erreur updateBanner: $e');
       notifyListeners();
       return false;
@@ -197,10 +205,11 @@ class BannerProvider extends ChangeNotifier {
     try {
       await _bannerApi.deleteBanner(id);
       _adminBanners.removeWhere((b) => b.id == id);
-      _banners.removeWhere((b) => b.id == id);
+      _adminErrorMessage = null;
       notifyListeners();
       return true;
     } catch (e) {
+      _adminErrorMessage = e.toString().replaceFirst('Exception: ', '');
       debugPrint('Erreur deleteBanner: $e');
       notifyListeners();
       return false;
