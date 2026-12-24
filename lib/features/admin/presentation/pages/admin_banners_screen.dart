@@ -100,19 +100,19 @@ class _AdminBannersScreenState extends State<AdminBannersScreen> {
   Widget _buildContent(bool canManage) {
     return Consumer<BannerProvider>(
       builder: (context, provider, child) {
-        if (provider.isLoading) {
+        if (provider.adminIsLoading) {
           return const SingleChildScrollView(
             padding: EdgeInsets.all(16),
             child: AdminLoadingState(type: AdminLoadingType.list, itemCount: 5),
           );
         }
 
-        if (provider.hasError) {
+        if (provider.adminHasError) {
           return SingleChildScrollView(
             padding: const EdgeInsets.all(16),
             child: AdminErrorState(
-              message: provider.errorMessage ?? 'Erreur inconnue',
-              onRetry: provider.loadBanners,
+              message: provider.adminErrorMessage ?? 'Erreur inconnue',
+              onRetry: provider.loadAdminBanners,
             ),
           );
         }
@@ -134,7 +134,7 @@ class _AdminBannersScreenState extends State<AdminBannersScreen> {
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    '${provider.banners.length} bannières',
+                    '${provider.adminBanners.length} bannières',
                     style: const TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 11,
@@ -152,7 +152,7 @@ class _AdminBannersScreenState extends State<AdminBannersScreen> {
             // LISTE DES BANNIÈRES EN CARTES
             // ============================================
             Expanded(
-              child: provider.banners.isEmpty
+              child: provider.adminBanners.isEmpty
                   ? AdminEmptyState(
                       icon: Icons.image_outlined,
                       title: 'Aucune bannière',
@@ -162,9 +162,9 @@ class _AdminBannersScreenState extends State<AdminBannersScreen> {
                     )
                   : ListView.builder(
                       padding: const EdgeInsets.all(16),
-                      itemCount: provider.banners.length,
+                      itemCount: provider.adminBanners.length,
                       itemBuilder: (context, index) {
-                        final banner = provider.banners[index];
+                        final banner = provider.adminBanners[index];
                         return _buildBannerCard(banner, canManage);
                       },
                     ),
