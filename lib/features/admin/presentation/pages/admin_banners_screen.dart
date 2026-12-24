@@ -129,7 +129,7 @@ class _AdminBannersScreenState extends State<AdminBannersScreen> {
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    '${provider.banners.length} bannières',
+                    '${provider.adminBanners.length} bannières',
                     style: const TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 11,
@@ -147,7 +147,7 @@ class _AdminBannersScreenState extends State<AdminBannersScreen> {
             // LISTE DES BANNIÈRES EN CARTES
             // ============================================
             Expanded(
-              child: provider.banners.isEmpty
+              child: provider.adminBanners.isEmpty
                   ? AdminEmptyState(
                       icon: Icons.image_outlined,
                       title: 'Aucune bannière',
@@ -157,9 +157,9 @@ class _AdminBannersScreenState extends State<AdminBannersScreen> {
                     )
                   : ListView.builder(
                       padding: const EdgeInsets.all(16),
-                      itemCount: provider.banners.length,
+                      itemCount: provider.adminBanners.length,
                       itemBuilder: (context, index) {
-                        final banner = provider.banners[index];
+                        final banner = provider.adminBanners[index];
                         return _buildBannerCard(banner);
                       },
                     ),
@@ -192,10 +192,14 @@ class _AdminBannersScreenState extends State<AdminBannersScreen> {
             height: 150,
             width: double.infinity,
             decoration: BoxDecoration(color: AppColors.surfaceAlt),
-            child: banner.imageUrl != null
+            child: (banner.imageUrl ?? banner.imageMobileUrl ?? banner.thumbnailUrl) != null
                 ? Image.network(
-                    banner.imageUrl,
+                    banner.imageUrl ?? banner.imageMobileUrl ?? banner.thumbnailUrl!,
                     fit: BoxFit.cover,
+                    loadingBuilder: (context, child, progress) {
+                      if (progress == null) return child;
+                      return const Center(child: CircularProgressIndicator());
+                    },
                     errorBuilder: (context, error, stackTrace) {
                       return _buildImagePlaceholder();
                     },
