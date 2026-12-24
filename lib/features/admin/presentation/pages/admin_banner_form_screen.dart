@@ -1211,7 +1211,7 @@ class _AdminBannerFormScreenState extends State<AdminBannerFormScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              provider.errorMessage ?? 'Erreur lors de l\'enregistrement',
+              provider.adminErrorMessage ?? provider.errorMessage ?? 'Erreur lors de l\'enregistrement',
             ),
             backgroundColor: AppColors.error,
             behavior: SnackBarBehavior.floating,
