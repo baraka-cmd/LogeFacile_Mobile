@@ -1,3 +1,5 @@
+import '../../../../core/services/api_media_url_resolver.dart';
+
 class LogeFacileAdminDashboard {
   final int totalUsers;
   final int totalOwners;
@@ -246,6 +248,7 @@ class AdminListingSummary {
   final String moderationStatus;
   final String? moderationReason;
   final String? ownerName;
+  final List<String> imageUrls;
 
   const AdminListingSummary({
     required this.id,
@@ -258,10 +261,29 @@ class AdminListingSummary {
     required this.moderationStatus,
     this.moderationReason,
     this.ownerName,
+    this.imageUrls = const [],
   });
 
   factory AdminListingSummary.fromJson(Map<String, dynamic> json) {
     final owner = json['proprietaire'];
+    final imageUrls = <String>[];
+    void addImage(dynamic value) {
+      final resolved = ApiMediaUrlResolver.resolve(value?.toString());
+      if (resolved != null && resolved.trim().isNotEmpty && !imageUrls.contains(resolved)) {
+        imageUrls.add(resolved);
+      }
+    }
+
+    final photo = json['photo'];
+    if (photo is Map) addImage(photo['url']);
+    addImage(json['photo_url']);
+    final images = json['images'];
+    if (images is List) {
+      for (final image in images) {
+        if (image is Map) addImage(image['url']);
+      }
+    }
+
     return AdminListingSummary(
       id: (json['id'] as num).toInt(),
       title: json['title']?.toString() ?? '',
@@ -273,6 +295,7 @@ class AdminListingSummary {
       moderationStatus: json['moderation_status']?.toString() ?? 'normal',
       moderationReason: json['moderation_reason']?.toString(),
       ownerName: owner is Map ? owner['nom']?.toString() : null,
+      imageUrls: List.unmodifiable(imageUrls),
     );
   }
 }
